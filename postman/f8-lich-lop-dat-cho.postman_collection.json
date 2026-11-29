@@ -100,6 +100,10 @@
     {
       "key": "calendarBranchId",
       "value": ""
+    },
+    {
+      "key": "newCapacity",
+      "value": "12"
     }
   ],
   "item": [
@@ -454,6 +458,81 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F8.7.1-06a Sửa sức chứa buổi tương lai",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerAccessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/class-sessions/{{sessionId}}/capacity",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"capacity\":{{newCapacity}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sức chứa mới được lưu\", () => pm.expect(pm.response.json().capacity).to.eql(Number(pm.collectionVariables.get(\"newCapacity\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sửa sức chứa không hợp lệ bị từ chối",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerAccessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/class-sessions/{{sessionId}}/capacity",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"capacity\":0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
                 ]
               }
             }

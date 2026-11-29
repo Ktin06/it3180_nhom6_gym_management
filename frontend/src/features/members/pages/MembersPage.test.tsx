@@ -302,7 +302,8 @@ describe('danh sách hội viên', () => {
     const emailInput = await screen.findByLabelText('Email đăng nhập')
     expect(detail).toHaveBeenNthCalledWith(1, 30)
     expect(detail).toHaveBeenNthCalledWith(2, 30)
-    await user.type(emailInput, 'hv30@example.com')
+    await user.click(emailInput)
+    await user.paste('hv30@example.com')
     await user.click(screen.getByRole('button', { name: 'Xác nhận tạo tài khoản' }))
 
     await waitFor(() =>
