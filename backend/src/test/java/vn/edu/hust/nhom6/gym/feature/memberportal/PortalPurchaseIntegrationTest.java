@@ -95,6 +95,38 @@ class PortalPurchaseIntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-F7.4.1-02a: Trước khi thu tiền hóa đơn và gói vẫn PENDING, hội viên tự gọi API thu tiền bị 403; lễ tân thu ngày 22/11 thì gói ACTIVE 22/11–21/12, tính lại lúc thu")
+    void membershipActivatesOnlyWhenReceptionPays() throws Exception {
+        String body = purchase(me, "{\"packageId\": " + timePkg + "}")
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.startDate").value("2026-11-20"))
+            .andReturn().getResponse().getContentAsString();
+        long invoiceId = json.readTree(body).get("invoiceId").asLong();
+        long membershipId = json.readTree(body).get("membershipId").asLong();
+
+        mvc.perform(post("/api/v1/invoices/{id}/payments", invoiceId).with(f.bearer(me.userId(), UserRole.MEMBER))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"method\": \"CASH\"}"))
+            .andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("SELECT status FROM invoices WHERE id = ?", String.class, invoiceId))
+            .isEqualTo("PENDING");
+        assertThat(jdbc.queryForObject("SELECT status FROM memberships WHERE id = ?", String.class, membershipId))
+            .isEqualTo("PENDING");
+
+        Long receptionist = f.staff("le-tan-f7@example.com", UserRole.RECEPTIONIST, f.cn01);
+        clock.setVn(LocalDateTime.of(2026, 11, 22, 10, 0));
+        mvc.perform(post("/api/v1/invoices/{id}/payments", invoiceId).with(f.bearer(receptionist, UserRole.RECEPTIONIST))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"method\": \"CASH\"}"))
+            .andExpect(status().isOk());
+
+        var row = jdbc.queryForMap("SELECT status, start_date, end_date FROM memberships WHERE id = ?", membershipId);
+        assertThat(row.get("status")).isEqualTo("ACTIVE");
+        assertThat(row.get("start_date").toString()).isEqualTo("2026-11-22");
+        assertThat(row.get("end_date").toString()).isEqualTo("2026-12-21");
+        assertThat(jdbc.queryForObject("SELECT status FROM invoices WHERE id = ?", String.class, invoiceId))
+            .isEqualTo("PAID");
+    }
+
+    @Test
     @DisplayName("TC-F7.4.1-04a: Hạn tự hủy đọc theo chi nhánh của hóa đơn khi chi nhánh có giá trị riêng")
     void expiresAtUsesBranchTtl() throws Exception {
         p.branchTtl(f.cn01, 1);

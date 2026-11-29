@@ -9,6 +9,7 @@
 - **Người duyệt chéo:** Lê Phước Minh Quân
 
 - **Cập nhật 23/11/2026 (Nguyễn Trọng Việt):** viết lại mục H của UC-F9.1 đến UC-F9.7 theo cây truy vết ([ADR 0012](../../decisions/0012-quy-uoc-ma-truy-vet.md)): 7 user story, 63 AC có mã.
+- **Cập nhật 29/11/2026 (Hoàng Kim Tiến):** theo VD-26, "học viên mình dạy" chỉ tính buổi PT 1-1; bỏ AC-F9.4.1-02 (học viên lớp nhóm), sửa BR-F9.10; đường dẫn ghi chỉ số cơ thể theo API chung của F2.
 
 - **Nguồn yêu cầu:** US-F9.1 (#71), US-F9.2 (#72), US-F9.3 (#73), US-F9.4 (#74); quyết định ngày 03/11 (ADR 0005 mục 25–32, PR #82)
 
@@ -763,7 +764,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - Người dùng đã đăng nhập với vai trò PT.
 
-- PT có quan hệ dạy với hội viên: hội viên có buổi PT hoặc lớp do PT đó dạy.
+- PT có quan hệ dạy với hội viên: hội viên có buổi PT 1-1 chưa hủy với PT đó (VD-26, không tính lớp nhóm).
 
 #### B. Hậu điều kiện (Postconditions)
 
@@ -795,7 +796,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 #### E. Quy tắc nghiệp vụ liên quan (Business Rules)
 
-- **BR-F9.10:** PT chỉ xem và ghi dữ liệu cho học viên có buổi PT hoặc lớp do mình dạy (S3).
+- **BR-F9.10:** PT chỉ xem và ghi dữ liệu cho học viên có buổi PT 1-1 chưa hủy (`BOOKED`, `DONE`, `NO_SHOW`) với mình (S3). Dạy lớp nhóm không làm hội viên thành học viên PT (VD-26, chốt khi chạy thử Sprint 2; SRS F2 BR-F2-10 đã theo quy tắc này).
 
 - **[Cần chốt với nhóm]:** một hội viên có một giáo án hiện hành hay nhiều giáo án theo thời gian.
 
@@ -863,7 +864,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **Then** `201 Created`; giáo án được lưu với `trainer_id` là Hòa (lấy từ token) và `member_id` là An
 
-  - **AC-F9.4.1-02: Soạn giáo án cho học viên có đặt chỗ lớp do mình dạy** (BR-F9.10)
+  - **AC-F9.4.1-02: Soạn giáo án cho học viên có đặt chỗ lớp do mình dạy** (BR-F9.10) (bỏ ngày 29/11/2026, theo VD-26: "học viên mình dạy" chỉ tính buổi PT 1-1, không tính lớp nhóm; hành vi ngược lại đã có kiểm thử TC-F9.4.1-03d, TC-F9.4.1-03f)
 
     - **Given** Bình đặt chỗ (chưa hủy) ở một buổi lớp nhóm do Hòa dạy, chưa từng có buổi PT với Hòa
 
@@ -921,7 +922,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - Người dùng đã đăng nhập với vai trò PT.
 
-- PT có quan hệ dạy với hội viên (có buổi PT hoặc lớp do PT dạy).
+- PT có quan hệ dạy với hội viên (có buổi PT 1-1 chưa hủy với PT đó, VD-26).
 
 #### B. Hậu điều kiện (Postconditions)
 
@@ -1031,7 +1032,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 #### G. Thiết kế giao diện và API liên quan
 
-- **API Endpoint:** `POST /api/v1/pt/members/{memberId}/workout-logs`, `POST /api/v1/pt/members/{memberId}/body-metrics` **(đề xuất)**
+- **API Endpoint:** `POST /api/v1/pt/members/{memberId}/workout-logs`, `POST /api/v1/members/{memberId}/body-metrics` (API chung của F2, UC-F2.5)
 
 - **Header:** `Authorization: Bearer <access_token>`
 
@@ -1087,7 +1088,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **Given** Hòa đã đăng nhập; An là học viên của Hòa
 
-    - **When** Gọi `POST /api/v1/pt/members/{memberId}/body-metrics` với `measuredAt = 2026-11-10`, `weight = 65.5`, `height = 170.0`, `bodyFat = 18.5`, `muscleMass = 30.2`; kể cả khi tự gửi thêm `recordedBy`
+    - **When** Gọi `POST /api/v1/members/{memberId}/body-metrics` (API chung của F2, UC-F2.5) với `measuredAt = 2026-11-10`, `weight = 65.5`, `height = 170.0`, `bodyFat = 18.5`, `muscleMass = 30.2`; kể cả khi tự gửi thêm `recordedBy`
 
     - **Then** `201 Created`; một dòng `body_metrics` được lưu cho An; `recorded_by` là `users.id` của Hòa, giá trị client gửi kèm bị bỏ qua
 
@@ -1141,7 +1142,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - Người dùng đã đăng nhập.
 
-- Hội viên xem tiến độ của chính mình; PT xem tiến độ của học viên có buổi PT hoặc lớp do mình dạy.
+- Hội viên xem tiến độ của chính mình; PT xem tiến độ của học viên có buổi PT 1-1 chưa hủy với mình (VD-26).
 
 #### B. Hậu điều kiện (Postconditions)
 
@@ -1173,7 +1174,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - **BR-F9.12:** Hội viên chỉ xem được tiến độ cá nhân của chính mình (S3).
 
-- **BR-F9.10:** PT chỉ xem được học viên có buổi PT hoặc lớp do mình dạy (S3).
+- **BR-F9.10:** PT chỉ xem được học viên có buổi PT 1-1 chưa hủy với mình (S3, VD-26).
 
 - **BR-F9.13:** Biểu đồ chỉ dựa trên dữ liệu thực; không có gợi ý bằng AI.
 

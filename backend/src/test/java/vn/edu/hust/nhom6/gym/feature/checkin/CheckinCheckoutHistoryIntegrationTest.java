@@ -99,7 +99,7 @@ class CheckinCheckoutHistoryIntegrationTest {
     // ------------------------------------------------------------------------------------------------
 
     @Test
-    @DisplayName("US-F4.4.1 KB: check-out lượt đang tập trả 200, ghi checked_out_at và durationMinutes đúng; quản lý chi nhánh cũng gọi được")
+    @DisplayName("TC-F4.4.1-01a: KB – check-out lượt đang tập trả 200, ghi checked_out_at và durationMinutes đúng; quản lý chi nhánh cũng gọi được")
     void checkoutSuccessAndManagerAllowed() throws Exception {
         c.time(hv.memberId());
         Long checkinId = createCheckin(c.reception(), hv.memberId());
@@ -133,7 +133,7 @@ class CheckinCheckoutHistoryIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.4.1 KB: hội viên có hai lượt mở trong ngày thì check-out chỉ đóng đúng lượt được chọn")
+    @DisplayName("TC-F4.4.1-02a: KB – hội viên có hai lượt mở trong ngày thì check-out chỉ đóng đúng lượt được chọn")
     void checkoutClosesOnlyTargetedOpenCheckin() throws Exception {
         c.time(hv.memberId());
         Long first = createCheckin(c.reception(), hv.memberId());
@@ -160,7 +160,7 @@ class CheckinCheckoutHistoryIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.4.1 E1: check-out hai lần, lượt chi nhánh khác, hoặc id không tồn tại đều trả 404 cùng câu SRS")
+    @DisplayName("TC-F4.4.1-03a: E1 – check-out hai lần, lượt chi nhánh khác, hoặc id không tồn tại đều trả 404 cùng câu SRS")
     void checkoutTwiceOtherBranchOrNotFoundIs404() throws Exception {
         c.time(hv.memberId());
         Long checkinId = createCheckin(c.reception(), hv.memberId());
@@ -191,7 +191,7 @@ class CheckinCheckoutHistoryIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.4.1 S3: MEMBER, TRAINER, SUPER_ADMIN không check-out được (403); id sai trả 400")
+    @DisplayName("TC-F4.4.1-05a: S3 – MEMBER, TRAINER, SUPER_ADMIN không check-out được (403); id sai trả 400")
     void checkoutRoleAndValidation() throws Exception {
         c.time(hv.memberId());
         Long checkinId = createCheckin(c.reception(), hv.memberId());
@@ -213,7 +213,7 @@ class CheckinCheckoutHistoryIntegrationTest {
     // ------------------------------------------------------------------------------------------------
 
     @Test
-    @DisplayName("US-F4.5.1 KB: mặc định hôm nay theo ngày Việt Nam (lượt 23:30 VN hôm qua không hiện, lượt 00:10 VN hôm nay có hiện, lượt 00:00 VN ngày mai không hiện), mới nhất trước")
+    @DisplayName("TC-F4.5.1-01a: KB – mặc định hôm nay theo ngày Việt Nam (lượt 23:30 VN hôm qua không hiện, lượt 00:10 VN hôm nay có hiện, lượt 00:00 VN ngày mai không hiện), mới nhất trước")
     void historyDefaultTodayVietnamDateBoundaries() throws Exception {
         Long pkg = c.time(hv.memberId());
         // 23:30 VN hôm qua (19/11 16:30 UTC) -> KHÔNG hiện ở hôm nay 20/11
@@ -250,7 +250,7 @@ class CheckinCheckoutHistoryIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.5.1 KB: mỗi dòng lịch sử có hasAvatar (không có avatarUrl), tên gói, nhân viên thực hiện, thời lượng và trạng thái")
+    @DisplayName("TC-F4.5.1-02a: KB – mỗi dòng lịch sử có hasAvatar (không có avatarUrl), tên gói, nhân viên thực hiện, thời lượng và trạng thái")
     void historyFieldsAndHasAvatar() throws Exception {
         Account hvWithAvatar = hv;
         Account hvNoAvatar = c.member();
@@ -299,7 +299,7 @@ class CheckinCheckoutHistoryIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.5.1 KB: lọc theo trạng thái CHECKED_IN và CHECKED_OUT đúng")
+    @DisplayName("TC-F4.5.1-03a: KB – lọc theo trạng thái CHECKED_IN và CHECKED_OUT đúng")
     void historyFilterByStatus() throws Exception {
         Long pkg = c.time(hv.memberId());
         Long closedId = insertCheckinSql(hv.memberId(), pkg, c.cn01, c.receptionist, "MANUAL",
@@ -319,7 +319,7 @@ class CheckinCheckoutHistoryIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.5.1 KB: lọc theo phương thức MANUAL/FACE và tìm theo tên hoặc mã hội viên (không phân biệt hoa thường, escape ký tự LIKE)")
+    @DisplayName("TC-F4.5.1-03b: KB – lọc theo phương thức MANUAL/FACE và tìm theo tên hoặc mã hội viên (không phân biệt hoa thường, escape ký tự LIKE)")
     void historyFilterByMethodAndKeyword() throws Exception {
         Account hoa = hv;
         Account binh = c.member();
@@ -378,7 +378,7 @@ class CheckinCheckoutHistoryIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.5.1 KB: phân trang page và size trả PageResponse đúng thứ tự mới nhất trước")
+    @DisplayName("TC-F4.5.1-03c: KB – phân trang page và size trả PageResponse đúng thứ tự mới nhất trước")
     void historyPagination() throws Exception {
         Long pkg = c.time(hv.memberId());
         Long id1 = insertCheckinSql(hv.memberId(), pkg, c.cn01, c.receptionist, "MANUAL",
@@ -418,7 +418,7 @@ class CheckinCheckoutHistoryIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.5.1 S3: lễ tân và quản lý chỉ thấy chi nhánh mình; MEMBER, TRAINER, SUPER_ADMIN trả 403; tham số sai trả 400")
+    @DisplayName("TC-F4.5.1-04a: S3 – lễ tân và quản lý chỉ thấy chi nhánh mình; MEMBER, TRAINER, SUPER_ADMIN trả 403; tham số sai trả 400")
     void historyBranchIsolationRoleAndValidation() throws Exception {
         Long pkgCn01 = c.time(hv.memberId());
         Long cn01Id = insertCheckinSql(hv.memberId(), pkgCn01, c.cn01, c.receptionist, "MANUAL",

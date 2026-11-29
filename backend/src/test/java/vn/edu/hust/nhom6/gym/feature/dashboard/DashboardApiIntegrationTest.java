@@ -59,7 +59,7 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F6.1.1 BR-F6.1: số đang tập bằng số hội viên khác nhau hôm nay chưa check-out, lượt 23:30 VN hôm qua không tính hôm nay, bỏ todayCheckinGrowthRate")
+    @DisplayName("TC-F6.1.1-01a: BR-F6.1 – số đang tập bằng số hội viên khác nhau hôm nay chưa check-out, lượt 23:30 VN hôm qua không tính hôm nay, bỏ todayCheckinGrowthRate")
     void currentlyInGymAndVietnamDateBoundary() throws Exception {
         Long m1 = f.member(f.cn01, "Nguyễn Văn A");
         Long m2 = f.member(f.cn01, "Trần Thị B");
@@ -93,7 +93,7 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F6.1.1 KB: SUPER_ADMIN thiếu branchId trả 400, branchId không tồn tại trả 404, branchId hợp lệ trả đúng chi nhánh; nhân viên gửi branchId khác bị bỏ qua")
+    @DisplayName("TC-F6.1.1-02a, TC-F6.1.1-03a: KB – SUPER_ADMIN thiếu branchId trả 400, branchId không tồn tại trả 404, branchId hợp lệ trả đúng chi nhánh; nhân viên gửi branchId khác bị bỏ qua")
     void branchScopeForOwnerAndStaff() throws Exception {
         Long m1 = f.member(f.cn01, "Hội viên CN01");
         Long pkg1 = f.membership(m1, "TIME", f.cn01, "ACTIVE", TODAY.minusDays(1), TODAY.plusDays(20), null);
@@ -137,7 +137,7 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F6.1.1 VD25-1: một hội viên hai lượt mở trong ngày thì đang tập là 1, lượt check-in hôm nay vẫn là 2")
+    @DisplayName("TC-F6.1.1-01b: VD25-1 – một hội viên hai lượt mở trong ngày thì đang tập là 1, lượt check-in hôm nay vẫn là 2")
     void singleMemberTwoOpenCheckinsCountsAsOneCurrentlyInGym() throws Exception {
         Long member = f.member(f.cn01, "Quên check-out buổi sáng");
         Long pkg = f.membership(member, "TIME", f.cn01, "ACTIVE", TODAY.minusDays(5), TODAY.plusDays(25), null);
@@ -153,7 +153,7 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F6.1.1 VD25-2: hai hội viên mỗi người một lượt mở trong ngày thì đang tập là 2, một người có thêm lượt mở thứ hai vẫn là 2")
+    @DisplayName("TC-F6.1.1-01c: VD25-2 – hai hội viên mỗi người một lượt mở trong ngày thì đang tập là 2, một người có thêm lượt mở thứ hai vẫn là 2")
     void twoDistinctMembersWithOpenCheckinsCountAsTwo() throws Exception {
         Long m1 = f.member(f.cn01, "Hội viên thứ nhất");
         Long m2 = f.member(f.cn01, "Hội viên thứ hai");
@@ -178,7 +178,7 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F6.1.1 VD25-3: lượt đã check-out không tính vào đang tập nhưng vẫn tính vào lượt check-in hôm nay")
+    @DisplayName("TC-F6.1.1-01d: VD25-3 – lượt đã check-out không tính vào đang tập nhưng vẫn tính vào lượt check-in hôm nay")
     void checkedOutVisitsAreExcludedFromCurrentlyInGym() throws Exception {
         Long mCheckedOutOnly = f.member(f.cn01, "Chỉ có lượt đã về");
         Long mMixed = f.member(f.cn01, "Sáng đã về chiều đang tập");
@@ -212,7 +212,7 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F6.1.1 S3: MEMBER và TRAINER bị 403 trên mọi API dashboard, thiếu token 401, tham số sai 400")
+    @DisplayName("TC-F6.1.1-04a: S3 – MEMBER và TRAINER bị 403 trên mọi API dashboard, thiếu token 401, tham số sai 400")
     void roleAccessAndValidation() throws Exception {
         String[] endpoints = {
             "/api/v1/dashboard/stats",
@@ -244,7 +244,7 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F6.1.1 KB & S3: GET /api/v1/dashboard/branches trả toàn bộ chi nhánh (gồm cả INACTIVE) cho chủ chuỗi, vai trò khác 403")
+    @DisplayName("TC-F6.1.1-05a: KB & S3 – GET /api/v1/dashboard/branches trả toàn bộ chi nhánh (gồm cả INACTIVE) cho chủ chuỗi, vai trò khác 403; chủ chuỗi vẫn xem được số liệu chi nhánh INACTIVE")
     void branchesEndpointForOwnerOnlyIncludesInactive() throws Exception {
         Long cn03 = jdbc.queryForObject("""
             INSERT INTO branches (code, name, open_time, close_time, status)
@@ -270,10 +270,14 @@ class DashboardApiIntegrationTest {
             .andExpect(jsonPath("$[2].code").value("CN03"))
             .andExpect(jsonPath("$[2].name").value("Chi nhánh đã đóng"))
             .andExpect(jsonPath("$[2].status").value("INACTIVE"));
+
+        // AC-F6.1.1-05: chi nhánh đã ngừng hoạt động vẫn xem được số liệu, không bị 404
+        mvc.perform(get("/api/v1/dashboard/stats").with(f.owner()).param("branchId", String.valueOf(cn03)))
+            .andExpect(status().isOk());
     }
 
     @Test
-    @DisplayName("US-F6.2.1 KB: biểu đồ đủ khung giờ từ mở đến trước đóng, khung trống bằng 0, tổng khung bằng tổng lượt, không tính lượt 23:30 hôm qua")
+    @DisplayName("TC-F6.2.1-01a: KB – biểu đồ đủ khung giờ từ mở đến trước đóng, khung trống bằng 0, tổng khung bằng tổng lượt, không tính lượt 23:30 hôm qua")
     void hourlyCheckinsDefaultHoursZeroFillAndSumMatchesTotal() throws Exception {
         Long m = f.member(f.cn01, "Hội viên biểu đồ");
         Long pkg = f.membership(m, "TIME", f.cn01, "ACTIVE", TODAY.minusDays(5), TODAY.plusDays(25), null);
@@ -312,7 +316,7 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F6.2.1 KB: chi nhánh mở 05:30 thì khung đầu là 05:00 và nhận lượt 05:30–05:59, đọc cột time đúng giờ Việt Nam (VD-13)")
+    @DisplayName("TC-F6.2.1-02a: KB – chi nhánh mở 05:30 thì khung đầu là 05:00 và nhận lượt 05:30–05:59, đọc cột time đúng giờ Việt Nam (VD-13)")
     void hourlyCheckinsEarlyOpeningTimeAndVd13() throws Exception {
         // Ghi giờ mở cửa 05:30–22:00 bằng SQL (VD-13)
         f.setBranchHours(f.cn01, "05:30", "22:00");
@@ -346,7 +350,7 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F6.3.1 BR-F6.2: doanh thu chỉ tính payment CONFIRMED của hóa đơn PAID hôm nay, tách tiền mặt và chuyển khoản, gồm hóa đơn khách lẻ (LEFT JOIN members)")
+    @DisplayName("TC-F6.3.1-01a: BR-F6.2 – doanh thu chỉ tính payment CONFIRMED của hóa đơn PAID hôm nay, tách tiền mặt và chuyển khoản, gồm hóa đơn khách lẻ (LEFT JOIN members)")
     void todayRevenueIncludesWalkInAndExcludesInvalidStatusesAndOtherDays() throws Exception {
         Long m = f.member(f.cn01, "Hội viên mua gói");
 
@@ -389,7 +393,7 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F6.4.1 BR-F6.5: lọc gói hết hạn trong [today, today+7) và gói SESSION còn <= SESSION_WARNING_THRESHOLD đọc từ system_configs (kể cả ghi đè theo chi nhánh)")
+    @DisplayName("TC-F6.4.1-01a, TC-F6.4.1-02a: BR-F6.5 – lọc gói hết hạn từ hôm nay đến trước hôm nay + 7 ngày và gói SESSION còn <= SESSION_WARNING_THRESHOLD đọc từ system_configs (kể cả ghi đè theo chi nhánh)")
     void expiringMembershipsDateWindowAndConfigThreshold() throws Exception {
         Long mToday = f.member(f.cn01, "Hết hạn hôm nay");
         Long mDay6 = f.member(f.cn01, "Hết hạn sau 6 ngày");
@@ -444,7 +448,7 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F6.4.1 BR-F6.5: bỏ gói đã có UPCOMING cùng loại và phạm vi, giữ gói mới có PENDING hoặc UPCOMING khác loại; gói toàn chuỗi chỉ hiện ở chi nhánh nhà")
+    @DisplayName("TC-F6.4.1-03a, TC-F6.4.1-04a: BR-F6.5 – bỏ gói đã có UPCOMING cùng loại và phạm vi, giữ gói mới có PENDING hoặc UPCOMING khác loại; gói toàn chuỗi chỉ hiện ở chi nhánh nhà")
     void expiringMembershipsExcludesUpcomingAndScopesChainPackagesToHomeBranch() throws Exception {
         // 1. Có UPCOMING cùng loại + cùng CN01 -> BỊ LOẠI
         Long mRenewed = f.member(f.cn01, "Đã gia hạn CN01");
@@ -490,7 +494,7 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F6.4.1 BR-F6.5: sắp xếp gói SESSION 0 buổi lên đầu rồi end_date tăng dần, warningReason đúng quy tắc, limit và expiringPackagesCount khớp")
+    @DisplayName("TC-F6.4.1-05a: BR-F6.5 – sắp xếp gói SESSION 0 buổi lên đầu rồi end_date tăng dần, warningReason đúng quy tắc, limit và expiringPackagesCount khớp, bỏ hội viên đã xóa mềm")
     void expiringMembershipsOrderingReasonLimitAndAvatar() throws Exception {
         Long mZeroFar = f.member(f.cn01, "SESSION 0 buổi hạn xa");
         f.addAvatar(mZeroFar);
@@ -506,6 +510,10 @@ class DashboardApiIntegrationTest {
         Long msSessBoth = f.membership(mSessBoth, "SESSION", f.cn01, "ACTIVE", TODAY.minusDays(26), TODAY.plusDays(3), 1);
         // SESSION còn 1 buổi, hạn +25 ngày -> xếp thứ 4, LOW_SESSIONS
         Long msSessLowFar = f.membership(mSessLowFar, "SESSION", f.cn01, "ACTIVE", TODAY.minusDays(5), TODAY.plusDays(25), 1);
+        // Hội viên đã xóa mềm có gói sắp hết hạn -> không được xuất hiện, không tính vào expiringPackagesCount
+        Long mDeleted = f.member(f.cn01, "Đã xóa mềm");
+        f.membership(mDeleted, "TIME", f.cn01, "ACTIVE", TODAY.minusDays(28), TODAY.plusDays(2), null);
+        jdbc.update("UPDATE members SET deleted_at = now() WHERE id = ?", mDeleted);
 
         mvc.perform(get("/api/v1/dashboard/expiring-memberships").with(f.receptionCn01()))
             .andExpect(status().isOk())
@@ -538,7 +546,7 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F6.5.1 KB: 10 lượt check-in mới nhất trong ngày có hasAvatar, không có avatarUrl, đúng trạng thái và thời lượng, không gồm lượt 23:30 hôm qua")
+    @DisplayName("TC-F6.5.1-01a: KB – 10 lượt check-in mới nhất trong ngày có hasAvatar, không có avatarUrl, đúng trạng thái và thời lượng, không gồm lượt 23:30 hôm qua")
     void latestCheckinsTopTenWithHasAvatarAndNoAvatarUrl() throws Exception {
         Long mWithAvatar = f.member(f.cn01, "Có ảnh đại diện");
         f.addAvatar(mWithAvatar);

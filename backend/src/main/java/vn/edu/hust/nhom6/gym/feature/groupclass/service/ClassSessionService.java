@@ -88,7 +88,8 @@ public class ClassSessionService {
                 && staff.requireBranchId(actor.userId()).equals(observed.branchId()))) {
             throw new ForbiddenException("Bạn không có quyền quản lý buổi học ở chi nhánh này.");
         }
-        // Cùng thứ tự với sinh buổi và đặt buổi PT (NF6): branches -> staff -> class_sessions.
+        // Thứ tự khóa (NF6): branches -> staff -> class_sessions, giống sinh buổi. Đặt buổi PT khóa members -> staff,
+        // không khóa branches; khóa branches là FOR NO KEY UPDATE nên không chặn bước kiểm khóa ngoại của nó.
         classes.lockBranch(observed.branchId());
         classes.lockTrainer(observed.trainerId());
         return classes.session(id, true);

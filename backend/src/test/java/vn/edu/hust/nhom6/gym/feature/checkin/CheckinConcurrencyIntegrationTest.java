@@ -78,7 +78,7 @@ class CheckinConcurrencyIntegrationTest {
      * 201 không trừ buổi. Kết quả: gói 5 buổi còn 4, đúng một lượt trừ, hai lượt check-in.
      */
     @Test
-    @DisplayName("US-F4.2.1 KB7: hai lễ tân cùng check-in hội viên gói SESSION 5 buổi: bên đang giữ khóa trừ 1 buổi, bên sau nhận 409 ngay; bấm lại 201 không trừ, còn 4 buổi")
+    @DisplayName("TC-F4.2.1-17a: KB7 – hai lễ tân cùng check-in hội viên gói SESSION 5 buổi: bên đang giữ khóa trừ 1 buổi, bên sau nhận 409 ngay; bấm lại 201 không trừ, còn 4 buổi")
     void kb7SecondReceptionistGets409Immediately() throws Exception {
         Account a = c.member();
         Long s = c.session(a.memberId(), 5);
@@ -130,7 +130,7 @@ class CheckinConcurrencyIntegrationTest {
      * {@code uq_one_deduction_per_day} khi bên kia commit: phải trả 409 câu E6, không trừ buổi; bấm lại thì 201 không trừ.
      */
     @Test
-    @DisplayName("US-F4.2.1 E6: đụng chỉ mục uq_one_deduction_per_day thì 409 đúng câu SRS, rollback số buổi; thử lại thì 201 không trừ")
+    @DisplayName("TC-F4.2.1-17b: E6 – đụng chỉ mục uq_one_deduction_per_day thì 409 đúng câu SRS, rollback số buổi; thử lại thì 201 không trừ")
     void e6UniqueIndexConflictThenRetry() throws Exception {
         Account a = c.member();
         Long s = c.session(a.memberId(), 5);
@@ -173,7 +173,7 @@ class CheckinConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 S3: gọi thẳng service với người không có chi nhánh (chủ chuỗi) thì 403, không ghi gì")
+    @DisplayName("TC-F4.2.1-18b: S3 – gọi thẳng service với người không có chi nhánh (chủ chuỗi) thì 403, không ghi gì")
     void ownerWithoutBranchIsDenied() {
         Account a = c.member();
         c.time(a.memberId());

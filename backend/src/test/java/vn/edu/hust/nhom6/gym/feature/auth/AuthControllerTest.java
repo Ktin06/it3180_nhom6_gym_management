@@ -215,6 +215,28 @@ class AuthControllerTest {
     }
 
     @Test
+    @DisplayName("TC-F1.2.1-06a: đăng nhập bằng số điện thoại thay email, hoặc bỏ trống email và mật khẩu, trả 400 kèm errors theo trường")
+    void dangNhapSaiDinhDangTra400KemErrors() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(jsonMapper.writeValueAsString(new LoginRequest("0912345678", "Password123"))))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.errors.email").exists())
+            .andExpect(jsonPath("$.errors.password").doesNotExist());
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(jsonMapper.writeValueAsString(new LoginRequest("", ""))))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors.email").exists())
+            .andExpect(jsonPath("$.errors.password").exists());
+
+        verify(authService, never()).login(any(LoginRequest.class));
+    }
+
+    @Test
     @DisplayName("TC-F1.2.1-01d: đăng nhập sai mật khẩu trả 401 ProblemDetail tiếng Việt")
     void dangNhapSaiMatKhauTra401ProblemDetailTiengViet() throws Exception {
         LoginRequest request = new LoginRequest("member@example.com", "WrongPassword");
