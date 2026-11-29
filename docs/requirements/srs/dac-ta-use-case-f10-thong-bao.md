@@ -166,7 +166,7 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
 
 #### A. Tiền điều kiện (Preconditions)
 
-- Hội viên có tài khoản và một lượt đặt chỗ `class_bookings` ở trạng thái BOOKED cho một buổi lớp sắp bắt đầu **[cần chốt: nhắc trước bao lâu; `ban-chot-pham-vi.md` và danh sách khóa `system_configs` trong ERD chưa có mốc này]**.
+- Hội viên có tài khoản và một lượt đặt chỗ `class_bookings` ở trạng thái BOOKED cho một buổi lớp bắt đầu trong vòng 24 giờ tới.
 - Buổi lớp chưa bị hủy (`class_sessions.status` là SCHEDULED hoặc RESCHEDULED).
 
 #### B. Hậu điều kiện (Postconditions)
@@ -223,7 +223,7 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
 - **Tiêu chí chấp nhận:**
   - **AC-F10.2.1-01: Tạo thông báo nhắc cho lượt đặt chỗ BOOKED** (BR-F10.4)
     - **Given** Hội viên có tài khoản và có lượt đặt chỗ lớp học nhóm ở trạng thái `BOOKED`; buổi lớp có trạng thái `SCHEDULED` hoặc `RESCHEDULED`.
-    - **When** Tác vụ định kỳ phát hiện buổi lớp sắp bắt đầu theo khoảng thời gian nhắc đã được thống nhất.
+    - **When** Tác vụ định kỳ phát hiện buổi lớp bắt đầu trong vòng 24 giờ tới.
     - **Then** Hệ thống tạo hai dòng thông báo `IN_APP` và `EMAIL`, có `type = CLASS_REMINDER`, `related_entity = class_bookings` và `related_id` là mã lượt đặt chỗ.
   - **AC-F10.2.1-02: Không gửi thông báo nhắc trùng cho cùng lượt đặt chỗ** (BR-F10.4)
     - **Given** Lượt đặt chỗ đã có thông báo `CLASS_REMINDER` tương ứng.
@@ -245,7 +245,7 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
     - **Given** Thông báo nhắc lịch lớp phát sinh ngoài giờ mở cửa hoặc dịch vụ gửi email (Brevo) gặp lỗi.
     - **When** Hệ thống xử lý thông báo.
     - **Then** Nếu ngoài giờ mở cửa, email được đặt lịch gửi vào giờ mở cửa kế tiếp, thông báo trong web vẫn hiển thị ngay. Nếu gửi thất bại, dòng `EMAIL` chuyển `FAILED`, không làm mất thông báo `IN_APP`.
-- **Ghi chú cần chốt:** Khoảng thời gian gửi thông báo trước giờ bắt đầu lớp chưa được xác định trong `ban-chot-pham-vi.md` và danh sách khóa cấu hình của ERD. Không tự đặt số phút hoặc giá trị mặc định cho đến khi nhóm thống nhất.
+- Mốc 24 giờ và quy tắc nhắc một lần cho mỗi lượt đặt chỗ đã được [chốt tại #204](https://github.com/Ktin06/it3180_nhom6_gym_management/issues/204#issuecomment-7234738957).
 
 ---
 

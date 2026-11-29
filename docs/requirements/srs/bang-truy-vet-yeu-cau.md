@@ -159,7 +159,7 @@ Xem [đặc tả F10](dac-ta-use-case-f10-thong-bao.md).
 | Mã UC · mục nguồn | Nội dung | Mã US | Bảng liên quan | Ghi chú truy vết |
 | --- | --- | --- | --- | --- |
 | UC-F10.1 · 3.1 | Gửi thông báo sắp hết hạn gói | US-F10.1.1 | `notifications`, `memberships`, `members`, `users`, `branches`, `system_configs`, `packages` | packages cung cấp tên gói trong nội dung thông báo qua memberships.package_id. |
-| UC-F10.2 · 3.2 | Gửi thông báo nhắc lịch lớp | US-F10.2.1 | `notifications`, `class_bookings`, `class_sessions`, `members`, `users`, `branches` | Mốc nhắc trước giờ lớp cần thống nhất theo TV-12. |
+| UC-F10.2 · 3.2 | Gửi thông báo nhắc lịch lớp | US-F10.2.1 | `notifications`, `class_bookings`, `class_sessions`, `members`, `users`, `branches` | Mỗi lượt đặt chỗ hợp lệ được nhắc một lần khi buổi lớp bắt đầu trong vòng 24 giờ tới (TV-12). |
 | UC-F10.3 · 3.3 | Đã bỏ (ADR 0014) | US-F10.3.1 (đã bỏ) | — | Giữ mã theo [ADR 0014](../../decisions/0014-bo-danh-sach-cho-lop-hoc-nhom.md). |
 | UC-F10.4 · 3.4 | Gửi thông báo đổi giờ lớp | US-F10.4.1 | `notifications`, `class_sessions`, `class_bookings`, `members`, `users`, `branches` | Lượt đặt được giữ khi đổi giờ. Thông báo đổi phòng và hủy buổi nối với tiêu chí của UC-F8.7 (TV-14). |
 | UC-F10.5 · 3.5 | Xem thông báo trong web | US-F10.5.1 | `notifications` | Theo mục dữ liệu của đặc tả. |
@@ -226,7 +226,7 @@ Cột chức năng gốc lấy theo thiết kế dữ liệu. Cột use case đ�
 | TV-09 | F11–F20 | Theo dõi khi có đặc tả. Cập nhật hai chiều sau khi từng nhóm bổ sung UC. |
 | TV-10 | UC-F1.6 · quản lý trạng thái tài khoản | Còn mở. Tên UC nhắc quản lý trạng thái, còn đặc tả hiện tập trung vào phân quyền. Nhóm F1 và trưởng nhóm cần thống nhất phạm vi của UC. |
 | TV-11 | UC-F2.1 · nguồn chi nhánh của chủ chuỗi | Đã đồng bộ. §3.1 của F2 dùng CN01 trong v1–v3 cho chủ chuỗi và dùng `staff.branch_id` cho nhân viên gắn với chi nhánh. |
-| TV-12 | UC-F10.2 · mốc gửi nhắc lịch lớp | Còn mở trong SRS. [PR #269](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/269) triển khai mốc 24 giờ. Trưởng nhóm và nhóm F10 cần xác nhận và ghi cùng một mốc vào SRS. |
+| TV-12 | UC-F10.2 · mốc gửi nhắc lịch lớp | Đã chốt tại [#204](https://github.com/Ktin06/it3180_nhom6_gym_management/issues/204#issuecomment-7234738957). AC-F10.2.1-01 và AC-F10.2.1-02 quy định nhắc một lần cho mỗi lượt đặt chỗ hợp lệ khi buổi lớp bắt đầu trong vòng 24 giờ tới. |
 | TV-13 | UC-F8.1, UC-F8.2 · thứ tự danh sách chờ | Đóng theo ADR 0014. Lớp đầy từ chối đặt chỗ và đã bỏ hàng chờ FIFO. |
 | TV-14 | UC-F8.7, UC-F10.4 · thông báo đổi phòng và hủy buổi | Đã đồng bộ hai SRS theo ADR 0014. F8 phát sự kiện và F10 tạo, gửi thông báo. Tiêu chí đổi phòng và hủy buổi được dẫn từ UC-F8.7. |
 
