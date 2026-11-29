@@ -70,6 +70,30 @@ public class ClassSessionService {
         return changed(Kind.ROOM_CHANGED, session, actor, now, classes.bookedMemberIds(id));
     }
 
+    /**
+     * Sửa sức chứa một buổi chưa bắt đầu (UC-F8.7 A2, BR-F8.7-02): chỉ buổi SCHEDULED hoặc RESCHEDULED có
+     * start_at sau hiện tại; sức chứa mới không vượt sức chứa phòng và không nhỏ hơn số chỗ đang chiếm
+     * (BOOKED, ATTENDED, NO_SHOW theo BR-F8.1-03). Chỗ đặt giữ nguyên nên không phát sự kiện cho F10.
+     */
+    public Session changeCapacity(CurrentUser actor, long id, int capacity) {
+        Session session = lockForManagement(actor, id);
+        requireUpcoming(session, time.now());
+        if (session.capacity() == capacity) {
+            return session;
+        }
+        var room = classes.room(session.roomId());
+        if (capacity > room.capacity()) {
+            throw new BusinessRuleException("Sức chứa vượt sức chứa phòng (%d chỗ).".formatted(room.capacity()));
+        }
+        long occupied = classes.occupied(id);
+        if (capacity < occupied) {
+            throw new BusinessRuleException("Buổi học đang có %d chỗ đã đặt; sức chứa mới không được nhỏ hơn %d."
+                .formatted(occupied, occupied));
+        }
+        classes.changeCapacity(id, capacity);
+        return classes.session(id, false);
+    }
+
     public Session cancel(CurrentUser actor, long id) {
         Session session = lockForManagement(actor, id);
         if ("CANCELLED".equals(session.status())) {

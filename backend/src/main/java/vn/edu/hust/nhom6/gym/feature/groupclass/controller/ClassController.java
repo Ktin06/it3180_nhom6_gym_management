@@ -140,6 +140,14 @@ public class ClassController {
         return sessions.changeRoom(CurrentUser.from(auth), id, request.roomId());
     }
 
+    @PutMapping("/class-sessions/{id}/capacity")
+    @PreAuthorize("hasAnyRole('BRANCH_MANAGER','SUPER_ADMIN')")
+    @Operation(summary = "Sửa sức chứa buổi chưa bắt đầu, không thấp hơn số chỗ đang chiếm")
+    public Session changeCapacity(Authentication auth, @PathVariable @Positive Long id,
+            @Valid @RequestBody SessionCapacityRequest request) {
+        return sessions.changeCapacity(CurrentUser.from(auth), id, request.capacity());
+    }
+
     @PutMapping("/class-sessions/{id}/cancel")
     @PreAuthorize("hasAnyRole('BRANCH_MANAGER','SUPER_ADMIN')")
     @Operation(summary = "Hủy buổi và các chỗ đang đặt, không ghi vi phạm")
