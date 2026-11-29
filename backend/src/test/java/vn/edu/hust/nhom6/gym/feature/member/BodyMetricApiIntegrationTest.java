@@ -107,6 +107,23 @@ class BodyMetricApiIntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-F9.5.1-02a: PT ghi đủ chỉ số cho học viên mình dạy, client tự gửi recordedBy khác → 201, recorded_by vẫn là PT đang đăng nhập")
+    void trainerRecordsIgnoringClientRecordedBy() throws Exception {
+        String body = """
+            {"measuredAt": "2026-11-10", "weight": 65.5, "height": 170.0, "bodyFat": 18.5, "muscleMass": 30.2,
+             "recordedBy": %d}""".formatted(receptionist);
+        record(pt.userId(), UserRole.TRAINER, student.memberId(), body)
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.memberId").value(student.memberId()))
+            .andExpect(jsonPath("$.recordedBy").value(pt.userId()));
+
+        Map<String, Object> row = jdbc.queryForMap(
+            "SELECT member_id, recorded_by, measured_at::text AS d, body_fat::text AS bf, muscle_mass::text AS mm FROM body_metrics");
+        assertThat(row).containsEntry("member_id", student.memberId()).containsEntry("recorded_by", pt.userId())
+            .containsEntry("d", "2026-11-10").containsEntry("bf", "18.50").containsEntry("mm", "30.20");
+    }
+
+    @Test
     @DisplayName("TC-F2.5.1-04a: PT không dạy hội viên cùng chi nhánh → 403; chi nhánh khác → 404; không lưu")
     void trainerNotTeaching() throws Exception {
         Trainer other = f.trainer(f.cn01);

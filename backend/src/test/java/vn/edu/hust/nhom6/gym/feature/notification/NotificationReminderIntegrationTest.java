@@ -283,7 +283,7 @@ class NotificationReminderIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F10.2.1-03a: chỗ đã hủy, buổi đã hủy, buổi đã bắt đầu, hội viên chưa có tài khoản thì không nhắc; buổi đã đổi giờ vẫn nhắc")
+    @DisplayName("TC-F10.2.1-03a, TC-F10.2.1-04a: chỗ đã hủy, buổi đã hủy, buổi đã bắt đầu, hội viên chưa có tài khoản thì không nhắc; buổi đã đổi giờ vẫn nhắc")
     void cancelledOrStartedNotReminded() {
         clock.setVn(LocalDateTime.of(2026, 11, 21, 10, 0));
         Account a = f.account(f.cn01);
