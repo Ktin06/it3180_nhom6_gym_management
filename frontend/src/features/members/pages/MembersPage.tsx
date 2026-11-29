@@ -28,6 +28,9 @@ export function MembersPage({ api = membersApi }: { api?: MembersGateway }) {
     message: string
   }>()
   const editRequest = useRef(0)
+  const lastPage = list.data ? Math.max(0, list.data.totalPages - 1) : list.query.page
+  const pageOutOfRange = list.query.page > lastPage
+  const listLoading = list.loading || pageOutOfRange
 
   function applyQuery(update: Partial<MemberQuery>, search = keyword) {
     const normalized = search.trim() || undefined
@@ -45,6 +48,10 @@ export function MembersPage({ api = membersApi }: { api?: MembersGateway }) {
     },
     [],
   )
+
+  useEffect(() => {
+    if (pageOutOfRange) list.changeQuery({ ...list.query, page: lastPage })
+  }, [lastPage, list, pageOutOfRange])
 
   function closeEditor() {
     editRequest.current += 1
@@ -157,13 +164,13 @@ export function MembersPage({ api = membersApi }: { api?: MembersGateway }) {
             }
           />
         )}
-        <div aria-busy={list.loading}>
+        <div aria-busy={listLoading}>
           <Table
             rowKey="id"
-            loading={list.loading}
+            loading={listLoading}
             dataSource={list.data?.content ?? []}
             locale={{
-              emptyText: list.loading
+              emptyText: listLoading
                 ? 'Đang tải hội viên…'
                 : list.error
                   ? 'Chưa tải được dữ liệu.'

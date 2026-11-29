@@ -1,5 +1,5 @@
 import { App } from 'antd'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../../../auth/AuthContext'
@@ -33,6 +33,52 @@ describe('danh sách hội viên', () => {
     await user.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }))
     await screen.findByText('Hồ sơ trang đầu')
     expect(list).toHaveBeenLastCalledWith({ page: 0, size: 20, keyword: undefined })
+  })
+
+  it('TC-F2.3.1-01m: giữ bộ lọc và lùi về trang cuối khi số hội viên giảm từ 21 xuống 20', async () => {
+    const user = userEvent.setup()
+    const api = createMockMembersApi()
+    for (const id of [2, 3, 4, 5]) {
+      const { fullName, phone, gender, dob } = await api.detail(id)
+      await api.update(id, { fullName, phone, gender, dob, status: 'INACTIVE' })
+    }
+    const list = vi.spyOn(api, 'list')
+    const update = vi.spyOn(api, 'update')
+    render(
+      <App>
+        <MembersPage api={api} />
+      </App>,
+    )
+
+    await screen.findByText('HV000030')
+    await user.click(screen.getByLabelText('Tìm hội viên'))
+    await user.paste('090000')
+    await user.click(screen.getByLabelText('Trạng thái'))
+    await user.click(await screen.findByTitle('Đang hoạt động'))
+    await screen.findByText('21 hội viên')
+    await user.click(screen.getByTitle('2'))
+    await user.click(await screen.findByRole('button', { name: 'Sửa HV000006' }))
+
+    const dialog = within(await screen.findByRole('dialog'))
+    const statusInput = dialog.getByRole('combobox', { name: 'Trạng thái' })
+    await user.click(statusInput)
+    const statusList = document.getElementById(statusInput.getAttribute('aria-controls') ?? '')
+    const statusDropdown = statusList?.closest<HTMLElement>('.ant-select-dropdown')
+    if (!statusDropdown) throw new Error('Không tìm thấy danh sách trạng thái của hồ sơ')
+    await user.click(within(statusDropdown).getByTitle('Ngừng hoạt động'))
+    await user.click(dialog.getByRole('button', { name: 'Lưu hồ sơ' }))
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith(6, expect.objectContaining({ status: 'INACTIVE' })),
+    )
+    expect(await screen.findByText('HV000030')).toBeInTheDocument()
+    expect(screen.getByText('20 hội viên')).toBeInTheDocument()
+    expect(screen.queryByText('HV000006')).not.toBeInTheDocument()
+    expect(screen.queryByText('Không có hội viên phù hợp.')).not.toBeInTheDocument()
+    expect(list.mock.calls.slice(-2)).toEqual([
+      [{ page: 1, size: 20, keyword: '090000', status: 'ACTIVE' }],
+      [{ page: 0, size: 20, keyword: '090000', status: 'ACTIVE' }],
+    ])
   })
 
   it('giữ form thêm mới khi phản hồi tải hồ sơ sửa cũ đến muộn', async () => {
