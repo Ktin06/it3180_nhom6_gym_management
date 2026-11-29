@@ -17,8 +17,8 @@
 | F7 | 5 | 5 | 34 | 30 | 4 | 73 |
 | F8 | 9 | 9 | 55 | 53 | 2 | 81 |
 | F9 | 7 | 7 | 63 | 61 | 2 | 163 |
-| F10 | 5 | 4 | 25 | 6 | 19 | 7 |
-| **Tổng** | **57** | **58** | **386** | **305** | **81** | **880** |
+| F10 | 5 | 4 | 25 | 22 | 3 | 56 |
+| **Tổng** | **57** | **58** | **386** | **321** | **65** | **929** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -104,25 +104,9 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
 | AC-F8.7.1-07 | Buổi không cho sửa sức chứa | US-F8.7.1 |
 | AC-F9.4.1-02 | Soạn giáo án cho học viên có đặt chỗ lớp do mình dạy | US-F9.4.1 |
 | AC-F9.5.1-02 | Ghi chỉ số cơ thể, người ghi lấy từ token | US-F9.5.1 |
-| AC-F10.1.1-01 | Thông báo khi gói TIME hoặc gói ACTIVE sắp hết hạn | US-F10.1.1 |
-| AC-F10.1.1-02 | Thông báo khi gói SESSION sắp hết buổi | US-F10.1.1 |
-| AC-F10.1.1-03 | Không gửi thông báo trùng cho cùng một gói | US-F10.1.1 |
-| AC-F10.1.1-04 | Không gửi thông báo khi hội viên đã có gói nối tiếp | US-F10.1.1 |
-| AC-F10.1.1-05 | Không tạo thông báo cho hội viên chưa có tài khoản | US-F10.1.1 |
-| AC-F10.1.1-06 | Hiển thị thông báo trong web và gửi email đúng thời gian | US-F10.1.1 |
-| AC-F10.1.1-07 | Hẹn gửi email khi phát sinh ngoài giờ mở cửa và xử lý lỗi gửi | US-F10.1.1 |
-| AC-F10.2.1-01 | Tạo thông báo nhắc cho lượt đặt chỗ BOOKED | US-F10.2.1 |
-| AC-F10.2.1-02 | Không gửi thông báo nhắc trùng cho cùng lượt đặt chỗ | US-F10.2.1 |
-| AC-F10.2.1-03 | Không gửi nhắc khi hội viên đã hủy chỗ hoặc lớp bị hủy | US-F10.2.1 |
 | AC-F10.2.1-04 | Không tạo thông báo cho hội viên chưa có tài khoản | US-F10.2.1 |
-| AC-F10.2.1-06 | Xử lý email phát sinh ngoài giờ và lỗi gửi email | US-F10.2.1 |
-| AC-F10.4.1-01 | Tạo thông báo khi nhận sự kiện đổi giờ từ F8 | US-F10.4.1 |
-| AC-F10.4.1-02 | Nội dung thông báo có giờ cũ và giờ mới | US-F10.4.1 |
 | AC-F10.4.1-03 | Không tạo thông báo khi buổi lớp không có hội viên đặt chỗ | US-F10.4.1 |
-| AC-F10.4.1-04 | Chỉ báo hội viên còn giữ chỗ | US-F10.4.1 |
 | AC-F10.4.1-05 | Không tạo thông báo cho hội viên chưa có tài khoản | US-F10.4.1 |
-| AC-F10.5.1-01 | Xem danh sách thông báo của tài khoản đang đăng nhập | US-F10.5.1 |
-| AC-F10.5.1-05 | Không cho phép xem hoặc đánh dấu thông báo của người khác | US-F10.5.1 |
 
 ## 4. Cây xuôi: chức năng → UC → US → AC → TC
 
@@ -1496,45 +1480,94 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
 ### F10
 
 - **UC-F10.1** Gửi thông báo sắp hết hạn gói
-  - **US-F10.1.1** Nhận thông báo khi gói tập sắp hết hạn hoặc sắp hết buổi
-    - AC-F10.1.1-01 Thông báo khi gói TIME hoặc gói ACTIVE sắp hết hạn ❌ chưa có TC
-    - AC-F10.1.1-02 Thông báo khi gói SESSION sắp hết buổi ❌ chưa có TC
-    - AC-F10.1.1-03 Không gửi thông báo trùng cho cùng một gói ❌ chưa có TC
-    - AC-F10.1.1-04 Không gửi thông báo khi hội viên đã có gói nối tiếp ❌ chưa có TC
-    - AC-F10.1.1-05 Không tạo thông báo cho hội viên chưa có tài khoản ❌ chưa có TC
-    - AC-F10.1.1-06 Hiển thị thông báo trong web và gửi email đúng thời gian ❌ chưa có TC
-    - AC-F10.1.1-07 Hẹn gửi email khi phát sinh ngoài giờ mở cửa và xử lý lỗi gửi ❌ chưa có TC
+  - **US-F10.1.1** Nhận thông báo khi gói tập sắp hết hạn hoặc sắp hết buổi ✅ mọi AC có TC
+    - AC-F10.1.1-01 Thông báo khi gói TIME hoặc gói ACTIVE sắp hết hạn
+      - TC-F10.1.1-01b `NotificationReminderIntegrationTest#chainWideMembershipUsesHomeBranch`
+      - TC-F10.1.1-01c `MembershipExpiryReminderJobTest#annotationsAndCatchUp`
+      - TC-F10.1.1-01d `MembershipExpiryReminderJobTest#retriesEveryFiveMinutesUntilSuccess`
+      - TC-F10.1.1-01e `MembershipExpiryReminderJobTest#stopsRetryingOnNewDay`
+      - TC-F10.1.1-01f `NotificationReminderIntegrationTest#branchConfigErrorDoesNotRollbackOtherBranch`
+    - AC-F10.1.1-02 Thông báo khi gói SESSION sắp hết buổi
+      - TC-F10.1.1-02a `NotificationReminderIntegrationTest#sessionThresholdFromConfig`
+    - AC-F10.1.1-03 Không gửi thông báo trùng cho cùng một gói
+      - TC-F10.1.1-03a `NotificationReminderIntegrationTest#rerunDoesNotDuplicate`
+    - AC-F10.1.1-04 Không gửi thông báo khi hội viên đã có gói nối tiếp
+      - TC-F10.1.1-04a `NotificationReminderIntegrationTest#upcomingSameTypeSkips`
+      - TC-F10.1.1-04b `EmailDispatchIntegrationTest#membershipReminderRecheckedAtDispatch`
+    - AC-F10.1.1-05 Không tạo thông báo cho hội viên chưa có tài khoản
+      - TC-F10.1.1-05a `NotificationReminderIntegrationTest#memberWithoutAccountSkipped`
+    - AC-F10.1.1-06 Hiển thị thông báo trong web và gửi email đúng thời gian
+      - TC-F10.1.1-06a `NotificationReminderIntegrationTest#createMakesTwoRows`
+      - TC-F10.1.1-06b `NotificationReminderIntegrationTest#createRejectsInvalidArguments`
+    - AC-F10.1.1-07 Hẹn gửi email khi phát sinh ngoài giờ mở cửa và xử lý lỗi gửi
+      - TC-F10.1.1-07a `NotificationReminderIntegrationTest#createAfterCloseSchedulesNextOpening`
+      - TC-F10.1.1-07b `EmailDispatchIntegrationTest#sendsOnlyWhenDue`
+      - TC-F10.1.1-07c `EmailDispatchIntegrationTest#outsideHoursAtDispatchReschedules`
+      - TC-F10.1.1-07d `EmailDispatchJobTest#runsOffSchedulerThreadAndSkipsOverlap`
+      - TC-F10.1.1-07e `EmailDispatchIntegrationTest#sendErrorMarksFailed`
+      - TC-F10.1.1-07f `EmailDispatchIntegrationTest#blockedAddressAndDisabledAccount`
+      - TC-F10.1.1-07g `OpeningHoursTest#insideHoursSendsNow`
+      - TC-F10.1.1-07h `OpeningHoursTest#afterCloseSendsNextMorning`
+      - TC-F10.1.1-07i `OpeningHoursTest#beforeOpenSendsSameDay`
+      - TC-F10.1.1-07j `OpeningHoursTest#boundaries`
 - **UC-F10.2** Gửi thông báo nhắc lịch lớp
   - **US-F10.2.1** Nhận thông báo nhắc lịch lớp học nhóm
-    - AC-F10.2.1-01 Tạo thông báo nhắc cho lượt đặt chỗ BOOKED ❌ chưa có TC
-    - AC-F10.2.1-02 Không gửi thông báo nhắc trùng cho cùng lượt đặt chỗ ❌ chưa có TC
-    - AC-F10.2.1-03 Không gửi nhắc khi hội viên đã hủy chỗ hoặc lớp bị hủy ❌ chưa có TC
+    - AC-F10.2.1-01 Tạo thông báo nhắc cho lượt đặt chỗ BOOKED
+      - TC-F10.2.1-01a `NotificationReminderIntegrationTest#classWithin24Hours`
+      - TC-F10.2.1-01b `NotificationReminderIntegrationTest#classReminderUsesSessionClassTypeNotSchedule`
+    - AC-F10.2.1-02 Không gửi thông báo nhắc trùng cho cùng lượt đặt chỗ
+      - TC-F10.2.1-02a `NotificationReminderIntegrationTest#classReminderOnce`
+    - AC-F10.2.1-03 Không gửi nhắc khi hội viên đã hủy chỗ hoặc lớp bị hủy
+      - TC-F10.2.1-03a `NotificationReminderIntegrationTest#cancelledOrStartedNotReminded`
+      - TC-F10.2.1-03b `EmailDispatchIntegrationTest#classReminderRecheckedAtDispatch`
     - AC-F10.2.1-04 Không tạo thông báo cho hội viên chưa có tài khoản ❌ chưa có TC
     - AC-F10.2.1-05 Hiển thị thông báo trong web và gửi email nhắc lịch
+      - TC-F10.2.1-05a `EmailDispatchIntegrationTest#classReminderRebuildsContentWhenSessionRescheduledBeforeDispatch`
       - TC-F10.2.1-05f `features/notifications/api/notification-stream.test.ts › TC-F10.2.1-05f: dùng access token trong CONNECT, đăng ký kên`
-    - AC-F10.2.1-06 Xử lý email phát sinh ngoài giờ và lỗi gửi email ❌ chưa có TC
+    - AC-F10.2.1-06 Xử lý email phát sinh ngoài giờ và lỗi gửi email
+      - TC-F10.2.1-06a `EmailDispatchIntegrationTest#branchDerivedFromRelatedEntity`
 - **UC-F10.3** Đã bỏ (ADR 0014)
 - **UC-F10.4** Gửi thông báo đổi giờ lớp
   - **US-F10.4.1** Nhận thông báo khi lịch lớp học nhóm thay đổi
-    - AC-F10.4.1-01 Tạo thông báo khi nhận sự kiện đổi giờ từ F8 ❌ chưa có TC
-    - AC-F10.4.1-02 Nội dung thông báo có giờ cũ và giờ mới ❌ chưa có TC
+    - AC-F10.4.1-01 Tạo thông báo khi nhận sự kiện đổi giờ từ F8
+      - TC-F10.4.1-01a `NotificationEventListenerIntegrationTest#changeRoomCreatesNotificationsWithRoomNames`
+      - TC-F10.4.1-01b `NotificationEventListenerIntegrationTest#cancelClassCreatesNotifications`
+      - TC-F10.4.1-01c `NotificationEventListenerIntegrationTest#eventNotificationUsesSessionClassTypeNotSchedule`
+    - AC-F10.4.1-02 Nội dung thông báo có giờ cũ và giờ mới
+      - TC-F10.4.1-02a `NotificationEventListenerIntegrationTest#rescheduleCreatesNotificationsWithOldAndNewVietnamTimes`
     - AC-F10.4.1-03 Không tạo thông báo khi buổi lớp không có hội viên đặt chỗ ❌ chưa có TC
-    - AC-F10.4.1-04 Chỉ báo hội viên còn giữ chỗ ❌ chưa có TC
+    - AC-F10.4.1-04 Chỉ báo hội viên còn giữ chỗ
+      - TC-F10.4.1-04a `NotificationEventListenerIntegrationTest#nonBookedOrNoAccountMembersReceiveNothing`
     - AC-F10.4.1-05 Không tạo thông báo cho hội viên chưa có tài khoản ❌ chưa có TC
     - AC-F10.4.1-06 Gửi thông báo qua hai kênh và xử lý lỗi email
+      - TC-F10.4.1-06a `NotificationEventListenerIntegrationTest#notificationFailureDoesNotRollbackF8OrBlockOtherRecipients`
       - TC-F10.4.1-06f `features/notifications/components/NotificationBell.test.tsx › TC-F10.4.1-06f: cập nhật chuông và danh sách đang mở khi nhậ`
 - **UC-F10.5** Xem thông báo trong web
-  - **US-F10.5.1** Xem và quản lý trạng thái đã đọc của thông báo
-    - AC-F10.5.1-01 Xem danh sách thông báo của tài khoản đang đăng nhập ❌ chưa có TC
+  - **US-F10.5.1** Xem và quản lý trạng thái đã đọc của thông báo ✅ mọi AC có TC
+    - AC-F10.5.1-01 Xem danh sách thông báo của tài khoản đang đăng nhập
+      - TC-F10.5.1-01a `StompJwtChannelInterceptorTest#connectAndStompAuthenticateJwt`
+      - TC-F10.5.1-01b `NotificationApiIntegrationTest#emptyNotificationsAndZeroUnreadCount`
+      - TC-F10.5.1-01c `NotificationWebSocketIntegrationTest#stompConnectRejectsMissingOrInvalidTokens`
+      - TC-F10.5.1-01d `NotificationWebSocketIntegrationTest#stomp12FrameRequiresValidJwt`
     - AC-F10.5.1-02 Sắp xếp và phân trang danh sách thông báo
+      - TC-F10.5.1-02a `NotificationApiIntegrationTest#listReturnsOnlyOwnInAppNewestFirstPaginated`
       - TC-F10.5.1-02f `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-02f: dùng trang bắt đầu từ 0 và phân trang 20 bản`
     - AC-F10.5.1-03 Hiển thị đầy đủ nội dung và trạng thái đã đọc
+      - TC-F10.5.1-03a `NotificationWebSocketIntegrationTest#notificationPushedOnlyToIntendedUserAfterCommit`
       - TC-F10.5.1-03f `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-03f, TC-F10.5.1-04f: mở nội dung, chuyển trạng th`
     - AC-F10.5.1-04 Đánh dấu thông báo đã đọc
+      - TC-F10.5.1-04a `NotificationApiIntegrationTest#markReadSetsReadAtAndUpdatesUnreadCount`
       - TC-F10.5.1-04f `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-03f, TC-F10.5.1-04f: mở nội dung, chuyển trạng th`
       - TC-F10.5.1-04g `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-04g: giữ trạng thái chưa đọc khi máy chủ từ chối `
-    - AC-F10.5.1-05 Không cho phép xem hoặc đánh dấu thông báo của người khác ❌ chưa có TC
+    - AC-F10.5.1-05 Không cho phép xem hoặc đánh dấu thông báo của người khác
+      - TC-F10.5.1-05a `StompJwtChannelInterceptorTest#subscribeAndSendRules`
+      - TC-F10.5.1-05b `StompJwtChannelInterceptorTest#expiredSessionRejectsInboundAndDropsOutboundAndClosesSocket`
+      - TC-F10.5.1-05c `NotificationApiIntegrationTest#markReadOfAnotherMemberIsForbidden`
+      - TC-F10.5.1-05d `NotificationWebSocketIntegrationTest#stompSubscribeOutsideUserQueueIsRejected`
+      - TC-F10.5.1-05e `NotificationWebSocketIntegrationTest#expiredTokenSessionDoesNotReceiveNotificationsAndCloses`
     - AC-F10.5.1-06 Xử lý dữ liệu đầu vào sai và thông báo không tồn tại
+      - TC-F10.5.1-06a `NotificationApiIntegrationTest#markReadNotFoundOrEmailChannelReturns404`
+      - TC-F10.5.1-06b `NotificationApiIntegrationTest#authAndValidationChecks`
       - TC-F10.5.1-06f `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-06f: cho tải lại sau lỗi và chỉ hiện danh sách rỗ`
 
 ## 5. Bảng ngược: TC → AC → US → UC → BR
@@ -2416,12 +2449,61 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.7.1-10d | AC-F9.7.1-10 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#notFound` |
 | TC-F9.7.1-10e | AC-F9.7.1-10 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#managerWithoutReasonGetsNotFoundOrForbiddenFirst` |
 | TC-F9.7.1-11a | AC-F9.7.1-11 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionConcurrencyIntegrationTest#doubleCancelRace` |
+| TC-F10.1.1-01b | AC-F10.1.1-01 | US-F10.1.1 | UC-F10.1 |  | `NotificationReminderIntegrationTest#chainWideMembershipUsesHomeBranch` |
+| TC-F10.1.1-01c | AC-F10.1.1-01 | US-F10.1.1 | UC-F10.1 |  | `MembershipExpiryReminderJobTest#annotationsAndCatchUp` |
+| TC-F10.1.1-01d | AC-F10.1.1-01 | US-F10.1.1 | UC-F10.1 |  | `MembershipExpiryReminderJobTest#retriesEveryFiveMinutesUntilSuccess` |
+| TC-F10.1.1-01e | AC-F10.1.1-01 | US-F10.1.1 | UC-F10.1 |  | `MembershipExpiryReminderJobTest#stopsRetryingOnNewDay` |
+| TC-F10.1.1-01f | AC-F10.1.1-01 | US-F10.1.1 | UC-F10.1 |  | `NotificationReminderIntegrationTest#branchConfigErrorDoesNotRollbackOtherBranch` |
+| TC-F10.1.1-02a | AC-F10.1.1-02 | US-F10.1.1 | UC-F10.1 |  | `NotificationReminderIntegrationTest#sessionThresholdFromConfig` |
+| TC-F10.1.1-03a | AC-F10.1.1-03 | US-F10.1.1 | UC-F10.1 |  | `NotificationReminderIntegrationTest#rerunDoesNotDuplicate` |
+| TC-F10.1.1-04a | AC-F10.1.1-04 | US-F10.1.1 | UC-F10.1 |  | `NotificationReminderIntegrationTest#upcomingSameTypeSkips` |
+| TC-F10.1.1-04b | AC-F10.1.1-04 | US-F10.1.1 | UC-F10.1 |  | `EmailDispatchIntegrationTest#membershipReminderRecheckedAtDispatch` |
+| TC-F10.1.1-05a | AC-F10.1.1-05 | US-F10.1.1 | UC-F10.1 |  | `NotificationReminderIntegrationTest#memberWithoutAccountSkipped` |
+| TC-F10.1.1-06a | AC-F10.1.1-06 | US-F10.1.1 | UC-F10.1 |  | `NotificationReminderIntegrationTest#createMakesTwoRows` |
+| TC-F10.1.1-06b | AC-F10.1.1-06 | US-F10.1.1 | UC-F10.1 |  | `NotificationReminderIntegrationTest#createRejectsInvalidArguments` |
+| TC-F10.1.1-07a | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `NotificationReminderIntegrationTest#createAfterCloseSchedulesNextOpening` |
+| TC-F10.1.1-07b | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `EmailDispatchIntegrationTest#sendsOnlyWhenDue` |
+| TC-F10.1.1-07c | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `EmailDispatchIntegrationTest#outsideHoursAtDispatchReschedules` |
+| TC-F10.1.1-07d | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `EmailDispatchJobTest#runsOffSchedulerThreadAndSkipsOverlap` |
+| TC-F10.1.1-07e | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `EmailDispatchIntegrationTest#sendErrorMarksFailed` |
+| TC-F10.1.1-07f | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `EmailDispatchIntegrationTest#blockedAddressAndDisabledAccount` |
+| TC-F10.1.1-07g | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `OpeningHoursTest#insideHoursSendsNow` |
+| TC-F10.1.1-07h | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `OpeningHoursTest#afterCloseSendsNextMorning` |
+| TC-F10.1.1-07i | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `OpeningHoursTest#beforeOpenSendsSameDay` |
+| TC-F10.1.1-07j | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `OpeningHoursTest#boundaries` |
+| TC-F10.2.1-01a | AC-F10.2.1-01 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#classWithin24Hours` |
+| TC-F10.2.1-01b | AC-F10.2.1-01 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#classReminderUsesSessionClassTypeNotSchedule` |
+| TC-F10.2.1-02a | AC-F10.2.1-02 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#classReminderOnce` |
+| TC-F10.2.1-03a | AC-F10.2.1-03 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#cancelledOrStartedNotReminded` |
+| TC-F10.2.1-03b | AC-F10.2.1-03 | US-F10.2.1 | UC-F10.2 |  | `EmailDispatchIntegrationTest#classReminderRecheckedAtDispatch` |
+| TC-F10.2.1-05a | AC-F10.2.1-05 | US-F10.2.1 | UC-F10.2 |  | `EmailDispatchIntegrationTest#classReminderRebuildsContentWhenSessionRescheduledBeforeDispatch` |
 | TC-F10.2.1-05f | AC-F10.2.1-05 | US-F10.2.1 | UC-F10.2 |  | `features/notifications/api/notification-stream.test.ts › TC-F10.2.1-05f: dùng access token trong CONNECT, đăng ký kên` |
+| TC-F10.2.1-06a | AC-F10.2.1-06 | US-F10.2.1 | UC-F10.2 |  | `EmailDispatchIntegrationTest#branchDerivedFromRelatedEntity` |
+| TC-F10.4.1-01a | AC-F10.4.1-01 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#changeRoomCreatesNotificationsWithRoomNames` |
+| TC-F10.4.1-01b | AC-F10.4.1-01 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#cancelClassCreatesNotifications` |
+| TC-F10.4.1-01c | AC-F10.4.1-01 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#eventNotificationUsesSessionClassTypeNotSchedule` |
+| TC-F10.4.1-02a | AC-F10.4.1-02 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#rescheduleCreatesNotificationsWithOldAndNewVietnamTimes` |
+| TC-F10.4.1-04a | AC-F10.4.1-04 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#nonBookedOrNoAccountMembersReceiveNothing` |
+| TC-F10.4.1-06a | AC-F10.4.1-06 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#notificationFailureDoesNotRollbackF8OrBlockOtherRecipients` |
 | TC-F10.4.1-06f | AC-F10.4.1-06 | US-F10.4.1 | UC-F10.4 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.4.1-06f: cập nhật chuông và danh sách đang mở khi nhậ` |
+| TC-F10.5.1-01a | AC-F10.5.1-01 | US-F10.5.1 | UC-F10.5 |  | `StompJwtChannelInterceptorTest#connectAndStompAuthenticateJwt` |
+| TC-F10.5.1-01b | AC-F10.5.1-01 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#emptyNotificationsAndZeroUnreadCount` |
+| TC-F10.5.1-01c | AC-F10.5.1-01 | US-F10.5.1 | UC-F10.5 |  | `NotificationWebSocketIntegrationTest#stompConnectRejectsMissingOrInvalidTokens` |
+| TC-F10.5.1-01d | AC-F10.5.1-01 | US-F10.5.1 | UC-F10.5 |  | `NotificationWebSocketIntegrationTest#stomp12FrameRequiresValidJwt` |
+| TC-F10.5.1-02a | AC-F10.5.1-02 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#listReturnsOnlyOwnInAppNewestFirstPaginated` |
 | TC-F10.5.1-02f | AC-F10.5.1-02 | US-F10.5.1 | UC-F10.5 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-02f: dùng trang bắt đầu từ 0 và phân trang 20 bản` |
+| TC-F10.5.1-03a | AC-F10.5.1-03 | US-F10.5.1 | UC-F10.5 |  | `NotificationWebSocketIntegrationTest#notificationPushedOnlyToIntendedUserAfterCommit` |
 | TC-F10.5.1-03f | AC-F10.5.1-03 | US-F10.5.1 | UC-F10.5 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-03f, TC-F10.5.1-04f: mở nội dung, chuyển trạng th` |
+| TC-F10.5.1-04a | AC-F10.5.1-04 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#markReadSetsReadAtAndUpdatesUnreadCount` |
 | TC-F10.5.1-04f | AC-F10.5.1-04 | US-F10.5.1 | UC-F10.5 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-03f, TC-F10.5.1-04f: mở nội dung, chuyển trạng th` |
 | TC-F10.5.1-04g | AC-F10.5.1-04 | US-F10.5.1 | UC-F10.5 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-04g: giữ trạng thái chưa đọc khi máy chủ từ chối ` |
+| TC-F10.5.1-05a | AC-F10.5.1-05 | US-F10.5.1 | UC-F10.5 |  | `StompJwtChannelInterceptorTest#subscribeAndSendRules` |
+| TC-F10.5.1-05b | AC-F10.5.1-05 | US-F10.5.1 | UC-F10.5 |  | `StompJwtChannelInterceptorTest#expiredSessionRejectsInboundAndDropsOutboundAndClosesSocket` |
+| TC-F10.5.1-05c | AC-F10.5.1-05 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#markReadOfAnotherMemberIsForbidden` |
+| TC-F10.5.1-05d | AC-F10.5.1-05 | US-F10.5.1 | UC-F10.5 |  | `NotificationWebSocketIntegrationTest#stompSubscribeOutsideUserQueueIsRejected` |
+| TC-F10.5.1-05e | AC-F10.5.1-05 | US-F10.5.1 | UC-F10.5 |  | `NotificationWebSocketIntegrationTest#expiredTokenSessionDoesNotReceiveNotificationsAndCloses` |
+| TC-F10.5.1-06a | AC-F10.5.1-06 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#markReadNotFoundOrEmailChannelReturns404` |
+| TC-F10.5.1-06b | AC-F10.5.1-06 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#authAndValidationChecks` |
 | TC-F10.5.1-06f | AC-F10.5.1-06 | US-F10.5.1 | UC-F10.5 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-06f: cho tải lại sau lỗi và chỉ hiện danh sách rỗ` |
 
 ## 6. Kiểm thử chưa mang mã TC

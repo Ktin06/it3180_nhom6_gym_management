@@ -57,8 +57,17 @@ public class ClassRepository {
         jdbc.queryForList("SELECT id FROM members WHERE id=:id FOR UPDATE", Map.of("id", id), Long.class);
     }
 
+    /**
+     * Khóa dòng chi nhánh để các thao tác quản lý lịch lớp của cùng chi nhánh nối đuôi nhau (NF6).
+     *
+     * <p>Dùng {@code FOR NO KEY UPDATE}, không dùng {@code FOR UPDATE}. {@code FOR UPDATE} chặn cả khóa
+     * {@code FOR KEY SHARE} mà PostgreSQL tự đặt khi kiểm khóa ngoại {@code branch_id} lúc chèn dòng mới (buổi PT,
+     * hóa đơn, check-in…). Đặt buổi PT giữ khóa {@code staff} rồi chèn {@code pt_sessions}, còn đổi giờ buổi lớp giữ
+     * khóa {@code branches} rồi chờ {@code staff} → khóa chéo. Hai {@code FOR NO KEY UPDATE} vẫn chặn nhau nên thứ tự
+     * giữa các thao tác F8 không đổi.
+     */
     public void lockBranch(long branchId) {
-        jdbc.queryForList("SELECT id FROM branches WHERE id=:id FOR UPDATE", Map.of("id", branchId), Long.class);
+        jdbc.queryForList("SELECT id FROM branches WHERE id=:id FOR NO KEY UPDATE", Map.of("id", branchId), Long.class);
     }
 
     /** Khóa dòng huấn luyện viên ({@code FOR NO KEY UPDATE}) để đồng bộ với luồng đặt buổi PT (NF6). */
