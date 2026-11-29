@@ -45,6 +45,10 @@ public final class ClassDtos {
         @NotNull(message = "Giờ bắt đầu là bắt buộc.") OffsetDateTime startAt,
         @NotNull(message = "Giờ kết thúc là bắt buộc.") OffsetDateTime endAt) {}
 
+    public record SessionCapacityRequest(
+        @NotNull(message = "Sức chứa là bắt buộc.") @Positive(message = "Sức chứa phải lớn hơn 0.")
+        @JsonDeserialize(using = ClassJsonValues.IntegerValue.class) Integer capacity) {}
+
     public record SessionRoomRequest(
         @NotNull(message = "Phòng là bắt buộc.") @Positive(message = "Mã phòng phải lớn hơn 0.")
         @JsonDeserialize(using = ClassJsonValues.LongValue.class) Long roomId) {}
