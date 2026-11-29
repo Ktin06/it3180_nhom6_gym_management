@@ -8,17 +8,17 @@
 
 | Chức năng | UC | US | AC | AC đã có TC | AC chưa có TC | TC |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 | 6 | 6 | 31 | 30 | 1 | 144 |
+| F1 | 6 | 6 | 31 | 31 | 0 | 145 |
 | F2 | 5 | 6 | 31 | 31 | 0 | 121 |
 | F3 | 5 | 6 | 45 | 45 | 0 | 137 |
-| F4 | 5 | 5 | 37 | 0 | 37 | 0 |
+| F4 | 5 | 5 | 37 | 37 | 0 | 63 |
 | F5 | 5 | 5 | 49 | 49 | 0 | 154 |
-| F6 | 5 | 5 | 16 | 0 | 16 | 0 |
-| F7 | 5 | 5 | 34 | 30 | 4 | 73 |
+| F6 | 5 | 5 | 16 | 16 | 0 | 26 |
+| F7 | 5 | 5 | 34 | 33 | 1 | 76 |
 | F8 | 9 | 9 | 55 | 53 | 2 | 81 |
-| F9 | 7 | 7 | 63 | 61 | 2 | 163 |
-| F10 | 5 | 4 | 25 | 22 | 3 | 56 |
-| **Tổng** | **57** | **58** | **386** | **321** | **65** | **929** |
+| F9 | 7 | 7 | 62 | 62 | 0 | 164 |
+| F10 | 5 | 4 | 25 | 25 | 0 | 59 |
+| **Tổng** | **57** | **58** | **385** | **382** | **3** | **1026** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -42,71 +42,9 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
 
 | AC | Tên | US |
 | --- | --- | --- |
-| AC-F1.2.1-06 | Từ chối dữ liệu đăng nhập sai định dạng (không hỗ trợ đăng nhập bằng số điện thoại) | US-F1.2.1 |
-| AC-F4.1.1-01 | Tìm theo mã hội viên hoặc số điện thoại | US-F4.1.1 |
-| AC-F4.1.1-02 | Hiển thị ảnh đại diện và thông tin lớp học sắp diễn ra | US-F4.1.1 |
-| AC-F4.1.1-03 | Từ khóa tìm kiếm sai định dạng | US-F4.1.1 |
-| AC-F4.1.1-04 | Không tìm thấy hội viên hoặc hội viên thuộc chi nhánh khác | US-F4.1.1 |
-| AC-F4.1.1-05 | Hồ sơ hội viên ngừng hoạt động | US-F4.1.1 |
-| AC-F4.1.1-06 | Phân quyền truy cập chức năng tra cứu | US-F4.1.1 |
-| AC-F4.2.1-01 | Check-in thành công với gói TIME | US-F4.2.1 |
-| AC-F4.2.1-02 | Xác định ngày check-in theo múi giờ Việt Nam | US-F4.2.1 |
-| AC-F4.2.1-03 | Gói SESSION trừ đúng một buổi mỗi ngày dương lịch | US-F4.2.1 |
-| AC-F4.2.1-04 | Ưu tiên gói TIME khi hội viên có cả TIME và SESSION | US-F4.2.1 |
-| AC-F4.2.1-05 | Buổi tập cuối của gói SESSION vẫn được tập không giới hạn hết ngày | US-F4.2.1 |
-| AC-F4.2.1-06 | Trừ buổi cuối kéo gói gia hạn UPCOMING về ngày mai | US-F4.2.1 |
-| AC-F4.2.1-07 | Check-in bằng gói PT đúng ngày có buổi tập hẹn trước | US-F4.2.1 |
-| AC-F4.2.1-08 | Ràng buộc biên của quy tắc check-in gói PT | US-F4.2.1 |
-| AC-F4.2.1-09 | Phạm vi hiệu lực của gói toàn chuỗi và gói riêng chi nhánh | US-F4.2.1 |
-| AC-F4.2.1-10 | Từ chối khi không có gói tập nào hợp lệ | US-F4.2.1 |
-| AC-F4.2.1-11 | Từ chối khi gói SESSION hết buổi và hôm nay chưa trừ buổi | US-F4.2.1 |
-| AC-F4.2.1-12 | Từ chối khi gói tập đang bảo lưu | US-F4.2.1 |
-| AC-F4.2.1-13 | Thứ tự ưu tiên thông báo lỗi khi có nhiều lý do vi phạm | US-F4.2.1 |
-| AC-F4.2.1-14 | Xử lý khi hội viên có nhiều gói SESSION cùng dùng được | US-F4.2.1 |
-| AC-F4.2.1-15 | Từ chối khi hồ sơ hội viên INACTIVE hoặc ngoài phạm vi | US-F4.2.1 |
-| AC-F4.2.1-16 | Kiểm tra giờ mở cửa phòng tập | US-F4.2.1 |
-| AC-F4.2.1-17 | Xử lý cạnh tranh khi hai lễ tân cùng check-in một hội viên | US-F4.2.1 |
-| AC-F4.2.1-18 | Kiểm tra tính hợp lệ của dữ liệu đầu vào và nhân viên thao tác | US-F4.2.1 |
-| AC-F4.3.1-01 | Ghi nhận thời điểm đến lớp trong khung giờ quy định | US-F4.3.1 |
-| AC-F4.3.1-02 | Không ghi nhận thời điểm đến khi ngoài khung giờ hoặc sai chi nhánh | US-F4.3.1 |
-| AC-F4.3.1-03 | Chỗ đặt lớp đã điểm danh hoặc kết thúc giữ nguyên trạng thái | US-F4.3.1 |
-| AC-F4.3.1-04 | Không ghi đè và không ghi nhận khi lượt check-in thất bại | US-F4.3.1 |
-| AC-F4.4.1-01 | Check-out thành công cho lượt tập đang diễn ra | US-F4.4.1 |
-| AC-F4.4.1-02 | Xử lý trường hợp hội viên có nhiều lượt check-in mở trong ngày | US-F4.4.1 |
-| AC-F4.4.1-03 | Từ chối khi không tìm thấy lượt tập đang mở hoặc khác chi nhánh | US-F4.4.1 |
-| AC-F4.4.1-04 | Xử lý xung đột đồng thời khi hai nhân viên cùng check-out một lượt | US-F4.4.1 |
-| AC-F4.4.1-05 | Phân quyền truy cập chức năng check-out | US-F4.4.1 |
-| AC-F4.5.1-01 | Mặc định hiển thị danh sách trong ngày hiện tại theo giờ Việt Nam | US-F4.5.1 |
-| AC-F4.5.1-02 | Đầy đủ thông tin chi tiết của từng lượt check-in | US-F4.5.1 |
-| AC-F4.5.1-03 | Lọc trạng thái, phương thức và tìm kiếm theo tên hoặc mã hội viên | US-F4.5.1 |
-| AC-F4.5.1-04 | Phân quyền và phạm vi dữ liệu theo chi nhánh | US-F4.5.1 |
-| AC-F6.1.1-01 | Đếm chính xác số hội viên duy nhất đang tập và tổng lượt check-in | US-F6.1.1 |
-| AC-F6.1.1-02 | Chủ chuỗi bắt buộc phải chọn chi nhánh cụ thể | US-F6.1.1 |
-| AC-F6.1.1-03 | Nhân viên chi nhánh chỉ xem số liệu chi nhánh mình | US-F6.1.1 |
-| AC-F6.1.1-04 | Phân quyền truy cập các chỉ số Dashboard | US-F6.1.1 |
-| AC-F6.1.1-05 | Chủ chuỗi xem số liệu của chi nhánh đã ngừng hoạt động | US-F6.1.1 |
-| AC-F6.2.1-01 | Biểu đồ thể hiện đầy đủ các khung giờ trong giờ mở cửa | US-F6.2.1 |
-| AC-F6.2.1-02 | Xử lý khung giờ với chi nhánh có giờ mở cửa lẻ | US-F6.2.1 |
-| AC-F6.3.1-01 | Doanh thu bao gồm cả khách lẻ và phân loại theo hình thức thanh toán | US-F6.3.1 |
-| AC-F6.4.1-01 | Lọc chính xác các gói hết hạn trong vòng 7 ngày tới | US-F6.4.1 |
-| AC-F6.4.1-02 | Cảnh báo gói SESSION sắp hết buổi theo cấu hình ngưỡng | US-F6.4.1 |
-| AC-F6.4.1-03 | Loại trừ hội viên đã mua gói gia hạn UPCOMING | US-F6.4.1 |
-| AC-F6.4.1-04 | Gói toàn chuỗi chỉ hiển thị cảnh báo tại chi nhánh gốc | US-F6.4.1 |
-| AC-F6.4.1-05 | Quy tắc sắp xếp, lý do cảnh báo, giới hạn phân trang và loại trừ hội viên xóa mềm | US-F6.4.1 |
-| AC-F6.4.1-06 | Thao tác Gia hạn nhanh trên giao diện | US-F6.4.1 |
-| AC-F6.5.1-01 | Danh sách các lượt check-in mới nhất trong ngày | US-F6.5.1 |
-| AC-F6.5.1-02 | Thao tác Check-out nhanh từ danh sách Live Feed | US-F6.5.1 |
 | AC-F7.2.1-05 | Tải trang dưới 2 giây | US-F7.2.1 |
-| AC-F7.4.1-02 | Gói chỉ hiệu lực sau khi lễ tân thu tiền | US-F7.4.1 |
-| AC-F7.5.1-07 | Hai yêu cầu gia hạn gửi cùng lúc | US-F7.5.1 |
-| AC-F7.5.1-08 | Hóa đơn gia hạn tự hủy kéo theo gói chờ | US-F7.5.1 |
 | AC-F8.7.1-06 | Giảm sức chứa đúng biên | US-F8.7.1 |
 | AC-F8.7.1-07 | Buổi không cho sửa sức chứa | US-F8.7.1 |
-| AC-F9.4.1-02 | Soạn giáo án cho học viên có đặt chỗ lớp do mình dạy | US-F9.4.1 |
-| AC-F9.5.1-02 | Ghi chỉ số cơ thể, người ghi lấy từ token | US-F9.5.1 |
-| AC-F10.2.1-04 | Không tạo thông báo cho hội viên chưa có tài khoản | US-F10.2.1 |
-| AC-F10.4.1-03 | Không tạo thông báo khi buổi lớp không có hội viên đặt chỗ | US-F10.4.1 |
-| AC-F10.4.1-05 | Không tạo thông báo cho hội viên chưa có tài khoản | US-F10.4.1 |
 
 ## 4. Cây xuôi: chức năng → UC → US → AC → TC
 
@@ -148,7 +86,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F1.1.1-05d `StaffBranchIntegrationTest#missingDefaultBranchIsNotFoundInsteadOfCreatingOne`
       - TC-F1.1.1-05e `StaffBranchIntegrationTest#inactiveDefaultBranchIsNotFound`
 - **UC-F1.2** Đăng nhập bằng email
-  - **US-F1.2.1** Đăng nhập bằng email (#118)
+  - **US-F1.2.1** Đăng nhập bằng email (#118) ✅ mọi AC có TC
     - AC-F1.2.1-01 Nhập sai mật khẩu từ lần 1 đến lần 4 trả 401 thông báo chung, tăng bộ đếm và không lộ email tồn tại (BR-F1-01, BR-F1-03, BR-F1-06)
       - TC-F1.2.1-01a `AuthServiceTest#saiMatKhauLan1Den4Tra401CauChungVaTangBoDem`
       - TC-F1.2.1-01b `AuthServiceTest#khongLoEmailKhiEmailKhongTonTai`
@@ -173,7 +111,8 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F1.2.1-05 Từ chối tài khoản bị khóa hoặc ngừng hoạt động khi nhập đúng mật khẩu (BR-F1-05)
       - TC-F1.2.1-05a `AuthControllerTest#dangNhapTaiKhoanBiKhoaTra403ProblemDetailTiengViet`
       - TC-F1.2.1-05b `AuthServiceTest#dangNhapTaiKhoanBiKhoaNemForbiddenException`
-    - AC-F1.2.1-06 Từ chối dữ liệu đăng nhập sai định dạng (không hỗ trợ đăng nhập bằng số điện thoại) (BR-F1-01) ❌ chưa có TC
+    - AC-F1.2.1-06 Từ chối dữ liệu đăng nhập sai định dạng (không hỗ trợ đăng nhập bằng số điện thoại) (BR-F1-01)
+      - TC-F1.2.1-06a `AuthControllerTest#dangNhapSaiDinhDangTra400KemErrors`
 - **UC-F1.3** Làm mới phiên đăng nhập (Refresh Token) & Đăng xuất
   - **US-F1.3.1** Làm mới phiên và đăng xuất (#119) ✅ mọi AC có TC
     - AC-F1.3.1-01 Xoay vòng refresh token và chặn dùng lại token cũ (BR-F1-04)
@@ -665,52 +604,115 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
 ### F4
 
 - **UC-F4.1** Tra cứu hội viên và đối chiếu thông tin/ảnh tại quầy
-  - **US-F4.1.1** Tra cứu và đối chiếu ảnh tại quầy (#135)
-    - AC-F4.1.1-01 Tìm theo mã hội viên hoặc số điện thoại ❌ chưa có TC
-    - AC-F4.1.1-02 Hiển thị ảnh đại diện và thông tin lớp học sắp diễn ra ❌ chưa có TC
-    - AC-F4.1.1-03 Từ khóa tìm kiếm sai định dạng ❌ chưa có TC
-    - AC-F4.1.1-04 Không tìm thấy hội viên hoặc hội viên thuộc chi nhánh khác ❌ chưa có TC
-    - AC-F4.1.1-05 Hồ sơ hội viên ngừng hoạt động ❌ chưa có TC
-    - AC-F4.1.1-06 Phân quyền truy cập chức năng tra cứu ❌ chưa có TC
+  - **US-F4.1.1** Tra cứu và đối chiếu ảnh tại quầy (#135) ✅ mọi AC có TC
+    - AC-F4.1.1-01 Tìm theo mã hội viên hoặc số điện thoại
+      - TC-F4.1.1-01a `CheckinApiIntegrationTest#searchByCode`
+      - TC-F4.1.1-01b `CheckinApiIntegrationTest#searchNormalizesKeyword`
+    - AC-F4.1.1-02 Hiển thị ảnh đại diện và thông tin lớp học sắp diễn ra
+      - TC-F4.1.1-02a `CheckinApiIntegrationTest#searchShowsAvatarPresenceAndUpcomingClass`
+      - TC-F4.1.1-02b `features/checkins/pages/CheckinPage.test.tsx › TC-F4.1.1-02b: KB1 – tìm hội viên hiện ảnh lớn khi hasAvatar`
+      - TC-F4.1.1-02c `features/checkins/pages/CheckinPage.test.tsx › TC-F4.1.1-02c: KB1 – không gọi tải ảnh khi hasAvatar=false`
+    - AC-F4.1.1-03 Từ khóa tìm kiếm sai định dạng
+      - TC-F4.1.1-03a `CheckinApiIntegrationTest#searchRejectsBadKeyword`
+      - TC-F4.1.1-03b `features/checkins/pages/CheckinPage.test.tsx › TC-F4.1.1-03b, TC-F4.1.1-04b: E1-E2 – hiển thị đúng câu lỗi `
+    - AC-F4.1.1-04 Không tìm thấy hội viên hoặc hội viên thuộc chi nhánh khác
+      - TC-F4.1.1-04a `CheckinApiIntegrationTest#searchNotFoundOrOtherBranch`
+      - TC-F4.1.1-04b `features/checkins/pages/CheckinPage.test.tsx › TC-F4.1.1-03b, TC-F4.1.1-04b: E1-E2 – hiển thị đúng câu lỗi `
+    - AC-F4.1.1-05 Hồ sơ hội viên ngừng hoạt động
+      - TC-F4.1.1-05a `CheckinApiIntegrationTest#searchInactiveMember`
+      - TC-F4.1.1-05b `features/checkins/pages/CheckinPage.test.tsx › TC-F4.1.1-05b: E3 – hồ sơ ngừng hoạt động hiện cảnh báo đỏ v`
+    - AC-F4.1.1-06 Phân quyền truy cập chức năng tra cứu
+      - TC-F4.1.1-06a `CheckinApiIntegrationTest#onlyCounterStaff`
+      - TC-F4.1.1-06b `features/checkins/pages/CheckinPage.test.tsx › TC-F4.1.1-06b: S3 – route /checkins và menu Check-in (F4) ch`
 - **UC-F4.2** Thực hiện check-in thủ công tại quầy
-  - **US-F4.2.1** Check-in thủ công tại quầy (#136)
-    - AC-F4.2.1-01 Check-in thành công với gói TIME ❌ chưa có TC
-    - AC-F4.2.1-02 Xác định ngày check-in theo múi giờ Việt Nam ❌ chưa có TC
-    - AC-F4.2.1-03 Gói SESSION trừ đúng một buổi mỗi ngày dương lịch ❌ chưa có TC
-    - AC-F4.2.1-04 Ưu tiên gói TIME khi hội viên có cả TIME và SESSION ❌ chưa có TC
-    - AC-F4.2.1-05 Buổi tập cuối của gói SESSION vẫn được tập không giới hạn hết ngày ❌ chưa có TC
-    - AC-F4.2.1-06 Trừ buổi cuối kéo gói gia hạn UPCOMING về ngày mai ❌ chưa có TC
-    - AC-F4.2.1-07 Check-in bằng gói PT đúng ngày có buổi tập hẹn trước ❌ chưa có TC
-    - AC-F4.2.1-08 Ràng buộc biên của quy tắc check-in gói PT ❌ chưa có TC
-    - AC-F4.2.1-09 Phạm vi hiệu lực của gói toàn chuỗi và gói riêng chi nhánh ❌ chưa có TC
-    - AC-F4.2.1-10 Từ chối khi không có gói tập nào hợp lệ ❌ chưa có TC
-    - AC-F4.2.1-11 Từ chối khi gói SESSION hết buổi và hôm nay chưa trừ buổi ❌ chưa có TC
-    - AC-F4.2.1-12 Từ chối khi gói tập đang bảo lưu ❌ chưa có TC
-    - AC-F4.2.1-13 Thứ tự ưu tiên thông báo lỗi khi có nhiều lý do vi phạm ❌ chưa có TC
-    - AC-F4.2.1-14 Xử lý khi hội viên có nhiều gói SESSION cùng dùng được ❌ chưa có TC
-    - AC-F4.2.1-15 Từ chối khi hồ sơ hội viên INACTIVE hoặc ngoài phạm vi ❌ chưa có TC
-    - AC-F4.2.1-16 Kiểm tra giờ mở cửa phòng tập ❌ chưa có TC
-    - AC-F4.2.1-17 Xử lý cạnh tranh khi hai lễ tân cùng check-in một hội viên ❌ chưa có TC
-    - AC-F4.2.1-18 Kiểm tra tính hợp lệ của dữ liệu đầu vào và nhân viên thao tác ❌ chưa có TC
+  - **US-F4.2.1** Check-in thủ công tại quầy (#136) ✅ mọi AC có TC
+    - AC-F4.2.1-01 Check-in thành công với gói TIME
+      - TC-F4.2.1-01a `CheckinApiIntegrationTest#kb1Time`
+      - TC-F4.2.1-01b `features/checkins/pages/CheckinPage.test.tsx › TC-F4.2.1-01b: KB1 – check-in thành công hiện thông báo xanh`
+    - AC-F4.2.1-02 Xác định ngày check-in theo múi giờ Việt Nam
+      - TC-F4.2.1-02a `CheckinApiIntegrationTest#checkinDateIsVietnamDate`
+    - AC-F4.2.1-03 Gói SESSION trừ đúng một buổi mỗi ngày dương lịch
+      - TC-F4.2.1-03a `CheckinApiIntegrationTest#kb2SessionFirst`
+      - TC-F4.2.1-03b `CheckinApiIntegrationTest#kb3SessionSecond`
+    - AC-F4.2.1-04 Ưu tiên gói TIME khi hội viên có cả TIME và SESSION
+      - TC-F4.2.1-04a `CheckinApiIntegrationTest#kb5TimeBeatsSession`
+    - AC-F4.2.1-05 Buổi tập cuối của gói SESSION vẫn được tập không giới hạn hết ngày
+      - TC-F4.2.1-05a `CheckinApiIntegrationTest#kb6LastSessionThenReturn`
+    - AC-F4.2.1-06 Trừ buổi cuối kéo gói gia hạn UPCOMING về ngày mai
+      - TC-F4.2.1-06a `CheckinApiIntegrationTest#kb8PullUpcoming`
+      - TC-F4.2.1-06b `CheckinApiIntegrationTest#br47NoPullWhenNotZeroOrAlreadyTomorrow`
+    - AC-F4.2.1-07 Check-in bằng gói PT đúng ngày có buổi tập hẹn trước
+      - TC-F4.2.1-07a `CheckinApiIntegrationTest#kb4PtOnlyNoSession`
+      - TC-F4.2.1-07b `CheckinApiIntegrationTest#kb4bPtWithSessionToday`
+      - TC-F4.2.1-07c `features/checkins/pages/CheckinPage.test.tsx › TC-F4.2.1-07c: E1-E5 – lỗi 422 hiển thị đúng nguyên văn câu `
+    - AC-F4.2.1-08 Ràng buộc biên của quy tắc check-in gói PT
+      - TC-F4.2.1-08a `CheckinApiIntegrationTest#br48PtSessionMustBeBookedTodayHere`
+      - TC-F4.2.1-08b `CheckinApiIntegrationTest#br48UsesVietnamDay`
+      - TC-F4.2.1-08c `CheckinApiIntegrationTest#br48TimeBeatsPt`
+      - TC-F4.2.1-08d `CheckinApiIntegrationTest#br48OnlyTheSessionsOwnPtPackage`
+    - AC-F4.2.1-09 Phạm vi hiệu lực của gói toàn chuỗi và gói riêng chi nhánh
+      - TC-F4.2.1-09a `CheckinApiIntegrationTest#branchScope`
+    - AC-F4.2.1-10 Từ chối khi không có gói tập nào hợp lệ
+      - TC-F4.2.1-10a `CheckinApiIntegrationTest#e2NoActivePackage`
+    - AC-F4.2.1-11 Từ chối khi gói SESSION hết buổi và hôm nay chưa trừ buổi
+      - TC-F4.2.1-11a `CheckinApiIntegrationTest#e4NoSessionsLeft`
+    - AC-F4.2.1-12 Từ chối khi gói tập đang bảo lưu
+      - TC-F4.2.1-12a `CheckinApiIntegrationTest#e5Frozen`
+    - AC-F4.2.1-13 Thứ tự ưu tiên thông báo lỗi khi có nhiều lý do vi phạm
+      - TC-F4.2.1-13a `CheckinApiIntegrationTest#zeroSessionFallsBackToPtSession`
+      - TC-F4.2.1-13b `CheckinApiIntegrationTest#frozenBeatsUsedUp`
+    - AC-F4.2.1-14 Xử lý khi hội viên có nhiều gói SESSION cùng dùng được
+      - TC-F4.2.1-14a `CheckinApiIntegrationTest#twoSessionPackagesDeductOncePerDay`
+    - AC-F4.2.1-15 Từ chối khi hồ sơ hội viên INACTIVE hoặc ngoài phạm vi
+      - TC-F4.2.1-15a `CheckinApiIntegrationTest#e7InactiveAndScope`
+    - AC-F4.2.1-16 Kiểm tra giờ mở cửa phòng tập
+      - TC-F4.2.1-16a `CheckinApiIntegrationTest#e1OpeningHoursBoundaries`
+      - TC-F4.2.1-16b `CheckinApiIntegrationTest#e1OddOpeningHours`
+    - AC-F4.2.1-17 Xử lý cạnh tranh khi hai lễ tân cùng check-in một hội viên
+      - TC-F4.2.1-17a `CheckinConcurrencyIntegrationTest#kb7SecondReceptionistGets409Immediately`
+      - TC-F4.2.1-17b `CheckinConcurrencyIntegrationTest#e6UniqueIndexConflictThenRetry`
+      - TC-F4.2.1-17c `features/checkins/pages/CheckinPage.test.tsx › TC-F4.2.1-17c: KB7 – lỗi 409 hiện nút Thử lại và bấm lại gọi`
+    - AC-F4.2.1-18 Kiểm tra tính hợp lệ của dữ liệu đầu vào và nhân viên thao tác
+      - TC-F4.2.1-18a `CheckinApiIntegrationTest#validation`
+      - TC-F4.2.1-18b `CheckinConcurrencyIntegrationTest#ownerWithoutBranchIsDenied`
 - **UC-F4.3** Tự động đánh dấu có mặt lớp học nhóm khi check-in
-  - **US-F4.3.1** Tự đánh dấu đến lớp khi check-in (#137)
-    - AC-F4.3.1-01 Ghi nhận thời điểm đến lớp trong khung giờ quy định ❌ chưa có TC
-    - AC-F4.3.1-02 Không ghi nhận thời điểm đến khi ngoài khung giờ hoặc sai chi nhánh ❌ chưa có TC
-    - AC-F4.3.1-03 Chỗ đặt lớp đã điểm danh hoặc kết thúc giữ nguyên trạng thái ❌ chưa có TC
-    - AC-F4.3.1-04 Không ghi đè và không ghi nhận khi lượt check-in thất bại ❌ chưa có TC
+  - **US-F4.3.1** Tự đánh dấu đến lớp khi check-in (#137) ✅ mọi AC có TC
+    - AC-F4.3.1-01 Ghi nhận thời điểm đến lớp trong khung giờ quy định
+      - TC-F4.3.1-01a `CheckinApiIntegrationTest#arrivedAtWindowEdges`
+    - AC-F4.3.1-02 Không ghi nhận thời điểm đến khi ngoài khung giờ hoặc sai chi nhánh
+      - TC-F4.3.1-02a `CheckinApiIntegrationTest#arrivedAtOutsideWindow`
+    - AC-F4.3.1-03 Chỗ đặt lớp đã điểm danh hoặc kết thúc giữ nguyên trạng thái
+      - TC-F4.3.1-03a `CheckinApiIntegrationTest#arrivedAtNeverTouchesMarkedBookings`
+    - AC-F4.3.1-04 Không ghi đè và không ghi nhận khi lượt check-in thất bại
+      - TC-F4.3.1-04a `CheckinApiIntegrationTest#arrivedAtKeepsFirstAndNeedsSuccess`
 - **UC-F4.4** Ghi nhận check-out cho hội viên
-  - **US-F4.4.1** Check-out cho hội viên (#138)
-    - AC-F4.4.1-01 Check-out thành công cho lượt tập đang diễn ra ❌ chưa có TC
-    - AC-F4.4.1-02 Xử lý trường hợp hội viên có nhiều lượt check-in mở trong ngày ❌ chưa có TC
-    - AC-F4.4.1-03 Từ chối khi không tìm thấy lượt tập đang mở hoặc khác chi nhánh ❌ chưa có TC
-    - AC-F4.4.1-04 Xử lý xung đột đồng thời khi hai nhân viên cùng check-out một lượt ❌ chưa có TC
-    - AC-F4.4.1-05 Phân quyền truy cập chức năng check-out ❌ chưa có TC
+  - **US-F4.4.1** Check-out cho hội viên (#138) ✅ mọi AC có TC
+    - AC-F4.4.1-01 Check-out thành công cho lượt tập đang diễn ra
+      - TC-F4.4.1-01a `CheckinCheckoutHistoryIntegrationTest#checkoutSuccessAndManagerAllowed`
+      - TC-F4.4.1-01b `features/checkins/pages/CheckinPage.test.tsx › TC-F4.4.1-01b: KB1 – danh sách đang tập hôm nay gọi check-ou`
+    - AC-F4.4.1-02 Xử lý trường hợp hội viên có nhiều lượt check-in mở trong ngày
+      - TC-F4.4.1-02a `CheckinCheckoutHistoryIntegrationTest#checkoutClosesOnlyTargetedOpenCheckin`
+    - AC-F4.4.1-03 Từ chối khi không tìm thấy lượt tập đang mở hoặc khác chi nhánh
+      - TC-F4.4.1-03a `CheckinCheckoutHistoryIntegrationTest#checkoutTwiceOtherBranchOrNotFoundIs404`
+      - TC-F4.4.1-03b `features/checkins/pages/CheckinPage.test.tsx › TC-F4.4.1-03b: E1 (M3-L1) – check-out 404 vì lượt đã được ta`
+    - AC-F4.4.1-04 Xử lý xung đột đồng thời khi hai nhân viên cùng check-out một lượt
+      - TC-F4.4.1-04a `CheckinCheckoutConcurrencyIntegrationTest#twoReceptionistsCheckoutSameRowAtOnce`
+      - TC-F4.4.1-04b `CheckinCheckoutConcurrencyIntegrationTest#rowLockPreventsOverwritingCheckout`
+    - AC-F4.4.1-05 Phân quyền truy cập chức năng check-out
+      - TC-F4.4.1-05a `CheckinCheckoutHistoryIntegrationTest#checkoutRoleAndValidation`
 - **UC-F4.5** Xem lịch sử lượt check-in theo ngày tại quầy
-  - **US-F4.5.1** Xem lịch sử check-in trong ngày (#139)
-    - AC-F4.5.1-01 Mặc định hiển thị danh sách trong ngày hiện tại theo giờ Việt Nam ❌ chưa có TC
-    - AC-F4.5.1-02 Đầy đủ thông tin chi tiết của từng lượt check-in ❌ chưa có TC
-    - AC-F4.5.1-03 Lọc trạng thái, phương thức và tìm kiếm theo tên hoặc mã hội viên ❌ chưa có TC
-    - AC-F4.5.1-04 Phân quyền và phạm vi dữ liệu theo chi nhánh ❌ chưa có TC
+  - **US-F4.5.1** Xem lịch sử check-in trong ngày (#139) ✅ mọi AC có TC
+    - AC-F4.5.1-01 Mặc định hiển thị danh sách trong ngày hiện tại theo giờ Việt Nam
+      - TC-F4.5.1-01a `CheckinCheckoutHistoryIntegrationTest#historyDefaultTodayVietnamDateBoundaries`
+    - AC-F4.5.1-02 Đầy đủ thông tin chi tiết của từng lượt check-in
+      - TC-F4.5.1-02a `CheckinCheckoutHistoryIntegrationTest#historyFieldsAndHasAvatar`
+    - AC-F4.5.1-03 Lọc trạng thái, phương thức và tìm kiếm theo tên hoặc mã hội viên
+      - TC-F4.5.1-03a `CheckinCheckoutHistoryIntegrationTest#historyFilterByStatus`
+      - TC-F4.5.1-03b `CheckinCheckoutHistoryIntegrationTest#historyFilterByMethodAndKeyword`
+      - TC-F4.5.1-03c `CheckinCheckoutHistoryIntegrationTest#historyPagination`
+      - TC-F4.5.1-03d `features/checkins/pages/CheckinPage.test.tsx › TC-F4.5.1-03d: KB1 – tab lịch sử lọc theo ngày, trạng thái, `
+    - AC-F4.5.1-04 Phân quyền và phạm vi dữ liệu theo chi nhánh
+      - TC-F4.5.1-04a `CheckinCheckoutHistoryIntegrationTest#historyBranchIsolationRoleAndValidation`
 
 ### F5
 
@@ -931,31 +933,57 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
 ### F6
 
 - **UC-F6.1** Xem số lượng hội viên đang có mặt tại phòng tập
-  - **US-F6.1.1** Xem số người đang có mặt tại phòng tập (#145)
-    - AC-F6.1.1-01 Đếm chính xác số hội viên duy nhất đang tập và tổng lượt check-in ❌ chưa có TC
-    - AC-F6.1.1-02 Chủ chuỗi bắt buộc phải chọn chi nhánh cụ thể ❌ chưa có TC
-    - AC-F6.1.1-03 Nhân viên chi nhánh chỉ xem số liệu chi nhánh mình ❌ chưa có TC
-    - AC-F6.1.1-04 Phân quyền truy cập các chỉ số Dashboard ❌ chưa có TC
-    - AC-F6.1.1-05 Chủ chuỗi xem số liệu của chi nhánh đã ngừng hoạt động ❌ chưa có TC
+  - **US-F6.1.1** Xem số người đang có mặt tại phòng tập (#145) ✅ mọi AC có TC
+    - AC-F6.1.1-01 Đếm chính xác số hội viên duy nhất đang tập và tổng lượt check-in
+      - TC-F6.1.1-01a `DashboardApiIntegrationTest#currentlyInGymAndVietnamDateBoundary`
+      - TC-F6.1.1-01b `DashboardApiIntegrationTest#singleMemberTwoOpenCheckinsCountsAsOneCurrentlyInGym`
+      - TC-F6.1.1-01c `DashboardApiIntegrationTest#twoDistinctMembersWithOpenCheckinsCountAsTwo`
+      - TC-F6.1.1-01d `DashboardApiIntegrationTest#checkedOutVisitsAreExcludedFromCurrentlyInGym`
+    - AC-F6.1.1-02 Chủ chuỗi bắt buộc phải chọn chi nhánh cụ thể
+      - TC-F6.1.1-02a `DashboardApiIntegrationTest#branchScopeForOwnerAndStaff`
+      - TC-F6.1.1-02b `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.1.1-02b: KB2 – chủ chuỗi tải chi nhánh từ API (gồm chi`
+    - AC-F6.1.1-03 Nhân viên chi nhánh chỉ xem số liệu chi nhánh mình
+      - TC-F6.1.1-03a `DashboardApiIntegrationTest#branchScopeForOwnerAndStaff`
+      - TC-F6.1.1-03b `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.1.1-03b: KB1 – lễ tân mở dashboard không thấy ô chọn c`
+    - AC-F6.1.1-04 Phân quyền truy cập các chỉ số Dashboard
+      - TC-F6.1.1-04a `DashboardApiIntegrationTest#roleAccessAndValidation`
+      - TC-F6.1.1-04b `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.1.1-04b: S3 – route /dashboard và menu Dashboard (F6) `
+    - AC-F6.1.1-05 Chủ chuỗi xem số liệu của chi nhánh đã ngừng hoạt động
+      - TC-F6.1.1-05a `DashboardApiIntegrationTest#branchesEndpointForOwnerOnlyIncludesInactive`
 - **UC-F6.2** Xem tổng lượt check-in và biểu đồ phân bổ theo giờ
-  - **US-F6.2.1** Lượt check-in theo giờ (#146)
-    - AC-F6.2.1-01 Biểu đồ thể hiện đầy đủ các khung giờ trong giờ mở cửa ❌ chưa có TC
-    - AC-F6.2.1-02 Xử lý khung giờ với chi nhánh có giờ mở cửa lẻ ❌ chưa có TC
+  - **US-F6.2.1** Lượt check-in theo giờ (#146) ✅ mọi AC có TC
+    - AC-F6.2.1-01 Biểu đồ thể hiện đầy đủ các khung giờ trong giờ mở cửa
+      - TC-F6.2.1-01a `DashboardApiIntegrationTest#hourlyCheckinsDefaultHoursZeroFillAndSumMatchesTotal`
+      - TC-F6.2.1-01b `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.2.1-01b: KB1 – biểu đồ cột theo giờ bằng div/CSS hiển `
+    - AC-F6.2.1-02 Xử lý khung giờ với chi nhánh có giờ mở cửa lẻ
+      - TC-F6.2.1-02a `DashboardApiIntegrationTest#hourlyCheckinsEarlyOpeningTimeAndVd13`
 - **UC-F6.3** Xem tổng doanh thu trong ngày tại quầy
-  - **US-F6.3.1** Doanh thu trong ngày (#147)
-    - AC-F6.3.1-01 Doanh thu bao gồm cả khách lẻ và phân loại theo hình thức thanh toán ❌ chưa có TC
+  - **US-F6.3.1** Doanh thu trong ngày (#147) ✅ mọi AC có TC
+    - AC-F6.3.1-01 Doanh thu bao gồm cả khách lẻ và phân loại theo hình thức thanh toán
+      - TC-F6.3.1-01a `DashboardApiIntegrationTest#todayRevenueIncludesWalkInAndExcludesInvalidStatusesAndOtherDays`
 - **UC-F6.4** Xem danh sách cảnh báo gói tập sắp hết hạn
-  - **US-F6.4.1** Gói sắp hết hạn (#148)
-    - AC-F6.4.1-01 Lọc chính xác các gói hết hạn trong vòng 7 ngày tới ❌ chưa có TC
-    - AC-F6.4.1-02 Cảnh báo gói SESSION sắp hết buổi theo cấu hình ngưỡng ❌ chưa có TC
-    - AC-F6.4.1-03 Loại trừ hội viên đã mua gói gia hạn UPCOMING ❌ chưa có TC
-    - AC-F6.4.1-04 Gói toàn chuỗi chỉ hiển thị cảnh báo tại chi nhánh gốc ❌ chưa có TC
-    - AC-F6.4.1-05 Quy tắc sắp xếp, lý do cảnh báo, giới hạn phân trang và loại trừ hội viên xóa mềm ❌ chưa có TC
-    - AC-F6.4.1-06 Thao tác Gia hạn nhanh trên giao diện ❌ chưa có TC
+  - **US-F6.4.1** Gói sắp hết hạn (#148) ✅ mọi AC có TC
+    - AC-F6.4.1-01 Lọc chính xác các gói hết hạn trong vòng 7 ngày tới
+      - TC-F6.4.1-01a `DashboardApiIntegrationTest#expiringMembershipsDateWindowAndConfigThreshold`
+    - AC-F6.4.1-02 Cảnh báo gói SESSION sắp hết buổi theo cấu hình ngưỡng
+      - TC-F6.4.1-02a `DashboardApiIntegrationTest#expiringMembershipsDateWindowAndConfigThreshold`
+    - AC-F6.4.1-03 Loại trừ hội viên đã mua gói gia hạn UPCOMING
+      - TC-F6.4.1-03a `DashboardApiIntegrationTest#expiringMembershipsExcludesUpcomingAndScopesChainPackagesToHomeBranch`
+    - AC-F6.4.1-04 Gói toàn chuỗi chỉ hiển thị cảnh báo tại chi nhánh gốc
+      - TC-F6.4.1-04a `DashboardApiIntegrationTest#expiringMembershipsExcludesUpcomingAndScopesChainPackagesToHomeBranch`
+    - AC-F6.4.1-05 Quy tắc sắp xếp, lý do cảnh báo, giới hạn phân trang và loại trừ hội viên xóa mềm
+      - TC-F6.4.1-05a `DashboardApiIntegrationTest#expiringMembershipsOrderingReasonLimitAndAvatar`
+    - AC-F6.4.1-06 Thao tác Gia hạn nhanh trên giao diện
+      - TC-F6.4.1-06a `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.4.1-06a: KB1 – bảng gói sắp hết hiển thị đúng lý do, s`
+      - TC-F6.4.1-06b `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.5.1-02b, TC-F6.4.1-06b: E1 – check-out nhanh lỗi hiện `
 - **UC-F6.5** Xem danh sách lượt check-in mới nhất (Live Feed)
-  - **US-F6.5.1** Lượt check-in mới nhất (Live Feed) (#149)
-    - AC-F6.5.1-01 Danh sách các lượt check-in mới nhất trong ngày ❌ chưa có TC
-    - AC-F6.5.1-02 Thao tác Check-out nhanh từ danh sách Live Feed ❌ chưa có TC
+  - **US-F6.5.1** Lượt check-in mới nhất (Live Feed) (#149) ✅ mọi AC có TC
+    - AC-F6.5.1-01 Danh sách các lượt check-in mới nhất trong ngày
+      - TC-F6.5.1-01a `DashboardApiIntegrationTest#latestCheckinsTopTenWithHasAvatarAndNoAvatarUrl`
+      - TC-F6.5.1-01b `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.5.1-01b, TC-F6.5.1-02a: KB1 – bảng lượt check-in mới n`
+    - AC-F6.5.1-02 Thao tác Check-out nhanh từ danh sách Live Feed
+      - TC-F6.5.1-02a `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.5.1-01b, TC-F6.5.1-02a: KB1 – bảng lượt check-in mới n`
+      - TC-F6.5.1-02b `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.5.1-02b, TC-F6.4.1-06b: E1 – check-out nhanh lỗi hiện `
 
 ### F7
 
@@ -1014,13 +1042,14 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F7.3.1-06 Từ chối người không được xem
       - TC-F7.3.1-06a `MemberPortalQueryIntegrationTest#invoicesForbiddenAndUnauthorized`
 - **UC-F7.4** Gửi yêu cầu mua gói
-  - **US-F7.4.1** Gửi yêu cầu mua gói (#153)
+  - **US-F7.4.1** Gửi yêu cầu mua gói (#153) ✅ mọi AC có TC
     - AC-F7.4.1-01 Gửi yêu cầu mua tạo hóa đơn chờ và gói chờ, giá lấy ở server
       - TC-F7.4.1-01a `PortalPurchaseIntegrationTest#purchaseCreatesPortalInvoice`
       - TC-F7.4.1-01b `features/member-portal/api/member-portal.test.ts › TC-F7.4.1-01b: requestPurchase chỉ gửi packageId lên POST /m`
       - TC-F7.4.1-01c `features/member-portal/api/member-portal.test.ts › TC-F7.4.1-01c: listPublicPackages dùng lại publicPackagesApi`
       - TC-F7.4.1-01d `features/member-portal/pages/MemberPortalPage.test.tsx › TC-F7.4.1-01d: tab Mua gói tải bảng giá công khai, bấm Mua g`
-    - AC-F7.4.1-02 Gói chỉ hiệu lực sau khi lễ tân thu tiền ❌ chưa có TC
+    - AC-F7.4.1-02 Gói chỉ hiệu lực sau khi lễ tân thu tiền
+      - TC-F7.4.1-02a `PortalPurchaseIntegrationTest#membershipActivatesOnlyWhenReceptionPays`
     - AC-F7.4.1-03 Hóa đơn chờ tự hủy sau `PENDING_INVOICE_TTL_DAYS`, kéo theo gói chờ
       - TC-F7.4.1-03a `PendingInvoiceExpiryIntegrationTest#cancelsPortalInvoiceExactlyAtTtl`
       - TC-F7.4.1-03b `PendingInvoiceExpiryIntegrationTest#runningTwiceChangesNothingMore`
@@ -1052,7 +1081,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F7.4.1-08b `PortalPurchaseIntegrationTest#nonMemberIs403`
       - TC-F7.4.1-08c `PortalPurchaseIntegrationTest#memberWithoutProfileIs403`
 - **UC-F7.5** Gửi yêu cầu gia hạn gói
-  - **US-F7.5.1** Gửi yêu cầu gia hạn (#154)
+  - **US-F7.5.1** Gửi yêu cầu gia hạn (#154) ✅ mọi AC có TC
     - AC-F7.5.1-01 Gia hạn gói còn hiệu lực: tạo gói mới chờ, gói cũ không đổi
       - TC-F7.5.1-01a `PortalPurchaseIntegrationTest#renewCreatesNewPendingMembership`
       - TC-F7.5.1-01b `features/member-portal/api/member-portal.test.ts › TC-F7.5.1-01b: requestRenewal chỉ gửi membershipId lên POST `
@@ -1072,8 +1101,10 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F7.5.1-06 Đã có gói cùng loại đang chờ
       - TC-F7.5.1-06a `PortalPurchaseIntegrationTest#renewTwiceIs422`
       - TC-F7.5.1-06b `features/member-portal/pages/MemberPortalPage.test.tsx › TC-F7.5.1-05b, TC-F7.5.1-06b: gia hạn lỗi 409 và 422 hiện ng`
-    - AC-F7.5.1-07 Hai yêu cầu gia hạn gửi cùng lúc ❌ chưa có TC
-    - AC-F7.5.1-08 Hóa đơn gia hạn tự hủy kéo theo gói chờ ❌ chưa có TC
+    - AC-F7.5.1-07 Hai yêu cầu gia hạn gửi cùng lúc
+      - TC-F7.5.1-07a `PortalPurchaseConcurrencyIntegrationTest#twoRenewalsAtOnceCreateExactlyOne`
+    - AC-F7.5.1-08 Hóa đơn gia hạn tự hủy kéo theo gói chờ
+      - TC-F7.5.1-08a `PendingInvoiceExpiryIntegrationTest#expiredRenewalCancelsOnlyNewMembership`
     - AC-F7.5.1-09 Dữ liệu sai và người không được gửi
       - TC-F7.5.1-09a `PortalPurchaseIntegrationTest#invalidRenewBodyIs400`
 
@@ -1375,7 +1406,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F9.3.1-10b `PtSessionCompletionApiIntegrationTest#otherBranchManagerForbidden`
       - TC-F9.3.1-10c `PtSessionCompletionApiIntegrationTest#otherRolesForbidden`
 - **UC-F9.4** Soạn giáo án
-  - **US-F9.4.1** Soạn giáo án (#167)
+  - **US-F9.4.1** Soạn giáo án (#167) ✅ mọi AC có TC
     - AC-F9.4.1-01 Soạn giáo án cho học viên có buổi PT với mình (BR-F9.10)
       - TC-F9.4.1-01a `WorkoutPlanApiIntegrationTest#createSuccess`
       - TC-F9.4.1-01b `WorkoutPlanApiIntegrationTest#datesAreOptional`
@@ -1386,7 +1417,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F9.4.1-01g `TrainerStudentAccessIntegrationTest#myStudents`
       - TC-F9.4.1-01h `features/trainer/pages/TrainerStudentsPage.test.tsx › TC-F9.4.1-01h: chọn học viên, xem và tạo giáo án, lỗi 400 dư`
       - TC-F9.4.1-01i `features/trainer/pages/TrainerStudentsPage.test.tsx › TC-F9.4.1-01i: phụ đề nói đúng phạm vi học viên là người có `
-    - AC-F9.4.1-02 Soạn giáo án cho học viên có đặt chỗ lớp do mình dạy (BR-F9.10) ❌ chưa có TC
+    - AC-F9.4.1-02 Soạn giáo án cho học viên có đặt chỗ lớp do mình dạy (BR-F9.10) _(đã bỏ)_
     - AC-F9.4.1-03 Không soạn cho học viên mình không dạy (BR-F9.10)
       - TC-F9.4.1-03a `WorkoutPlanApiIntegrationTest#notTeachingIs403`
       - TC-F9.4.1-03b `WorkoutPlanApiIntegrationTest#listForbidden`
@@ -1406,12 +1437,13 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F9.4.1-06a `WorkoutPlanApiIntegrationTest#otherRolesForbidden`
       - TC-F9.4.1-06b `TrainerStudentAccessIntegrationTest#studentsEmptyAndRoles`
 - **UC-F9.5** Ghi nhật ký tập và chỉ số cơ thể
-  - **US-F9.5.1** Nhật ký tập (#168)
+  - **US-F9.5.1** Nhật ký tập (#168) ✅ mọi AC có TC
     - AC-F9.5.1-01 Ghi nhật ký tập cho học viên của mình (BR-F9.10, BR-F9.11)
       - TC-F9.5.1-01a `WorkoutLogApiIntegrationTest#createWithoutSession`
       - TC-F9.5.1-01b `WorkoutLogApiIntegrationTest#minimalValid`
       - TC-F9.5.1-01c `features/trainer/pages/TrainerStudentsPage.test.tsx › TC-F9.5.1-01c: thêm nhật ký tập, hiển thị lỗi 400 dưới đúng `
-    - AC-F9.5.1-02 Ghi chỉ số cơ thể, người ghi lấy từ token (BR-F9.10) ❌ chưa có TC
+    - AC-F9.5.1-02 Ghi chỉ số cơ thể, người ghi lấy từ token (BR-F9.10)
+      - TC-F9.5.1-02a `BodyMetricApiIntegrationTest#trainerRecordsIgnoringClientRecordedBy`
     - AC-F9.5.1-03 Nhật ký gắn buổi PT phải thuộc đúng PT và hội viên (BR-F9.10)
       - TC-F9.5.1-03a `WorkoutLogApiIntegrationTest#createWithDoneSessionSameVnDay`
       - TC-F9.5.1-03b `WorkoutLogApiIntegrationTest#sessionDateMismatch`
@@ -1511,7 +1543,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F10.1.1-07i `OpeningHoursTest#beforeOpenSendsSameDay`
       - TC-F10.1.1-07j `OpeningHoursTest#boundaries`
 - **UC-F10.2** Gửi thông báo nhắc lịch lớp
-  - **US-F10.2.1** Nhận thông báo nhắc lịch lớp học nhóm
+  - **US-F10.2.1** Nhận thông báo nhắc lịch lớp học nhóm ✅ mọi AC có TC
     - AC-F10.2.1-01 Tạo thông báo nhắc cho lượt đặt chỗ BOOKED
       - TC-F10.2.1-01a `NotificationReminderIntegrationTest#classWithin24Hours`
       - TC-F10.2.1-01b `NotificationReminderIntegrationTest#classReminderUsesSessionClassTypeNotSchedule`
@@ -1520,7 +1552,8 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F10.2.1-03 Không gửi nhắc khi hội viên đã hủy chỗ hoặc lớp bị hủy
       - TC-F10.2.1-03a `NotificationReminderIntegrationTest#cancelledOrStartedNotReminded`
       - TC-F10.2.1-03b `EmailDispatchIntegrationTest#classReminderRecheckedAtDispatch`
-    - AC-F10.2.1-04 Không tạo thông báo cho hội viên chưa có tài khoản ❌ chưa có TC
+    - AC-F10.2.1-04 Không tạo thông báo cho hội viên chưa có tài khoản
+      - TC-F10.2.1-04a `NotificationReminderIntegrationTest#cancelledOrStartedNotReminded`
     - AC-F10.2.1-05 Hiển thị thông báo trong web và gửi email nhắc lịch
       - TC-F10.2.1-05a `EmailDispatchIntegrationTest#classReminderRebuildsContentWhenSessionRescheduledBeforeDispatch`
       - TC-F10.2.1-05f `features/notifications/api/notification-stream.test.ts › TC-F10.2.1-05f: dùng access token trong CONNECT, đăng ký kên`
@@ -1528,17 +1561,19 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F10.2.1-06a `EmailDispatchIntegrationTest#branchDerivedFromRelatedEntity`
 - **UC-F10.3** Đã bỏ (ADR 0014)
 - **UC-F10.4** Gửi thông báo đổi giờ lớp
-  - **US-F10.4.1** Nhận thông báo khi lịch lớp học nhóm thay đổi
+  - **US-F10.4.1** Nhận thông báo khi lịch lớp học nhóm thay đổi ✅ mọi AC có TC
     - AC-F10.4.1-01 Tạo thông báo khi nhận sự kiện đổi giờ từ F8
       - TC-F10.4.1-01a `NotificationEventListenerIntegrationTest#changeRoomCreatesNotificationsWithRoomNames`
       - TC-F10.4.1-01b `NotificationEventListenerIntegrationTest#cancelClassCreatesNotifications`
       - TC-F10.4.1-01c `NotificationEventListenerIntegrationTest#eventNotificationUsesSessionClassTypeNotSchedule`
     - AC-F10.4.1-02 Nội dung thông báo có giờ cũ và giờ mới
       - TC-F10.4.1-02a `NotificationEventListenerIntegrationTest#rescheduleCreatesNotificationsWithOldAndNewVietnamTimes`
-    - AC-F10.4.1-03 Không tạo thông báo khi buổi lớp không có hội viên đặt chỗ ❌ chưa có TC
+    - AC-F10.4.1-03 Không tạo thông báo khi buổi lớp không có hội viên đặt chỗ
+      - TC-F10.4.1-03a `NotificationEventListenerIntegrationTest#rescheduleWithoutBookedSeatsCreatesNoNotification`
     - AC-F10.4.1-04 Chỉ báo hội viên còn giữ chỗ
       - TC-F10.4.1-04a `NotificationEventListenerIntegrationTest#nonBookedOrNoAccountMembersReceiveNothing`
-    - AC-F10.4.1-05 Không tạo thông báo cho hội viên chưa có tài khoản ❌ chưa có TC
+    - AC-F10.4.1-05 Không tạo thông báo cho hội viên chưa có tài khoản
+      - TC-F10.4.1-05a `NotificationEventListenerIntegrationTest#nonBookedOrNoAccountMembersReceiveNothing`
     - AC-F10.4.1-06 Gửi thông báo qua hai kênh và xử lý lỗi email
       - TC-F10.4.1-06a `NotificationEventListenerIntegrationTest#notificationFailureDoesNotRollbackF8OrBlockOtherRecipients`
       - TC-F10.4.1-06f `features/notifications/components/NotificationBell.test.tsx › TC-F10.4.1-06f: cập nhật chuông và danh sách đang mở khi nhậ`
@@ -1623,6 +1658,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F1.2.1-04g | AC-F1.2.1-04 | US-F1.2.1 | UC-F1.2 | BR-F1-01, BR-F1-04, BR-F1-06, BR-F1-03, BR-F1-05 | `features/auth/pages/LoginPage.test.tsx › TC-F1.2.1-04g: đăng nhập bằng email đã chuẩn hóa rồi mở tran` |
 | TC-F1.2.1-05a | AC-F1.2.1-05 | US-F1.2.1 | UC-F1.2 | BR-F1-05, BR-F1-01, BR-F1-03, BR-F1-04, BR-F1-06 | `AuthControllerTest#dangNhapTaiKhoanBiKhoaTra403ProblemDetailTiengViet` |
 | TC-F1.2.1-05b | AC-F1.2.1-05 | US-F1.2.1 | UC-F1.2 | BR-F1-05, BR-F1-01, BR-F1-03, BR-F1-04, BR-F1-06 | `AuthServiceTest#dangNhapTaiKhoanBiKhoaNemForbiddenException` |
+| TC-F1.2.1-06a | AC-F1.2.1-06 | US-F1.2.1 | UC-F1.2 | BR-F1-01, BR-F1-03, BR-F1-04, BR-F1-05, BR-F1-06 | `AuthControllerTest#dangNhapSaiDinhDangTra400KemErrors` |
 | TC-F1.3.1-01a | AC-F1.3.1-01 | US-F1.3.1 | UC-F1.3 | BR-F1-04 | `AuthControllerTest#lamMoiPhienThanhCongTra200KemCookieMoi` |
 | TC-F1.3.1-01b | AC-F1.3.1-01 | US-F1.3.1 | UC-F1.3 | BR-F1-04 | `AuthServiceTest#lamMoiThanhCongXoayVongRefreshToken` |
 | TC-F1.3.1-01c | AC-F1.3.1-01 | US-F1.3.1 | UC-F1.3 | BR-F1-04 | `AuthServiceTest#lamMoiTokenDaBiThuHoiThuHoiToanBoPhienVaNemUnauthorizedException` |
@@ -1978,6 +2014,69 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F3.5.1-12e | AC-F3.5.1-12 | US-F3.5.1 | UC-F3.5 | BR-F3-11, BR-F3-04, BR-F3-09, BR-F3-10, BR-F3-12, BR-F3-13, BR-F3-14 | `MembershipServiceTest#neverBeforeToday` |
 | TC-F3.5.1-13a | AC-F3.5.1-13 | US-F3.5.1 | UC-F3.5 | BR-F3-04, BR-F3-09, BR-F3-10, BR-F3-11, BR-F3-12, BR-F3-13, BR-F3-14 | `InvoiceSaleIntegrationTest#invoiceCodesAreSequential` |
 | TC-F3.5.1-13b | AC-F3.5.1-13 | US-F3.5.1 | UC-F3.5 | BR-F3-04, BR-F3-09, BR-F3-10, BR-F3-11, BR-F3-12, BR-F3-13, BR-F3-14 | `InvoiceCodeMigrationIntegrationTest#upgradesExistingDatabaseWithoutChangingInvoiceHistory` |
+| TC-F4.1.1-01a | AC-F4.1.1-01 | US-F4.1.1 | UC-F4.1 |  | `CheckinApiIntegrationTest#searchByCode` |
+| TC-F4.1.1-01b | AC-F4.1.1-01 | US-F4.1.1 | UC-F4.1 |  | `CheckinApiIntegrationTest#searchNormalizesKeyword` |
+| TC-F4.1.1-02a | AC-F4.1.1-02 | US-F4.1.1 | UC-F4.1 |  | `CheckinApiIntegrationTest#searchShowsAvatarPresenceAndUpcomingClass` |
+| TC-F4.1.1-02b | AC-F4.1.1-02 | US-F4.1.1 | UC-F4.1 |  | `features/checkins/pages/CheckinPage.test.tsx › TC-F4.1.1-02b: KB1 – tìm hội viên hiện ảnh lớn khi hasAvatar` |
+| TC-F4.1.1-02c | AC-F4.1.1-02 | US-F4.1.1 | UC-F4.1 |  | `features/checkins/pages/CheckinPage.test.tsx › TC-F4.1.1-02c: KB1 – không gọi tải ảnh khi hasAvatar=false` |
+| TC-F4.1.1-03a | AC-F4.1.1-03 | US-F4.1.1 | UC-F4.1 |  | `CheckinApiIntegrationTest#searchRejectsBadKeyword` |
+| TC-F4.1.1-03b | AC-F4.1.1-03 | US-F4.1.1 | UC-F4.1 |  | `features/checkins/pages/CheckinPage.test.tsx › TC-F4.1.1-03b, TC-F4.1.1-04b: E1-E2 – hiển thị đúng câu lỗi ` |
+| TC-F4.1.1-04a | AC-F4.1.1-04 | US-F4.1.1 | UC-F4.1 |  | `CheckinApiIntegrationTest#searchNotFoundOrOtherBranch` |
+| TC-F4.1.1-04b | AC-F4.1.1-04 | US-F4.1.1 | UC-F4.1 |  | `features/checkins/pages/CheckinPage.test.tsx › TC-F4.1.1-03b, TC-F4.1.1-04b: E1-E2 – hiển thị đúng câu lỗi ` |
+| TC-F4.1.1-05a | AC-F4.1.1-05 | US-F4.1.1 | UC-F4.1 |  | `CheckinApiIntegrationTest#searchInactiveMember` |
+| TC-F4.1.1-05b | AC-F4.1.1-05 | US-F4.1.1 | UC-F4.1 |  | `features/checkins/pages/CheckinPage.test.tsx › TC-F4.1.1-05b: E3 – hồ sơ ngừng hoạt động hiện cảnh báo đỏ v` |
+| TC-F4.1.1-06a | AC-F4.1.1-06 | US-F4.1.1 | UC-F4.1 |  | `CheckinApiIntegrationTest#onlyCounterStaff` |
+| TC-F4.1.1-06b | AC-F4.1.1-06 | US-F4.1.1 | UC-F4.1 |  | `features/checkins/pages/CheckinPage.test.tsx › TC-F4.1.1-06b: S3 – route /checkins và menu Check-in (F4) ch` |
+| TC-F4.2.1-01a | AC-F4.2.1-01 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#kb1Time` |
+| TC-F4.2.1-01b | AC-F4.2.1-01 | US-F4.2.1 | UC-F4.2 |  | `features/checkins/pages/CheckinPage.test.tsx › TC-F4.2.1-01b: KB1 – check-in thành công hiện thông báo xanh` |
+| TC-F4.2.1-02a | AC-F4.2.1-02 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#checkinDateIsVietnamDate` |
+| TC-F4.2.1-03a | AC-F4.2.1-03 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#kb2SessionFirst` |
+| TC-F4.2.1-03b | AC-F4.2.1-03 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#kb3SessionSecond` |
+| TC-F4.2.1-04a | AC-F4.2.1-04 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#kb5TimeBeatsSession` |
+| TC-F4.2.1-05a | AC-F4.2.1-05 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#kb6LastSessionThenReturn` |
+| TC-F4.2.1-06a | AC-F4.2.1-06 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#kb8PullUpcoming` |
+| TC-F4.2.1-06b | AC-F4.2.1-06 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#br47NoPullWhenNotZeroOrAlreadyTomorrow` |
+| TC-F4.2.1-07a | AC-F4.2.1-07 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#kb4PtOnlyNoSession` |
+| TC-F4.2.1-07b | AC-F4.2.1-07 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#kb4bPtWithSessionToday` |
+| TC-F4.2.1-07c | AC-F4.2.1-07 | US-F4.2.1 | UC-F4.2 |  | `features/checkins/pages/CheckinPage.test.tsx › TC-F4.2.1-07c: E1-E5 – lỗi 422 hiển thị đúng nguyên văn câu ` |
+| TC-F4.2.1-08a | AC-F4.2.1-08 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#br48PtSessionMustBeBookedTodayHere` |
+| TC-F4.2.1-08b | AC-F4.2.1-08 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#br48UsesVietnamDay` |
+| TC-F4.2.1-08c | AC-F4.2.1-08 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#br48TimeBeatsPt` |
+| TC-F4.2.1-08d | AC-F4.2.1-08 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#br48OnlyTheSessionsOwnPtPackage` |
+| TC-F4.2.1-09a | AC-F4.2.1-09 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#branchScope` |
+| TC-F4.2.1-10a | AC-F4.2.1-10 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#e2NoActivePackage` |
+| TC-F4.2.1-11a | AC-F4.2.1-11 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#e4NoSessionsLeft` |
+| TC-F4.2.1-12a | AC-F4.2.1-12 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#e5Frozen` |
+| TC-F4.2.1-13a | AC-F4.2.1-13 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#zeroSessionFallsBackToPtSession` |
+| TC-F4.2.1-13b | AC-F4.2.1-13 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#frozenBeatsUsedUp` |
+| TC-F4.2.1-14a | AC-F4.2.1-14 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#twoSessionPackagesDeductOncePerDay` |
+| TC-F4.2.1-15a | AC-F4.2.1-15 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#e7InactiveAndScope` |
+| TC-F4.2.1-16a | AC-F4.2.1-16 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#e1OpeningHoursBoundaries` |
+| TC-F4.2.1-16b | AC-F4.2.1-16 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#e1OddOpeningHours` |
+| TC-F4.2.1-17a | AC-F4.2.1-17 | US-F4.2.1 | UC-F4.2 |  | `CheckinConcurrencyIntegrationTest#kb7SecondReceptionistGets409Immediately` |
+| TC-F4.2.1-17b | AC-F4.2.1-17 | US-F4.2.1 | UC-F4.2 |  | `CheckinConcurrencyIntegrationTest#e6UniqueIndexConflictThenRetry` |
+| TC-F4.2.1-17c | AC-F4.2.1-17 | US-F4.2.1 | UC-F4.2 |  | `features/checkins/pages/CheckinPage.test.tsx › TC-F4.2.1-17c: KB7 – lỗi 409 hiện nút Thử lại và bấm lại gọi` |
+| TC-F4.2.1-18a | AC-F4.2.1-18 | US-F4.2.1 | UC-F4.2 |  | `CheckinApiIntegrationTest#validation` |
+| TC-F4.2.1-18b | AC-F4.2.1-18 | US-F4.2.1 | UC-F4.2 |  | `CheckinConcurrencyIntegrationTest#ownerWithoutBranchIsDenied` |
+| TC-F4.3.1-01a | AC-F4.3.1-01 | US-F4.3.1 | UC-F4.3 |  | `CheckinApiIntegrationTest#arrivedAtWindowEdges` |
+| TC-F4.3.1-02a | AC-F4.3.1-02 | US-F4.3.1 | UC-F4.3 |  | `CheckinApiIntegrationTest#arrivedAtOutsideWindow` |
+| TC-F4.3.1-03a | AC-F4.3.1-03 | US-F4.3.1 | UC-F4.3 |  | `CheckinApiIntegrationTest#arrivedAtNeverTouchesMarkedBookings` |
+| TC-F4.3.1-04a | AC-F4.3.1-04 | US-F4.3.1 | UC-F4.3 |  | `CheckinApiIntegrationTest#arrivedAtKeepsFirstAndNeedsSuccess` |
+| TC-F4.4.1-01a | AC-F4.4.1-01 | US-F4.4.1 | UC-F4.4 |  | `CheckinCheckoutHistoryIntegrationTest#checkoutSuccessAndManagerAllowed` |
+| TC-F4.4.1-01b | AC-F4.4.1-01 | US-F4.4.1 | UC-F4.4 |  | `features/checkins/pages/CheckinPage.test.tsx › TC-F4.4.1-01b: KB1 – danh sách đang tập hôm nay gọi check-ou` |
+| TC-F4.4.1-02a | AC-F4.4.1-02 | US-F4.4.1 | UC-F4.4 |  | `CheckinCheckoutHistoryIntegrationTest#checkoutClosesOnlyTargetedOpenCheckin` |
+| TC-F4.4.1-03a | AC-F4.4.1-03 | US-F4.4.1 | UC-F4.4 |  | `CheckinCheckoutHistoryIntegrationTest#checkoutTwiceOtherBranchOrNotFoundIs404` |
+| TC-F4.4.1-03b | AC-F4.4.1-03 | US-F4.4.1 | UC-F4.4 |  | `features/checkins/pages/CheckinPage.test.tsx › TC-F4.4.1-03b: E1 (M3-L1) – check-out 404 vì lượt đã được ta` |
+| TC-F4.4.1-04a | AC-F4.4.1-04 | US-F4.4.1 | UC-F4.4 |  | `CheckinCheckoutConcurrencyIntegrationTest#twoReceptionistsCheckoutSameRowAtOnce` |
+| TC-F4.4.1-04b | AC-F4.4.1-04 | US-F4.4.1 | UC-F4.4 |  | `CheckinCheckoutConcurrencyIntegrationTest#rowLockPreventsOverwritingCheckout` |
+| TC-F4.4.1-05a | AC-F4.4.1-05 | US-F4.4.1 | UC-F4.4 |  | `CheckinCheckoutHistoryIntegrationTest#checkoutRoleAndValidation` |
+| TC-F4.5.1-01a | AC-F4.5.1-01 | US-F4.5.1 | UC-F4.5 |  | `CheckinCheckoutHistoryIntegrationTest#historyDefaultTodayVietnamDateBoundaries` |
+| TC-F4.5.1-02a | AC-F4.5.1-02 | US-F4.5.1 | UC-F4.5 |  | `CheckinCheckoutHistoryIntegrationTest#historyFieldsAndHasAvatar` |
+| TC-F4.5.1-03a | AC-F4.5.1-03 | US-F4.5.1 | UC-F4.5 |  | `CheckinCheckoutHistoryIntegrationTest#historyFilterByStatus` |
+| TC-F4.5.1-03b | AC-F4.5.1-03 | US-F4.5.1 | UC-F4.5 |  | `CheckinCheckoutHistoryIntegrationTest#historyFilterByMethodAndKeyword` |
+| TC-F4.5.1-03c | AC-F4.5.1-03 | US-F4.5.1 | UC-F4.5 |  | `CheckinCheckoutHistoryIntegrationTest#historyPagination` |
+| TC-F4.5.1-03d | AC-F4.5.1-03 | US-F4.5.1 | UC-F4.5 |  | `features/checkins/pages/CheckinPage.test.tsx › TC-F4.5.1-03d: KB1 – tab lịch sử lọc theo ngày, trạng thái, ` |
+| TC-F4.5.1-04a | AC-F4.5.1-04 | US-F4.5.1 | UC-F4.5 |  | `CheckinCheckoutHistoryIntegrationTest#historyBranchIsolationRoleAndValidation` |
 | TC-F5.1.1-01a | AC-F5.1.1-01 | US-F5.1.1 | UC-F5.1 | BR-F5-01, BR-F5-02, BR-F5-07 | `InvoiceDocumentIntegrationTest#vietQrForPendingInvoiceUsesServerTotalAndEncodesParams` |
 | TC-F5.1.1-01b | AC-F5.1.1-01 | US-F5.1.1 | UC-F5.1 | BR-F5-01, BR-F5-02, BR-F5-07 | `features/invoices/api/invoices.test.ts › TC-F5.1.1-01b: vietqr gọi GET /invoices/{id}/vietqr` |
 | TC-F5.1.1-01c | AC-F5.1.1-01 | US-F5.1.1 | UC-F5.1 | BR-F5-01, BR-F5-02, BR-F5-07 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.1.1-01c: chọn chuyển khoản gọi VietQR, hiện ảnh QR và ` |
@@ -2132,6 +2231,32 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F5.5.1-11d | AC-F5.5.1-11 | US-F5.5.1 | UC-F5.5 | BR-F5-14, BR-F5-11, BR-F5-12, BR-F5-13 | `RefundIntegrationTest#classBookingDoesNotBlockPtRefund` |
 | TC-F5.5.1-11e | AC-F5.5.1-11 | US-F5.5.1 | UC-F5.5 | BR-F5-14, BR-F5-11, BR-F5-12, BR-F5-13 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.5.1-11e: lỗi 422 gói đã dùng và còn chỗ đặt lớp hiện đ` |
 | TC-F5.5.1-12a | AC-F5.5.1-12 | US-F5.5.1 | UC-F5.5 | BR-F5-14, BR-F5-11, BR-F5-12, BR-F5-13 | `RefundIntegrationTest#otherMembershipUsageDoesNotBlock` |
+| TC-F6.1.1-01a | AC-F6.1.1-01 | US-F6.1.1 | UC-F6.1 |  | `DashboardApiIntegrationTest#currentlyInGymAndVietnamDateBoundary` |
+| TC-F6.1.1-01b | AC-F6.1.1-01 | US-F6.1.1 | UC-F6.1 |  | `DashboardApiIntegrationTest#singleMemberTwoOpenCheckinsCountsAsOneCurrentlyInGym` |
+| TC-F6.1.1-01c | AC-F6.1.1-01 | US-F6.1.1 | UC-F6.1 |  | `DashboardApiIntegrationTest#twoDistinctMembersWithOpenCheckinsCountAsTwo` |
+| TC-F6.1.1-01d | AC-F6.1.1-01 | US-F6.1.1 | UC-F6.1 |  | `DashboardApiIntegrationTest#checkedOutVisitsAreExcludedFromCurrentlyInGym` |
+| TC-F6.1.1-02a | AC-F6.1.1-02 | US-F6.1.1 | UC-F6.1 |  | `DashboardApiIntegrationTest#branchScopeForOwnerAndStaff` |
+| TC-F6.1.1-02b | AC-F6.1.1-02 | US-F6.1.1 | UC-F6.1 |  | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.1.1-02b: KB2 – chủ chuỗi tải chi nhánh từ API (gồm chi` |
+| TC-F6.1.1-03a | AC-F6.1.1-03 | US-F6.1.1 | UC-F6.1 |  | `DashboardApiIntegrationTest#branchScopeForOwnerAndStaff` |
+| TC-F6.1.1-03b | AC-F6.1.1-03 | US-F6.1.1 | UC-F6.1 |  | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.1.1-03b: KB1 – lễ tân mở dashboard không thấy ô chọn c` |
+| TC-F6.1.1-04a | AC-F6.1.1-04 | US-F6.1.1 | UC-F6.1 |  | `DashboardApiIntegrationTest#roleAccessAndValidation` |
+| TC-F6.1.1-04b | AC-F6.1.1-04 | US-F6.1.1 | UC-F6.1 |  | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.1.1-04b: S3 – route /dashboard và menu Dashboard (F6) ` |
+| TC-F6.1.1-05a | AC-F6.1.1-05 | US-F6.1.1 | UC-F6.1 |  | `DashboardApiIntegrationTest#branchesEndpointForOwnerOnlyIncludesInactive` |
+| TC-F6.2.1-01a | AC-F6.2.1-01 | US-F6.2.1 | UC-F6.2 |  | `DashboardApiIntegrationTest#hourlyCheckinsDefaultHoursZeroFillAndSumMatchesTotal` |
+| TC-F6.2.1-01b | AC-F6.2.1-01 | US-F6.2.1 | UC-F6.2 |  | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.2.1-01b: KB1 – biểu đồ cột theo giờ bằng div/CSS hiển ` |
+| TC-F6.2.1-02a | AC-F6.2.1-02 | US-F6.2.1 | UC-F6.2 |  | `DashboardApiIntegrationTest#hourlyCheckinsEarlyOpeningTimeAndVd13` |
+| TC-F6.3.1-01a | AC-F6.3.1-01 | US-F6.3.1 | UC-F6.3 |  | `DashboardApiIntegrationTest#todayRevenueIncludesWalkInAndExcludesInvalidStatusesAndOtherDays` |
+| TC-F6.4.1-01a | AC-F6.4.1-01 | US-F6.4.1 | UC-F6.4 |  | `DashboardApiIntegrationTest#expiringMembershipsDateWindowAndConfigThreshold` |
+| TC-F6.4.1-02a | AC-F6.4.1-02 | US-F6.4.1 | UC-F6.4 |  | `DashboardApiIntegrationTest#expiringMembershipsDateWindowAndConfigThreshold` |
+| TC-F6.4.1-03a | AC-F6.4.1-03 | US-F6.4.1 | UC-F6.4 |  | `DashboardApiIntegrationTest#expiringMembershipsExcludesUpcomingAndScopesChainPackagesToHomeBranch` |
+| TC-F6.4.1-04a | AC-F6.4.1-04 | US-F6.4.1 | UC-F6.4 |  | `DashboardApiIntegrationTest#expiringMembershipsExcludesUpcomingAndScopesChainPackagesToHomeBranch` |
+| TC-F6.4.1-05a | AC-F6.4.1-05 | US-F6.4.1 | UC-F6.4 |  | `DashboardApiIntegrationTest#expiringMembershipsOrderingReasonLimitAndAvatar` |
+| TC-F6.4.1-06a | AC-F6.4.1-06 | US-F6.4.1 | UC-F6.4 |  | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.4.1-06a: KB1 – bảng gói sắp hết hiển thị đúng lý do, s` |
+| TC-F6.4.1-06b | AC-F6.4.1-06 | US-F6.4.1 | UC-F6.4 |  | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.5.1-02b, TC-F6.4.1-06b: E1 – check-out nhanh lỗi hiện ` |
+| TC-F6.5.1-01a | AC-F6.5.1-01 | US-F6.5.1 | UC-F6.5 |  | `DashboardApiIntegrationTest#latestCheckinsTopTenWithHasAvatarAndNoAvatarUrl` |
+| TC-F6.5.1-01b | AC-F6.5.1-01 | US-F6.5.1 | UC-F6.5 |  | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.5.1-01b, TC-F6.5.1-02a: KB1 – bảng lượt check-in mới n` |
+| TC-F6.5.1-02a | AC-F6.5.1-02 | US-F6.5.1 | UC-F6.5 |  | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.5.1-01b, TC-F6.5.1-02a: KB1 – bảng lượt check-in mới n` |
+| TC-F6.5.1-02b | AC-F6.5.1-02 | US-F6.5.1 | UC-F6.5 |  | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.5.1-02b, TC-F6.4.1-06b: E1 – check-out nhanh lỗi hiện ` |
 | TC-F7.1.1-01a | AC-F7.1.1-01 | US-F7.1.1 | UC-F7.1 |  | `MemberPortalQueryIntegrationTest#membershipsReturnsAllOwnMembershipsWithDetails` |
 | TC-F7.1.1-01b | AC-F7.1.1-01 | US-F7.1.1 | UC-F7.1 |  | `features/member-portal/api/member-portal.test.ts › TC-F7.1.1-01b, TC-F7.1.1-02b: listMemberships gọi GET /me/me` |
 | TC-F7.1.1-01c | AC-F7.1.1-01 | US-F7.1.1 | UC-F7.1 |  | `features/member-portal/pages/MemberPortalPage.test.tsx › TC-F7.1.1-01c: hiển thị nhãn trạng thái tiếng Việt, số buổi ` |
@@ -2167,6 +2292,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F7.4.1-01b | AC-F7.4.1-01 | US-F7.4.1 | UC-F7.4 |  | `features/member-portal/api/member-portal.test.ts › TC-F7.4.1-01b: requestPurchase chỉ gửi packageId lên POST /m` |
 | TC-F7.4.1-01c | AC-F7.4.1-01 | US-F7.4.1 | UC-F7.4 |  | `features/member-portal/api/member-portal.test.ts › TC-F7.4.1-01c: listPublicPackages dùng lại publicPackagesApi` |
 | TC-F7.4.1-01d | AC-F7.4.1-01 | US-F7.4.1 | UC-F7.4 |  | `features/member-portal/pages/MemberPortalPage.test.tsx › TC-F7.4.1-01d: tab Mua gói tải bảng giá công khai, bấm Mua g` |
+| TC-F7.4.1-02a | AC-F7.4.1-02 | US-F7.4.1 | UC-F7.4 |  | `PortalPurchaseIntegrationTest#membershipActivatesOnlyWhenReceptionPays` |
 | TC-F7.4.1-03a | AC-F7.4.1-03 | US-F7.4.1 | UC-F7.4 |  | `PendingInvoiceExpiryIntegrationTest#cancelsPortalInvoiceExactlyAtTtl` |
 | TC-F7.4.1-03b | AC-F7.4.1-03 | US-F7.4.1 | UC-F7.4 |  | `PendingInvoiceExpiryIntegrationTest#runningTwiceChangesNothingMore` |
 | TC-F7.4.1-03c | AC-F7.4.1-03 | US-F7.4.1 | UC-F7.4 |  | `PendingInvoiceExpiryIntegrationTest#paidPortalInvoiceIsUntouched` |
@@ -2204,6 +2330,8 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F7.5.1-05b | AC-F7.5.1-05 | US-F7.5.1 | UC-F7.5 |  | `features/member-portal/pages/MemberPortalPage.test.tsx › TC-F7.5.1-05b, TC-F7.5.1-06b: gia hạn lỗi 409 và 422 hiện ng` |
 | TC-F7.5.1-06a | AC-F7.5.1-06 | US-F7.5.1 | UC-F7.5 |  | `PortalPurchaseIntegrationTest#renewTwiceIs422` |
 | TC-F7.5.1-06b | AC-F7.5.1-06 | US-F7.5.1 | UC-F7.5 |  | `features/member-portal/pages/MemberPortalPage.test.tsx › TC-F7.5.1-05b, TC-F7.5.1-06b: gia hạn lỗi 409 và 422 hiện ng` |
+| TC-F7.5.1-07a | AC-F7.5.1-07 | US-F7.5.1 | UC-F7.5 |  | `PortalPurchaseConcurrencyIntegrationTest#twoRenewalsAtOnceCreateExactlyOne` |
+| TC-F7.5.1-08a | AC-F7.5.1-08 | US-F7.5.1 | UC-F7.5 |  | `PendingInvoiceExpiryIntegrationTest#expiredRenewalCancelsOnlyNewMembership` |
 | TC-F7.5.1-09a | AC-F7.5.1-09 | US-F7.5.1 | UC-F7.5 |  | `PortalPurchaseIntegrationTest#invalidRenewBodyIs400` |
 | TC-F8.0.1-01a | AC-F8.0.1-01 | US-F8.0.1 | UC-F8.0 | BR-F8.0-01, BR-F8.0-02 | `ClassApiIntegrationTest#publicCalendarShowsOnlyPublicInformationWithVietnameseDates` |
 | TC-F8.0.1-01b | AC-F8.0.1-01 | US-F8.0.1 | UC-F8.0 | BR-F8.0-01, BR-F8.0-02 | `features/classes/ClassCalendarPages.test.tsx › TC-F8.0.1-01b, TC-F8.0.1-04b: khách xem giờ Việt Nam và đăng` |
@@ -2411,6 +2539,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.5.1-01a | AC-F9.5.1-01 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `WorkoutLogApiIntegrationTest#createWithoutSession` |
 | TC-F9.5.1-01b | AC-F9.5.1-01 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `WorkoutLogApiIntegrationTest#minimalValid` |
 | TC-F9.5.1-01c | AC-F9.5.1-01 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `features/trainer/pages/TrainerStudentsPage.test.tsx › TC-F9.5.1-01c: thêm nhật ký tập, hiển thị lỗi 400 dưới đúng ` |
+| TC-F9.5.1-02a | AC-F9.5.1-02 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `BodyMetricApiIntegrationTest#trainerRecordsIgnoringClientRecordedBy` |
 | TC-F9.5.1-03a | AC-F9.5.1-03 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `WorkoutLogApiIntegrationTest#createWithDoneSessionSameVnDay` |
 | TC-F9.5.1-03b | AC-F9.5.1-03 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `WorkoutLogApiIntegrationTest#sessionDateMismatch` |
 | TC-F9.5.1-03c | AC-F9.5.1-03 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `WorkoutLogApiIntegrationTest#sessionNotDone` |
@@ -2476,6 +2605,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F10.2.1-02a | AC-F10.2.1-02 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#classReminderOnce` |
 | TC-F10.2.1-03a | AC-F10.2.1-03 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#cancelledOrStartedNotReminded` |
 | TC-F10.2.1-03b | AC-F10.2.1-03 | US-F10.2.1 | UC-F10.2 |  | `EmailDispatchIntegrationTest#classReminderRecheckedAtDispatch` |
+| TC-F10.2.1-04a | AC-F10.2.1-04 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#cancelledOrStartedNotReminded` |
 | TC-F10.2.1-05a | AC-F10.2.1-05 | US-F10.2.1 | UC-F10.2 |  | `EmailDispatchIntegrationTest#classReminderRebuildsContentWhenSessionRescheduledBeforeDispatch` |
 | TC-F10.2.1-05f | AC-F10.2.1-05 | US-F10.2.1 | UC-F10.2 |  | `features/notifications/api/notification-stream.test.ts › TC-F10.2.1-05f: dùng access token trong CONNECT, đăng ký kên` |
 | TC-F10.2.1-06a | AC-F10.2.1-06 | US-F10.2.1 | UC-F10.2 |  | `EmailDispatchIntegrationTest#branchDerivedFromRelatedEntity` |
@@ -2483,7 +2613,9 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F10.4.1-01b | AC-F10.4.1-01 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#cancelClassCreatesNotifications` |
 | TC-F10.4.1-01c | AC-F10.4.1-01 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#eventNotificationUsesSessionClassTypeNotSchedule` |
 | TC-F10.4.1-02a | AC-F10.4.1-02 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#rescheduleCreatesNotificationsWithOldAndNewVietnamTimes` |
+| TC-F10.4.1-03a | AC-F10.4.1-03 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#rescheduleWithoutBookedSeatsCreatesNoNotification` |
 | TC-F10.4.1-04a | AC-F10.4.1-04 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#nonBookedOrNoAccountMembersReceiveNothing` |
+| TC-F10.4.1-05a | AC-F10.4.1-05 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#nonBookedOrNoAccountMembersReceiveNothing` |
 | TC-F10.4.1-06a | AC-F10.4.1-06 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#notificationFailureDoesNotRollbackF8OrBlockOtherRecipients` |
 | TC-F10.4.1-06f | AC-F10.4.1-06 | US-F10.4.1 | UC-F10.4 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.4.1-06f: cập nhật chuông và danh sách đang mở khi nhậ` |
 | TC-F10.5.1-01a | AC-F10.5.1-01 | US-F10.5.1 | UC-F10.5 |  | `StompJwtChannelInterceptorTest#connectAndStompAuthenticateJwt` |
@@ -2508,7 +2640,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 
 ## 6. Kiểm thử chưa mang mã TC
 
-Có 265 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
+Có 183 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
 
 | File | Số kiểm thử |
 | --- | --- |
@@ -2523,11 +2655,6 @@ Có 265 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật 
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/AuthControllerTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/AuthServiceTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/JwtTokenServiceTest.java` | 5 |
-| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/checkin/CheckinApiIntegrationTest.java` | 36 |
-| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/checkin/CheckinCheckoutConcurrencyIntegrationTest.java` | 2 |
-| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/checkin/CheckinCheckoutHistoryIntegrationTest.java` | 10 |
-| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/checkin/CheckinConcurrencyIntegrationTest.java` | 3 |
-| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/dashboard/DashboardApiIntegrationTest.java` | 13 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/groupclass/ClassApiIntegrationTest.java` | 2 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/invoice/InvoiceSaleIntegrationTest.java` | 2 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/member/F1RegistrationIntegrationTest.java` | 1 |
@@ -2553,9 +2680,9 @@ Có 265 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật 
 | `frontend/src/features/auth/pages/LoginPage.test.tsx` | 5 |
 | `frontend/src/features/auth/pages/RegisterPage.test.tsx` | 1 |
 | `frontend/src/features/checkins/api/checkins.test.ts` | 1 |
-| `frontend/src/features/checkins/pages/CheckinPage.test.tsx` | 12 |
+| `frontend/src/features/checkins/pages/CheckinPage.test.tsx` | 1 |
 | `frontend/src/features/dashboard/api/dashboard.test.ts` | 1 |
-| `frontend/src/features/dashboard/pages/DashboardPage.test.tsx` | 9 |
+| `frontend/src/features/dashboard/pages/DashboardPage.test.tsx` | 2 |
 | `frontend/src/features/members/api/members.test.ts` | 6 |
 | `frontend/src/features/members/components/MemberAvatar.test.tsx` | 2 |
 | `frontend/src/features/members/components/MemberFormModal.test.tsx` | 1 |

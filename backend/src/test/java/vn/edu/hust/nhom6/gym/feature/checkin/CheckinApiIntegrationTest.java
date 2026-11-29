@@ -91,7 +91,7 @@ class CheckinApiIntegrationTest {
     // ------------------------------------------------------------------------------------------------
 
     @Test
-    @DisplayName("US-F4.1.1 KB: tìm theo mã hội viên trả hồ sơ, mọi gói ở mọi trạng thái kèm tên gói, chưa có ảnh, chưa check-in")
+    @DisplayName("TC-F4.1.1-01a: KB – tìm theo mã hội viên trả hồ sơ, mọi gói ở mọi trạng thái kèm tên gói, chưa có ảnh, chưa check-in")
     void searchByCode() throws Exception {
         c.time(hv.memberId());
         c.membership(hv.memberId(), "SESSION", c.cn01, "EXPIRED", LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 30), 0);
@@ -111,7 +111,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.1.1 KB: tìm theo số điện thoại có khoảng trắng và mã viết thường đều được chuẩn hóa")
+    @DisplayName("TC-F4.1.1-01b: KB – tìm theo số điện thoại có khoảng trắng và mã viết thường đều được chuẩn hóa")
     void searchNormalizesKeyword() throws Exception {
         String p = phone(hv.memberId());
         String spaced = " " + p.substring(0, 4) + " " + p.substring(4, 7) + " " + p.substring(7) + " ";
@@ -124,7 +124,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.1.1 KB: có ảnh đại diện thì hasAvatar = true; đã check-in chưa ra thì isCurrentlyCheckedIn = true; có lớp sắp tới thì kèm tên lớp, phòng")
+    @DisplayName("TC-F4.1.1-02a: KB – có ảnh đại diện thì hasAvatar = true; đã check-in chưa ra thì isCurrentlyCheckedIn = true; có lớp sắp tới thì kèm tên lớp, phòng")
     void searchShowsAvatarPresenceAndUpcomingClass() throws Exception {
         c.time(hv.memberId());
         jdbc.update("INSERT INTO member_avatars (member_id, content, size_bytes, uploaded_by) VALUES (?, ?, 3, ?)",
@@ -143,7 +143,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.1.1 E1: từ khóa rỗng, thiếu hoặc sai định dạng trả 400 với câu hướng dẫn")
+    @DisplayName("TC-F4.1.1-03a: E1 – từ khóa rỗng, thiếu hoặc sai định dạng trả 400 với câu hướng dẫn")
     void searchRejectsBadKeyword() throws Exception {
         for (String bad : new String[] {"abc", "HV12345", "091234567", "1912345678", "   "}) {
             search(c.reception(), bad).andExpect(status().isBadRequest())
@@ -155,7 +155,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.1.1 E2: không có hội viên, hoặc hội viên chi nhánh khác, trả 404 cùng một câu")
+    @DisplayName("TC-F4.1.1-04a: E2 – không có hội viên, hoặc hội viên chi nhánh khác, trả 404 cùng một câu")
     void searchNotFoundOrOtherBranch() throws Exception {
         search(c.reception(), "HV000999").andExpect(status().isNotFound())
             .andExpect(jsonPath("$.detail").value(containsString("Không tìm thấy thông tin hội viên")));
@@ -166,7 +166,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.1.1 E3: hồ sơ ngừng hoạt động vẫn trả 200 kèm status INACTIVE")
+    @DisplayName("TC-F4.1.1-05a: E3 – hồ sơ ngừng hoạt động vẫn trả 200 kèm status INACTIVE")
     void searchInactiveMember() throws Exception {
         jdbc.update("UPDATE members SET status = 'INACTIVE' WHERE id = ?", hv.memberId());
         search(c.reception(), code(hv.memberId())).andExpect(status().isOk())
@@ -174,7 +174,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.1.1 S3: chủ chuỗi, huấn luyện viên, hội viên không tra cứu và không check-in được (403); quản lý chi nhánh được")
+    @DisplayName("TC-F4.1.1-06a: S3 – chủ chuỗi, huấn luyện viên, hội viên không tra cứu và không check-in được (403); quản lý chi nhánh được")
     void onlyCounterStaff() throws Exception {
         c.time(hv.memberId());
         for (RequestPostProcessor denied : new RequestPostProcessor[] {c.as(c.owner, UserRole.SUPER_ADMIN),
@@ -194,7 +194,7 @@ class CheckinApiIntegrationTest {
     // ------------------------------------------------------------------------------------------------
 
     @Test
-    @DisplayName("US-F4.2.1 KB1: gói TIME ACTIVE thì 201, ghi checkins MANUAL ngày Việt Nam, chi nhánh và người tạo của lễ tân, không trừ buổi")
+    @DisplayName("TC-F4.2.1-01a: KB1 – gói TIME ACTIVE thì 201, ghi checkins MANUAL ngày Việt Nam, chi nhánh và người tạo của lễ tân, không trừ buổi")
     void kb1Time() throws Exception {
         Long time = c.time(hv.memberId());
         checkin(hv.memberId()).andExpect(status().isCreated())
@@ -220,7 +220,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 BR-F4.3: 00:30 giờ Việt Nam (17:30 UTC hôm trước) ghi checkin_date là ngày Việt Nam")
+    @DisplayName("TC-F4.2.1-02a: BR-F4.3 – 00:30 giờ Việt Nam (17:30 UTC hôm trước) ghi checkin_date là ngày Việt Nam")
     void checkinDateIsVietnamDate() throws Exception {
         jdbc.update("UPDATE branches SET open_time = '00:00' WHERE id = ?", c.cn01);
         clock.setVn(LocalDateTime.of(2026, 11, 21, 0, 30));
@@ -229,7 +229,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 KB2: gói SESSION 10 buổi, lần đầu trong ngày thì trừ còn 9, session_deducted = true")
+    @DisplayName("TC-F4.2.1-03a: KB2 – gói SESSION 10 buổi, lần đầu trong ngày thì trừ còn 9, session_deducted = true")
     void kb2SessionFirst() throws Exception {
         Long s = c.session(hv.memberId(), 10);
         checkin(hv.memberId()).andExpect(status().isCreated())
@@ -242,7 +242,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 KB3: lần thứ hai cùng ngày không trừ thêm, vẫn 9 buổi; sang ngày mới thì trừ tiếp")
+    @DisplayName("TC-F4.2.1-03b: KB3 – lần thứ hai cùng ngày không trừ thêm, vẫn 9 buổi; sang ngày mới thì trừ tiếp")
     void kb3SessionSecond() throws Exception {
         Long s = c.session(hv.memberId(), 10);
         checkin(hv.memberId()).andExpect(status().isCreated());
@@ -259,7 +259,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 KB4: chỉ có gói PT, hôm nay không có buổi PT thì 422 E3, không ghi checkins")
+    @DisplayName("TC-F4.2.1-07a: KB4 – chỉ có gói PT, hôm nay không có buổi PT thì 422 E3, không ghi checkins")
     void kb4PtOnlyNoSession() throws Exception {
         Long pt = c.pt(hv.memberId());
         checkin(hv.memberId()).andExpect(status().isUnprocessableContent())
@@ -269,7 +269,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 KB4b: chỉ có gói PT, hôm nay 18:00 có buổi PT BOOKED tại CN01, check-in 17:45 thì 201 gắn gói PT, không trừ buổi")
+    @DisplayName("TC-F4.2.1-07b: KB4b – chỉ có gói PT, hôm nay 18:00 có buổi PT BOOKED tại CN01, check-in 17:45 thì 201 gắn gói PT, không trừ buổi")
     void kb4bPtWithSessionToday() throws Exception {
         Long pt = c.pt(hv.memberId());
         c.ptSession(hv.memberId(), pt, c.cn01, TODAY.atTime(18, 0), "BOOKED");
@@ -284,7 +284,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 BR-F4.8: buổi PT ở chi nhánh khác, hôm khác, hoặc đã CANCELLED, DONE thì vẫn 422 E3")
+    @DisplayName("TC-F4.2.1-08a: BR-F4.8 – buổi PT ở chi nhánh khác, hôm khác, hoặc đã CANCELLED, DONE thì vẫn 422 E3")
     void br48PtSessionMustBeBookedTodayHere() throws Exception {
         Long pt = c.membership(hv.memberId(), "PT", null, "ACTIVE", 10);
         c.ptSession(hv.memberId(), pt, c.cn02, TODAY.atTime(18, 0), "BOOKED");
@@ -298,7 +298,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 BR-F4.8: buổi PT 00:30 hôm nay (giờ Việt Nam) vẫn tính là hôm nay; buổi 23:30 hôm qua thì không")
+    @DisplayName("TC-F4.2.1-08b: BR-F4.8 – buổi PT 00:30 hôm nay (giờ Việt Nam) vẫn tính là hôm nay; buổi 23:30 hôm qua thì không")
     void br48UsesVietnamDay() throws Exception {
         Long pt = c.pt(hv.memberId());
         c.ptSession(hv.memberId(), pt, c.cn01, TODAY.minusDays(1).atTime(23, 30), "BOOKED");
@@ -309,7 +309,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 BR-F4.8: có cả gói TIME và gói PT có buổi hôm nay thì dùng gói TIME")
+    @DisplayName("TC-F4.2.1-08c: BR-F4.8 – có cả gói TIME và gói PT có buổi hôm nay thì dùng gói TIME")
     void br48TimeBeatsPt() throws Exception {
         Long time = c.time(hv.memberId());
         Long pt = c.pt(hv.memberId());
@@ -319,7 +319,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 KB5: có cả gói TIME và SESSION thì dùng gói TIME, gói SESSION giữ nguyên số buổi")
+    @DisplayName("TC-F4.2.1-04a: KB5 – có cả gói TIME và SESSION thì dùng gói TIME, gói SESSION giữ nguyên số buổi")
     void kb5TimeBeatsSession() throws Exception {
         Long time = c.time(hv.memberId());
         Long s = c.session(hv.memberId(), 30);
@@ -330,7 +330,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 KB6: gói SESSION còn 1 buổi, 08:00 trừ về 0 vẫn ACTIVE; 17:00 quay lại 201 không trừ, không bị E4")
+    @DisplayName("TC-F4.2.1-05a: KB6 – gói SESSION còn 1 buổi, 08:00 trừ về 0 vẫn ACTIVE; 17:00 quay lại 201 không trừ, không bị E4")
     void kb6LastSessionThenReturn() throws Exception {
         Long s = c.session(hv.memberId(), 1);
         clock.setVn(TODAY.atTime(8, 0));
@@ -348,7 +348,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 KB8: 03/11 trừ buổi cuối gói A thì gói SESSION B UPCOMING 01/12 – 29/01 dời về 04/11 – 02/01, vẫn 60 ngày; gói khác loại không đổi")
+    @DisplayName("TC-F4.2.1-06a: KB8 – 03/11 trừ buổi cuối gói A thì gói SESSION B UPCOMING 01/12 – 29/01 dời về 04/11 – 02/01, vẫn 60 ngày; gói khác loại không đổi")
     void kb8PullUpcoming() throws Exception {
         clock.setVn(LocalDateTime.of(2026, 11, 3, 8, 0));
         Long a = c.membership(hv.memberId(), "SESSION", c.cn01, "ACTIVE", LocalDate.of(2026, 10, 1),
@@ -371,7 +371,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 BR-F4.7: trừ buổi mà chưa về 0 thì không dời gói UPCOMING; gói UPCOMING đã bắt đầu từ ngày mai thì giữ nguyên")
+    @DisplayName("TC-F4.2.1-06b: BR-F4.7 – trừ buổi mà chưa về 0 thì không dời gói UPCOMING; gói UPCOMING đã bắt đầu từ ngày mai thì giữ nguyên")
     void br47NoPullWhenNotZeroOrAlreadyTomorrow() throws Exception {
         Long a = c.session(hv.memberId(), 2);
         Long next = c.membership(hv.memberId(), "SESSION", c.cn01, "UPCOMING", LocalDate.of(2027, 1, 1),
@@ -390,7 +390,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 BR-F4.1: gói SESSION toàn chuỗi (branch_id rỗng) dùng được ở CN01; gói chỉ của CN02 thì không (E2)")
+    @DisplayName("TC-F4.2.1-09a: BR-F4.1 – gói SESSION toàn chuỗi (branch_id rỗng) dùng được ở CN01; gói chỉ của CN02 thì không (E2)")
     void branchScope() throws Exception {
         Long chain = c.membership(hv.memberId(), "SESSION", null, "ACTIVE", 5);
         checkin(hv.memberId()).andExpect(status().isCreated())
@@ -403,7 +403,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 GĐ-3: có hai gói SESSION dùng được thì lần sau trong ngày dùng lại gói đã trừ, không trừ gói thứ hai")
+    @DisplayName("TC-F4.2.1-14a: GĐ-3 – có hai gói SESSION dùng được thì lần sau trong ngày dùng lại gói đã trừ, không trừ gói thứ hai")
     void twoSessionPackagesDeductOncePerDay() throws Exception {
         Long branchPkg = c.membership(hv.memberId(), "SESSION", c.cn01, "ACTIVE", LocalDate.of(2026, 10, 1),
             LocalDate.of(2026, 12, 10), 5);
@@ -419,7 +419,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 E1 (VD-13): giờ mở cửa ghi bằng SQL '06:00' – '22:00'; 05:59 và 22:00 bị 422 kèm giờ đúng, 06:00 và 21:59 vào được")
+    @DisplayName("TC-F4.2.1-16a: E1 (VD-13) – giờ mở cửa ghi bằng SQL '06:00' – '22:00'; 05:59 và 22:00 bị 422 kèm giờ đúng, 06:00 và 21:59 vào được")
     void e1OpeningHoursBoundaries() throws Exception {
         c.time(hv.memberId());
         clock.setVn(TODAY.atTime(5, 59, 59));
@@ -437,7 +437,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 E1 (VD-13): giờ lẻ '18:30' – '20:45' đọc ra đúng, không lệch múi giờ")
+    @DisplayName("TC-F4.2.1-16b: E1 (VD-13) – giờ lẻ '18:30' – '20:45' đọc ra đúng, không lệch múi giờ")
     void e1OddOpeningHours() throws Exception {
         jdbc.update("UPDATE branches SET open_time = '18:30', close_time = '20:45' WHERE id = ?", c.cn01);
         c.time(hv.memberId());
@@ -449,7 +449,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 E2: chưa có gói, hoặc chỉ có gói EXPIRED, CANCELLED, PENDING, UPCOMING, hết hạn theo ngày thì 422")
+    @DisplayName("TC-F4.2.1-10a: E2 – chưa có gói, hoặc chỉ có gói EXPIRED, CANCELLED, PENDING, UPCOMING, hết hạn theo ngày thì 422")
     void e2NoActivePackage() throws Exception {
         checkin(hv.memberId()).andExpect(status().isUnprocessableContent())
             .andExpect(jsonPath("$.detail").value(
@@ -464,7 +464,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 E4: gói SESSION còn 0 buổi và hôm nay chưa trừ buổi thì 422, không ghi checkins")
+    @DisplayName("TC-F4.2.1-11a: E4 – gói SESSION còn 0 buổi và hôm nay chưa trừ buổi thì 422, không ghi checkins")
     void e4NoSessionsLeft() throws Exception {
         Long s = c.session(hv.memberId(), 0);
         checkin(hv.memberId()).andExpect(status().isUnprocessableContent())
@@ -475,7 +475,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 GĐ-4: gói SESSION còn 0 buổi (chưa trừ hôm nay) và hôm nay có buổi PT thì vào bằng gói PT, không trừ buổi")
+    @DisplayName("TC-F4.2.1-13a: GĐ-4 – gói SESSION còn 0 buổi (chưa trừ hôm nay) và hôm nay có buổi PT thì vào bằng gói PT, không trừ buổi")
     void zeroSessionFallsBackToPtSession() throws Exception {
         Long s = c.session(hv.memberId(), 0);
         Long pt = c.pt(hv.memberId());
@@ -488,7 +488,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 BR-F4.8: buổi PT hôm nay đặt bằng gói PT đã hết hạn thì không gắn sang gói PT khác đang dùng được (422 E3)")
+    @DisplayName("TC-F4.2.1-08d: BR-F4.8 – buổi PT hôm nay đặt bằng gói PT đã hết hạn thì không gắn sang gói PT khác đang dùng được (422 E3)")
     void br48OnlyTheSessionsOwnPtPackage() throws Exception {
         Long oldPt = c.membership(hv.memberId(), "PT", c.cn01, "EXPIRED", LocalDate.of(2026, 8, 1),
             LocalDate.of(2026, 10, 31), 3);
@@ -499,7 +499,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 GĐ-4: có gói SESSION 0 buổi và gói TIME đang bảo lưu thì báo bảo lưu (E5) trước hết buổi (E4)")
+    @DisplayName("TC-F4.2.1-13b: GĐ-4 – có gói SESSION 0 buổi và gói TIME đang bảo lưu thì báo bảo lưu (E5) trước hết buổi (E4)")
     void frozenBeatsUsedUp() throws Exception {
         c.session(hv.memberId(), 0);
         c.membership(hv.memberId(), "TIME", c.cn01, "FROZEN", null);
@@ -508,7 +508,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 E5: gói duy nhất đang FROZEN thì 422 kèm khoảng bảo lưu")
+    @DisplayName("TC-F4.2.1-12a: E5 – gói duy nhất đang FROZEN thì 422 kèm khoảng bảo lưu")
     void e5Frozen() throws Exception {
         Long frozen = c.membership(hv.memberId(), "TIME", c.cn01, "FROZEN", null);
         jdbc.update("""
@@ -520,7 +520,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 E7: hồ sơ INACTIVE dù còn gói ACTIVE thì 422; hội viên chi nhánh khác hoặc không có thì 404")
+    @DisplayName("TC-F4.2.1-15a: E7 – hồ sơ INACTIVE dù còn gói ACTIVE thì 422; hội viên chi nhánh khác hoặc không có thì 404")
     void e7InactiveAndScope() throws Exception {
         c.time(hv.memberId());
         jdbc.update("UPDATE members SET status = 'INACTIVE' WHERE id = ?", hv.memberId());
@@ -537,7 +537,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.2.1 S5: thiếu memberId hoặc memberId không dương thì 400")
+    @DisplayName("TC-F4.2.1-18a: S5 – thiếu memberId hoặc memberId không dương thì 400")
     void validation() throws Exception {
         checkin(null).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.memberId").exists());
         checkin(0L).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.memberId").exists());
@@ -548,7 +548,7 @@ class CheckinApiIntegrationTest {
     // ------------------------------------------------------------------------------------------------
 
     @Test
-    @DisplayName("US-F4.3.1: lớp bắt đầu đúng now + 60 phút và đúng now − 15 phút đều được ghi arrived_at = now, status vẫn BOOKED")
+    @DisplayName("TC-F4.3.1-01a: lớp bắt đầu đúng now + 60 phút và đúng now − 15 phút đều được ghi arrived_at = now, status vẫn BOOKED")
     void arrivedAtWindowEdges() throws Exception {
         c.time(hv.memberId());
         Long late = c.b.booking(c.b.session(c.cn01, NOW.minusMinutes(15), 20), hv.memberId(), "BOOKED");
@@ -567,7 +567,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.3.1: lớp bắt đầu now − 16 phút hoặc now + 61 phút, lớp ở chi nhánh khác, chỗ đã hủy thì không ghi")
+    @DisplayName("TC-F4.3.1-02a: lớp bắt đầu now − 16 phút hoặc now + 61 phút, lớp ở chi nhánh khác, chỗ đã hủy thì không ghi")
     void arrivedAtOutsideWindow() throws Exception {
         c.membership(hv.memberId(), "TIME", null, "ACTIVE", null);
         Long tooLate = c.b.booking(c.b.session(c.cn01, NOW.minusMinutes(16), 20), hv.memberId(), "BOOKED");
@@ -583,7 +583,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.3.1: chỗ đã NO_SHOW hoặc ATTENDED trong khung giữ nguyên status, arrived_at rỗng và updated_at (mốc đếm vi phạm F8)")
+    @DisplayName("TC-F4.3.1-03a: chỗ đã NO_SHOW hoặc ATTENDED trong khung giữ nguyên status, arrived_at rỗng và updated_at (mốc đếm vi phạm F8)")
     void arrivedAtNeverTouchesMarkedBookings() throws Exception {
         c.time(hv.memberId());
         Long noShowSession = c.b.session(c.cn01, NOW.minusMinutes(10), 20);
@@ -603,7 +603,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.3.1: check-in lần hai không ghi đè arrived_at đã có; check-in bị từ chối thì không ghi arrived_at")
+    @DisplayName("TC-F4.3.1-04a: check-in lần hai không ghi đè arrived_at đã có; check-in bị từ chối thì không ghi arrived_at")
     void arrivedAtKeepsFirstAndNeedsSuccess() throws Exception {
         Long booking = c.b.booking(c.b.session(c.cn01, NOW.plusMinutes(45), 20), hv.memberId(), "BOOKED");
         checkin(hv.memberId()).andExpect(status().isUnprocessableContent());
