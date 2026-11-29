@@ -132,7 +132,7 @@ afterEach(() => {
 })
 
 describe('CheckinPage (F4 – S2-11.3)', () => {
-  it('US-F4.1.1 KB1: tìm hội viên hiện ảnh lớn khi hasAvatar=true, mọi gói và lớp sắp diễn ra theo giờ VN', async () => {
+  it('TC-F4.1.1-02b: KB1 – tìm hội viên hiện ảnh lớn khi hasAvatar=true, mọi gói và lớp sắp diễn ra theo giờ VN', async () => {
     const user = userEvent.setup()
     const api = createGateway()
     const loadAvatar = vi.fn().mockResolvedValue(new Blob(['img'], { type: 'image/png' }))
@@ -166,7 +166,7 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
     expect(screen.getByText(/18:00/)).toBeInTheDocument()
   })
 
-  it('US-F4.1.1 KB1: không gọi tải ảnh khi hasAvatar=false', async () => {
+  it('TC-F4.1.1-02c: KB1 – không gọi tải ảnh khi hasAvatar=false', async () => {
     const user = userEvent.setup()
     const api = createGateway({
       searchMember: vi.fn().mockResolvedValue({ ...activeMember, hasAvatar: false }),
@@ -182,7 +182,7 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
     expect(loadAvatar).not.toHaveBeenCalled()
   })
 
-  it('US-F4.1.1 E1-E2: hiển thị đúng câu lỗi 400 và 404 khi tra cứu', async () => {
+  it('TC-F4.1.1-03b, TC-F4.1.1-04b: E1-E2 – hiển thị đúng câu lỗi 400 và 404 khi tra cứu', async () => {
     const user = userEvent.setup()
     const searchMember = vi
       .fn()
@@ -221,7 +221,7 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
     ).toBeInTheDocument()
   })
 
-  it('US-F4.1.1 E3: hồ sơ ngừng hoạt động hiện cảnh báo đỏ và vô hiệu hóa nút check-in', async () => {
+  it('TC-F4.1.1-05b: E3 – hồ sơ ngừng hoạt động hiện cảnh báo đỏ và vô hiệu hóa nút check-in', async () => {
     const user = userEvent.setup()
     const api = createGateway({
       searchMember: vi.fn().mockResolvedValue({
@@ -242,7 +242,7 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
     expect(screen.getByRole('button', { name: /Xác nhận Check-in/i })).toBeDisabled()
   })
 
-  it('US-F4.2.1 KB1: check-in thành công hiện thông báo xanh, gói áp dụng, trừ buổi, buổi còn lại và nhắc lớp', async () => {
+  it('TC-F4.2.1-01b: KB1 – check-in thành công hiện thông báo xanh, gói áp dụng, trừ buổi, buổi còn lại và nhắc lớp', async () => {
     const user = userEvent.setup()
     const result: CheckinResult = {
       checkinId: 350,
@@ -296,7 +296,7 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
     expect(within(successBox).getByText(/18:00/)).toBeInTheDocument()
   })
 
-  it('US-F4.2.1 E1-E5: lỗi 422 hiển thị đúng nguyên văn câu detail từ máy chủ', async () => {
+  it('TC-F4.2.1-07c: E1-E5 – lỗi 422 hiển thị đúng nguyên văn câu detail từ máy chủ', async () => {
     const user = userEvent.setup()
     const detail =
       'Gói huấn luyện viên cá nhân (PT) chỉ dùng cho các buổi tập 1-1 có lịch hẹn, không dùng để check-in tự do vào phòng tập. Hội viên cần có thêm gói theo thời gian hoặc theo lượt.'
@@ -316,7 +316,7 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
     expect(await screen.findByText(detail)).toBeInTheDocument()
   })
 
-  it('US-F4.2.1 KB7: lỗi 409 hiện nút Thử lại và bấm lại gọi đúng API ra 201', async () => {
+  it('TC-F4.2.1-17c: KB7 – lỗi 409 hiện nút Thử lại và bấm lại gọi đúng API ra 201', async () => {
     const user = userEvent.setup()
     const conflictDetail =
       'Dữ liệu lượt check-in đang được xử lý đồng thời bởi một thao tác khác. Vui lòng thử lại.'
@@ -366,7 +366,7 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
     expect(within(successBox).getByText(/Không trừ buổi/)).toBeInTheDocument()
   })
 
-  it('US-F4.4.1 KB1: danh sách đang tập hôm nay gọi check-out, hiện thời lượng phút và xử lý lỗi 404', async () => {
+  it('TC-F4.4.1-01b: KB1 – danh sách đang tập hôm nay gọi check-out, hiện thời lượng phút và xử lý lỗi 404', async () => {
     const user = userEvent.setup()
     const checkoutResult: CheckoutResult = {
       checkinId: 340,
@@ -423,7 +423,7 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
     ).toBeInTheDocument()
   })
 
-  it('US-F4.4.1 E1 (M3-L1): check-out 404 vì lượt đã được tab khác check-out thì tải lại danh sách, dòng cũ biến mất', async () => {
+  it('TC-F4.4.1-03b: E1 (M3-L1) – check-out 404 vì lượt đã được tab khác check-out thì tải lại danh sách, dòng cũ biến mất', async () => {
     const user = userEvent.setup()
     const history = vi
       .fn()
@@ -492,7 +492,7 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
     expect(await screen.findByText('Hội viên trang 2')).toBeInTheDocument()
   })
 
-  it('US-F4.5.1 KB1: tab lịch sử lọc theo ngày, trạng thái, phương thức, từ khóa và phân trang', async () => {
+  it('TC-F4.5.1-03d: KB1 – tab lịch sử lọc theo ngày, trạng thái, phương thức, từ khóa và phân trang', async () => {
     const user = userEvent.setup()
     const historyRow: CheckinHistoryItem = {
       ...activeCheckinRow,
@@ -556,7 +556,7 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
     )
   })
 
-  it('US-F4.1.1 S3: route /checkins và menu Check-in (F4) chỉ mở cho RECEPTIONIST và BRANCH_MANAGER', () => {
+  it('TC-F4.1.1-06b: S3 – route /checkins và menu Check-in (F4) chỉ mở cho RECEPTIONIST và BRANCH_MANAGER', () => {
     expect(canOpen('RECEPTIONIST', '/checkins')).toBe(true)
     expect(canOpen('BRANCH_MANAGER', '/checkins')).toBe(true)
     expect(canOpen('SUPER_ADMIN', '/checkins')).toBe(false)

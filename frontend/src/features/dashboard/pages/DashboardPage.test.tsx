@@ -183,7 +183,7 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     vi.restoreAllMocks()
   })
 
-  it('US-F6.1.1 KB1: lễ tân mở dashboard không thấy ô chọn chi nhánh, tự gọi 4 API không kèm branchId và hiển thị nguyên 4 chỉ số KPI gồm doanh thu tách tiền mặt/chuyển khoản', async () => {
+  it('TC-F6.1.1-03b: KB1 – lễ tân mở dashboard không thấy ô chọn chi nhánh, tự gọi 4 API không kèm branchId và hiển thị nguyên 4 chỉ số KPI gồm doanh thu tách tiền mặt/chuyển khoản', async () => {
     const api = createDashboardStub()
     renderDashboard({ role: 'RECEPTIONIST', api })
 
@@ -212,7 +212,7 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     expect(within(expiringCard).getByText('4')).toBeInTheDocument()
   })
 
-  it('US-F6.1.1 KB2: chủ chuỗi tải chi nhánh từ API (gồm chi nhánh thứ 3 / INACTIVE), chưa chọn thì không gọi 4 API số liệu; sau khi chọn mới gọi đủ 4 API kèm branchId', async () => {
+  it('TC-F6.1.1-02b: KB2 – chủ chuỗi tải chi nhánh từ API (gồm chi nhánh thứ 3 / INACTIVE), chưa chọn thì không gọi 4 API số liệu; sau khi chọn mới gọi đủ 4 API kèm branchId', async () => {
     const user = userEvent.setup()
     const branchesMock = vi.fn().mockResolvedValue([
       ...sampleBranches,
@@ -242,7 +242,7 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     expect(api.latestCheckins).toHaveBeenCalledWith({ branchId: 5, limit: 10 })
   })
 
-  it('US-F6.2.1 KB1: biểu đồ cột theo giờ bằng div/CSS hiển thị đủ mọi khung API trả kể cả khung 0 lượt', async () => {
+  it('TC-F6.2.1-01b: KB1 – biểu đồ cột theo giờ bằng div/CSS hiển thị đủ mọi khung API trả kể cả khung 0 lượt', async () => {
     renderDashboard({ role: 'BRANCH_MANAGER' })
 
     const chart = await screen.findByTestId('hourly-checkin-chart')
@@ -257,7 +257,7 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     expect(within(chart).getByTestId('hour-bar-21:00')).toHaveTextContent('0')
   })
 
-  it('US-F6.4.1 KB1: bảng gói sắp hết hiển thị đúng lý do, số ngày, số buổi gói SESSION và nút Gia hạn chuyển sang /ban-goi kèm hội viên điền sẵn', async () => {
+  it('TC-F6.4.1-06a: KB1 – bảng gói sắp hết hiển thị đúng lý do, số ngày, số buổi gói SESSION và nút Gia hạn chuyển sang /ban-goi kèm hội viên điền sẵn', async () => {
     const user = userEvent.setup()
     renderDashboard({ role: 'RECEPTIONIST' })
 
@@ -278,7 +278,7 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     expect(screen.getByTestId('probe-state')).toHaveTextContent('"memberCode":"HV000015"')
   })
 
-  it('US-F6.5.1 KB1: bảng lượt check-in mới nhất hiển thị giờ VN, ảnh chỉ tải khi hasAvatar=true, tag Đang tập / Đã về và check-out nhanh gọi checkinsApi.checkout rồi tải lại dashboard', async () => {
+  it('TC-F6.5.1-01b, TC-F6.5.1-02a: KB1 – bảng lượt check-in mới nhất hiển thị giờ VN, ảnh chỉ tải khi hasAvatar=true, tag Đang tập / Đã về và check-out nhanh gọi checkinsApi.checkout rồi tải lại dashboard', async () => {
     const user = userEvent.setup()
     const api = createDashboardStub()
     const loadAvatar = vi.fn().mockResolvedValue(new Blob(['img'], { type: 'image/png' }))
@@ -312,7 +312,7 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     expect(await screen.findByTestId('checkout-notice')).toHaveTextContent(/Check-out thành công/i)
   })
 
-  it('US-F6.5.1 E1: check-out nhanh lỗi hiện đúng câu detail của API; chủ chuỗi không thấy nút check-out nhanh và nút gia hạn', async () => {
+  it('TC-F6.5.1-02b, TC-F6.4.1-06b: E1 – check-out nhanh lỗi hiện đúng câu detail của API; chủ chuỗi không thấy nút check-out nhanh và nút gia hạn', async () => {
     const user = userEvent.setup()
     vi.spyOn(checkinsApi, 'checkout').mockRejectedValue(
       axiosProblem(404, 'Hội viên không có lượt tập nào đang diễn ra cần check-out.'),
@@ -381,7 +381,7 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     expect(await screen.findByText(/Chi nhánh Bách Khoa \(CN01\)/i)).toBeInTheDocument()
   })
 
-  it('US-F6.1.1 S3: route /dashboard và menu Dashboard (F6) mở đúng cho RECEPTIONIST, BRANCH_MANAGER, SUPER_ADMIN', () => {
+  it('TC-F6.1.1-04b: S3 – route /dashboard và menu Dashboard (F6) mở đúng cho RECEPTIONIST, BRANCH_MANAGER, SUPER_ADMIN', () => {
     const allowed: Role[] = ['RECEPTIONIST', 'BRANCH_MANAGER', 'SUPER_ADMIN']
     for (const role of ROLES) {
       expect(canOpen(role, '/dashboard')).toBe(allowed.includes(role))
