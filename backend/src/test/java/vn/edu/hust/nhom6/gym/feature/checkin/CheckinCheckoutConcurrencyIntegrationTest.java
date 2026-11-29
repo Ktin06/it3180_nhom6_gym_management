@@ -76,7 +76,7 @@ class CheckinCheckoutConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.4.1 NF6: hai lễ tân bấm check-out cùng lúc trên cùng một lượt thì chỉ một lần ghi (một 200, một 404 E1)")
+    @DisplayName("TC-F4.4.1-04a: NF6 – hai lễ tân bấm check-out cùng lúc trên cùng một lượt thì chỉ một lần ghi (một 200, một 404 E1)")
     void twoReceptionistsCheckoutSameRowAtOnce() throws Exception {
         for (int round = 0; round < 5; round++) {
             clock.setVn(NOW);
@@ -120,7 +120,7 @@ class CheckinCheckoutConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("US-F4.4.1 NF6: khóa dòng FOR UPDATE khiến yêu cầu thứ hai chờ giao dịch đầu ghi xong rồi trả 404, không ghi đè")
+    @DisplayName("TC-F4.4.1-04b: NF6 – khóa dòng FOR UPDATE khiến yêu cầu thứ hai chờ giao dịch đầu ghi xong rồi trả 404, không ghi đè")
     void rowLockPreventsOverwritingCheckout() throws Exception {
         Account a = c.member();
         c.time(a.memberId());

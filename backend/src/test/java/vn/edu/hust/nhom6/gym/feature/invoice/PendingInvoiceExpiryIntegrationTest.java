@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 
@@ -31,6 +32,7 @@ import vn.edu.hust.nhom6.gym.feature.invoice.service.InvoiceService;
 import vn.edu.hust.nhom6.gym.feature.invoice.service.PortalInvoiceService;
 import vn.edu.hust.nhom6.gym.feature.memberportal.PortalFixtures;
 import vn.edu.hust.nhom6.gym.feature.memberportal.PortalFixtures.MemberAccount;
+import vn.edu.hust.nhom6.gym.feature.memberportal.service.PurchaseRequestService;
 
 /**
  * Tác vụ tự hủy hóa đơn chờ cổng hội viên quá {@code PENDING_INVOICE_TTL_DAYS} (BR-F7.5, UC-F7.4 A1, AC-F3.5.1-09).
@@ -47,6 +49,7 @@ class PendingInvoiceExpiryIntegrationTest {
     @Autowired MutableClock clock;
     @Autowired PortalInvoiceService portalInvoices;
     @Autowired InvoiceService invoiceService;
+    @Autowired PurchaseRequestService purchaseRequests;
 
     SaleFixtures f;
     PortalFixtures p;
@@ -79,6 +82,23 @@ class PendingInvoiceExpiryIntegrationTest {
         assertThat(portalInvoices.cancelExpired()).isEqualTo(1);
         assertThat(invoiceStatus(sale.invoiceId())).isEqualTo("CANCELLED");
         assertThat(membershipStatus(sale.membershipId())).isEqualTo("CANCELLED");
+    }
+
+    @Test
+    @DisplayName("TC-F7.5.1-08a: Hóa đơn gia hạn MEMBER_PORTAL quá hạn thì hóa đơn và gói mới PENDING thành CANCELLED; gói cũ vẫn ACTIVE, không đổi ngày")
+    void expiredRenewalCancelsOnlyNewMembership() {
+        Long current = f.membership(me.memberId(), timePkg, "TIME", f.cn01, "ACTIVE",
+            LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), null);
+        PortalInvoiceDto renewal = purchaseRequests.renew(new CurrentUser(me.userId(), UserRole.MEMBER), current);
+
+        clock.setVn(CREATED.plusDays(3));
+        assertThat(portalInvoices.cancelExpired()).isEqualTo(1);
+        assertThat(invoiceStatus(renewal.invoiceId())).isEqualTo("CANCELLED");
+        assertThat(membershipStatus(renewal.membershipId())).isEqualTo("CANCELLED");
+        var old = jdbc.queryForMap("SELECT status, start_date, end_date FROM memberships WHERE id = ?", current);
+        assertThat(old.get("status")).isEqualTo("ACTIVE");
+        assertThat(old.get("start_date").toString()).isEqualTo("2026-11-01");
+        assertThat(old.get("end_date").toString()).isEqualTo("2026-11-30");
     }
 
     @Test
