@@ -766,6 +766,63 @@ class ClassApiIntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-F8.7.1-06a: Buổi chưa bắt đầu có 4 chỗ chiếm (BOOKED, ATTENDED, NO_SHOW): giảm xuống 3 bị 422 báo 4 chỗ, giảm xuống 4 được; vượt phòng bị 422")
+    void changeCapacityRespectsOccupiedSeatsAndRoom() throws Exception {
+        long id = session(NOW.plusHours(2), 10);
+        for (String status : List.of("BOOKED", "BOOKED", "ATTENDED", "NO_SHOW")) {
+            long seatUser = user("seat-" + status.toLowerCase() + "-" + System.nanoTime(), "MEMBER");
+            jdbc.update("INSERT INTO class_bookings(class_session_id,member_id,created_by,status) VALUES (?,?,?,?)",
+                id, member(seatUser), seatUser, status);
+        }
+        // Chỗ đã hủy không tính vào số chỗ chiếm (BR-F8.1-03)
+        jdbc.update("""
+            INSERT INTO class_bookings(class_session_id,member_id,created_by,status,cancelled_at,cancel_reason,is_late_cancel)
+            VALUES (?,?,?,'CANCELLED',now(),'BY_MEMBER',false)
+            """, id, member, user);
+        var url = "/api/v1/class-sessions/" + id + "/capacity";
+        String managerAuth = bearer(manager, "BRANCH_MANAGER");
+
+        mvc.perform(put(url).header("Authorization", managerAuth).contentType(APPLICATION_JSON)
+                .content(json.writeValueAsString(new SessionCapacityRequest(3))))
+            .andExpect(status().isUnprocessableContent())
+            .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("đang có 4 chỗ")));
+        assertThat(jdbc.queryForObject("SELECT capacity FROM class_sessions WHERE id=?", Integer.class, id)).isEqualTo(10);
+
+        mvc.perform(put(url).header("Authorization", managerAuth).contentType(APPLICATION_JSON)
+                .content(json.writeValueAsString(new SessionCapacityRequest(4))))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.capacity").value(4));
+
+        mvc.perform(put(url).header("Authorization", managerAuth).contentType(APPLICATION_JSON)
+                .content(json.writeValueAsString(new SessionCapacityRequest(21))))
+            .andExpect(status().isUnprocessableContent());
+        mvc.perform(put(url).header("Authorization", managerAuth).contentType(APPLICATION_JSON).content("{\"capacity\": 0}"))
+            .andExpect(status().isBadRequest());
+        mvc.perform(put(url).header("Authorization", bearer(receptionist, "RECEPTIONIST")).contentType(APPLICATION_JSON)
+                .content(json.writeValueAsString(new SessionCapacityRequest(5))))
+            .andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("SELECT capacity FROM class_sessions WHERE id=?", Integer.class, id)).isEqualTo(4);
+        assertThat(events.stream(ClassSessionChanged.class)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("TC-F8.7.1-07a: Buổi đã đến giờ bắt đầu, đã hủy hoặc thuộc chi nhánh khác thì từ chối sửa sức chứa và giữ nguyên")
+    void changeCapacityRejectsStartedCancelledOrForeignSessions() {
+        long started = session(NOW, 10);
+        long cancelled = session(NOW.plusHours(3), 10);
+        jdbc.update("UPDATE class_sessions SET status='CANCELLED' WHERE id=?", cancelled);
+        long foreignManager = user("foreign-manager", "BRANCH_MANAGER");
+        jdbc.update("INSERT INTO staff(user_id,branch_id,staff_code,full_name) VALUES (?,?,'QL2','QL2')", foreignManager, otherBranch);
+        long upcoming = session(NOW.plusHours(5), 10);
+
+        assertThatThrownBy(() -> sessions.changeCapacity(manager(), started, 8)).isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> sessions.changeCapacity(manager(), cancelled, 8)).isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> sessions.changeCapacity(new CurrentUser(foreignManager, UserRole.BRANCH_MANAGER), upcoming, 8))
+            .isInstanceOf(vn.edu.hust.nhom6.gym.common.exception.ForbiddenException.class);
+        assertThat(jdbc.queryForList("SELECT capacity FROM class_sessions WHERE id IN (?,?,?)", Integer.class,
+            started, cancelled, upcoming)).containsOnly(10);
+    }
+
+    @Test
     @DisplayName("TC-F8.7.1-12a: Rollback không phát sự kiện, lỗi thông báo không đảo ngược F8")
     void notificationFailureIsIsolatedAndRollbackDoesNotPublish() {
         long id = session(NOW.plusHours(2), 2);

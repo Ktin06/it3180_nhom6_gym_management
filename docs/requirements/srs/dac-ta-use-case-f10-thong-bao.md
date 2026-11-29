@@ -196,7 +196,7 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
 
 #### F. Dữ liệu và bảng cơ sở dữ liệu liên quan
 
-- **Bảng tác động:** `notifications`; đọc `class_bookings`, `class_sessions`, `members`, `users`, `branches`
+- **Bảng tác động:** `notifications`; đọc `class_bookings`, `class_sessions`, `members`, `users`, `branches`, `class_types`, `rooms`
 - **Chi tiết trường dữ liệu:**
 
 | Tên bảng | Tên cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa / Ghi chú |
@@ -208,6 +208,8 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
 | `class_bookings` | `status` | `varchar` | NOT NULL, CHECK (BOOKED, CANCELLED, ATTENDED, NO_SHOW) | Chỉ nhắc khi BOOKED |
 | `class_sessions` | `start_at` | `timestamptz` | NOT NULL | Giờ bắt đầu buổi lớp |
 | `class_sessions` | `status` | `varchar` | NOT NULL, default `SCHEDULED` | Không nhắc khi CANCELLED |
+| `class_types` | `name` | `varchar(100)` | NOT NULL | Tên lớp theo `class_sessions.class_type_id` |
+| `rooms` | `name` | `varchar(100)` | NOT NULL | Tên phòng theo `class_sessions.room_id` |
 
 #### G. Thiết kế giao diện và API liên quan
 
@@ -294,7 +296,7 @@ Use case "Gửi thông báo được đưa vào lớp từ danh sách chờ" kh�
 
 #### F. Dữ liệu và bảng cơ sở dữ liệu liên quan
 
-- **Bảng tác động:** `notifications`; đọc `class_sessions`, `class_bookings`, `members`, `users`, `branches`
+- **Bảng tác động:** `notifications`; đọc `class_sessions`, `class_bookings`, `members`, `users`, `branches`, `class_types`, `rooms`
 - **Chi tiết trường dữ liệu:**
 
 | Tên bảng | Tên cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa / Ghi chú |
@@ -302,6 +304,8 @@ Use case "Gửi thông báo được đưa vào lớp từ danh sách chờ" kh�
 | `class_sessions` | `start_at` | `timestamptz` | NOT NULL | Giờ bắt đầu mới |
 | `class_sessions` | `original_start_at` | `timestamptz` | | Giờ cũ, để ghi vào thông báo |
 | `class_sessions` | `status` | `varchar` | NOT NULL, default `SCHEDULED` | Chuyển RESCHEDULED khi đổi giờ |
+| `class_types` | `name` | `varchar(100)` | NOT NULL | Tên lớp theo `class_sessions.class_type_id` |
+| `rooms` | `name` | `varchar(100)` | NOT NULL | Tên phòng trong nội dung thông báo, gồm phòng cũ và mới khi đổi phòng |
 | `class_bookings` | `status` | `varchar` | NOT NULL, CHECK (BOOKED, CANCELLED, ATTENDED, NO_SHOW) | Chỉ lấy lượt BOOKED |
 | `notifications` | `type` | `varchar(50)` | NOT NULL | Giá trị `CLASS_RESCHEDULED` |
 | `notifications` | `related_entity`, `related_id` | `varchar(50)`, `bigint` | | `class_bookings` và mã đặt chỗ |

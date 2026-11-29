@@ -23,7 +23,7 @@ Bảng nối 20 chức năng với 57 mã use case (54 còn hiệu lực, 3 đã
 | F7 – Cổng hội viên | v2 | UC-F7.1, UC-F7.2, UC-F7.3, UC-F7.4, UC-F7.5 ([đặc tả](dac-ta-use-case-f7-cong-hoi-vien.md)) | `memberships`, `invoices` |
 | F8 – Lớp học nhóm | v2 | UC-F8.0, UC-F8.1, UC-F8.2, UC-F8.3, UC-F8.4, UC-F8.5, UC-F8.6, UC-F8.7, UC-F8.8 ([đặc tả](dac-ta-use-case-f8-lop-hoc-nhom.md)) | `system_configs`, `rooms`, `class_types`, `class_schedules`, `class_sessions`, `class_bookings`, `pt_sessions` |
 | F9 – Huấn luyện viên (PT) | v2 | UC-F9.1, UC-F9.2, UC-F9.3, UC-F9.4, UC-F9.5, UC-F9.6, UC-F9.7 ([đặc tả](dac-ta-use-case-f9-huan-luyen-vien.md)) | `system_configs`, `body_metrics`, `trainer_availabilities`, `pt_sessions`, `workout_plans`, `workout_logs`, `staff`, `audit_logs` |
-| F10 – Thông báo | v2 | UC-F10.1, UC-F10.2, UC-F10.3, UC-F10.4, UC-F10.5 ([đặc tả](dac-ta-use-case-f10-thong-bao.md)) | `notifications`, `class_bookings` |
+| F10 – Thông báo | v2 | UC-F10.1, UC-F10.2, UC-F10.3, UC-F10.4, UC-F10.5 ([đặc tả](dac-ta-use-case-f10-thong-bao.md)) | `notifications`, `class_bookings`, `class_types`, `rooms` |
 | F11 – Thiết bị | v3 | Chưa đặc tả (TV-09) | `equipment`, `maintenance_logs` |
 | F12 – Bán hàng tại quầy (POS) và kho | v3 | Chưa đặc tả (TV-09) | `products`, `inventories`, `stock_movements`, `invoices`, `invoice_items` |
 | F13 – Nhân sự và lương | v3 | Chưa đặc tả (TV-09) | `pt_sessions`, `staff`, `shifts`, `attendances`, `payrolls` |
@@ -159,9 +159,9 @@ Xem [đặc tả F10](dac-ta-use-case-f10-thong-bao.md).
 | Mã UC · mục nguồn | Nội dung | Mã US | Bảng liên quan | Ghi chú truy vết |
 | --- | --- | --- | --- | --- |
 | UC-F10.1 · 3.1 | Gửi thông báo sắp hết hạn gói | US-F10.1.1 | `notifications`, `memberships`, `members`, `users`, `branches`, `system_configs`, `packages` | packages cung cấp tên gói trong nội dung thông báo qua memberships.package_id. |
-| UC-F10.2 · 3.2 | Gửi thông báo nhắc lịch lớp | US-F10.2.1 | `notifications`, `class_bookings`, `class_sessions`, `members`, `users`, `branches` | Mỗi lượt đặt chỗ hợp lệ được nhắc một lần khi buổi lớp bắt đầu trong vòng 24 giờ tới (TV-12). |
+| UC-F10.2 · 3.2 | Gửi thông báo nhắc lịch lớp | US-F10.2.1 | `notifications`, `class_bookings`, `class_sessions`, `members`, `users`, `branches`, `class_types`, `rooms` | Mỗi lượt đặt chỗ hợp lệ được nhắc một lần khi buổi lớp bắt đầu trong vòng 24 giờ tới (TV-12). Nội dung lấy tên lớp và phòng theo buổi đã đặt. |
 | UC-F10.3 · 3.3 | Đã bỏ (ADR 0014) | US-F10.3.1 (đã bỏ) | — | Giữ mã theo [ADR 0014](../../decisions/0014-bo-danh-sach-cho-lop-hoc-nhom.md). |
-| UC-F10.4 · 3.4 | Gửi thông báo đổi giờ lớp | US-F10.4.1 | `notifications`, `class_sessions`, `class_bookings`, `members`, `users`, `branches` | Lượt đặt được giữ khi đổi giờ. Thông báo đổi phòng và hủy buổi nối với tiêu chí của UC-F8.7 (TV-14). |
+| UC-F10.4 · 3.4 | Gửi thông báo đổi giờ lớp | US-F10.4.1 | `notifications`, `class_sessions`, `class_bookings`, `members`, `users`, `branches`, `class_types`, `rooms` | Lượt đặt được giữ khi đổi giờ. Nội dung dùng tên lớp và phòng của buổi, gồm tên phòng cũ và mới khi đổi phòng. Thông báo đổi phòng và hủy buổi nối với tiêu chí của UC-F8.7 (TV-14). |
 | UC-F10.5 · 3.5 | Xem thông báo trong web | US-F10.5.1 | `notifications` | Theo mục dữ liệu của đặc tả. |
 
 ## 4. Truy vết ngược đủ 40 bảng
@@ -177,7 +177,7 @@ Cột chức năng gốc lấy theo thiết kế dữ liệu. Cột use case đ�
 | `notifications` | F10 | UC-F9.7, UC-F10.1, UC-F10.2, UC-F10.4, UC-F10.5 |
 | `system_configs` | F6, F8, F9, F15, F18 | UC-F5.1, UC-F6.4, UC-F7.3, UC-F7.4, UC-F7.5, UC-F8.1, UC-F8.3, UC-F8.6, UC-F9.2, UC-F9.7, UC-F10.1 |
 | `branches` | F18, F4 | UC-F1.1, UC-F2.1, UC-F4.2, UC-F5.1, UC-F5.3, UC-F5.4, UC-F6.1, UC-F6.2, UC-F6.3, UC-F6.4, UC-F6.5, UC-F7.2, UC-F8.0, UC-F8.7, UC-F8.8, UC-F10.1, UC-F10.2, UC-F10.4 |
-| `rooms` | F8 | UC-F4.1, UC-F4.3, UC-F8.0, UC-F8.1, UC-F8.5, UC-F8.7, UC-F8.8 |
+| `rooms` | F8 | UC-F4.1, UC-F4.3, UC-F8.0, UC-F8.1, UC-F8.5, UC-F8.7, UC-F8.8, UC-F10.2, UC-F10.4 |
 | `equipment` | F11 | Chưa có UC trong F1–F10 (TV-09). |
 | `maintenance_logs` | F11 | Chưa có UC trong F1–F10 (TV-09). |
 | `members` | F2 | UC-F1.1, UC-F1.6, UC-F2.1, UC-F2.2, UC-F2.3, UC-F2.4, UC-F2.5, UC-F3.5, UC-F4.1, UC-F4.2, UC-F4.5, UC-F5.3, UC-F5.4, UC-F6.3, UC-F6.4, UC-F6.5, UC-F7.1, UC-F7.2, UC-F7.3, UC-F7.4, UC-F7.5, UC-F8.1, UC-F8.3, UC-F8.6, UC-F9.2, UC-F9.4, UC-F9.5, UC-F9.6, UC-F9.7, UC-F10.1, UC-F10.2, UC-F10.4 |
@@ -189,7 +189,7 @@ Cột chức năng gốc lấy theo thiết kế dữ liệu. Cột use case đ�
 | `membership_freezes` | F15 | Chưa có UC trong F1–F10 (TV-09). |
 | `membership_transfers` | F15 | Chưa có UC trong F1–F10 (TV-09). |
 | `checkins` | F4, F6, F20 | UC-F4.2, UC-F4.4, UC-F4.5, UC-F5.5, UC-F6.1, UC-F6.2, UC-F6.5, UC-F7.2 |
-| `class_types` | F8 | UC-F4.1, UC-F4.3, UC-F8.0, UC-F8.1, UC-F8.5, UC-F8.7, UC-F8.8 |
+| `class_types` | F8 | UC-F4.1, UC-F4.3, UC-F8.0, UC-F8.1, UC-F8.5, UC-F8.7, UC-F8.8, UC-F10.2, UC-F10.4 |
 | `class_schedules` | F8 | UC-F4.1, UC-F4.3, UC-F8.0, UC-F8.1, UC-F8.5, UC-F8.7, UC-F8.8 |
 | `class_sessions` | F8 | UC-F4.1, UC-F4.2, UC-F4.3, UC-F5.5, UC-F8.0, UC-F8.1, UC-F8.3, UC-F8.5, UC-F8.6, UC-F8.7, UC-F8.8, UC-F9.1, UC-F9.2, UC-F9.4, UC-F9.5, UC-F9.6, UC-F10.2, UC-F10.4 |
 | `class_bookings` | F8, F10 | UC-F4.1, UC-F4.2, UC-F4.3, UC-F5.5, UC-F8.1, UC-F8.3, UC-F8.6, UC-F8.7, UC-F9.4, UC-F9.5, UC-F9.6, UC-F10.2, UC-F10.4 |
