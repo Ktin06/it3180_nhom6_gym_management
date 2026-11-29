@@ -1,5 +1,5 @@
 import { App } from 'antd'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../../../auth/AuthContext'
@@ -28,8 +28,8 @@ describe('danh sách hội viên', () => {
     await screen.findByText('HV000010')
 
     await user.click(screen.getByRole('button', { name: /Thêm hội viên/ }))
-    await user.type(screen.getByLabelText('Họ và tên'), 'Hồ sơ trang đầu')
-    await user.type(screen.getByLabelText('Số điện thoại'), '0912009999')
+    fireEvent.change(screen.getByLabelText('Họ và tên'), { target: { value: 'Hồ sơ trang đầu' } })
+    fireEvent.change(screen.getByLabelText('Số điện thoại'), { target: { value: '0912009999' } })
     await user.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }))
     await screen.findByText('Hồ sơ trang đầu')
     expect(list).toHaveBeenLastCalledWith({ page: 0, size: 20, keyword: undefined })
@@ -51,9 +51,8 @@ describe('danh sách hội viên', () => {
     )
 
     await screen.findByText('HV000030')
-    await user.click(screen.getByLabelText('Tìm hội viên'))
-    await user.paste('090000')
-    await user.click(screen.getByLabelText('Trạng thái'))
+    fireEvent.change(screen.getByLabelText('Tìm hội viên'), { target: { value: '090000' } })
+    await user.click(screen.getByRole('combobox', { name: 'Trạng thái' }))
     await user.click(await screen.findByTitle('Đang hoạt động'))
     await screen.findByText('21 hội viên')
     await user.click(screen.getByTitle('2'))
@@ -302,8 +301,7 @@ describe('danh sách hội viên', () => {
     const emailInput = await screen.findByLabelText('Email đăng nhập')
     expect(detail).toHaveBeenNthCalledWith(1, 30)
     expect(detail).toHaveBeenNthCalledWith(2, 30)
-    await user.click(emailInput)
-    await user.paste('hv30@example.com')
+    fireEvent.change(emailInput, { target: { value: 'hv30@example.com' } })
     await user.click(screen.getByRole('button', { name: 'Xác nhận tạo tài khoản' }))
 
     await waitFor(() =>
