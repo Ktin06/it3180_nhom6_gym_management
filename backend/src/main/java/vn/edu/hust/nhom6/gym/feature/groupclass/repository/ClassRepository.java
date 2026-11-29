@@ -245,6 +245,11 @@ public class ClassRepository {
             """, Map.of("id", id, "start", start, "end", end));
     }
 
+    public void changeCapacity(long id, int capacity) {
+        jdbc.update("UPDATE class_sessions SET capacity=:capacity,updated_at=clock_timestamp() WHERE id=:id",
+            Map.of("id", id, "capacity", capacity));
+    }
+
     public void changeRoom(long id, long room) {
         jdbc.update("UPDATE class_sessions SET room_id=:room,updated_at=clock_timestamp() WHERE id=:id",
             Map.of("id", id, "room", room));
