@@ -134,7 +134,7 @@ class NotificationEventListenerIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F10.4.1-04a: hội viên không có chỗ BOOKED hoặc chưa có tài khoản không nhận thông báo sự kiện lớp")
+    @DisplayName("TC-F10.4.1-04a, TC-F10.4.1-05a: hội viên không có chỗ BOOKED hoặc chưa có tài khoản không nhận thông báo sự kiện lớp; chỗ của hội viên chưa có tài khoản vẫn giữ BOOKED")
     void nonBookedOrNoAccountMembersReceiveNothing() {
         Account bookedMember = f.account(f.cn01);
         Account cancelledMember = f.account(f.cn01);
@@ -152,8 +152,26 @@ class NotificationEventListenerIntegrationTest {
         assertBookingRows(bookedId, bookedMember.userId(), "CLASS_RESCHEDULED");
         assertThat(f.rows("class_bookings", cancelledId)).isEmpty();
         assertThat(f.rows("class_bookings", noAccountId)).isEmpty();
+        assertThat(jdbc.queryForObject("SELECT status FROM class_bookings WHERE id = ?", String.class, noAccountId))
+            .isEqualTo("BOOKED");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM notifications WHERE user_id IN (?, ?)",
             Integer.class, cancelledMember.userId(), unrelatedMember.userId())).isZero();
+    }
+
+    @Test
+    @DisplayName("TC-F10.4.1-03a: đổi giờ buổi lớp không có chỗ BOOKED nào (chỉ có chỗ đã hủy) thì không tạo dòng thông báo nào")
+    void rescheduleWithoutBookedSeatsCreatesNoNotification() {
+        Account cancelledMember = f.account(f.cn01);
+        Long sessionId = f.session(f.cn01, OLD_START_VN, "SCHEDULED");
+        f.booking(sessionId, cancelledMember.memberId(), "CANCELLED");
+        Integer before = jdbc.queryForObject("SELECT count(*) FROM notifications", Integer.class);
+
+        classSessions.changeTime(manager, sessionId, new SessionTimeRequest(
+            NotificationFixtures.utc(NEW_START_VN), NotificationFixtures.utc(NEW_START_VN.plusMinutes(60))));
+
+        assertThat(jdbc.queryForObject("SELECT status FROM class_sessions WHERE id = ?", String.class, sessionId))
+            .isEqualTo("RESCHEDULED");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM notifications", Integer.class)).isEqualTo(before);
     }
 
     @Test
