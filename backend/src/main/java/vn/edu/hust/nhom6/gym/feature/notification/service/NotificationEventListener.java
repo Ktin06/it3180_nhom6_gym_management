@@ -16,6 +16,7 @@ import vn.edu.hust.nhom6.gym.feature.groupclass.event.ClassSessionChanged;
 import vn.edu.hust.nhom6.gym.feature.notification.entity.NotificationRelatedEntity;
 import vn.edu.hust.nhom6.gym.feature.notification.entity.NotificationType;
 import vn.edu.hust.nhom6.gym.feature.notification.repository.NotificationQueryRepository;
+import vn.edu.hust.nhom6.gym.feature.notification.repository.NotificationQueryRepository.BookingRecipient;
 import vn.edu.hust.nhom6.gym.feature.notification.repository.NotificationQueryRepository.ClassSessionContext;
 
 /**
@@ -57,8 +58,8 @@ public class NotificationEventListener {
 
     /** UC-F10.4 (ADR 0014): đổi giờ buổi lớp → ghi giờ cũ và giờ mới theo giờ Việt Nam, giữ nguyên chỗ. */
     private void handleRescheduled(ClassSessionChanged event) {
-        List<Long> userIds = queries.findBookedMemberUserIds(event.sessionId(), event.affectedMemberIds());
-        if (userIds.isEmpty()) {
+        List<BookingRecipient> recipients = queries.findBookedRecipients(event.sessionId(), event.affectedMemberIds());
+        if (recipients.isEmpty()) {
             return;
         }
         ClassSessionContext ctx = queries.findClassSessionContext(event.sessionId()).orElse(null);
@@ -70,14 +71,13 @@ public class NotificationEventListener {
             + " sang " + formatRangeVn(event.after().startAt(), event.after().endAt())
             + ". Chỗ đặt của bạn vẫn được giữ nguyên.";
 
-        notifyEach(userIds, NotificationType.CLASS_RESCHEDULED, title, content,
-            NotificationRelatedEntity.CLASS_SESSIONS, event.sessionId(), event.branchId());
+        notifyEach(recipients, NotificationType.CLASS_RESCHEDULED, title, content, event.branchId());
     }
 
     /** Đổi phòng buổi lớp → ghi tên phòng cũ, phòng mới và giờ học theo giờ Việt Nam. */
     private void handleRoomChanged(ClassSessionChanged event) {
-        List<Long> userIds = queries.findBookedMemberUserIds(event.sessionId(), event.affectedMemberIds());
-        if (userIds.isEmpty()) {
+        List<BookingRecipient> recipients = queries.findBookedRecipients(event.sessionId(), event.affectedMemberIds());
+        if (recipients.isEmpty()) {
             return;
         }
         ClassSessionContext ctx = queries.findClassSessionContext(event.sessionId()).orElse(null);
@@ -90,14 +90,17 @@ public class NotificationEventListener {
         String content = "Lớp " + className + " lúc " + formatInstantVn(event.after().startAt()) + branchPart
             + " đã đổi từ " + oldRoom + " sang " + newRoom + ". Chỗ đặt của bạn vẫn được giữ nguyên.";
 
-        notifyEach(userIds, NotificationType.CLASS_ROOM_CHANGED, title, content,
-            NotificationRelatedEntity.CLASS_SESSIONS, event.sessionId(), event.branchId());
+        notifyEach(recipients, NotificationType.CLASS_ROOM_CHANGED, title, content, event.branchId());
     }
 
-    /** Hủy buổi lớp → gửi cho hội viên có tài khoản nằm trong {@code affectedMemberIds} (chỗ đã chuyển CANCELLED). */
+    /**
+     * Hủy buổi lớp → gửi cho hội viên có tài khoản nằm trong {@code affectedMemberIds}, gắn với lượt đặt
+     * vừa bị hủy theo buổi ({@code cancel_reason = SESSION_CANCELLED}).
+     */
     private void handleCancelled(ClassSessionChanged event) {
-        List<Long> userIds = queries.findMemberUserIds(event.affectedMemberIds());
-        if (userIds.isEmpty()) {
+        List<BookingRecipient> recipients =
+            queries.findSessionCancelledRecipients(event.sessionId(), event.affectedMemberIds());
+        if (recipients.isEmpty()) {
             return;
         }
         ClassSessionContext ctx = queries.findClassSessionContext(event.sessionId()).orElse(null);
@@ -107,24 +110,26 @@ public class NotificationEventListener {
         String content = "Buổi lớp " + className + " lúc " + formatInstantVn(event.before().startAt()) + location
             + " đã bị hủy. Chỗ đặt của bạn được hủy và không tính vi phạm.";
 
-        notifyEach(userIds, NotificationType.CLASS_CANCELLED, title, content,
-            NotificationRelatedEntity.CLASS_SESSIONS, event.sessionId(), event.branchId());
+        notifyEach(recipients, NotificationType.CLASS_CANCELLED, title, content, event.branchId());
     }
 
+    /**
+     * AC-F10.4.1-01: mỗi người nhận một cặp thông báo gắn {@code related_entity = class_bookings} và
+     * {@code related_id} là mã lượt đặt chỗ của chính người đó. Lỗi của một người không chặn người khác.
+     */
     private void notifyEach(
-            List<Long> userIds,
+            List<BookingRecipient> recipients,
             NotificationType type,
             String title,
             String content,
-            NotificationRelatedEntity relatedEntity,
-            Long relatedId,
             Long branchId) {
-        for (Long userId : userIds) {
+        for (BookingRecipient r : recipients) {
             try {
-                creator.createInNewTransaction(userId, type, title, content, relatedEntity, relatedId, branchId);
+                creator.createInNewTransaction(r.userId(), type, title, content,
+                    NotificationRelatedEntity.CLASS_BOOKINGS, r.bookingId(), branchId);
             } catch (Exception ex) {
-                log.error("Lỗi tạo thông báo {} cho userId={}, {}={}",
-                    type, userId, relatedEntity.table(), relatedId, ex);
+                log.error("Lỗi tạo thông báo {} cho userId={}, class_bookings={}",
+                    type, r.userId(), r.bookingId(), ex);
             }
         }
     }

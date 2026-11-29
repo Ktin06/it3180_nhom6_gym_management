@@ -349,47 +349,67 @@ public class NotificationQueryRepository {
     }
 
     /**
-     * Danh sách {@code users.id} (tăng dần, không trùng) của các hội viên nằm trong {@code memberIds},
-     * có tài khoản, hồ sơ chưa xóa mềm và vẫn đang giữ chỗ {@code BOOKED} trong buổi {@code sessionId}.
+     * Người nhận thông báo sự kiện lớp (AC-F10.4.1-01): mã lượt đặt chỗ {@code class_bookings.id} và
+     * {@code users.id} của hội viên giữ lượt đó. Thông báo gắn {@code related_entity = class_bookings}
+     * với {@code related_id = bookingId} để mỗi người trỏ tới đúng lượt đặt của mình.
      */
-    @SuppressWarnings("unchecked")
-    public List<Long> findBookedMemberUserIds(Long sessionId, Collection<Long> memberIds) {
+    public record BookingRecipient(long bookingId, long userId) { }
+
+    /**
+     * Lượt đặt {@code BOOKED} trong buổi {@code sessionId} của các hội viên nằm trong {@code memberIds},
+     * có tài khoản và hồ sơ chưa xóa mềm (đổi giờ, đổi phòng). Mỗi hội viên có tối đa một lượt không
+     * {@code CANCELLED} trong một buổi ({@code uq_active_booking}), nên không trùng người nhận.
+     */
+    public List<BookingRecipient> findBookedRecipients(Long sessionId, Collection<Long> memberIds) {
         if (memberIds == null || memberIds.isEmpty()) {
             return List.of();
         }
-        return entities.createNativeQuery("""
-            SELECT DISTINCT m.user_id
-            FROM members m
-            JOIN class_bookings cb ON cb.member_id = m.id
+        return toRecipients(entities.createNativeQuery("""
+            SELECT cb.id, m.user_id
+            FROM class_bookings cb
+            JOIN members m ON m.id = cb.member_id
             WHERE cb.class_session_id = :sessionId
               AND cb.status = 'BOOKED'
               AND m.id IN (:memberIds)
               AND m.user_id IS NOT NULL
               AND m.deleted_at IS NULL
-            ORDER BY m.user_id""", Long.class)
+            ORDER BY m.user_id, cb.id""")
             .setParameter("sessionId", sessionId)
             .setParameter("memberIds", memberIds)
-            .getResultList();
+            .getResultList());
     }
 
     /**
-     * Danh sách {@code users.id} (tăng dần, không trùng) của các hội viên nằm trong {@code memberIds},
-     * có tài khoản và hồ sơ chưa xóa mềm (dùng cho sự kiện hủy buổi lớp khi chỗ đã chuyển {@code CANCELLED}).
+     * Lượt đặt vừa bị hủy theo buổi ({@code cancel_reason = SESSION_CANCELLED}) trong buổi {@code sessionId}
+     * của các hội viên nằm trong {@code memberIds}, có tài khoản và hồ sơ chưa xóa mềm. Lượt hội viên tự hủy
+     * trước đó ({@code BY_MEMBER}…) không được chọn. F8 chỉ đổi lượt {@code BOOKED} sang lý do này, và mỗi
+     * hội viên có tối đa một lượt {@code BOOKED} trong buổi, nên mỗi người đúng một lượt.
      */
-    @SuppressWarnings("unchecked")
-    public List<Long> findMemberUserIds(Collection<Long> memberIds) {
+    public List<BookingRecipient> findSessionCancelledRecipients(Long sessionId, Collection<Long> memberIds) {
         if (memberIds == null || memberIds.isEmpty()) {
             return List.of();
         }
-        return entities.createNativeQuery("""
-            SELECT DISTINCT m.user_id
-            FROM members m
-            WHERE m.id IN (:memberIds)
+        return toRecipients(entities.createNativeQuery("""
+            SELECT cb.id, m.user_id
+            FROM class_bookings cb
+            JOIN members m ON m.id = cb.member_id
+            WHERE cb.class_session_id = :sessionId
+              AND cb.status = 'CANCELLED'
+              AND cb.cancel_reason = 'SESSION_CANCELLED'
+              AND m.id IN (:memberIds)
               AND m.user_id IS NOT NULL
               AND m.deleted_at IS NULL
-            ORDER BY m.user_id""", Long.class)
+            ORDER BY m.user_id, cb.id""")
+            .setParameter("sessionId", sessionId)
             .setParameter("memberIds", memberIds)
-            .getResultList();
+            .getResultList());
+    }
+
+    private static List<BookingRecipient> toRecipients(List<?> rows) {
+        return rows.stream()
+            .map(row -> (Object[]) row)
+            .map(r -> new BookingRecipient(((Number) r[0]).longValue(), ((Number) r[1]).longValue()))
+            .toList();
     }
 
     private static OpeningHours parseHours(String text) {

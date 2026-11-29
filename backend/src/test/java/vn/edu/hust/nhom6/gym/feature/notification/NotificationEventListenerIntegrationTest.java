@@ -71,21 +71,17 @@ class NotificationEventListenerIntegrationTest {
         Account hv1 = f.account(f.cn01);
         Account hv2 = f.account(f.cn01);
         Long sessionId = f.session(f.cn01, OLD_START_VN, "SCHEDULED");
-        f.booking(sessionId, hv1.memberId(), "BOOKED");
-        f.booking(sessionId, hv2.memberId(), "BOOKED");
+        Long booking1 = f.booking(sessionId, hv1.memberId(), "BOOKED");
+        Long booking2 = f.booking(sessionId, hv2.memberId(), "BOOKED");
 
         classSessions.changeTime(manager, sessionId, new SessionTimeRequest(
             NotificationFixtures.utc(NEW_START_VN), NotificationFixtures.utc(NEW_START_VN.plusMinutes(60))));
 
-        List<Map<String, Object>> rows = f.rows("class_sessions", sessionId);
-        assertThat(rows).hasSize(4);
-        assertThat(rows).extracting(r -> r.get("type")).containsOnly("CLASS_RESCHEDULED");
-        assertThat(rows).extracting(r -> r.get("user_id"))
-            .containsExactlyInAnyOrder(hv1.userId(), hv1.userId(), hv2.userId(), hv2.userId());
-        assertThat(rows.stream().filter(r -> "IN_APP".equals(r.get("channel"))).count()).isEqualTo(2);
-        assertThat(rows.stream().filter(r -> "EMAIL".equals(r.get("channel"))).count()).isEqualTo(2);
+        assertBookingRows(booking1, hv1.userId(), "CLASS_RESCHEDULED");
+        assertBookingRows(booking2, hv2.userId(), "CLASS_RESCHEDULED");
+        assertThat(f.rows("class_sessions", sessionId)).isEmpty();
 
-        String content = (String) rows.getFirst().get("content");
+        String content = (String) f.rows("class_bookings", booking1).getFirst().get("content");
         assertThat(content)
             .contains("Yoga")
             .contains("18:00")
@@ -101,7 +97,7 @@ class NotificationEventListenerIntegrationTest {
     void changeRoomCreatesNotificationsWithRoomNames() {
         Account hv = f.account(f.cn01);
         Long sessionId = f.session(f.cn01, OLD_START_VN, "SCHEDULED");
-        f.booking(sessionId, hv.memberId(), "BOOKED");
+        Long bookingId = f.booking(sessionId, hv.memberId(), "BOOKED");
         String oldRoomName = jdbc.queryForObject(
             "SELECT r.name FROM class_sessions cs JOIN rooms r ON r.id = cs.room_id WHERE cs.id = ?",
             String.class, sessionId);
@@ -109,12 +105,8 @@ class NotificationEventListenerIntegrationTest {
 
         classSessions.changeRoom(manager, sessionId, newRoomId);
 
-        List<Map<String, Object>> rows = f.rows("class_sessions", sessionId);
-        assertThat(rows).hasSize(2);
-        assertThat(rows).extracting(r -> r.get("channel")).containsExactly("IN_APP", "EMAIL");
-        assertThat(rows).allSatisfy(r -> assertThat(r)
-            .containsEntry("type", "CLASS_ROOM_CHANGED")
-            .containsEntry("user_id", hv.userId()));
+        List<Map<String, Object>> rows = assertBookingRows(bookingId, hv.userId(), "CLASS_ROOM_CHANGED");
+        assertThat(f.rows("class_sessions", sessionId)).isEmpty();
         String content = (String) rows.getFirst().get("content");
         assertThat(content).contains(oldRoomName).contains("Phòng Studio Mới").contains("18:00 ngày 22/11/2026");
     }
@@ -125,17 +117,18 @@ class NotificationEventListenerIntegrationTest {
         Account hv1 = f.account(f.cn01);
         Account hv2 = f.account(f.cn01);
         Long sessionId = f.session(f.cn01, OLD_START_VN, "SCHEDULED");
-        f.booking(sessionId, hv1.memberId(), "BOOKED");
-        f.booking(sessionId, hv2.memberId(), "BOOKED");
+        // hv1 từng hủy một lượt cũ rồi đặt lại: thông báo phải gắn với lượt vừa bị hủy cùng buổi, không phải lượt cũ.
+        Long oldBooking1 = f.booking(sessionId, hv1.memberId(), "CANCELLED");
+        Long booking1 = f.booking(sessionId, hv1.memberId(), "BOOKED");
+        Long booking2 = f.booking(sessionId, hv2.memberId(), "BOOKED");
 
         classSessions.cancel(manager, sessionId);
 
-        List<Map<String, Object>> rows = f.rows("class_sessions", sessionId);
-        assertThat(rows).hasSize(4);
-        assertThat(rows).extracting(r -> r.get("type")).containsOnly("CLASS_CANCELLED");
-        assertThat(rows).extracting(r -> r.get("user_id"))
-            .containsExactlyInAnyOrder(hv1.userId(), hv1.userId(), hv2.userId(), hv2.userId());
-        assertThat((String) rows.getFirst().get("content"))
+        assertBookingRows(booking1, hv1.userId(), "CLASS_CANCELLED");
+        assertBookingRows(booking2, hv2.userId(), "CLASS_CANCELLED");
+        assertThat(f.rows("class_bookings", oldBooking1)).isEmpty();
+        assertThat(f.rows("class_sessions", sessionId)).isEmpty();
+        assertThat((String) f.rows("class_bookings", booking1).getFirst().get("content"))
             .contains("Yoga")
             .contains("18:00 ngày 22/11/2026");
     }
@@ -149,18 +142,18 @@ class NotificationEventListenerIntegrationTest {
         Long noAccountMemberId = f.memberWithoutAccount(f.cn01);
 
         Long sessionId = f.session(f.cn01, OLD_START_VN, "SCHEDULED");
-        f.booking(sessionId, bookedMember.memberId(), "BOOKED");
-        f.booking(sessionId, cancelledMember.memberId(), "CANCELLED");
-        f.booking(sessionId, noAccountMemberId, "BOOKED");
+        Long bookedId = f.booking(sessionId, bookedMember.memberId(), "BOOKED");
+        Long cancelledId = f.booking(sessionId, cancelledMember.memberId(), "CANCELLED");
+        Long noAccountId = f.booking(sessionId, noAccountMemberId, "BOOKED");
 
         classSessions.changeTime(manager, sessionId, new SessionTimeRequest(
             NotificationFixtures.utc(NEW_START_VN), NotificationFixtures.utc(NEW_START_VN.plusMinutes(60))));
 
-        List<Map<String, Object>> classRows = f.rows("class_sessions", sessionId);
-        assertThat(classRows).hasSize(2);
-        assertThat(classRows).extracting(r -> r.get("user_id")).containsOnly(bookedMember.userId());
-        assertThat(classRows).extracting(r -> r.get("user_id"))
-            .doesNotContain(cancelledMember.userId(), unrelatedMember.userId());
+        assertBookingRows(bookedId, bookedMember.userId(), "CLASS_RESCHEDULED");
+        assertThat(f.rows("class_bookings", cancelledId)).isEmpty();
+        assertThat(f.rows("class_bookings", noAccountId)).isEmpty();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM notifications WHERE user_id IN (?, ?)",
+            Integer.class, cancelledMember.userId(), unrelatedMember.userId())).isZero();
     }
 
     @Test
@@ -169,8 +162,8 @@ class NotificationEventListenerIntegrationTest {
         Account hvFail = f.account(f.cn01);
         Account hvOk = f.account(f.cn01);
         Long sessionId = f.session(f.cn01, OLD_START_VN, "SCHEDULED");
-        f.booking(sessionId, hvFail.memberId(), "BOOKED");
-        f.booking(sessionId, hvOk.memberId(), "BOOKED");
+        Long failBooking = f.booking(sessionId, hvFail.memberId(), "BOOKED");
+        Long okBooking = f.booking(sessionId, hvOk.memberId(), "BOOKED");
 
         doThrow(new RuntimeException("Lỗi giả lập khi lưu thông báo"))
             .when(notificationService).create(eq(hvFail.userId()), any(), any(), any(), any(), any(), any());
@@ -184,9 +177,8 @@ class NotificationEventListenerIntegrationTest {
         assertThat(NotificationReminderIntegrationTest.instant(sessionRow.get("start_at")))
             .isEqualTo(NotificationFixtures.utc(NEW_START_VN).toInstant());
 
-        List<Map<String, Object>> rows = f.rows("class_sessions", sessionId);
-        assertThat(rows).hasSize(2);
-        assertThat(rows).extracting(r -> r.get("user_id")).containsOnly(hvOk.userId());
+        assertBookingRows(okBooking, hvOk.userId(), "CLASS_RESCHEDULED");
+        assertThat(f.rows("class_bookings", failBooking)).isEmpty();
     }
 
     @Test
@@ -194,7 +186,7 @@ class NotificationEventListenerIntegrationTest {
     void eventNotificationUsesSessionClassTypeNotSchedule() {
         Account hv = f.account(f.cn01);
         Long sessionId = f.session(f.cn01, OLD_START_VN, "SCHEDULED");
-        f.booking(sessionId, hv.memberId(), "BOOKED");
+        Long bookingId = f.booking(sessionId, hv.memberId(), "BOOKED");
         Long pilatesTypeId = f.bookings.f.classType("Pilates");
         jdbc.update("""
             UPDATE class_schedules SET class_type_id = ?
@@ -204,9 +196,21 @@ class NotificationEventListenerIntegrationTest {
         classSessions.changeTime(manager, sessionId, new SessionTimeRequest(
             NotificationFixtures.utc(NEW_START_VN), NotificationFixtures.utc(NEW_START_VN.plusMinutes(60))));
 
-        List<Map<String, Object>> rows = f.rows("class_sessions", sessionId);
-        assertThat(rows).hasSize(2);
+        List<Map<String, Object>> rows = assertBookingRows(bookingId, hv.userId(), "CLASS_RESCHEDULED");
         assertThat((String) rows.getFirst().get("title")).contains("Yoga").doesNotContain("Pilates");
         assertThat((String) rows.getFirst().get("content")).contains("Yoga").doesNotContain("Pilates");
+    }
+
+    /**
+     * AC-F10.4.1-01: mỗi hội viên có đúng hai dòng (IN_APP, EMAIL) gắn {@code related_entity = class_bookings}
+     * và {@code related_id} là mã lượt đặt chỗ của chính người đó.
+     */
+    private List<Map<String, Object>> assertBookingRows(Long bookingId, Long userId, String type) {
+        List<Map<String, Object>> rows = f.rows("class_bookings", bookingId);
+        assertThat(rows).extracting(r -> r.get("channel")).containsExactly("IN_APP", "EMAIL");
+        assertThat(rows).allSatisfy(r -> assertThat(r)
+            .containsEntry("type", type)
+            .containsEntry("user_id", userId));
+        return rows;
     }
 }

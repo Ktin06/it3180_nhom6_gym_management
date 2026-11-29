@@ -123,7 +123,7 @@ class NotificationWebSocketIntegrationTest {
         Account hvA = f.account(f.cn01);
         Account hvB = f.account(f.cn01);
         Long sessionId = f.session(f.cn01, CLASS_START_VN, "SCHEDULED");
-        f.booking(sessionId, hvA.memberId(), "BOOKED");
+        Long bookingA = f.booking(sessionId, hvA.memberId(), "BOOKED");
 
         String tokenA = tokens.generateAccessToken(hvA.userId(), "hva@gym-test.vn", UserRole.MEMBER);
         String tokenB = tokens.generateAccessToken(hvB.userId(), "hvb@gym-test.vn", UserRole.MEMBER);
@@ -149,8 +149,8 @@ class NotificationWebSocketIntegrationTest {
             assertThat(jsonA.path("type").asString()).isEqualTo("CLASS_RESCHEDULED");
             assertThat(jsonA.path("title").asString()).contains("Yoga");
             assertThat(jsonA.path("content").asString()).contains("18:00").contains("19:00").contains("22/11/2026");
-            assertThat(jsonA.path("relatedEntity").asString()).isEqualTo("class_sessions");
-            assertThat(jsonA.path("relatedId").asLong()).isEqualTo(sessionId);
+            assertThat(jsonA.path("relatedEntity").asString()).isEqualTo("class_bookings");
+            assertThat(jsonA.path("relatedId").asLong()).isEqualTo(bookingA);
             assertThat(jsonA.path("read").asBoolean()).isFalse();
             assertThat(jsonA.path("readAt").isNull()).isTrue();
             assertThat(jsonA.path("createdAt").asString()).isNotBlank();
