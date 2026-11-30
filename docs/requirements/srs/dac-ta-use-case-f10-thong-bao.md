@@ -4,6 +4,7 @@
 - **Version:** v2 (Bắt buộc)
 - **Người biên soạn:** Nguyễn Trọng Việt
 - **Người duyệt chéo:** Lê Phước Minh Quân
+- **Cập nhật 27/11/2026 (S2-32):** đồng bộ phạm vi thông báo khi đổi phòng và hủy buổi theo ADR 0014.
 - **Cập nhật 24/11/2026 (Nguyễn Trọng Việt):** viết lại mục H của UC-F10.1, UC-F10.2, UC-F10.4, UC-F10.5 theo cây truy vết ([ADR 0012](../../decisions/0012-quy-uoc-ma-truy-vet.md)): 4 user story, 25 AC có mã. Áp ADR 0014 (bỏ danh sách chờ lớp học nhóm): bỏ UC-F10.3, bỏ hạn xác nhận lại ở UC-F10.4. Áp ADR 0013: gửi email qua Brevo. Các mã UC-F10.3, BR-F10.5, CONFIG-F10.2, CONFIG-F10.3 không dùng lại; các mã còn lại giữ nguyên.
 - **Tài liệu chuẩn tham chiếu:**
   - [Bản chốt phạm vi](../ban-chot-pham-vi.md)
@@ -21,7 +22,7 @@ Thông báo giúp hội viên nắm kịp các sự kiện liên quan đến gó
 - **Trong web (`IN_APP`):** hiển thị ngay trong cổng hội viên theo thời gian thực, đẩy tới trình duyệt đang mở qua WebSocket (STOMP).
 - **Email (`EMAIL`):** gửi qua Brevo (ADR 0013) tới địa chỉ `users.email` của hội viên, chỉ trong giờ mở cửa của chi nhánh liên quan (`branches.open_time` đến `close_time`); thông báo email phát sinh ngoài giờ được hẹn gửi vào giờ mở cửa (`scheduled_at`).
 
-Có 3 loại thông báo: sắp hết hạn gói (`MEMBERSHIP_EXPIRING`), nhắc lịch lớp (`CLASS_REMINDER`), đổi giờ lớp (`CLASS_RESCHEDULED`). ERD còn khai báo loại `CLASS_CANCELLED` (hủy buổi lớp); loại này không nằm trong danh sách yêu cầu của F10, được coi là thuộc phạm vi F8. Thông báo "được đưa vào lớp từ danh sách chờ" đã bỏ theo ADR 0014.
+F10 thông báo khi gói sắp hết hạn hoặc hết buổi, khi cần nhắc lịch lớp và khi buổi lớp đổi giờ, đổi phòng hoặc bị hủy. Theo [ADR 0014](../../decisions/0014-bo-danh-sach-cho-lop-hoc-nhom.md), F8 phát sự kiện thay đổi buổi và F10 tạo, gửi thông báo ngoài giao dịch F8. Luồng đổi phòng và hủy buổi được đặc tả tại [UC-F8.7](dac-ta-use-case-f8-lop-hoc-nhom.md#38-uc-f87-quản-lý-lịch-lặp-lớp-học-và-phân-công-huấn-luyện-viên), gồm AC-F8.7.1-09, AC-F8.7.1-11 và AC-F8.7.1-12. Thông báo đưa vào lớp từ danh sách chờ đã bỏ theo ADR 0014.
 
 Người nhận là **Hội viên có tài khoản** (thông báo gắn với `users.id`). Ở Sprint 1, tài liệu này chỉ đặc tả; phần hiện thực làm ở Sprint 2.
 
@@ -165,7 +166,7 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
 
 #### A. Tiền điều kiện (Preconditions)
 
-- Hội viên có tài khoản và một lượt đặt chỗ `class_bookings` ở trạng thái BOOKED cho một buổi lớp sắp bắt đầu **[cần chốt: nhắc trước bao lâu; `ban-chot-pham-vi.md` và danh sách khóa `system_configs` trong ERD chưa có mốc này]**.
+- Hội viên có tài khoản và một lượt đặt chỗ `class_bookings` ở trạng thái BOOKED cho một buổi lớp bắt đầu trong vòng 24 giờ tới.
 - Buổi lớp chưa bị hủy (`class_sessions.status` là SCHEDULED hoặc RESCHEDULED).
 
 #### B. Hậu điều kiện (Postconditions)
@@ -195,7 +196,7 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
 
 #### F. Dữ liệu và bảng cơ sở dữ liệu liên quan
 
-- **Bảng tác động:** `notifications`; đọc `class_bookings`, `class_sessions`, `members`, `users`, `branches`
+- **Bảng tác động:** `notifications`; đọc `class_bookings`, `class_sessions`, `members`, `users`, `branches`, `class_types`, `rooms`
 - **Chi tiết trường dữ liệu:**
 
 | Tên bảng | Tên cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa / Ghi chú |
@@ -207,6 +208,8 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
 | `class_bookings` | `status` | `varchar` | NOT NULL, CHECK (BOOKED, CANCELLED, ATTENDED, NO_SHOW) | Chỉ nhắc khi BOOKED |
 | `class_sessions` | `start_at` | `timestamptz` | NOT NULL | Giờ bắt đầu buổi lớp |
 | `class_sessions` | `status` | `varchar` | NOT NULL, default `SCHEDULED` | Không nhắc khi CANCELLED |
+| `class_types` | `name` | `varchar(100)` | NOT NULL | Tên lớp theo `class_sessions.class_type_id` |
+| `rooms` | `name` | `varchar(100)` | NOT NULL | Tên phòng theo `class_sessions.room_id` |
 
 #### G. Thiết kế giao diện và API liên quan
 
@@ -222,7 +225,7 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
 - **Tiêu chí chấp nhận:**
   - **AC-F10.2.1-01: Tạo thông báo nhắc cho lượt đặt chỗ BOOKED** (BR-F10.4)
     - **Given** Hội viên có tài khoản và có lượt đặt chỗ lớp học nhóm ở trạng thái `BOOKED`; buổi lớp có trạng thái `SCHEDULED` hoặc `RESCHEDULED`.
-    - **When** Tác vụ định kỳ phát hiện buổi lớp sắp bắt đầu theo khoảng thời gian nhắc đã được thống nhất.
+    - **When** Tác vụ định kỳ phát hiện buổi lớp bắt đầu trong vòng 24 giờ tới.
     - **Then** Hệ thống tạo hai dòng thông báo `IN_APP` và `EMAIL`, có `type = CLASS_REMINDER`, `related_entity = class_bookings` và `related_id` là mã lượt đặt chỗ.
   - **AC-F10.2.1-02: Không gửi thông báo nhắc trùng cho cùng lượt đặt chỗ** (BR-F10.4)
     - **Given** Lượt đặt chỗ đã có thông báo `CLASS_REMINDER` tương ứng.
@@ -244,7 +247,7 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
     - **Given** Thông báo nhắc lịch lớp phát sinh ngoài giờ mở cửa hoặc dịch vụ gửi email (Brevo) gặp lỗi.
     - **When** Hệ thống xử lý thông báo.
     - **Then** Nếu ngoài giờ mở cửa, email được đặt lịch gửi vào giờ mở cửa kế tiếp, thông báo trong web vẫn hiển thị ngay. Nếu gửi thất bại, dòng `EMAIL` chuyển `FAILED`, không làm mất thông báo `IN_APP`.
-- **Ghi chú cần chốt:** Khoảng thời gian gửi thông báo trước giờ bắt đầu lớp chưa được xác định trong `ban-chot-pham-vi.md` và danh sách khóa cấu hình của ERD. Không tự đặt số phút hoặc giá trị mặc định cho đến khi nhóm thống nhất.
+- Mốc 24 giờ và quy tắc nhắc một lần cho mỗi lượt đặt chỗ đã được [chốt tại #204](https://github.com/Ktin06/it3180_nhom6_gym_management/issues/204#issuecomment-7234738957).
 
 ---
 
@@ -293,7 +296,7 @@ Use case "Gửi thông báo được đưa vào lớp từ danh sách chờ" kh�
 
 #### F. Dữ liệu và bảng cơ sở dữ liệu liên quan
 
-- **Bảng tác động:** `notifications`; đọc `class_sessions`, `class_bookings`, `members`, `users`, `branches`
+- **Bảng tác động:** `notifications`; đọc `class_sessions`, `class_bookings`, `members`, `users`, `branches`, `class_types`, `rooms`
 - **Chi tiết trường dữ liệu:**
 
 | Tên bảng | Tên cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa / Ghi chú |
@@ -301,6 +304,8 @@ Use case "Gửi thông báo được đưa vào lớp từ danh sách chờ" kh�
 | `class_sessions` | `start_at` | `timestamptz` | NOT NULL | Giờ bắt đầu mới |
 | `class_sessions` | `original_start_at` | `timestamptz` | | Giờ cũ, để ghi vào thông báo |
 | `class_sessions` | `status` | `varchar` | NOT NULL, default `SCHEDULED` | Chuyển RESCHEDULED khi đổi giờ |
+| `class_types` | `name` | `varchar(100)` | NOT NULL | Tên lớp theo `class_sessions.class_type_id` |
+| `rooms` | `name` | `varchar(100)` | NOT NULL | Tên phòng trong nội dung thông báo, gồm phòng cũ và mới khi đổi phòng |
 | `class_bookings` | `status` | `varchar` | NOT NULL, CHECK (BOOKED, CANCELLED, ATTENDED, NO_SHOW) | Chỉ lấy lượt BOOKED |
 | `notifications` | `type` | `varchar(50)` | NOT NULL | Giá trị `CLASS_RESCHEDULED` |
 | `notifications` | `related_entity`, `related_id` | `varchar(50)`, `bigint` | | `class_bookings` và mã đặt chỗ |
