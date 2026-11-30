@@ -3,14 +3,14 @@ import { Alert, App, Button, Input, Select, Space, Table, Tag } from 'antd'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { AuthContext } from '../../../auth/AuthContext'
 import { canManageMembers } from '../../../auth/roles'
-import type { Status } from '../../shared/types'
-import { errorMessage } from '../../shared/api-error'
-import { DemoNotice } from '../../shared/DemoNotice'
-import { useRemoteQuery } from '../../shared/use-remote-query'
+import type { Status } from '../../../services/list-types'
+import { errorMessage } from '../../../services/api-error'
+import { DemoNotice } from '../../../components/DemoNotice'
+import { useRemoteQuery } from '../../../services/use-remote-query'
 import { membersApi } from '../api/members'
 import { MemberFormModal } from '../components/MemberFormModal'
 import type { MemberDetail, MemberQuery, MembersGateway } from '../types/member'
-import '../../shared/feature-pages.css'
+import '../../../components/feature-pages.css'
 
 const initialQuery: MemberQuery = { page: 0, size: 20 }
 
@@ -28,6 +28,9 @@ export function MembersPage({ api = membersApi }: { api?: MembersGateway }) {
     message: string
   }>()
   const editRequest = useRef(0)
+  const lastPage = list.data ? Math.max(0, list.data.totalPages - 1) : list.query.page
+  const pageOutOfRange = list.query.page > lastPage
+  const listLoading = list.loading || pageOutOfRange
 
   function applyQuery(update: Partial<MemberQuery>, search = keyword) {
     const normalized = search.trim() || undefined
@@ -45,6 +48,10 @@ export function MembersPage({ api = membersApi }: { api?: MembersGateway }) {
     },
     [],
   )
+
+  useEffect(() => {
+    if (pageOutOfRange) list.changeQuery({ ...list.query, page: lastPage })
+  }, [lastPage, list, pageOutOfRange])
 
   function closeEditor() {
     editRequest.current += 1
@@ -157,13 +164,13 @@ export function MembersPage({ api = membersApi }: { api?: MembersGateway }) {
             }
           />
         )}
-        <div aria-busy={list.loading}>
+        <div aria-busy={listLoading}>
           <Table
             rowKey="id"
-            loading={list.loading}
+            loading={listLoading}
             dataSource={list.data?.content ?? []}
             locale={{
-              emptyText: list.loading
+              emptyText: listLoading
                 ? 'Đang tải hội viên…'
                 : list.error
                   ? 'Chưa tải được dữ liệu.'
@@ -250,7 +257,8 @@ export function MembersPage({ api = membersApi }: { api?: MembersGateway }) {
           onAccountCreated={list.reload}
           onSaved={() => {
             closeEditor()
-            list.changeQuery({ ...list.query, page: 0 })
+            if (editing) list.reload()
+            else list.changeQuery({ ...list.query, page: 0 })
             void message.success('Đã lưu hồ sơ hội viên.')
           }}
         />
