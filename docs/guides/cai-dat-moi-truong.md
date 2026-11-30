@@ -240,6 +240,24 @@ Cách sửa:
   ```
   rồi `source ~/.zshrc`.
 
+### Kiểm thử backend lỗi múi giờ Asia/Saigon
+
+Triệu chứng: `./mvnw -B verify` hoặc `./mvnw test` báo lỗi kết nối PostgreSQL, có dòng `invalid value for parameter "TimeZone": "Asia/Saigon"`. Hay gặp trên Windows.
+
+Nguyên nhân: JVM lấy múi giờ của máy là `Asia/Saigon`, tên cũ mà PostgreSQL trong Testcontainers (database tạm do kiểm thử tự bật bằng Docker) không nhận.
+
+Cách sửa: đặt múi giờ cho JVM trước khi chạy Maven.
+
+```bash
+export JAVA_TOOL_OPTIONS="-Duser.timezone=Asia/Ho_Chi_Minh"     # Git Bash, macOS
+```
+
+```powershell
+$env:JAVA_TOOL_OPTIONS = "-Duser.timezone=Asia/Ho_Chi_Minh"   # PowerShell
+```
+
+Hoặc truyền riêng cho kiểm thử: `./mvnw -B verify "-DargLine=-Duser.timezone=UTC"`.
+
 ### Hook không chạy vì thiếu quyền thực thi
 
 Triệu chứng: `git push` lên `main` không bị chặn, hoặc báo `hook was ignored because it's not set as executable`.
