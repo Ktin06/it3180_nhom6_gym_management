@@ -10,7 +10,7 @@ Mục lục thư mục `docs/`. Khi các tài liệu mâu thuẫn nhau, thứ t�
 | [boi-canh-de-tai.md](requirements/boi-canh-de-tai.md) | Tóm tắt đề tài, thành viên, các quyết định chính |
 | [srs/srs-tong-quan.md](requirements/srs/srs-tong-quan.md) | SRS tổng quan: bối cảnh và quy trình hiện tại, phạm vi, 6 vai trò, NF1–NF6, S1–S10 và nguồn tham khảo |
 | [srs/](requirements/srs/) | Đặc tả use case chi tiết theo chức năng và mẫu dùng chung |
-| [Bảng truy vết yêu cầu](requirements/srs/bang-truy-vet-yeu-cau.md) | Liên kết F1–F20, use case và 39 bảng ERD; ghi nhận nguồn nháp và các điểm cần đồng bộ |
+| [Bảng truy vết yêu cầu](requirements/srs/bang-truy-vet-yeu-cau.md) | Truy vết hai chiều giữa chức năng, use case và bảng ERD, kèm trạng thái các điểm cần đồng bộ |
 
 ## Thiết kế – [design/](design/)
 
@@ -23,6 +23,7 @@ Mục lục thư mục `docs/`. Khi các tài liệu mâu thuẫn nhau, thứ t�
 | [function/](design/function/) | Sơ đồ phân cấp chức năng ([ADR 0009](decisions/0009-bo-so-do-phan-tich-thiet-ke.md)): bản tổng quát (hệ thống → 5 version → F1–F20) và bốn bản chi tiết v1, v2, v3, v4–v5 tới từng use case |
 | [use-case/](design/use-case/) | Sơ đồ use case (sẽ bổ sung) |
 | [class/](design/class/) | Sơ đồ lớp phân tích F1–F10, thể hiện các lớp nghiệp vụ và quan hệ chính |
+| [sequence/](design/sequence/) | Sơ đồ tuần tự cho 5 luồng chính: đăng nhập, bán gói tại quầy, check-in tại quầy, đặt chỗ lớp nhóm, đặt buổi PT |
 | [activity/](design/activity/) | Sơ đồ hoạt động (sẽ bổ sung) |
 | [wireframe/](design/wireframe/) | Wireframe màn hình (sẽ bổ sung) |
 

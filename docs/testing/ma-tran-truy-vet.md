@@ -17,8 +17,8 @@
 | F7 | 5 | 5 | 34 | 33 | 1 | 76 |
 | F8 | 9 | 9 | 55 | 55 | 0 | 83 |
 | F9 | 7 | 7 | 62 | 62 | 0 | 164 |
-| F10 | 5 | 4 | 25 | 25 | 0 | 52 |
-| **Tổng** | **57** | **58** | **385** | **384** | **1** | **1026** |
+| F10 | 5 | 4 | 25 | 25 | 0 | 59 |
+| **Tổng** | **57** | **58** | **385** | **384** | **1** | **1033** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -1561,6 +1561,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F10.2.1-04a `NotificationReminderIntegrationTest#cancelledOrStartedNotReminded`
     - AC-F10.2.1-05 Hiển thị thông báo trong web và gửi email nhắc lịch
       - TC-F10.2.1-05a `EmailDispatchIntegrationTest#classReminderRebuildsContentWhenSessionRescheduledBeforeDispatch`
+      - TC-F10.2.1-05f `features/notifications/api/notification-stream.test.ts › TC-F10.2.1-05f: dùng access token trong CONNECT, đăng ký kên`
     - AC-F10.2.1-06 Xử lý email phát sinh ngoài giờ và lỗi gửi email
       - TC-F10.2.1-06a `EmailDispatchIntegrationTest#branchDerivedFromRelatedEntity`
 - **UC-F10.3** Đã bỏ (ADR 0014)
@@ -1580,6 +1581,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F10.4.1-05a `NotificationEventListenerIntegrationTest#nonBookedOrNoAccountMembersReceiveNothing`
     - AC-F10.4.1-06 Gửi thông báo qua hai kênh và xử lý lỗi email
       - TC-F10.4.1-06a `NotificationEventListenerIntegrationTest#notificationFailureDoesNotRollbackF8OrBlockOtherRecipients`
+      - TC-F10.4.1-06f `features/notifications/components/NotificationBell.test.tsx › TC-F10.4.1-06f: cập nhật chuông và danh sách đang mở khi nhậ`
 - **UC-F10.5** Xem thông báo trong web
   - **US-F10.5.1** Xem và quản lý trạng thái đã đọc của thông báo ✅ mọi AC có TC
     - AC-F10.5.1-01 Xem danh sách thông báo của tài khoản đang đăng nhập
@@ -1589,10 +1591,14 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F10.5.1-01d `NotificationWebSocketIntegrationTest#stomp12FrameRequiresValidJwt`
     - AC-F10.5.1-02 Sắp xếp và phân trang danh sách thông báo
       - TC-F10.5.1-02a `NotificationApiIntegrationTest#listReturnsOnlyOwnInAppNewestFirstPaginated`
+      - TC-F10.5.1-02f `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-02f: dùng trang bắt đầu từ 0 và phân trang 20 bản`
     - AC-F10.5.1-03 Hiển thị đầy đủ nội dung và trạng thái đã đọc
       - TC-F10.5.1-03a `NotificationWebSocketIntegrationTest#notificationPushedOnlyToIntendedUserAfterCommit`
+      - TC-F10.5.1-03f `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-03f, TC-F10.5.1-04f: mở nội dung, chuyển trạng th`
     - AC-F10.5.1-04 Đánh dấu thông báo đã đọc
       - TC-F10.5.1-04a `NotificationApiIntegrationTest#markReadSetsReadAtAndUpdatesUnreadCount`
+      - TC-F10.5.1-04f `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-03f, TC-F10.5.1-04f: mở nội dung, chuyển trạng th`
+      - TC-F10.5.1-04g `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-04g: giữ trạng thái chưa đọc khi máy chủ từ chối `
     - AC-F10.5.1-05 Không cho phép xem hoặc đánh dấu thông báo của người khác
       - TC-F10.5.1-05a `StompJwtChannelInterceptorTest#subscribeAndSendRules`
       - TC-F10.5.1-05b `StompJwtChannelInterceptorTest#expiredSessionRejectsInboundAndDropsOutboundAndClosesSocket`
@@ -1602,6 +1608,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F10.5.1-06 Xử lý dữ liệu đầu vào sai và thông báo không tồn tại
       - TC-F10.5.1-06a `NotificationApiIntegrationTest#markReadNotFoundOrEmailChannelReturns404`
       - TC-F10.5.1-06b `NotificationApiIntegrationTest#authAndValidationChecks`
+      - TC-F10.5.1-06f `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-06f: cho tải lại sau lỗi và chỉ hiện danh sách rỗ`
 
 ## 5. Bảng ngược: TC → AC → US → UC → BR
 
@@ -2612,6 +2619,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F10.2.1-03b | AC-F10.2.1-03 | US-F10.2.1 | UC-F10.2 |  | `EmailDispatchIntegrationTest#classReminderRecheckedAtDispatch` |
 | TC-F10.2.1-04a | AC-F10.2.1-04 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#cancelledOrStartedNotReminded` |
 | TC-F10.2.1-05a | AC-F10.2.1-05 | US-F10.2.1 | UC-F10.2 |  | `EmailDispatchIntegrationTest#classReminderRebuildsContentWhenSessionRescheduledBeforeDispatch` |
+| TC-F10.2.1-05f | AC-F10.2.1-05 | US-F10.2.1 | UC-F10.2 |  | `features/notifications/api/notification-stream.test.ts › TC-F10.2.1-05f: dùng access token trong CONNECT, đăng ký kên` |
 | TC-F10.2.1-06a | AC-F10.2.1-06 | US-F10.2.1 | UC-F10.2 |  | `EmailDispatchIntegrationTest#branchDerivedFromRelatedEntity` |
 | TC-F10.4.1-01a | AC-F10.4.1-01 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#changeRoomCreatesNotificationsWithRoomNames` |
 | TC-F10.4.1-01b | AC-F10.4.1-01 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#cancelClassCreatesNotifications` |
@@ -2621,13 +2629,18 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F10.4.1-04a | AC-F10.4.1-04 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#nonBookedOrNoAccountMembersReceiveNothing` |
 | TC-F10.4.1-05a | AC-F10.4.1-05 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#nonBookedOrNoAccountMembersReceiveNothing` |
 | TC-F10.4.1-06a | AC-F10.4.1-06 | US-F10.4.1 | UC-F10.4 |  | `NotificationEventListenerIntegrationTest#notificationFailureDoesNotRollbackF8OrBlockOtherRecipients` |
+| TC-F10.4.1-06f | AC-F10.4.1-06 | US-F10.4.1 | UC-F10.4 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.4.1-06f: cập nhật chuông và danh sách đang mở khi nhậ` |
 | TC-F10.5.1-01a | AC-F10.5.1-01 | US-F10.5.1 | UC-F10.5 |  | `StompJwtChannelInterceptorTest#connectAndStompAuthenticateJwt` |
 | TC-F10.5.1-01b | AC-F10.5.1-01 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#emptyNotificationsAndZeroUnreadCount` |
 | TC-F10.5.1-01c | AC-F10.5.1-01 | US-F10.5.1 | UC-F10.5 |  | `NotificationWebSocketIntegrationTest#stompConnectRejectsMissingOrInvalidTokens` |
 | TC-F10.5.1-01d | AC-F10.5.1-01 | US-F10.5.1 | UC-F10.5 |  | `NotificationWebSocketIntegrationTest#stomp12FrameRequiresValidJwt` |
 | TC-F10.5.1-02a | AC-F10.5.1-02 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#listReturnsOnlyOwnInAppNewestFirstPaginated` |
+| TC-F10.5.1-02f | AC-F10.5.1-02 | US-F10.5.1 | UC-F10.5 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-02f: dùng trang bắt đầu từ 0 và phân trang 20 bản` |
 | TC-F10.5.1-03a | AC-F10.5.1-03 | US-F10.5.1 | UC-F10.5 |  | `NotificationWebSocketIntegrationTest#notificationPushedOnlyToIntendedUserAfterCommit` |
+| TC-F10.5.1-03f | AC-F10.5.1-03 | US-F10.5.1 | UC-F10.5 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-03f, TC-F10.5.1-04f: mở nội dung, chuyển trạng th` |
 | TC-F10.5.1-04a | AC-F10.5.1-04 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#markReadSetsReadAtAndUpdatesUnreadCount` |
+| TC-F10.5.1-04f | AC-F10.5.1-04 | US-F10.5.1 | UC-F10.5 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-03f, TC-F10.5.1-04f: mở nội dung, chuyển trạng th` |
+| TC-F10.5.1-04g | AC-F10.5.1-04 | US-F10.5.1 | UC-F10.5 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-04g: giữ trạng thái chưa đọc khi máy chủ từ chối ` |
 | TC-F10.5.1-05a | AC-F10.5.1-05 | US-F10.5.1 | UC-F10.5 |  | `StompJwtChannelInterceptorTest#subscribeAndSendRules` |
 | TC-F10.5.1-05b | AC-F10.5.1-05 | US-F10.5.1 | UC-F10.5 |  | `StompJwtChannelInterceptorTest#expiredSessionRejectsInboundAndDropsOutboundAndClosesSocket` |
 | TC-F10.5.1-05c | AC-F10.5.1-05 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#markReadOfAnotherMemberIsForbidden` |
@@ -2635,6 +2648,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F10.5.1-05e | AC-F10.5.1-05 | US-F10.5.1 | UC-F10.5 |  | `NotificationWebSocketIntegrationTest#expiredTokenSessionDoesNotReceiveNotificationsAndCloses` |
 | TC-F10.5.1-06a | AC-F10.5.1-06 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#markReadNotFoundOrEmailChannelReturns404` |
 | TC-F10.5.1-06b | AC-F10.5.1-06 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#authAndValidationChecks` |
+| TC-F10.5.1-06f | AC-F10.5.1-06 | US-F10.5.1 | UC-F10.5 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-06f: cho tải lại sau lỗi và chỉ hiện danh sách rỗ` |
 
 ## 6. Kiểm thử chưa mang mã TC
 
