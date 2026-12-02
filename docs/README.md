@@ -48,6 +48,7 @@ Sơ đồ UML và wireframe vẽ bằng draw.io (trong VS Code dùng tiện ích
 | [0012](decisions/0012-quy-uoc-ma-truy-vet.md) | Quy ước mã truy vết Chức năng → UC → US → AC → TC |
 | [0013](decisions/0013-gui-email-qua-brevo.md) | Gửi email qua API HTTPS của Brevo |
 | [0014](decisions/0014-bo-danh-sach-cho-lop-hoc-nhom.md) | Bỏ danh sách chờ lớp học nhóm: còn chỗ thì đặt, đầy là hết chỗ |
+| [0015](decisions/0015-sprint-3-khong-tao-issue-user-story.md) | Sprint 3 không tạo issue user story; user story F11–F19 nằm trong `specs/` |
 
 ## Khác
 

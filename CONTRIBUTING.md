@@ -80,6 +80,8 @@ Một việc chỉ tính là xong khi:
 
 Hạn chót là buổi review cuối sprint. User story chưa đạt thì chuyển sang sprint sau, không đóng.
 
+**Chức năng F11–F19 (Sprint 3) không có issue user story** ([ADR 0015](docs/decisions/0015-sprint-3-khong-tao-issue-user-story.md)). User story nằm trong `specs/<chức năng>/spec.md`; PR ghi mã US trong mô tả; kết quả nghiệm thu bình luận vào issue task giao diện của chức năng đó.
+
 ## 6. Cơ sở dữ liệu
 
 - Chỉ đổi schema bằng migration Flyway trong `backend/src/main/resources/db/migration/`.
