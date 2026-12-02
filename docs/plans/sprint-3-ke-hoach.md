@@ -35,7 +35,7 @@
 - **Việc Sprint 2 còn mở** vẫn ở milestone Sprint 2, không tính vào Sprint 3.
 - **Báo cáo cuối:** trưởng nhóm viết. Ngày 12/12 mỗi thành viên đọc soát phần chức năng của mình, khoảng 30 phút.
 
-**Thứ tự cắt nếu trễ:** F18 → F19 → F13 → F12. Chỉ quyết ở họp giữa sprint 04/12 hoặc mốc cắt 12:00 ngày 07/12. Chức năng bị cắt thì báo cáo ghi là chưa làm, không xóa khỏi đặc tả. **Màn F8, F9 và F16 không nằm trong thứ tự cắt.**
+**Thứ tự cắt nếu trễ:** F18 → F19 → F13 → F12. Họp giữa sprint đã chốt **giữ F18**. Cắt thêm chỉ quyết ở mốc cắt 12:00 ngày 07/12. Chức năng bị cắt thì báo cáo ghi là chưa làm, không xóa khỏi đặc tả. **Màn F8, F9 và F16 không nằm trong thứ tự cắt.**
 
 ## 2. Vai trò và phần sở hữu
 
@@ -59,7 +59,7 @@ Mỗi người giữ **một vai trò cố định** trong cả sprint: BE chỉ
 | Ngày | Mốc | Vì sao quan trọng |
 | --- | --- | --- |
 | **T5 03/12** | Gộp đủ 5 PR nền N1–N5 (#296, #297, #294, #295, #298); gộp API phụ trợ F9 (S3-44a) và API phòng (S3-32a) | Gần như mọi việc khác chờ các PR này |
-| **T6 04/12** | **Họp giữa sprint**; staging lần 1; đăng issue F18 nếu giữ F18 | Quyết định có làm F18 không |
+| **T6 04/12** | Staging lần 1; mỗi người tự kiểm màn của mình | Thiếu dữ liệu mẫu thì báo #289 (S3-13) ngay |
 | **CN 06/12** | API F18 chính (S3-30) gộp | Bốn việc F18 còn lại chờ nó |
 | **T2 07/12, 12:00** | Mốc cắt cuối | Việc khó kịp 08/12 thì trưởng nhóm quyết định cắt |
 | **T3 08/12, 23:59** | **Code freeze**; staging lần 2 | PR mở sau 18:00 có thể không kịp duyệt |
@@ -74,7 +74,7 @@ Mỗi ô là việc người đó làm trong ngày. **Chữ đậm** là việc 
 | Ngày | Đức Việt (BE) | Hùng Lân (BE) | Trọng Việt (BE) | Anh Tú (FE) | Gia Bảo (FE) | Minh Quân (FE) | Phú Trọng (QA) | Kim Tiến |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | T5 03/12 | **N3** (#294); S3-20a | **N2** (#297) | **S3-44a**; **S3-32a** *(nhỏ)* | **N1** (#296) | S3-43 | **N5** (#298) | **N4** (#295) | Đăng issue; duyệt PR nền |
-| T6 04/12 | **S3-20a** | **S3-47** *(nhỏ)*; S3-35a | **S3-32b** | **S3-41** lần 1; S3-20b | **S3-43** | S3-46 | Staging lần 1; S3-37 | **Họp**; duyệt PR |
+| T6 04/12 | **S3-20a** | **S3-47** *(nhỏ)*; S3-35a | **S3-32b** | **S3-41** lần 1; S3-20b | **S3-43** | S3-46 | Staging lần 1; S3-37 | Duyệt PR |
 | T7 05/12 | **S3-26** | **S3-35a** | **S3-33** | **S3-20b** | **S3-45** | **S3-46** | S3-37 | Duyệt PR |
 | CN 06/12 | **S3-29a** | **S3-23** | **S3-30** | **S3-38**; **S3-39a** *(nhỏ)* | **S3-44b** | **S3-35b** | S3-37 | Duyệt PR |
 | T2 07/12 | **S3-27a** *(nhỏ)*; S3-31a | **S3-36a**; **S3-48** *(nhỏ)* | **S3-34a** | **S3-24**; **S3-39b** *(nhỏ)* | **S3-29b** | **S3-27b** | S3-37 | 12:00 mốc cắt |
@@ -87,7 +87,7 @@ Mỗi ô là việc người đó làm trong ngày. **Chữ đậm** là việc 
 
 **Quy tắc lịch:**
 - FE có hạn **sau** API mà nó gọi ít nhất một ngày (trừ S3-31b, xem mục 10). Trong lúc chờ, FE làm theo hợp đồng API với dữ liệu giả.
-- Nếu họp 04/12 **cắt F18**: Trọng Việt làm S3-34a ngày 06/12, Gia Bảo làm S3-34b ngày 07/12; S3-25, S3-28a, S3-42, S3-57 bỏ. Anh Tú, Hùng Lân, Đức Việt dùng ngày 08/12 để sửa lỗi và hỗ trợ.
+- Nếu mốc cắt 12:00 ngày 07/12 **cắt F18** (ví dụ S3-30 chưa gộp): S3-25, S3-28a, S3-42, S3-57 bỏ. Anh Tú, Hùng Lân, Đức Việt, Trọng Việt dùng ngày 08/12 để sửa lỗi và hỗ trợ.
 
 ## 5. Issue của từng người
 
@@ -100,13 +100,13 @@ Cột **Spec Kit** ghi thư mục và khoảng task được giao. Cột **Chờ
 | Mã | Việc | Spec Kit | Màn dùng | Chờ | Duyệt | Hạn |
 | --- | --- | --- | --- | --- | --- | --- |
 | S3-12 (#291) | N3: `AuditLogService.record(...)` | `specs/017` T001–T012 | — | — | Hùng Lân; Kim Tiến | **03/12** |
-| S3-20a | F17: API xem, lọc, chi tiết nhật ký | `specs/017` T013–T027 | M-17 | S3-12 | Hùng Lân | 04/12 |
-| S3-26 | F16: API báo cáo theo gói, huấn luyện viên, lớp, tỷ lệ gia hạn | `specs/016` T001–T034 | M-16 | S3-13 (dữ liệu mẫu) | Hùng Lân | 05/12 |
-| S3-29a | F13: API ca làm, chấm công, ca của tôi, sửa lương cứng và tỷ lệ hoa hồng (có migration `shifts.deleted_at`, giữ số ở #110) | `specs/013` T001–T029 | M-13a, M-13c | S3-12 | Hùng Lân; Trọng Việt (đọc `staff`, `pt_sessions`) | 06/12 |
-| S3-27a | F16: API xuất Excel, PDF | `specs/016` T035–T041 | M-16 | S3-26, S3-13 (`poi-ooxml`) | Hùng Lân | 07/12 |
-| S3-31a | F13: API tính, chốt, đánh dấu đã trả bảng lương | `specs/013` T041–T053 | M-13b | S3-29a | Hùng Lân; Trọng Việt | 08/12 |
-| S3-28a | F18: báo cáo toàn chuỗi; hội viên chi nhánh khác ở phần hồ sơ (ảnh, lọc danh sách cho chủ chuỗi). *Chỉ làm nếu giữ F18* | `specs/018` T043–T045, T052–T055, T057–T058 | M-16 | S3-30 | Hùng Lân; Kim Tiến | 08/12 |
-| S3-53 | Đo hiệu năng NF1, NF3 (10.000 hội viên, 100.000 dòng nhật ký, API F19) | `specs/017` T049, `specs/019` T044 | — | Code freeze | Kim Tiến | 11/12 |
+| S3-20a (#336) | F17: API xem, lọc, chi tiết nhật ký | `specs/017` T013–T027 | M-17 | S3-12 | Hùng Lân | 04/12 |
+| S3-26 (#337) | F16: API báo cáo theo gói, huấn luyện viên, lớp, tỷ lệ gia hạn | `specs/016` T001–T034 | M-16 | S3-13 (dữ liệu mẫu) | Hùng Lân | 05/12 |
+| S3-29a (#338) | F13: API ca làm, chấm công, ca của tôi, sửa lương cứng và tỷ lệ hoa hồng (có migration `shifts.deleted_at`, giữ số ở #110) | `specs/013` T001–T029 | M-13a, M-13c | S3-12 | Hùng Lân; Trọng Việt (đọc `staff`, `pt_sessions`) | 06/12 |
+| S3-27a (#339) | F16: API xuất Excel, PDF | `specs/016` T035–T041 | M-16 | S3-26, S3-13 (`poi-ooxml`) | Hùng Lân | 07/12 |
+| S3-31a (#340) | F13: API tính, chốt, đánh dấu đã trả bảng lương | `specs/013` T041–T053 | M-13b | S3-29a | Hùng Lân; Trọng Việt | 08/12 |
+| S3-28a (#382) | F18: báo cáo toàn chuỗi; hội viên chi nhánh khác ở phần hồ sơ (ảnh, lọc danh sách cho chủ chuỗi). | `specs/018` T043–T045, T052–T055, T057–T058 | M-16 | S3-30 | Hùng Lân; Kim Tiến | 08/12 |
+| S3-53 (#341) | Đo hiệu năng NF1, NF3 (10.000 hội viên, 100.000 dòng nhật ký, API F19) | `specs/017` T049, `specs/019` T044 | — | Code freeze | Kim Tiến | 11/12 |
 
 Sau khi S3-47 gộp: chạy `specs/017` T044–T046 (kiểm chỉ còn F8, F9 tự `INSERT INTO audit_logs`, đúng BR-F17-09) trong một PR nhỏ trước 08/12. F8, F9 **không** chuyển sang `AuditLogService` trong Sprint 3 (`specs/017` T040–T043 đã bỏ).
 
@@ -115,25 +115,25 @@ Sau khi S3-47 gộp: chạy `specs/017` T044–T046 (kiểm chỉ còn F8, F9 t�
 | Mã | Việc | Spec Kit | Màn dùng | Chờ | Duyệt | Hạn |
 | --- | --- | --- | --- | --- | --- | --- |
 | S3-11 (#293) | N2: hóa đơn nhiều dòng, phân bổ giảm giá | Mô tả trong issue | — | — | Trọng Việt; Kim Tiến | **03/12** |
-| S3-47 | F17 ở mã F3, F5: ghi nhật ký khi đổi giá gói, ngừng gói, hủy hóa đơn, hoàn tiền | `specs/017` T036–T039 | — | S3-12 | Trọng Việt | 04/12 |
-| S3-35a | F12: API sản phẩm, nhập hàng, điều chỉnh, mức cảnh báo, tồn kho; hàm trừ kho và gọi nó trong `InvoiceService.pay()` | `specs/012` T001–T025, T027, T034–T037, T055 | M-12a | S3-11, S3-12 | Trọng Việt | 05/12 |
-| S3-23 | F15: API bảo lưu có duyệt, chuyển nhượng có phí; chặn đặt lớp và đặt buổi PT trong kỳ bảo lưu | `specs/015` T001–T037, T049, T050 | M-15 | S3-11, S3-12 | Trọng Việt; Gia Bảo (sửa `ClassBookingService`) | 06/12 |
-| S3-36a | F12: API bán hàng tại quầy (POS), kiểm thử thu tiền qua F5 | `specs/012` T039, T041–T043, T048–T051 | M-12b | S3-35a | Trọng Việt | 07/12 |
-| S3-48 | F5 cho F14: hóa đơn và PDF hiện mã giảm giá; trả lượt dùng mã khi hủy hóa đơn | `specs/014` T044–T045 | M-14b | S3-33 | Trọng Việt | 07/12 |
-| S3-25 | F18: gói toàn chuỗi ở danh mục và khi bán gói. *Chỉ làm nếu giữ F18* | `specs/018` T028–T032, T035–T038 | M-18a | S3-30 | Trọng Việt; Kim Tiến | 08/12 |
+| S3-47 (#342) | F17 ở mã F3, F5: ghi nhật ký khi đổi giá gói, ngừng gói, hủy hóa đơn, hoàn tiền | `specs/017` T036–T039 | — | S3-12 | Trọng Việt | 04/12 |
+| S3-35a (#343) | F12: API sản phẩm, nhập hàng, điều chỉnh, mức cảnh báo, tồn kho; hàm trừ kho và gọi nó trong `InvoiceService.pay()` | `specs/012` T001–T025, T027, T034–T037, T055 | M-12a | S3-11, S3-12 | Trọng Việt | 05/12 |
+| S3-23 (#344) | F15: API bảo lưu có duyệt, chuyển nhượng có phí; chặn đặt lớp và đặt buổi PT trong kỳ bảo lưu | `specs/015` T001–T037, T049, T050 | M-15 | S3-11, S3-12 | Trọng Việt; Gia Bảo (sửa `ClassBookingService`) | 06/12 |
+| S3-36a (#345) | F12: API bán hàng tại quầy (POS), kiểm thử thu tiền qua F5 | `specs/012` T039, T041–T043, T048–T051 | M-12b | S3-35a | Trọng Việt | 07/12 |
+| S3-48 (#346) | F5 cho F14: hóa đơn và PDF hiện mã giảm giá; trả lượt dùng mã khi hủy hóa đơn | `specs/014` T044–T045 | M-14b | S3-33 | Trọng Việt | 07/12 |
+| S3-25 (#381) | F18: gói toàn chuỗi ở danh mục và khi bán gói. | `specs/018` T028–T032, T035–T038 | M-18a | S3-30 | Trọng Việt; Kim Tiến | 08/12 |
 
 ### Nguyễn Trọng Việt (BE #3)
 
 | Mã | Việc | Spec Kit | Màn dùng | Chờ | Duyệt | Hạn |
 | --- | --- | --- | --- | --- | --- | --- |
-| S3-44a | F9: API phụ trợ (danh sách huấn luyện viên, buổi PT của tôi, buổi PT của một hội viên, buổi PT quá hạn chưa xác nhận của chi nhánh); sửa G1 tra hoa hồng qua `membership_transfers` | Mô tả trong issue + `specs/013` T059, `specs/015` T048 | M-03, M-04, M-06 | S3-12 | Đức Việt; Gia Bảo (FE dùng) | **03/12** |
-| S3-32a | F11: API danh sách phòng `GET /api/v1/rooms` | `specs/011` T001–T009 | M-04, M-11 | — | Đức Việt | **03/12** |
-| S3-32b | F11: API thiết bị, báo hỏng, lịch và lịch sử bảo trì | `specs/011` T010–T038 | M-11 | S3-32a, S3-12 | Đức Việt | 04/12 |
-| S3-33 | F14: API mã giảm giá; áp, gỡ mã trên hóa đơn chờ | `specs/014` T001–T032 | M-14, M-14b | S3-11, S3-12 | Đức Việt; Hùng Lân (hóa đơn) | 05/12 |
-| S3-30 | F18: API chi nhánh, `BranchAccessService`, phân quyền mẫu. *Chỉ làm nếu giữ F18* | `specs/018` T001–T027 | M-18a, M-18b | Họp 04/12 | Đức Việt; Kim Tiến | 06/12 |
-| S3-34a | F19: API chuỗi ngày tập, huy hiệu, bảng xếp hạng, danh mục huy hiệu (có migration `badges.status`, giữ số ở #110) | `specs/019` T001–T029 | M-19, M-19b | S3-14 | Đức Việt; Kim Tiến (migration) | 07/12 |
-| S3-57 | F18: hội viên chi nhánh khác ở check-in và đặt lớp (sửa `CheckinService`, `ClassBookingService`). *Chỉ làm nếu giữ F18* | `specs/018` T040–T042, T048–T051 | `/checkins`, M-05 | S3-30 | Đức Việt; Minh Quân, Gia Bảo (mã cũ) | 08/12 |
-| S3-55 | Kiểm thử phân quyền theo chi nhánh trên mọi API | `specs/018` US5; `specs/013` T063 | — | Code freeze | Kim Tiến | 10/12 |
+| S3-44a (#347) | F9: API phụ trợ (danh sách huấn luyện viên, buổi PT của tôi, buổi PT của một hội viên, buổi PT quá hạn chưa xác nhận của chi nhánh); sửa G1 tra hoa hồng qua `membership_transfers` | Mô tả trong issue + `specs/013` T059, `specs/015` T048 | M-03, M-04, M-06 | S3-12 | Đức Việt; Gia Bảo (FE dùng) | **03/12** |
+| S3-32a (#348) | F11: API danh sách phòng `GET /api/v1/rooms` | `specs/011` T001–T009 | M-04, M-11 | — | Đức Việt | **03/12** |
+| S3-32b (#349) | F11: API thiết bị, báo hỏng, lịch và lịch sử bảo trì | `specs/011` T010–T038 | M-11 | S3-32a, S3-12 | Đức Việt | 04/12 |
+| S3-33 (#350) | F14: API mã giảm giá; áp, gỡ mã trên hóa đơn chờ | `specs/014` T001–T032 | M-14, M-14b | S3-11, S3-12 | Đức Việt; Hùng Lân (hóa đơn) | 05/12 |
+| S3-30 (#380) | F18: API chi nhánh, `BranchAccessService`, phân quyền mẫu. | `specs/018` T001–T027 | M-18a, M-18b | S3-12 | Đức Việt; Kim Tiến | 06/12 |
+| S3-34a (#351) | F19: API chuỗi ngày tập, huy hiệu, bảng xếp hạng, danh mục huy hiệu (có migration `badges.status`, giữ số ở #110) | `specs/019` T001–T029 | M-19, M-19b | S3-14 | Đức Việt; Kim Tiến (migration) | 07/12 |
+| S3-57 (#383) | F18: hội viên chi nhánh khác ở check-in và đặt lớp (sửa `CheckinService`, `ClassBookingService`). | `specs/018` T040–T042, T048–T051 | `/checkins`, M-05 | S3-30 | Đức Việt; Minh Quân, Gia Bảo (mã cũ) | 08/12 |
+| S3-55 (#352) | Kiểm thử phân quyền theo chi nhánh trên mọi API | `specs/018` US5; `specs/013` T063 | — | Code freeze | Kim Tiến | 10/12 |
 
 Thứ tự: S3-44a trước S3-32a, vì danh sách huấn luyện viên chặn ba màn FE (M-03, M-04, M-06).
 
@@ -142,36 +142,36 @@ Thứ tự: S3-44a trước S3-32a, vì danh sách huấn luyện viên chặn b
 | Mã | Việc | Spec Kit | Màn | Chờ | Duyệt | Hạn |
 | --- | --- | --- | --- | --- | --- | --- |
 | S3-10 (#290) | N1: route, quyền, menu chia nhóm, trang tạm cho mọi màn ở mục 8 (gồm M-19b `/huy-hieu`, mở `/nhan-su/ca-lam` cho SA) | Mô tả trong issue | Tất cả | — | Gia Bảo; Kim Tiến | **03/12** |
-| S3-20b | F17: màn xem, lọc nhật ký và hộp chi tiết cũ/mới | `specs/017` T028–T034 | M-17 | S3-10, S3-20a | Gia Bảo | 05/12 |
-| S3-38 | F11: màn thiết bị, báo hỏng, bảo trì | `specs/011` T039–T048 | M-11 | S3-10, S3-32b | Gia Bảo | 06/12 |
-| S3-39a | F14: ô nhập mã dùng chung, gắn vào `/ban-goi` và `/hoa-don/{id}`. **Gộp sớm** để Minh Quân gắn vào POS | `specs/014` T033–T037 | M-14b | S3-10, S3-33 | Gia Bảo; Hùng Lân (thu tiền hóa đơn) | 06/12 |
-| S3-24 | F15: màn bảo lưu và chuyển nhượng | `specs/015` T038–T043 | M-15 | S3-10, S3-23 | Gia Bảo | 07/12 |
-| S3-39b | F14: màn quản lý mã giảm giá | `specs/014` T038–T042 | M-14 | S3-10, S3-33 | Gia Bảo | 07/12 |
-| S3-42 | F18: màn chi nhánh, ô chọn chi nhánh, hook `useSelectedBranch`; ô phạm vi gói toàn chuỗi; nhãn hội viên chi nhánh khác ở `/checkins`; M-16 đọc chi nhánh qua hook. *Chỉ làm nếu giữ F18* | `specs/018` T059–T069, T033–T034, T046, T056 | M-18a, M-18b | S3-30 | Gia Bảo; Minh Quân (T046, T056 sửa trang của Quân) | 08/12 |
-| S3-41 | Sinh lại bảng truy vết `ma-tran-truy-vet.md` | `node scripts/export-truy-vet.cjs` | — | — | Gia Bảo | 04/12, 09/12, 12/12 |
+| S3-20b (#353) | F17: màn xem, lọc nhật ký và hộp chi tiết cũ/mới | `specs/017` T028–T034 | M-17 | S3-10, S3-20a | Gia Bảo | 05/12 |
+| S3-38 (#354) | F11: màn thiết bị, báo hỏng, bảo trì | `specs/011` T039–T048 | M-11 | S3-10, S3-32b | Gia Bảo | 06/12 |
+| S3-39a (#355) | F14: ô nhập mã dùng chung, gắn vào `/ban-goi` và `/hoa-don/{id}`. **Gộp sớm** để Minh Quân gắn vào POS | `specs/014` T033–T037 | M-14b | S3-10, S3-33 | Gia Bảo; Hùng Lân (thu tiền hóa đơn) | 06/12 |
+| S3-24 (#356) | F15: màn bảo lưu và chuyển nhượng | `specs/015` T038–T043 | M-15 | S3-10, S3-23 | Gia Bảo | 07/12 |
+| S3-39b (#357) | F14: màn quản lý mã giảm giá | `specs/014` T038–T042 | M-14 | S3-10, S3-33 | Gia Bảo | 07/12 |
+| S3-42 (#384) | F18: màn chi nhánh, ô chọn chi nhánh, hook `useSelectedBranch`; ô phạm vi gói toàn chuỗi; nhãn hội viên chi nhánh khác ở `/checkins`; M-16 đọc chi nhánh qua hook. | `specs/018` T059–T069, T033–T034, T046, T056 | M-18a, M-18b | S3-30 | Gia Bảo; Minh Quân (T046, T056 sửa trang của Quân) | 08/12 |
+| S3-41 (#358) | Sinh lại bảng truy vết `ma-tran-truy-vet.md` | `node scripts/export-truy-vet.cjs` | — | — | Gia Bảo | 04/12, 09/12, 12/12 |
 
 ### Phạm Gia Bảo (FE #2)
 
 | Mã | Việc | Spec Kit | Màn | Chờ | Duyệt | Hạn |
 | --- | --- | --- | --- | --- | --- | --- |
-| S3-43 | F9: màn lịch rảnh và lịch dạy, xác nhận buổi PT cho huấn luyện viên (API đã có trên `main`) | Mô tả trong issue | M-01, M-02 | S3-10 | Anh Tú | 04/12 |
-| S3-45 | F8: màn quản lý lịch lặp, đổi giờ, phòng, sức chứa, hủy buổi; gỡ khóa đặt lớp; sửa điểm danh | Mô tả trong issue | M-04, M-04b | S3-10, S3-44a, S3-32a | Anh Tú | 05/12 |
-| S3-44b | F9: màn hội viên chọn huấn luyện viên, đặt, xem, hủy buổi PT, xem tiến độ | Mô tả trong issue | M-03 | S3-10, S3-44a | Anh Tú | 06/12 |
-| S3-29b | F13: màn ca làm, chấm công, sửa lương cứng; màn ca của tôi | `specs/013` T030–T037 | M-13a, M-13c | S3-10, S3-29a | Anh Tú | 07/12 |
-| S3-34b | F19: màn thành tích hội viên; màn danh mục huy hiệu (cắt M-19b trước nếu trễ) | `specs/019` T030–T035 | M-19, M-19b | S3-10, S3-34a | Anh Tú | 08/12 |
-| S3-31b | F13: màn bảng lương tháng | `specs/013` T054–T056 | M-13b | S3-29b, S3-31a | Anh Tú | 08/12 |
-| S3-54 | Kiểm giao diện NF4: luồng chính ở 360px, trên Chrome, Edge, Firefox; mở issue lỗi theo mã màn | — | — | Code freeze | Kim Tiến | 10/12 |
+| S3-43 (#359) | F9: màn lịch rảnh và lịch dạy, xác nhận buổi PT cho huấn luyện viên (API đã có trên `main`) | Mô tả trong issue | M-01, M-02 | S3-10 | Anh Tú | 04/12 |
+| S3-45 (#360) | F8: màn quản lý lịch lặp, đổi giờ, phòng, sức chứa, hủy buổi; gỡ khóa đặt lớp; sửa điểm danh | Mô tả trong issue | M-04, M-04b | S3-10, S3-44a, S3-32a | Anh Tú | 05/12 |
+| S3-44b (#361) | F9: màn hội viên chọn huấn luyện viên, đặt, xem, hủy buổi PT, xem tiến độ | Mô tả trong issue | M-03 | S3-10, S3-44a | Anh Tú | 06/12 |
+| S3-29b (#362) | F13: màn ca làm, chấm công, sửa lương cứng; màn ca của tôi | `specs/013` T030–T037 | M-13a, M-13c | S3-10, S3-29a | Anh Tú | 07/12 |
+| S3-34b (#363) | F19: màn thành tích hội viên; màn danh mục huy hiệu (cắt M-19b trước nếu trễ) | `specs/019` T030–T035 | M-19, M-19b | S3-10, S3-34a | Anh Tú | 08/12 |
+| S3-31b (#364) | F13: màn bảng lương tháng | `specs/013` T054–T056 | M-13b | S3-29b, S3-31a | Anh Tú | 08/12 |
+| S3-54 (#365) | Kiểm giao diện NF4: luồng chính ở 360px, trên Chrome, Edge, Firefox; mở issue lỗi theo mã màn | — | — | Code freeze | Kim Tiến | 10/12 |
 
 ### Lê Phước Minh Quân (FE #3)
 
 | Mã | Việc | Spec Kit | Màn | Chờ | Duyệt | Hạn |
 | --- | --- | --- | --- | --- | --- | --- |
 | S3-14 (#292) | N5: phát `CheckinRecordedEvent` sau mỗi lượt check-in (việc BE cuối cùng của Quân) | Mô tả trong issue | — | — | Đức Việt; Kim Tiến | **03/12** |
-| S3-46 | F8, F9: lễ tân đặt và hủy lớp hộ; hủy buổi PT hộ (quản lý phải nhập lý do); tab buổi PT quá hạn cho quản lý | Mô tả trong issue | M-05, M-06 | S3-10, S3-44a | Gia Bảo | 05/12 |
-| S3-35b | F12: màn kho, sản phẩm, nhập hàng, điều chỉnh, lịch sử | `specs/012` T026, T028–T033 | M-12a | S3-10, S3-35a | Gia Bảo | 06/12 |
-| S3-27b | F16: màn báo cáo 4 tab, biểu đồ, nút xuất Excel, PDF | `specs/016` T042–T051 (+ phần FE của T052) | M-16 | S3-10, S3-26, S3-27a | Gia Bảo | 07/12 |
-| S3-36b | F12: màn bán hàng tại quầy, gắn ô nhập mã giảm giá | `specs/012` T040, T044–T047 (dự phòng T052) | M-12b | S3-36a, S3-39a | Gia Bảo; Hùng Lân (thu tiền) | 08/12 |
-| S2-28 | Sơ đồ lớp thiết kế khớp mã đã đóng băng (ADR 0009) | — | — | Code freeze; mỗi người gửi phần lớp của mình | Kim Tiến | 11/12 |
+| S3-46 (#366) | F8, F9: lễ tân đặt và hủy lớp hộ; hủy buổi PT hộ (quản lý phải nhập lý do); tab buổi PT quá hạn cho quản lý | Mô tả trong issue | M-05, M-06 | S3-10, S3-44a | Gia Bảo | 05/12 |
+| S3-35b (#367) | F12: màn kho, sản phẩm, nhập hàng, điều chỉnh, lịch sử | `specs/012` T026, T028–T033 | M-12a | S3-10, S3-35a | Gia Bảo | 06/12 |
+| S3-27b (#368) | F16: màn báo cáo 4 tab, biểu đồ, nút xuất Excel, PDF | `specs/016` T042–T051 (+ phần FE của T052) | M-16 | S3-10, S3-26, S3-27a | Gia Bảo | 07/12 |
+| S3-36b (#369) | F12: màn bán hàng tại quầy, gắn ô nhập mã giảm giá | `specs/012` T040, T044–T047 (dự phòng T052) | M-12b | S3-36a, S3-39a | Gia Bảo; Hùng Lân (thu tiền) | 08/12 |
+| S2-28 (#370) | Sơ đồ lớp thiết kế khớp mã đã đóng băng (ADR 0009) | — | — | Code freeze; mỗi người gửi phần lớp của mình | Kim Tiến | 11/12 |
 
 S3-27b: nút xuất (T050) làm theo hợp đồng API, gộp sau khi S3-27a gộp cùng ngày 07/12.
 
@@ -180,11 +180,11 @@ S3-27b: nút xuất (T050) làm theo hợp đồng API, gộp sau khi S3-27a g�
 | Mã | Việc | Chờ | Duyệt | Hạn |
 | --- | --- | --- | --- | --- |
 | S3-13 (#289) | N4: `pom.xml` (`poi-ooxml`), cấu hình, dữ liệu mẫu `R__06_v3_v4.sql`, script 10.000 hội viên (PR #295). Đợt 2 (06–07/12): dữ liệu cho cột mới của migration F13, F19 sau khi các migration đó gộp. Sửa `baseUrl`, `testTimeout` trong collection Postman cũ. Canh #110 (giữ số migration) | Yêu cầu dữ liệu trong `specs/<chức năng>` | Kim Tiến | **03/12** (đợt 1); 07/12 (đợt 2) |
-| S3-37 | Staging và kiểm thử cuốn chiếu: mỗi tối 21:00 đẩy bản mới lên staging, chạy `quickstart.md` của chức năng vừa gộp và toàn bộ Postman, lệch AC thì mở issue `type:bug` cho người viết mã. Ghi kết quả từng tối vào issue này | — | Kim Tiến | 04/12 – 08/12 |
-| S3-52 | Quét bảo mật S10 (`npm audit`, OWASP Dependency-Check, OWASP ZAP trên staging); kiểm sao lưu tự động NF5; ghi vào `docs/testing/` | Code freeze | Kim Tiến | 10/12 |
-| S3-56 | Rà AC chưa có kiểm thử: chạy `export-truy-vet.cjs`, liệt kê AC chưa có TC, chia cho người viết mã bổ sung | Code freeze | Kim Tiến | 10/12 |
-| S3-50 | Điều phối nghiệm thu chéo (mục 9) | Staging lần 2 | Kim Tiến | 10/12 |
-| S3-40 | Ảnh bằng chứng: chụp luồng chính trên staging cùng một bộ dữ liệu mẫu | Staging lần 2 | Kim Tiến | 12/12 |
+| S3-37 (#371) | Staging và kiểm thử cuốn chiếu: mỗi tối 21:00 đẩy bản mới lên staging, chạy `quickstart.md` của chức năng vừa gộp và toàn bộ Postman, lệch AC thì mở issue `type:bug` cho người viết mã. Ghi kết quả từng tối vào issue này | — | Kim Tiến | 04/12 – 08/12 |
+| S3-52 (#372) | Quét bảo mật S10 (`npm audit`, OWASP Dependency-Check, OWASP ZAP trên staging); kiểm sao lưu tự động NF5; ghi vào `docs/testing/` | Code freeze | Kim Tiến | 10/12 |
+| S3-56 (#373) | Rà AC chưa có kiểm thử: chạy `export-truy-vet.cjs`, liệt kê AC chưa có TC, chia cho người viết mã bổ sung | Code freeze | Kim Tiến | 10/12 |
+| S3-50 (#374) | Điều phối nghiệm thu chéo (mục 9) | Staging lần 2 | Kim Tiến | 10/12 |
+| S3-40 (#375) | Ảnh bằng chứng: chụp luồng chính trên staging cùng một bộ dữ liệu mẫu | Staging lần 2 | Kim Tiến | 12/12 |
 
 ### Hoàng Kim Tiến (trưởng nhóm)
 
@@ -192,12 +192,12 @@ S3-27b: nút xuất (T050) làm theo hợp đồng API, gộp sau khi S3-27a g�
 | --- | --- | --- |
 | S3-01 | Đặc tả F11–F19 trong `specs/` (đã đủ 9 chức năng) | Xong |
 | S3-02 | Sửa `specs/` khi thành viên báo sai | Đến code freeze |
-| S3-03 | Đăng issue theo mục 5. Issue F18 (S3-30, S3-25, S3-28a, S3-42, S3-57) đăng sau họp 04/12 | 03/12; F18: 04/12 |
-| S3-04 | Họp giữa sprint: rà tiến độ, quyết định giữ hay cắt F18 | 04/12 |
+| S3-03 | Đăng issue theo mục 5: #336–#384 (F18: #380–#384); mở lại #162, #164, #165 | Xong |
+| S3-04 (#376) | Họp giữa sprint: chốt giữ F18 | Xong |
 | S3-05 | Duyệt và gộp PR, rải đều trong ngày | 13/12 |
-| S3-06 | Ghép `specs/` F11–F19 thành SRS | 10/12 |
-| S3-07 | Báo cáo cuối | 13/12 |
-| S3-09 | Nộp bài: staging lần cuối (cùng Phú Trọng), gắn tag phiên bản nộp, đóng milestone | 13/12, 23:59 |
+| S3-06 (#377) | Ghép `specs/` F11–F19 thành SRS | 10/12 |
+| S3-07 (#378) | Báo cáo cuối | 13/12 |
+| S3-09 (#379) | Nộp bài: staging lần cuối (cùng Phú Trọng), gắn tag phiên bản nộp, đóng milestone | 13/12, 23:59 |
 
 ### Câu lệnh Spec Kit dán vào cuối mỗi issue
 
@@ -355,17 +355,17 @@ Từ 00:00 ngày 09/12 **chỉ gộp PR sửa lỗi**. Mỗi PR sửa lỗi tr�
 
 | Mã | Việc | Người làm | Hạn |
 | --- | --- | --- | --- |
-| S3-50 | **Nghiệm thu chéo trên staging:** mỗi người nghiệm thu US của người mình duyệt theo từng AC. Sprint 2 (F1–F10): bình luận vào issue US, đạt thì đóng. Sprint 3 (F11–F19): bình luận vào issue task giao diện của chức năng (ADR 0015). Lỗi thì mở `type:bug` | Mọi người; Phú Trọng điều phối | 10/12 |
+| S3-50 (#374) | **Nghiệm thu chéo trên staging:** mỗi người nghiệm thu US của người mình duyệt theo từng AC. Sprint 2 (F1–F10): bình luận vào issue US, đạt thì đóng. Sprint 3 (F11–F19): bình luận vào issue task giao diện của chức năng (ADR 0015). Lỗi thì mở `type:bug` | Mọi người; Phú Trọng điều phối | 10/12 |
 | S3-51 | **Sửa lỗi:** ai viết mã thì sửa; lỗi nặng trước. Không kịp trước 12/12 thì báo cáo ghi là hạn chế đã biết | Mọi người | 12/12 |
-| S3-52 | Quét bảo mật, kiểm sao lưu | Phú Trọng | 10/12 |
-| S3-53 | Đo hiệu năng NF1, NF3 | Đức Việt | 11/12 |
-| S3-54 | Kiểm giao diện NF4 | Gia Bảo | 10/12 |
-| S3-55 | Kiểm thử phân quyền theo chi nhánh | Trọng Việt | 10/12 |
-| S3-56 | Rà AC chưa có kiểm thử | Phú Trọng | 10/12 |
-| S2-28 | Sơ đồ lớp thiết kế | Minh Quân | 11/12 |
-| S3-06 | Ghép `specs/` thành SRS | Kim Tiến | 10/12 |
-| S3-40 | Ảnh bằng chứng | Phú Trọng | 12/12 |
-| S3-41 | Sinh lại bảng truy vết lần 2, lần cuối | Anh Tú | 12/12 |
+| S3-52 (#372) | Quét bảo mật, kiểm sao lưu | Phú Trọng | 10/12 |
+| S3-53 (#341) | Đo hiệu năng NF1, NF3 | Đức Việt | 11/12 |
+| S3-54 (#365) | Kiểm giao diện NF4 | Gia Bảo | 10/12 |
+| S3-55 (#352) | Kiểm thử phân quyền theo chi nhánh | Trọng Việt | 10/12 |
+| S3-56 (#373) | Rà AC chưa có kiểm thử | Phú Trọng | 10/12 |
+| S2-28 (#370) | Sơ đồ lớp thiết kế | Minh Quân | 11/12 |
+| S3-06 (#377) | Ghép `specs/` thành SRS | Kim Tiến | 10/12 |
+| S3-40 (#375) | Ảnh bằng chứng | Phú Trọng | 12/12 |
+| S3-41 (#358) | Sinh lại bảng truy vết lần 2, lần cuối | Anh Tú | 12/12 |
 
 ## 10. Duyệt PR và nghiệm thu chéo
 
@@ -407,6 +407,6 @@ Từ 00:00 ngày 09/12 **chỉ gộp PR sửa lỗi**. Mỗi PR sửa lỗi tr�
 
 ## 11. Chờ trưởng nhóm chốt
 
-1. **Giữ hay cắt F18:** họp 04/12. Cắt thì làm theo quy tắc cuối mục 4.
+1. **Giữ hay cắt F18:** đã chốt **giữ** ở họp giữa sprint (#376). Mốc cắt 12:00 ngày 07/12 vẫn áp dụng (cuối mục 4).
 2. **Hình thức nộp ngày 13/12** (nộp gì, ở đâu, có cần slide không): hỏi cô trước 09/12.
 3. **PR chỉ có tài liệu** (sơ đồ, bảng truy vết): có cho người duyệt chính tự gộp không, hay vẫn chờ trưởng nhóm.
