@@ -12,3 +12,17 @@ Dữ liệu cần có ở mọi môi trường (chi nhánh mặc định, giá t
 '`. Kết quả dạng `$2y$10$...`, Spring Security đọc được. Trong `.env`, không đặt trong dấu nháy. Docker Compose có thể in cảnh báo, bỏ qua.
 4. Dữ liệu là dữ liệu giả: tên, số điện thoại, email không thuộc người thật (dùng tên miền `example.com`). Repo công khai.
 5. Có ít nhất một kiểm thử tích hợp chạy Flyway với cả `db/seed` để CI phát hiện lỗi SQL trong dữ liệu mẫu.
+
+## Demo F19
+
+Đăng nhập bằng `an.f19@example.com` và mật khẩu demo của môi trường. An và Chi (CN01)
+tập đủ 63 ngày tới hôm qua theo giờ Việt Nam. Dũng nghỉ hai ngày 14–15, Hà tập
+ngày chẵn, Lan tập ngày chia hết cho 3. Chi có hồ sơ hội viên chưa liên kết tài khoản.
+Bình ở CN02 tập cách ngày. Ngày đầu tháng có thể xem tháng trước để thử đồng hạng 1, 1, 3.
+
+Flyway nạp lịch theo ngày chạy seed. Trên database local/staging đã nạp seed, chạy từ
+thư mục gốc trước buổi demo để cập nhật lịch (thay thông tin kết nối theo môi trường):
+
+```sh
+psql -h localhost -U gym -d gym_management -v ON_ERROR_STOP=1 -c "CALL refresh_f19_demo_checkins()"
+```

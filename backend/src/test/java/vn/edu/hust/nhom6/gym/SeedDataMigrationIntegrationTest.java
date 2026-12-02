@@ -69,10 +69,10 @@ class SeedDataMigrationIntegrationTest {
             .isEqualTo(12);
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships"))
-            .as("Tổng số gói tập mẫu là 15 (13 ACTIVE, 1 UPCOMING, 1 PENDING)")
-            .isEqualTo(15);
+            .as("Tổng số gói tập mẫu là 19 (17 ACTIVE, 1 UPCOMING, 1 PENDING)")
+            .isEqualTo(19);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships WHERE status = 'ACTIVE'"))
-            .isEqualTo(13);
+            .isEqualTo(17);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships WHERE status = 'UPCOMING'"))
             .isEqualTo(1);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships WHERE status = 'PENDING'"))
@@ -110,7 +110,38 @@ class SeedDataMigrationIntegrationTest {
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM pt_sessions")).isEqualTo(6);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM workout_logs")).isEqualTo(2);
-        assertThat(count(jdbc, "SELECT COUNT(*) FROM checkins")).isEqualTo(96);
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM users u JOIN members m ON m.user_id=u.id
+            WHERE m.member_code='HV998001' AND u.email='an.f19@example.com' AND u.role='MEMBER' AND u.status='ACTIVE'
+            """)).isOne();
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM (
+                SELECT m.member_code FROM members m JOIN checkins c ON c.member_id=m.id
+                WHERE m.member_code IN ('HV998001','HV998003')
+                GROUP BY m.member_code HAVING count(*)=63 AND count(DISTINCT c.checkin_date)=63
+                  AND max(c.checkin_date)=(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date-1
+                  AND max(c.checkin_date)-min(c.checkin_date)=62
+            ) daily
+            """)).isEqualTo(2);
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM checkins c JOIN members m ON m.id=c.member_id
+            WHERE m.member_code='HV998004' AND extract(day FROM c.checkin_date) IN (14,15)
+            """)).isZero();
+        // Dùng tháng trước để kiểm tra đủ thứ hạng kể cả khi nạp seed ngày đầu tháng.
+        assertThat(jdbc.queryForList("""
+            SELECT rank() OVER (ORDER BY count(DISTINCT c.checkin_date) DESC)
+            FROM members m JOIN checkins c ON c.member_id=m.id JOIN branches b ON b.id=c.branch_id
+            WHERE b.code='CN01' AND m.member_code BETWEEN 'HV998001' AND 'HV998006'
+              AND c.checkin_date >= date_trunc('month',now() AT TIME ZONE 'Asia/Ho_Chi_Minh')-interval '1 month'
+              AND c.checkin_date < date_trunc('month',now() AT TIME ZONE 'Asia/Ho_Chi_Minh')
+            GROUP BY m.id ORDER BY 1
+            """, Long.class)).containsExactly(1L,1L,3L,4L,5L);
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM checkins c JOIN members m ON m.id=c.member_id
+            JOIN memberships ms ON ms.id=c.membership_id
+            WHERE m.member_code BETWEEN 'HV998001' AND 'HV998006'
+              AND c.checkin_date NOT BETWEEN ms.start_date AND ms.end_date
+            """)).isZero();
         assertThat(count(jdbc, "SELECT COUNT(*) FROM shifts")).isEqualTo(8);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM attendances")).isEqualTo(8);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM equipment")).isEqualTo(12);
