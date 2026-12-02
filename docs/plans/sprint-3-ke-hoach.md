@@ -30,6 +30,7 @@
 
 - **v3:** F11–F17. **v4:** F18, F19. **F20 không làm**; báo cáo ghi là chưa làm, không xóa khỏi SRS.
 - **Đặc tả F11–F19 nằm trong `specs/`** đến code freeze. Ngày 09–10/12 trưởng nhóm ghép thành file SRS; từ đó SRS là bản chuẩn. Không ai tự tạo file SRS F11–F19.
+- **F11–F19 không có issue user story** ([ADR 0015](../decisions/0015-sprint-3-khong-tao-issue-user-story.md)). Chỉ có issue task. Tiến độ xem ở ô checklist của issue task, `[x]` trong `tasks.md` và bảng truy vết.
 - **Màn F8, F9 còn thiếu** (API đã có từ Sprint 2 nhưng chưa có giao diện) làm trong Sprint 3: S3-43, S3-44b, S3-45, S3-46. Mở lại ngay #162 (US-F8.7.1, quản lý lịch lặp), #164 (US-F9.1.1, lịch rảnh huấn luyện viên), #165 (US-F9.2.1, hội viên đặt buổi PT) vì thiếu màn hình.
 - **Việc Sprint 2 còn mở** vẫn ở milestone Sprint 2, không tính vào Sprint 3.
 - **Báo cáo cuối:** trưởng nhóm viết. Ngày 12/12 mỗi thành viên đọc soát phần chức năng của mình, khoảng 30 phút.
@@ -99,7 +100,7 @@ Cột **Spec Kit** ghi thư mục và khoảng task được giao. Cột **Chờ
 | Mã | Việc | Spec Kit | Màn dùng | Chờ | Duyệt | Hạn |
 | --- | --- | --- | --- | --- | --- | --- |
 | S3-12 (#291) | N3: `AuditLogService.record(...)` | `specs/017` T001–T012 | — | — | Hùng Lân; Kim Tiến | **03/12** |
-| S3-20a | F17: API xem, lọc, chi tiết nhật ký; chuyển ghi nhật ký lớp nhóm sang `AuditLogService` | `specs/017` T013–T027, T041 | M-17 | S3-12 | Hùng Lân; Gia Bảo (T041 sửa `groupclass`) | 04/12 |
+| S3-20a | F17: API xem, lọc, chi tiết nhật ký | `specs/017` T013–T027 | M-17 | S3-12 | Hùng Lân | 04/12 |
 | S3-26 | F16: API báo cáo theo gói, huấn luyện viên, lớp, tỷ lệ gia hạn | `specs/016` T001–T034 | M-16 | S3-13 (dữ liệu mẫu) | Hùng Lân | 05/12 |
 | S3-29a | F13: API ca làm, chấm công, ca của tôi, sửa lương cứng và tỷ lệ hoa hồng (có migration `shifts.deleted_at`, giữ số ở #110) | `specs/013` T001–T029 | M-13a, M-13c | S3-12 | Hùng Lân; Trọng Việt (đọc `staff`, `pt_sessions`) | 06/12 |
 | S3-27a | F16: API xuất Excel, PDF | `specs/016` T035–T041 | M-16 | S3-26, S3-13 (`poi-ooxml`) | Hùng Lân | 07/12 |
@@ -107,7 +108,7 @@ Cột **Spec Kit** ghi thư mục và khoảng task được giao. Cột **Chờ
 | S3-28a | F18: báo cáo toàn chuỗi; hội viên chi nhánh khác ở phần hồ sơ (ảnh, lọc danh sách cho chủ chuỗi). *Chỉ làm nếu giữ F18* | `specs/018` T043–T045, T052–T055, T057–T058 | M-16 | S3-30 | Hùng Lân; Kim Tiến | 08/12 |
 | S3-53 | Đo hiệu năng NF1, NF3 (10.000 hội viên, 100.000 dòng nhật ký, API F19) | `specs/017` T049, `specs/019` T044 | — | Code freeze | Kim Tiến | 11/12 |
 
-Sau khi S3-47 và S3-44a gộp: chạy `specs/017` T044–T046 (kiểm không còn chỗ tự `INSERT INTO audit_logs`) trong một PR nhỏ trước 08/12.
+Sau khi S3-47 gộp: chạy `specs/017` T044–T046 (kiểm chỉ còn F8, F9 tự `INSERT INTO audit_logs`, đúng BR-F17-09) trong một PR nhỏ trước 08/12. F8, F9 **không** chuyển sang `AuditLogService` trong Sprint 3 (`specs/017` T040–T043 đã bỏ).
 
 ### Thái Hùng Lân (BE #2)
 
@@ -125,7 +126,7 @@ Sau khi S3-47 và S3-44a gộp: chạy `specs/017` T044–T046 (kiểm không c�
 
 | Mã | Việc | Spec Kit | Màn dùng | Chờ | Duyệt | Hạn |
 | --- | --- | --- | --- | --- | --- | --- |
-| S3-44a | F9: API phụ trợ (danh sách huấn luyện viên, buổi PT của tôi, buổi PT của một hội viên, buổi PT quá hạn chưa xác nhận của chi nhánh); sửa G1 tra hoa hồng qua `membership_transfers`; ghi nhật ký F9 qua `AuditLogService` | Mô tả trong issue + `specs/013` T059, `specs/015` T048, `specs/017` T043 | M-03, M-04, M-06 | S3-12 | Đức Việt; Gia Bảo (FE dùng) | **03/12** |
+| S3-44a | F9: API phụ trợ (danh sách huấn luyện viên, buổi PT của tôi, buổi PT của một hội viên, buổi PT quá hạn chưa xác nhận của chi nhánh); sửa G1 tra hoa hồng qua `membership_transfers` | Mô tả trong issue + `specs/013` T059, `specs/015` T048 | M-03, M-04, M-06 | S3-12 | Đức Việt; Gia Bảo (FE dùng) | **03/12** |
 | S3-32a | F11: API danh sách phòng `GET /api/v1/rooms` | `specs/011` T001–T009 | M-04, M-11 | — | Đức Việt | **03/12** |
 | S3-32b | F11: API thiết bị, báo hỏng, lịch và lịch sử bảo trì | `specs/011` T010–T038 | M-11 | S3-32a, S3-12 | Đức Việt | 04/12 |
 | S3-33 | F14: API mã giảm giá; áp, gỡ mã trên hóa đơn chờ | `specs/014` T001–T032 | M-14, M-14b | S3-11, S3-12 | Đức Việt; Hùng Lân (hóa đơn) | 05/12 |
@@ -354,7 +355,7 @@ Từ 00:00 ngày 09/12 **chỉ gộp PR sửa lỗi**. Mỗi PR sửa lỗi tr�
 
 | Mã | Việc | Người làm | Hạn |
 | --- | --- | --- | --- |
-| S3-50 | **Nghiệm thu chéo trên staging:** mỗi người nghiệm thu US của người mình duyệt (Sprint 2 và 3) theo từng AC, bình luận kết quả vào issue US (kể cả issue đã đóng), lỗi thì mở `type:bug`. US đủ task và đủ kiểm thử mang mã TC thì đóng | Mọi người; Phú Trọng điều phối | 10/12 |
+| S3-50 | **Nghiệm thu chéo trên staging:** mỗi người nghiệm thu US của người mình duyệt theo từng AC. Sprint 2 (F1–F10): bình luận vào issue US, đạt thì đóng. Sprint 3 (F11–F19): bình luận vào issue task giao diện của chức năng (ADR 0015). Lỗi thì mở `type:bug` | Mọi người; Phú Trọng điều phối | 10/12 |
 | S3-51 | **Sửa lỗi:** ai viết mã thì sửa; lỗi nặng trước. Không kịp trước 12/12 thì báo cáo ghi là hạn chế đã biết | Mọi người | 12/12 |
 | S3-52 | Quét bảo mật, kiểm sao lưu | Phú Trọng | 10/12 |
 | S3-53 | Đo hiệu năng NF1, NF3 | Đức Việt | 11/12 |
@@ -384,7 +385,7 @@ Từ 00:00 ngày 09/12 **chỉ gộp PR sửa lỗi**. Mỗi PR sửa lỗi tr�
 | PR | Duyệt thêm |
 | --- | --- |
 | Có tạo, thu tiền, hủy hóa đơn (F12, F14, F15, M-14b, M-12b) | Hùng Lân |
-| Sửa `feature/groupclass` (S3-20a T041, S3-23, S3-57) | Gia Bảo |
+| Sửa `feature/groupclass` (S3-23, S3-57) | Gia Bảo |
 | Sửa `feature/checkin` hoặc `CheckinPage` (S3-57, S3-42) | Minh Quân |
 | F13 (đọc `staff`, `pt_sessions`) | Trọng Việt |
 | API phụ trợ F9 (S3-44a) | Gia Bảo (người dùng API) |
