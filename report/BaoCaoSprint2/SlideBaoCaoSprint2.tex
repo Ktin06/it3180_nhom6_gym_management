@@ -1,0 +1,747 @@
+% Slide báo cáo Sprint 1 + Sprint 2 – Nhóm 6 – IT3180
+% Biên dịch (trong thư mục report/BaoCaoSprint2/): xelatex SlideBaoCaoSprint2.tex (chạy 2 lần)
+% Số liệu lấy từ GitHub và repo ngày 30/11/2026.
+\documentclass[t, aspectratio=169]{beamer}
+
+\usepackage{amssymb}
+\usepackage{fontspec}
+\setsansfont{Segoe UI}[BoldFont={Segoe UI Bold}, ItalicFont={Segoe UI Italic}]
+\setmainfont{Segoe UI}[BoldFont={Segoe UI Bold}, ItalicFont={Segoe UI Italic}]
+\setmonofont{Consolas}[Scale=0.95]
+
+% --- Lề (đặt trước khi nạp theme) ---
+\def\slideContentLeftMargin{0.6cm}
+\def\slideContentRightMargin{0.6cm}
+\def\hustHeaderHeight{0.55cm}
+\def\slideContentTopPadding{0cm}
+
+\usepackage[blue, 169]{../mau-slide-hust/beamerthemeHUST}
+\graphicspath{{../mau-slide-hust/images/}{anh-slide/}}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.misc, calc}
+\tikzset{sp/.style={rounded corners=3pt, draw=#1, fill=#1!10, line width=0.6pt, minimum height=1.05cm, text width=6.9cm, align=left, inner sep=4pt}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{array}
+
+% --- Màu ---
+\definecolor{hustred}{HTML}{C8102E}
+\definecolor{okgreen}{HTML}{1A7F37}
+\definecolor{muted}{HTML}{57606A}
+\definecolor{soft}{HTML}{EEF4F9}
+\definecolor{softred}{HTML}{FBEDEF}
+\definecolor{softgreen}{HTML}{EAF5EC}
+\definecolor{rule}{HTML}{C9D1D9}
+
+\setbeamerfont{frametitle}{size=\Large, series=\bfseries}
+\setbeamercolor{block title}{bg=hustprimary, fg=white}
+\setbeamercolor{block body}{bg=soft, fg=black}
+\setbeamercolor{block title alerted}{bg=hustred, fg=white}
+\setbeamercolor{block body alerted}{bg=softred, fg=black}
+\setbeamercolor{block title example}{bg=okgreen, fg=white}
+\setbeamercolor{block body example}{bg=softgreen, fg=black}
+\setbeamercolor{itemize item}{fg=hustprimary}
+\setbeamercolor{itemize subitem}{fg=hustprimary}
+\setbeamertemplate{itemize item}{\small\raisebox{0.15ex}{$\blacktriangleright$}}
+\setbeamertemplate{itemize subitem}{\scriptsize\raisebox{0.2ex}{$\bullet$}}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setlength{\leftmargini}{1.1em}
+\setlength{\leftmarginii}{1em}
+
+% --- Ảnh chụp: giữ đúng tỉ lệ, không vượt khung rộng #2 x cao #3, viền mảnh ---
+\setlength{\fboxsep}{0pt}
+\newcommand{\shot}[3]{%
+  {\setlength{\fboxrule}{0.4pt}\fcolorbox{rule}{white}{%
+    \includegraphics[width=\dimexpr#2-1pt\relax, height=#3, keepaspectratio]{#1}}}}
+\newcommand{\capt}[1]{\par\vspace{2pt}{\scriptsize\color{muted}#1\par}}
+% --- Bảng ERD vẽ tay ---
+\newlength{\erdw}\setlength{\erdw}{2.85cm}
+\newcommand{\erdtable}[2]{%
+  \begin{minipage}{\erdw}\scriptsize\setlength{\fboxsep}{0pt}%
+  \colorbox{hustprimary}{\parbox[c][0.42cm]{\erdw}{\hspace{3pt}\textcolor{white}{\bfseries #1}}}\par\nointerlineskip
+  \renewcommand{\arraystretch}{1.0}%
+  \begin{tabular*}{\erdw}{@{\hspace{3pt}}l@{\extracolsep{\fill}}r@{\hspace{3pt}}}
+  \rule{0pt}{9pt}#2
+  \end{tabular*}\vspace{1pt}
+  \end{minipage}}
+\newcommand{\col}[1]{#1 & }
+\newcommand{\pk}[1]{\textbf{#1} & {\color{hustred}\bfseries PK}}
+\newcommand{\fk}[1]{#1 & {\color{hustprimary}\bfseries FK}}
+\newcommand{\uq}[1]{#1 & {\color{okgreen}\bfseries UQ}}
+\newcommand{\num}[1]{{\color{hustprimary}\bfseries #1}}
+% Người phụ trách, đặt ở đầu slide demo
+\newcommand{\owner}[1]{\vspace{2pt}{\scriptsize\color{muted}Phụ trách: \textbf{#1}}\par\vspace{3pt}}
+% Ô số lớn
+\newcommand{\bignum}[3]{%
+  \begin{tikzpicture}
+    \node[rounded corners=4pt, fill=soft, draw=hustprimary!40, minimum width=3.45cm, minimum height=2.9cm, align=center, text width=3.05cm, inner sep=5pt] {%
+      {\color{#3}\fontsize{20}{23}\selectfont\bfseries #1}\\[6pt]{\footnotesize #2}};
+  \end{tikzpicture}}
+
+% --- Trang chuyển phần ---
+\newcommand{\secpage}[2]{{%
+  \setbeamertemplate{background}{\includegraphics[width=\paperwidth,height=\paperheight]{hust-blue-169-section.png}}
+  \begin{frame}[plain]
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[text width=5.6cm, align=center, text=white] at ($(current page.north west)+(8cm,-3.55cm)$) {%
+      {\large\bfseries\color{white!75} #1\par}\vspace{6pt}
+      {\Large\bfseries #2\par}};
+  \end{tikzpicture}
+  \end{frame}}}
+
+\title{Báo cáo Sprint 1 và Sprint 2}
+\author{Nhóm 6}
+
+\begin{document}
+
+% =================================================================
+% TRANG BÌA
+% =================================================================
+{
+\setbeamertemplate{background}{\includegraphics[width=\paperwidth,height=\paperheight]{hust-blue-169-title.png}}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \node[anchor=north west, text width=10.4cm, align=left]
+    at ($(current page.north west)+(0.7cm,-2.05cm)$) {%
+    {\color{hustred}\small\bfseries IT3180 – NHẬP MÔN CÔNG NGHỆ PHẦN MỀM\par}
+    \vspace{3pt}
+    {\color{hustprimary}\fontsize{22}{25}\selectfont\bfseries BÁO CÁO SPRINT 1 VÀ SPRINT 2\par}
+    \vspace{2pt}
+    {\color{black!80}\large\bfseries Web quản lý chuỗi phòng tập gym\par}
+    \vspace{5pt}
+    {\small\color{black!80}\textbf{Giảng viên hướng dẫn:} TS. Bùi Thị Mai Anh\par}
+    {\small\color{black!80}\textbf{Nhóm 6} \;·\; 27/10 – 30/11/2026 \;·\; Báo cáo 01/12/2026\par}
+    \vspace{6pt}
+    {\scriptsize
+    \begin{tabular}{@{}l@{\hspace{4pt}}l@{\hspace{18pt}}l@{\hspace{4pt}}l@{}}
+      Hoàng Kim Tiến (trưởng nhóm) & 202416367 & Nguyễn Trọng Việt & 202416399\\
+      Bùi Trần Đức Việt & 202416402 & Nguyễn Phú Trọng & 202400075\\
+      Thái Hùng Lân & 202416261 & Nguyễn Anh Tú & 202400078\\
+      Lê Phước Minh Quân & 202416324 & Phạm Gia Bảo & 202416425\\
+    \end{tabular}\par}
+  };
+\end{tikzpicture}
+\end{frame}
+}
+
+\resetPageCount
+\showPageNumber
+\useStyleFull
+\useThinBar
+
+% =================================================================
+\begin{frame}{Nội dung trình bày}
+\vspace{6pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.52\textwidth}
+\begin{enumerate}\setlength{\itemsep}{7pt}
+  \item[\num{1}] \textbf{Đề tài và thành viên}
+  \item[\num{2}] \textbf{Cách nhóm làm việc}\\
+    {\small\color{muted}Agile, GitHub Projects, quy trình pull request, CI, kiểm thử}
+  \item[\num{3}] \textbf{Sprint 1 tóm tắt}\\
+    {\small\color{muted}Phân tích, thiết kế, F1–F3}
+  \item[\num{4}] \textbf{Sprint 2: kết quả}\\
+    {\small\color{muted}F1–F10 chạy được, thiết kế, truy vết yêu cầu – kiểm thử}
+  \item[\num{5}] \textbf{Xử lý vấn đề và Sprint 3}
+\end{enumerate}
+\column{0.44\textwidth}
+\begin{block}{Hai sprint trong một câu}
+\small Từ con số 0 đến \textbf{10 chức năng chạy được} (F1–F10): mỗi tiêu chí chấp nhận đều có kiểm thử tự động chứng minh.
+\end{block}
+\vspace{6pt}
+\begin{block}{Mọi số liệu trong slide}
+\small Lấy trực tiếp từ GitHub và repo ngày 30/11/2026. Thầy cô kiểm chứng được trên repo công khai.
+\end{block}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\section{Đề tài và thành viên}
+\secpage{PHẦN 1}{Đề tài và thành viên}
+
+\begin{frame}{Đề tài và lộ trình 4 sprint}
+\begin{columns}[T,onlytextwidth]
+\column{0.42\textwidth}
+\begin{block}{Đề tài}
+\small
+\begin{itemize}
+  \item Web quản lý \textbf{chuỗi} phòng tập gym: nhiều chi nhánh.
+  \item \num{20} chức năng (F1–F20), chia \num{5} version (v1–v5).
+  \item \num{6} vai trò: chủ chuỗi, quản lý chi nhánh, lễ tân, huấn luyện viên, hội viên, khách.
+  \item React + Ant Design, Spring Boot (Java 21), PostgreSQL.
+  \item Triển khai: Vercel – Render – Neon.
+\end{itemize}
+\end{block}
+\column{0.55\textwidth}
+\textbf{\small Lộ trình}
+\vspace{4pt}
+
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+  \node[sp=okgreen] (s1) at (0,0) {\textbf{Sprint 1} (27/10 – 16/11) \hfill {\color{okgreen}\bfseries ĐÃ XONG}\\Phân tích, thiết kế (ERD 39 bảng), khung dự án; F1 tài khoản, F2 hồ sơ hội viên, F3 danh mục gói.};
+  \node[sp=okgreen, below=0.14cm of s1] (s2) {\textbf{Sprint 2} (17/11 – 30/11) \hfill {\color{okgreen}\bfseries ĐÃ XONG}\\Hoàn thiện \textbf{v1} (F1–F6) và làm \textbf{v2} (F7–F10): cổng hội viên, lớp nhóm, huấn luyện viên, thông báo.};
+  \node[sp=hustprimary, below=0.14cm of s2] (s3) {\textbf{Sprint 3} (30/11 – 07/12) \hfill {\color{hustprimary}\bfseries BẮT ĐẦU}\\v3 (F11–F17); kéo F19, F20 lên làm song song.};
+  \node[sp=muted, below=0.14cm of s3] (s4) {\textbf{Sprint 4} (08/12 – 14/12)\\Kiểm thử, quét bảo mật, sửa lỗi, hoàn thiện báo cáo.};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Thành viên và phân công qua hai sprint}
+\vspace{0pt}
+{\scriptsize
+\renewcommand{\arraystretch}{1.02}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X r >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textbf{Thành viên} & \textbf{Sprint 1} & \textbf{Điểm} & \textbf{Sprint 2} & \textbf{Điểm}\\
+\midrule
+\rowcolor{soft} Hoàng Kim Tiến (TN) & Khung dự án, ERD, quy trình; điều phối & 27 & Bảng giá công khai F3.3; điều phối, duyệt và gộp PR & 23\\
+Bùi Trần Đức Việt & F1 đăng nhập, phân quyền; migration & 16 & F1 còn lại (đổi, quên mật khẩu, khóa tạm); F10 thông báo & 30\\
+\rowcolor{soft} Thái Hùng Lân & API F2, F3; đặc tả F3, F5 & 15 & F3 bán, gia hạn gói; F5 hóa đơn, VietQR; ảnh đại diện & 24\\
+Lê Phước Minh Quân & Đặc tả F4, F6; sơ đồ use case & 15 & F4 check-in; F6 dashboard; tổng hợp sơ đồ tuần tự & 18\\
+\rowcolor{soft} Nguyễn Trọng Việt & Đặc tả F7, F9, F10; wireframe & 16 & F7 cổng hội viên; F9 huấn luyện viên & 29\\
+Nguyễn Phú Trọng & Gộp schema 39 bảng; staging & 16 & F5 hoàn tiền; dữ liệu mẫu; sơ đồ kiến trúc; khóa bản ghi & 21\\
+\rowcolor{soft} Nguyễn Anh Tú & SRS, truy vết; giao diện F2, F3 & 15 & Giao diện quầy (F2, F3, F10); SRS; sơ đồ lớp & 20\\
+Phạm Gia Bảo & User story F1–F10; đặc tả F8 & 16 & F8 lớp học nhóm (API và giao diện) & 24\\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Tổng}} & \textbf{136} & & \textbf{189}\\
+\bottomrule
+\end{tabularx}}
+\capt{Điểm = story point (thang 1–2–3–5–8, càng nhiều quy tắc và phụ thuộc thì càng cao). Ai đặc tả chức năng nào ở Sprint 1 thì làm trọn chức năng đó ở Sprint 2.}
+\end{frame}
+
+% =================================================================
+\section{Cách nhóm làm việc}
+\secpage{PHẦN 2}{Cách nhóm làm việc}
+
+\begin{frame}{Agile: chia sprint, mỗi việc bắt đầu từ một issue}
+\begin{center}
+\begin{tikzpicture}[
+  every node/.style={font=\scriptsize},
+  st/.style={rounded corners=3pt, draw=hustprimary, fill=soft, minimum height=0.8cm, text width=2.35cm, align=center, line width=0.6pt},
+  ar/.style={-{Stealth[length=5pt]}, line width=0.9pt, color=hustprimary}]
+  \node[st] (a) {\textbf{Kick-off}\\chốt phạm vi, giao việc};
+  \node[st, right=0.42cm of a] (b) {\textbf{Lập kế hoạch}\\chia việc, story point, hạn};
+  \node[st, right=0.42cm of b] (c) {\textbf{Làm việc}\\issue → PR → review};
+  \node[st, right=0.42cm of c] (d) {\textbf{Demo}\\cho giảng viên};
+  \node[st, right=0.42cm of d] (e) {\textbf{Tổng kết}\\rút kinh nghiệm};
+  \draw[ar] (a) -- (b); \draw[ar] (b) -- (c); \draw[ar] (c) -- (d); \draw[ar] (d) -- (e);
+  \draw[ar, dashed] (e.south) -- ++(0,-0.3) -| node[pos=0.25, below, font=\scriptsize\color{muted}]{sprint tiếp theo} (a.south);
+\end{tikzpicture}
+\end{center}
+\vspace{-2pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+\centering
+\shot{gh-projects.png}{\linewidth}{3.55cm}
+\capt{Bảng Kanban trên GitHub Projects, chụp ngày 30/11.}
+\column{0.46\textwidth}
+\begin{itemize}\footnotesize\setlength{\itemsep}{3pt}
+  \item \num{285} thẻ: \num{281} Done, \num{4} còn chờ.
+  \item Thẻ \textbf{tự chuyển cột}: mở PR là In Progress, gộp PR là Done.
+  \item Mỗi việc là một \textbf{issue theo mẫu} (user story, task, báo lỗi): người làm, hạn, sprint.
+  \item User story có \textbf{tiêu chí chấp nhận} Given/When/Then: điều kiện để coi là xong.
+  \item Quyết định quan trọng ghi thành \textbf{ADR} (file ghi quyết định kèm lý do): \num{14} ADR.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Milestone: mỗi sprint là một mốc có hạn chót}
+\begin{columns}[T,onlytextwidth]
+\column{0.62\textwidth}
+\centering
+\shot{gh-milestones.png}{\linewidth}{6.2cm}
+\capt{GitHub tự tính \% hoàn thành theo số issue và PR đã đóng của từng mốc.}
+\column{0.35\textwidth}
+\begin{block}{Sprint 1}
+\small \textbf{37/37} issue đã đóng.\\
+{\footnotesize Lúc kết thúc 16/11 là 35/37; 2 việc còn lại xong đầu Sprint 2.}
+\end{block}
+\vspace{3pt}
+\begin{block}{Sprint 2}
+\small \textbf{134/135} issue đã đóng (\textbf{99\%}).\\
+{\footnotesize Còn \#211: chạy lại toàn bộ Postman trên staging sau đợt gộp cuối.}
+\end{block}
+\vspace{3pt}
+{\footnotesize Nhãn F1–F20, v1–v5, loại việc, ưu tiên, \textit{blocked} giúp lọc nhanh, ví dụ "việc ưu tiên cao của F4".}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Quy trình mã nguồn: không ai đẩy thẳng lên main}
+\vspace{2pt}
+\begin{center}
+\begin{tikzpicture}[
+  every node/.style={font=\scriptsize},
+  st/.style={rounded corners=3pt, draw=hustprimary, fill=soft, minimum height=1.0cm, text width=1.62cm, align=center, line width=0.6pt},
+  ok/.style={st, draw=okgreen, fill=okgreen!8},
+  ar/.style={-{Stealth[length=5pt]}, line width=0.9pt, color=hustprimary}]
+  \node[st] (i) {\textbf{Issue}\\nhận việc};
+  \node[st, right=0.22cm of i] (b) {\textbf{Nhánh}\\\texttt{feature/F5-…}};
+  \node[st, right=0.22cm of b] (c) {\textbf{Commit}\\\texttt{feat(F5): …}};
+  \node[st, right=0.22cm of c] (p) {\textbf{Pull request}\\theo mẫu};
+  \node[ok, right=0.22cm of p] (ci) {\textbf{CI tự chạy}\\build + kiểm thử};
+  \node[ok, right=0.22cm of ci] (r) {\textbf{Review}\\chéo theo cặp};
+  \node[ok, right=0.22cm of r] (m) {\textbf{Squash merge}\\vào \texttt{main}};
+  \foreach \x/\y in {i/b,b/c,c/p,p/ci,ci/r,r/m} \draw[ar] (\x) -- (\y);
+  \draw[ar, dashed, color=muted] (r.south) -- ++(0,-0.4) -| node[pos=0.25, below, font=\scriptsize\color{muted}]{chưa đạt: sửa và đẩy lại} (c.south);
+\end{tikzpicture}
+\end{center}
+\vspace{2pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\begin{block}{Bảo vệ nhánh main}
+\footnotesize
+\begin{itemize}
+  \item Chỉ gộp qua pull request, chỉ cho \textbf{squash merge} (gom cả PR thành 1 commit).
+  \item Bắt buộc \textbf{CI xanh}: CI đỏ thì không gộp được.
+  \item Hook trên máy chặn \texttt{git push} thẳng lên \texttt{main}.
+\end{itemize}
+\end{block}
+\column{0.48\textwidth}
+\begin{block}{Kết quả hai sprint}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrrr@{}}
+ & \textbf{Sprint 1} & \textbf{Sprint 2} & \textbf{Tổng}\\
+\midrule
+PR đã gộp & 43 & 66 & \num{109}\\
+Lượt review & 68 & 93 & \num{161}\\
+Lần chạy CI & 189 & 326 & \num{515}\\
+\end{tabular}
+\end{block}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Ví dụ: PR \#257 – API hóa đơn, VietQR (F5) và CI}
+\begin{columns}[T,onlytextwidth]
+\column{0.56\textwidth}
+\centering
+\shot{gh-pr-257.png}{\linewidth}{6.0cm}
+\capt{Mô tả theo mẫu: issue liên kết, người duyệt, \textbf{mã tiêu chí chấp nhận (AC)} đã làm. 6 bình luận, CI qua 5/5 kiểm tra.}
+\column{0.42\textwidth}
+\centering
+\shot{gh-actions.png}{\linewidth}{4.1cm}
+\capt{515 lần chạy CI. Mỗi lần mở PR, đẩy thêm commit hay gộp vào \texttt{main} đều chạy lại.}
+\vspace{3pt}
+\begin{itemize}\scriptsize\setlength{\itemsep}{1pt}
+  \item \textbf{Backend}: Maven, JUnit, Testcontainers (PostgreSQL thật).
+  \item \textbf{Frontend}: lint, kiểm thử Vitest, build.
+  \item Góp ý phát hiện sau khi gộp được sửa tiếp ở PR riêng (\#277).
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Đảm bảo chất lượng: kiểm thử tăng theo chức năng}
+\begin{columns}[T,onlytextwidth]
+\column{0.53\textwidth}
+{\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & \textbf{Sprint 1} & \textbf{Sprint 2}\\
+\midrule
+Kiểm thử backend (JUnit) & 163 & \num{823}\\
+Kiểm thử frontend (Vitest) & 105 & \num{266}\\
+Migration (file SQL) & 42 & \num{46}\\
+ADR & 11 & \num{14}\\
+Bộ request Postman & F1–F3 & \num{F1–F10}\\
+\bottomrule
+\end{tabular}}
+\capt{Migration tăng ít vì ERD 39 bảng đã dựng đủ từ Sprint 1; Sprint 2 chỉ thêm cột và ràng buộc.}
+\column{0.43\textwidth}
+\begin{block}{Kiểm thử thật, không giả lập database}
+\footnotesize Testcontainers bật một PostgreSQL thật trong Docker cho mỗi lần chạy, nên kiểm thử bắt được cả lỗi \textbf{ràng buộc}, \textbf{khóa bản ghi} và \textbf{chạy đồng thời}.
+\end{block}
+\vspace{4pt}
+\begin{block}{Một nguồn sự thật}
+\footnotesize Khi tài liệu mâu thuẫn: \textbf{bản chốt phạm vi} quyết định nghiệp vụ, \textbf{erd-v2.dbml} quyết định dữ liệu.
+\end{block}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\section{Sprint 1 tóm tắt}
+\secpage{PHẦN 3}{Sprint 1 tóm tắt}
+
+\begin{frame}{Sprint 1 (27/10 – 16/11) đã làm được gì}
+\begin{columns}[T,onlytextwidth]
+\column{0.335\textwidth}
+\begin{block}{Phân tích}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item SRS: 6 vai trò, yêu cầu phi chức năng.
+  \item User story, tiêu chí chấp nhận F1–F10.
+  \item \num{10} đặc tả use case theo một mẫu chung.
+\end{itemize}
+\end{block}
+\vspace{2pt}
+\begin{block}{Thiết kế}
+\scriptsize
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item \textbf{ERD v2: 39 bảng}, cả nhóm duyệt ngày kick-off 02/11.
+  \item \num{7} sơ đồ use case, \num{3} sơ đồ hoạt động, \num{13} wireframe.
+\end{itemize}
+\end{block}
+\vspace{2pt}
+\begin{block}{Sản phẩm}
+\scriptsize Khung dự án, \num{42} migration; F1 đăng nhập – phân quyền, F2 hồ sơ hội viên, F3 danh mục gói (API và giao diện), chạy trên staging.
+\end{block}
+\column{0.645\textwidth}
+\centering
+\begin{tikzpicture}[
+  tbl/.style={draw=hustprimary, line width=0.6pt, inner sep=0pt, fill=white, anchor=north west},
+  rel/.style={draw=muted, line width=0.7pt},
+  card/.style={font=\scriptsize\bfseries, text=hustred, inner sep=1pt}]
+  \node[tbl] (users) at (0,0) {\erdtable{users}{%
+      \pk{id} \\ \uq{email} \\ \col{password\_hash} \\ \col{role} \\ \col{status}}};
+  \node[tbl] (members) at (3.35,0) {\erdtable{members}{%
+      \pk{id} \\ \fk{user\_id} \\ \fk{home\_branch\_id} \\ \uq{member\_code} \\ \uq{phone} \\ \col{status}}};
+  \node[tbl] (branches) at (6.7,0) {\erdtable{branches}{%
+      \pk{id} \\ \uq{code} \\ \col{name} \\ \col{open\_time} \\ \col{close\_time}}};
+  \node[tbl] (memberships) at (3.35,-3.2) {\erdtable{memberships}{%
+      \pk{id} \\ \fk{member\_id} \\ \fk{package\_id} \\ \col{start\_date} \\ \col{end\_date} \\ \col{status}}};
+  \node[tbl] (packages) at (6.7,-3.2) {\erdtable{packages}{%
+      \pk{id} \\ \fk{branch\_id} \\ \uq{code} \\ \col{type} \\ \col{duration\_days} \\ \col{price}}};
+  \draw[rel] (users.east |- 0,-0.92) -- node[card, above, pos=0.2]{1} node[card, above, pos=0.8]{1} (members.west |- 0,-0.92);
+  \draw[rel] (members.east |- 0,-1.26) -- node[card, above, pos=0.2]{N} node[card, above, pos=0.8]{1} (branches.west |- 0,-1.26);
+  \draw[rel] (memberships.north) -- node[card, right, pos=0.15]{N} node[card, right, pos=0.85]{1} (members.south);
+  \draw[rel] (memberships.east |- 0,-4.46) -- node[card, above, pos=0.2]{N} node[card, above, pos=0.8]{1} (packages.west |- 0,-4.46);
+  \draw[rel] (packages.north) -- node[card, right, pos=0.15]{N} node[card, right, pos=0.85]{1} (branches.south);
+  \node[anchor=north west, font=\scriptsize, align=left, text width=2.85cm] at (0,-3.0) {%
+    \textbf{Chú giải}\\[1pt]
+    {\color{hustred}\textbf{PK}} khóa chính\\
+    {\color{hustprimary}\textbf{FK}} khóa ngoại\\
+    {\color{okgreen}\textbf{UQ}} giá trị duy nhất\\[3pt]
+    {\color{muted}Một hội viên mua nhiều gói; mỗi lần mua là một dòng \texttt{memberships}.}};
+\end{tikzpicture}
+\capt{Một phần ERD (5/39 bảng). Kết quả Sprint 1: 35/37 issue (94\%); hạn dời từ 09/11 sang 16/11 vì migration trễ.}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\section{Sprint 2}
+\secpage{PHẦN 4}{Sprint 2 (17/11 – 30/11)}
+
+\begin{frame}{Mục tiêu và kết quả Sprint 2}
+\vspace{4pt}
+\small \textbf{Mục tiêu:} hoàn thiện \textbf{v1} (F1–F6) và làm \textbf{v2} (F7 cổng hội viên, F8 lớp nhóm, F9 huấn luyện viên, F10 thông báo).
+\vspace{14pt}
+
+\centering
+\bignum{134/135}{issue Sprint 2 đã đóng}{okgreen}\hfill
+\bignum{66}{pull request đã gộp}{hustprimary}\hfill
+\bignum{384/385}{tiêu chí chấp nhận (AC) có kiểm thử chứng minh}{okgreen}\hfill
+\bignum{10/10}{chức năng F1–F10 có API và giao diện}{hustprimary}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Tài khoản (F1) và hồ sơ hội viên (F2)}
+\owner{Bùi Trần Đức Việt (F1), Thái Hùng Lân (API ảnh), Nguyễn Anh Tú (giao diện)}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\centering
+\shot{app-khoa-dang-nhap.png}{\linewidth}{2.95cm}
+\capt{Sai mật khẩu 5 lần: tài khoản bị khóa tạm 15 phút.}
+\column{0.49\textwidth}
+\centering
+\shot{app-form-hoi-vien.png}{\linewidth}{2.95cm}
+\capt{Form hồ sơ có ảnh đại diện và tài khoản đăng nhập gắn kèm.}
+\end{columns}
+\vspace{3pt}
+\begin{block}{Quy tắc nghiệp vụ}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Chỉ đăng nhập bằng \textbf{email}.
+  \item Đổi mật khẩu, quên mật khẩu qua \textbf{email} (Brevo).
+\end{itemize}
+\column{0.49\textwidth}
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Lễ tân \textbf{tạo tài khoản} cho hồ sơ có sẵn.
+  \item Ảnh lưu trong PostgreSQL, trả ảnh có kiểm tra quyền (ADR 0011).
+\end{itemize}
+\end{columns}
+\end{block}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Quầy lễ tân: bán gói (F3) và check-in (F4)}
+\owner{Thái Hùng Lân (F3), Lê Phước Minh Quân (F4), Nguyễn Anh Tú (giao diện bán gói)}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\centering
+\shot{app-ban-goi-chon.png}{\linewidth}{2.95cm}
+\capt{Bán và gia hạn gói: tìm, chọn hội viên rồi chọn gói.}
+\column{0.49\textwidth}
+\centering
+\shot{app-checkin.png}{\linewidth}{2.95cm}
+\capt{Check-in: tra theo mã hoặc số điện thoại, đối chiếu ảnh và gói.}
+\end{columns}
+\vspace{3pt}
+\begin{block}{Quy tắc nghiệp vụ}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Có cả gói \textbf{TIME} và \textbf{SESSION} thì dùng TIME, \textbf{không trừ buổi}.
+  \item Gói PT \textbf{không} dùng để tập tự do.
+\end{itemize}
+\column{0.49\textwidth}
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Ngày cuối = ngày bắt đầu + số ngày \textbf{− 1}.
+  \item Tác vụ nền 00:00: chuyển EXPIRED rồi mới kích hoạt gói nối tiếp.
+\end{itemize}
+\end{columns}
+\end{block}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Thanh toán tại quầy (F5): hóa đơn, VietQR, hoàn tiền}
+\owner{Thái Hùng Lân (hóa đơn, VietQR, PDF), Nguyễn Phú Trọng (hoàn tiền)}
+\begin{columns}[T,onlytextwidth]
+\column{0.6\textwidth}
+\centering
+\shot{app-hoa-don-vietqr.png}{\linewidth}{5.6cm}
+\capt{Chọn chuyển khoản: hệ thống sinh mã VietQR đúng số tiền và nội dung chuyển khoản theo mã hóa đơn.}
+\column{0.37\textwidth}
+\begin{block}{Quy tắc nghiệp vụ}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item Số tiền \textbf{tính ở server}, không tin số tiền trình duyệt gửi lên.
+  \item Gói chỉ \textbf{ACTIVE khi hóa đơn PAID}.
+  \item Chỉ thanh toán tại quầy, \textbf{không} thanh toán online (ADR 0004).
+  \item \textbf{Hoàn tiền có kiểm soát}: chỉ quản lý chi nhánh, ghi nhật ký thao tác.
+  \item Xuất hóa đơn \textbf{PDF}.
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Cổng hội viên (F7) và dashboard (F6)}
+\owner{Nguyễn Trọng Việt (F7), Lê Phước Minh Quân (F6)}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\centering
+\shot{app-hv-goi.png}{\linewidth}{2.95cm}
+\capt{Gói của tôi: hội viên xem gói, số buổi còn lại, gửi yêu cầu mua hoặc gia hạn.}
+\column{0.49\textwidth}
+\centering
+\shot{app-dashboard.png}{\linewidth}{2.95cm}
+\capt{Dashboard của quản lý: hội viên đang tập, lượt check-in, doanh thu hôm nay, gói sắp hết.}
+\end{columns}
+\vspace{3pt}
+\begin{block}{Quy tắc nghiệp vụ}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Hội viên \textbf{chỉ xem dữ liệu của mình}; kiểm tra ở backend.
+  \item Yêu cầu mua tạo \textbf{hóa đơn chờ}, tự hủy sau \textbf{3 ngày} nếu chưa trả.
+\end{itemize}
+\column{0.49\textwidth}
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Doanh thu tính cả hóa đơn khách lẻ.
+\end{itemize}
+\end{columns}
+\end{block}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Lớp học nhóm (F8) và huấn luyện viên (F9)}
+\owner{Phạm Gia Bảo (F8), Nguyễn Trọng Việt (F9)}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\centering
+\shot{app-hv-dat-lop.png}{\linewidth}{2.95cm}
+\capt{Hội viên đặt chỗ lớp nhóm: còn bao nhiêu chỗ, đặt và hủy chỗ.}
+\column{0.49\textwidth}
+\centering
+\shot{app-hlv-lop.png}{\linewidth}{2.95cm}
+\capt{Huấn luyện viên xem lịch dạy và điểm danh từng buổi.}
+\end{columns}
+\vspace{3pt}
+\begin{block}{Quy tắc nghiệp vụ}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Chỉ gói \textbf{TIME} được đặt lớp.
+  \item Lớp đầy là hết chỗ, \textbf{không có danh sách chờ} (ADR 0014).
+\end{itemize}
+\column{0.49\textwidth}
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Buổi PT \textbf{không trùng giờ} với lịch của huấn luyện viên.
+  \item F9: lịch rảnh, giáo án, nhật ký tập, chỉ số cơ thể.
+\end{itemize}
+\end{columns}
+\end{block}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Thông báo (F10): trong web và qua email}
+\owner{Bùi Trần Đức Việt (API), Nguyễn Anh Tú (giao diện)}
+\begin{columns}[T,onlytextwidth]
+\column{0.46\textwidth}
+\centering
+\shot{app-thong-bao.png}{\linewidth}{4.4cm}
+\capt{Quản lý đổi phòng buổi Yoga → hội viên đã đặt chỗ nhận ngay thông báo, không cần tải lại trang.}
+\column{0.51\textwidth}
+\begin{tikzpicture}[every node/.style={font=\scriptsize},
+  bx/.style={rounded corners=3pt, draw=hustprimary, fill=soft, minimum height=0.75cm, text width=2.0cm, align=center, line width=0.6pt},
+  ar/.style={-{Stealth[length=5pt]}, line width=0.9pt, color=hustprimary}]
+  \node[bx] (a) {\textbf{F8}\\đổi giờ, đổi phòng, hủy buổi};
+  \node[bx, right=0.5cm of a] (b) {\textbf{F10}\\nhận sự kiện, tạo thông báo};
+  \node[bx, right=0.5cm of b, fill=okgreen!8, draw=okgreen] (c) {\textbf{Trình duyệt}\\chuông đỏ ngay};
+  \node[bx, below=0.45cm of b, fill=okgreen!8, draw=okgreen] (d) {\textbf{Email}\\qua Brevo};
+  \draw[ar] (a) -- node[above, font=\tiny]{sự kiện} (b);
+  \draw[ar] (b) -- node[above, font=\tiny]{WebSocket} (c);
+  \draw[ar] (b) -- (d);
+\end{tikzpicture}
+\vspace{4pt}
+\begin{itemize}\footnotesize\setlength{\itemsep}{2pt}
+  \item \textbf{WebSocket}: kết nối giữ mở giữa trình duyệt và server, server đẩy thông báo xuống ngay.
+  \item Chức năng F8 không gọi thẳng F10, mà \textbf{phát sự kiện}; hai phần làm độc lập.
+  \item \textbf{Tác vụ nền} hằng ngày: nhắc gói sắp hết hạn, sắp hết buổi, nhắc lịch lớp.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Phân tích và thiết kế trong Sprint 2}
+\begin{columns}[T,onlytextwidth]
+\column{0.46\textwidth}
+\centering
+\shot{svg-kien-truc.png}{\linewidth}{6.0cm}
+\capt{Sơ đồ kiến trúc hệ thống (S2-25).}
+\column{0.5\textwidth}
+\begin{block}{Kiến trúc triển khai}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{Vercel}: frontend React; chuyển tiếp \texttt{/api} sang backend cùng tên miền (ADR 0008).
+  \item \textbf{Render}: backend Spring Boot chia tầng Security → Controller → Service → Repository.
+  \item \textbf{Neon}: PostgreSQL 16, schema chỉ đổi bằng Flyway.
+  \item \textbf{Brevo}: gửi email quên mật khẩu, nhắc gói, nhắc lịch lớp (ADR 0013).
+\end{itemize}
+\end{block}
+\vspace{4pt}
+\begin{block}{SRS theo cây truy vết (ADR 0012)}
+\footnotesize Mỗi chức năng một file: use case (UC) → user story (US) → tiêu chí chấp nhận (AC) có mã, kèm quy tắc nghiệp vụ (BR) và nguồn.
+\end{block}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Truy vết: mỗi tiêu chí chấp nhận có kiểm thử chứng minh}
+\begin{columns}[T,onlytextwidth]
+\column{0.44\textwidth}
+\begin{tikzpicture}[every node/.style={font=\scriptsize},
+  lv/.style={rounded corners=3pt, draw=hustprimary, fill=soft, minimum height=0.72cm, text width=5.6cm, align=left, line width=0.6pt, inner sep=4pt},
+  ar/.style={-{Stealth[length=5pt]}, line width=0.9pt, color=hustprimary}]
+  \node[lv] (uc) {\textbf{UC-F3.3} Use case: sửa thông tin gói tập};
+  \node[lv, below=0.28cm of uc] (us) {\textbf{US-F3.3.1} "Là quản lý chi nhánh, tôi muốn sửa tên, giá, thời hạn của gói…"};
+  \node[lv, below=0.28cm of us] (ac) {\textbf{AC-F3.3.1-02} Sửa gói của chi nhánh khác bị từ chối (403)};
+  \node[lv, below=0.28cm of ac, fill=okgreen!8, draw=okgreen] (tc) {\textbf{TC-F3.3.1-02a} kiểm thử JUnit trong \texttt{PackageUpdateIntegrationTest}};
+  \draw[ar] (uc) -- (us); \draw[ar] (us) -- (ac); \draw[ar] (ac) -- (tc);
+\end{tikzpicture}
+\capt{Mã TC nằm ngay trong tên kiểm thử, nên đọc mã là biết kiểm thử chứng minh điều gì.}
+\column{0.53\textwidth}
+{\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & \textbf{UC} & \textbf{US} & \textbf{AC} & \textbf{AC có TC} & \textbf{TC}\\
+\midrule
+F1 Tài khoản & 6 & 6 & 31 & 31 & 145\\
+F2 Hồ sơ hội viên & 5 & 6 & 31 & 31 & 125\\
+F3 Gói tập & 5 & 6 & 45 & 45 & 138\\
+F4 Check-in & 5 & 5 & 37 & 37 & 63\\
+F5 Thanh toán & 5 & 5 & 49 & 49 & 154\\
+F6 Dashboard & 5 & 5 & 16 & 16 & 26\\
+F7 Cổng hội viên & 5 & 5 & 34 & 33 & 76\\
+F8 Lớp nhóm & 7 & 9 & 55 & 55 & 83\\
+F9 Huấn luyện viên & 7 & 7 & 62 & 62 & 164\\
+F10 Thông báo & 4 & 4 & 25 & 25 & 59\\
+\midrule
+\textbf{Tổng} & \textbf{54} & \textbf{58} & \textbf{385} & \textbf{384} & \textbf{1033}\\
+\bottomrule
+\end{tabular}}
+\capt{Ma trận do \textbf{script sinh tự động} từ SRS và tên kiểm thử; AC nào thiếu kiểm thử, script báo ngay. Không tính 3 UC đã bỏ theo ADR 0014 (UC-F8.2, UC-F8.4, UC-F10.3). Một UC có thể có nhiều US.}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\section{Xử lý vấn đề và Sprint 3}
+\secpage{PHẦN 5}{Xử lý vấn đề và Sprint 3}
+
+\begin{frame}{Cách nhóm xử lý vấn đề trong Sprint 2}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}
+\begin{block}{Đổi quyết định}
+\scriptsize
+\textbf{Vấn đề:} Sprint 1 chốt có \textit{danh sách chờ} lớp nhóm (ADR 0010). Khi chuẩn bị code, nhóm thấy nó kéo theo nhiều quy tắc phụ (ân hạn 15 phút, xác nhận lại trong 60 phút) và buộc F8 phụ thuộc F10 từ đầu.\par\vspace{3pt}
+\textbf{Xử lý:} ghi ADR 0014 bỏ danh sách chờ; sửa SRS, migration, sơ đồ ở PR \#230–\#233.\par\vspace{3pt}
+\textbf{Kết quả:} F8 cam kết vừa sức 14 ngày và đã xong.
+\end{block}
+\column{0.32\textwidth}
+\begin{block}{Khóa chéo F8 – F9}
+\scriptsize
+\textbf{Vấn đề:} kiểm thử chạy đồng thời phát hiện đặt buổi PT (F9) và đổi giờ lớp (F8) cùng lúc thì \textbf{chờ nhau mãi} (deadlock); CI đỏ.\par\vspace{3pt}
+\textbf{Xử lý:} F8 khóa chi nhánh nhẹ hơn (\texttt{FOR NO KEY UPDATE}) để không chặn F9 khi kiểm khóa ngoại (PR \#282).\par\vspace{3pt}
+\textbf{Kết quả:} kiểm thử từ lỗi 6/6 lần còn 0 lần.
+\end{block}
+\column{0.32\textwidth}
+\begin{block}{Quy trình Git}
+\scriptsize
+\textbf{Vấn đề:} 24/11, gộp một PR kèm xóa nhánh làm GitHub \textbf{tự đóng} PR con xếp chồng trên nhánh đó.\par\vspace{3pt}
+\textbf{Xử lý:} thêm quy tắc: đổi đích PR con sang \texttt{main} trước khi gộp PR cha.\par\vspace{3pt}
+\textbf{Kết quả:} không lặp lại sau đó.
+\end{block}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\begin{frame}{Kế hoạch Sprint 3 (30/11 – 07/12)}
+\begin{columns}[T,onlytextwidth]
+\column{0.52\textwidth}
+\begin{block}{Phạm vi}
+\small
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{v3} (F11–F17).
+  \item \textbf{F19, F20} kéo lên làm song song: có bảng riêng, chỉ đọc dữ liệu check-in.
+  \item \textbf{F18} làm sau cùng (từ 05/12), vì đụng phân quyền của mọi chức năng.
+\end{itemize}
+\end{block}
+\column{0.44\textwidth}
+\begin{alertblock}{Thứ tự cắt nếu trễ}
+\small F20 → F18 → F19 → F13 → F12.\\
+{\footnotesize Chức năng bị cắt ghi rõ trong báo cáo là chưa làm, không xóa khỏi SRS.}
+\end{alertblock}
+\vspace{4pt}
+\begin{block}{Áp dụng bài học Sprint 2}
+\footnotesize
+\begin{itemize}
+  \item Báo khó khăn ngay khi vướng, không đợi họp.
+  \item Gộp PR rải đều, không dồn cuối sprint.
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+% =================================================================
+\hustcontactpage{XIN CẢM ƠN CÔ ĐÃ LẮNG NGHE!}{
+  \textbf{Nhóm 6} – Web quản lý chuỗi phòng tập gym\\
+  \textbf{Giảng viên hướng dẫn:} TS. Bùi Thị Mai Anh\\[0.4cm]
+  \textbf{Repo:} \url{github.com/Ktin06/it3180_nhom6_gym_management}\\
+  \textbf{Bảng công việc:} \url{github.com/users/Ktin06/projects/1}\\
+  \textbf{Bản chạy thử:} \url{it3180-nhom6-gym.vercel.app}\\[0.5cm]
+  \textit{Nhóm sẵn sàng trả lời câu hỏi.}
+}
+
+\end{document}

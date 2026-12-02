@@ -58,5 +58,6 @@ Sơ đồ UML và wireframe vẽ bằng draw.io (trong VS Code dùng tiện ích
 | [testing/](testing/) | Kế hoạch và báo cáo kiểm thử (sẽ bổ sung) |
 | [guides/cai-dat-moi-truong.md](guides/cai-dat-moi-truong.md) | Hướng dẫn cài đặt môi trường cho Windows và macOS |
 | [guides/quy-tac-ma-nguon.md](guides/quy-tac-ma-nguon.md) | Quy tắc mã nguồn bắt buộc, quy tắc nghiệp vụ dễ làm sai, quy trình làm một chức năng |
+| [guides/huong-dan-spec-kit.md](guides/huong-dan-spec-kit.md) | Làm chức năng Sprint 3 bằng Spec Kit: thư mục `specs/` là bản chuẩn đến code freeze, cách chạy implement và converge |
 
 Báo cáo LaTeX nằm ở thư mục [`report/`](../report/) (sẽ bổ sung).

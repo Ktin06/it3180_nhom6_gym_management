@@ -42,3 +42,16 @@ Thumbs.db
 *.snm
 *.bbl
 *.blg
+
+# ===== Spec Kit: file riêng từng máy (xem docs/guides/huong-dan-spec-kit.md) =====
+.specify/feature.json
+.specify/init-options.json
+.specify/integration.json
+.specify/integrations/
+.specify/workflows/
+specs/*/checklists/
+# File lệnh Spec Kit sinh riêng cho công cụ AI của từng người
+.github/prompts/
+.github/agents/
+.cursor/
+.gemini/

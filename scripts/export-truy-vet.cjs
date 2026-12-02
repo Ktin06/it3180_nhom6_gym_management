@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Sinh ma trận truy vết Chức năng → UC → US → AC → TC (ADR 0012).
-// Đọc mã UC, US, AC, BR trong docs/requirements/srs/ và mã TC trong tên kiểm thử
+// Đọc mã UC, US, AC, BR trong docs/requirements/srs/ (và specs/*/spec.md của chức năng chưa có SRS) và mã TC trong tên kiểm thử
 // (JUnit @DisplayName, Vitest it/test/describe), rồi ghi docs/testing/ma-tran-truy-vet.md.
 //
 // Chạy ở gốc repo:
@@ -11,6 +11,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const SRS_DIR = path.join(root, 'docs/requirements/srs');
+const SPECS_DIR = path.join(root, 'specs');
 const OUT = path.join(root, 'docs/testing/ma-tran-truy-vet.md');
 const TEST_DIRS = [
   { dir: path.join(root, 'backend/src/test/java'), kind: 'java' },
@@ -35,19 +36,36 @@ function walk(dir, accept, out = []) {
 }
 
 // ---------------------------------------------------------------- SRS
+// Đường dẫn (tính từ gốc repo) của các file đặc tả cần đọc:
+// - mọi file SRS trong docs/requirements/srs/;
+// - specs/<số>-f<số F>-.../spec.md của chức năng CHƯA có file SRS. Chức năng làm bằng Spec Kit giữ đặc tả
+//   ở specs/ trong lúc làm, đến code freeze mới dựng file SRS; khi đã có SRS thì chỉ đọc SRS để không trùng mã.
+function srsFiles() {
+  const srs = fs.readdirSync(SRS_DIR).filter((f) => /^dac-ta-use-case-f\d+-.*\.md$/.test(f));
+  const hasSrs = new Set(srs.map((f) => Number(/^dac-ta-use-case-f(\d+)-/.exec(f)[1])));
+  const out = srs.map((f) => `docs/requirements/srs/${f}`);
+  if (fs.existsSync(SPECS_DIR)) {
+    for (const dir of fs.readdirSync(SPECS_DIR)) {
+      const m = /^\d+-f(\d+)-/.exec(dir);
+      const spec = path.join(SPECS_DIR, dir, 'spec.md');
+      if (m && !hasSrs.has(Number(m[1])) && fs.existsSync(spec)) out.push(rel(spec));
+    }
+  }
+  return out;
+}
+
 function readSrs() {
   const ucs = new Map(); // UC-F3.1 -> {code, name, file, uss: []}
   const uss = new Map(); // US-F3.1.1 -> {code, name, uc, br, issue, acs: []}
   const acs = new Map(); // AC-F3.1.1-01 -> {code, name, us, br, dropped}
-  const files = fs.readdirSync(SRS_DIR).filter((f) => /^dac-ta-use-case-f\d+-.*\.md$/.test(f));
-  for (const file of files) {
-    const lines = fs.readFileSync(path.join(SRS_DIR, file), 'utf8').replace(/\r\n/g, '\n').split('\n');
+  for (const file of srsFiles()) {
+    const lines = fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n').split('\n');
     let uc = null;
     let us = null;
     for (const line of lines) {
       let m = /^###\s+[\d.]*\s*(UC-F\d+\.\d+):\s*(.+?)\s*$/.exec(line);
       if (m) {
-        uc = { code: m[1], name: m[2], file: `docs/requirements/srs/${file}`, uss: [] };
+        uc = { code: m[1], name: m[2], file, uss: [] };
         ucs.set(uc.code, uc);
         us = null;
         continue;
@@ -148,7 +166,7 @@ function build() {
   p('# Ma trận truy vết UC → US → AC → TC');
   p();
   p('> **File sinh tự động, không sửa tay.** Chạy `node scripts/export-truy-vet.cjs` ở gốc repo để sinh lại.');
-  p('> Nguồn: mã UC, US, AC, BR trong `docs/requirements/srs/`; mã TC trong tên kiểm thử backend (JUnit `@DisplayName`)');
+  p('> Nguồn: mã UC, US, AC, BR trong `docs/requirements/srs/` (chức năng chưa có SRS: `specs/*/spec.md`); mã TC trong tên kiểm thử backend (JUnit `@DisplayName`)');
   p('> và frontend (Vitest `it`, `test`, `describe`). Quy ước và cách dùng: [README](README.md), [ADR 0012](../decisions/0012-quy-uoc-ma-truy-vet.md).');
   p();
 
