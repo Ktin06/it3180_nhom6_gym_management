@@ -3,6 +3,7 @@ package vn.edu.hust.nhom6.gym.feature.auditlog;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
@@ -14,6 +15,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -22,13 +27,12 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import vn.edu.hust.nhom6.gym.DatabaseCleaner;
 import vn.edu.hust.nhom6.gym.TestcontainersConfiguration;
-import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
+import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
 import vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService;
-import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 
 /**
  * Kiểm thử tích hợp {@link AuditLogService} trên PostgreSQL thật (Testcontainers).
- * Không gắn {@code @Transactional} lên lớp test để kiểm chứng rollback giao dịch thật.
+ * Không gắn {@code @Transactional} lên lớp test để kiểm chứng {@code Propagation.MANDATORY} và rollback thật.
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -61,29 +65,28 @@ class AuditLogServiceTest {
     }
 
     @AfterEach
-    void donRequestContext() {
+    void donNguCanh() {
+        SecurityContextHolder.clearContext();
         RequestContextHolder.resetRequestAttributes();
     }
 
     @Test
-    @DisplayName("Ghi đúng toàn bộ cột audit_logs, lấy IP từ X-Forwarded-For và đọc lại được jsonb")
-    void record_ghiDungCacCotVaDocLaiDuocJsonb() {
+    @DisplayName("TC-F17.1.1-01a: Ghi đủ cột; X-Forwarded-For lấy IP đầu tiên và đọc lại được jsonb")
+    void ghiDuCotVaLayIpTuXForwardedFor() {
+        setAuthenticatedUser(userId, "BRANCH_MANAGER");
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.addHeader("X-Forwarded-For", "203.0.113.10, 10.0.0.1");
+        request.addHeader("X-Forwarded-For", "203.0.113.5, 10.0.0.1");
         request.setRemoteAddr("127.0.0.1");
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
 
-        CurrentUser actor = new CurrentUser(userId, UserRole.BRANCH_MANAGER);
-
-        auditLogService.record(
-            actor,
-            branchId,
+        tx.executeWithoutResult(status -> auditLogService.record(
             "RETIRE",
             "equipment",
             42L,
+            branchId,
             Map.of("status", "ACTIVE"),
             Map.of("status", "RETIRED")
-        );
+        ));
 
         Map<String, Object> row = jdbc.queryForMap("""
             SELECT user_id, branch_id, action, entity, entity_id,
@@ -101,7 +104,7 @@ class AuditLogServiceTest {
         assertThat(row.get("entity_id")).isEqualTo(42L);
         assertThat(row.get("old_status")).isEqualTo("ACTIVE");
         assertThat(row.get("new_status")).isEqualTo("RETIRED");
-        assertThat(row.get("ip")).isEqualTo("203.0.113.10");
+        assertThat(row.get("ip")).isEqualTo("203.0.113.5");
         assertThat(row.get("created_at")).isNotNull();
         assertThat(row.get("updated_at")).isNotNull();
 
@@ -112,25 +115,23 @@ class AuditLogServiceTest {
     }
 
     @Test
-    @DisplayName("Thao tác chính bị rollback thì dòng nhật ký cũng bị hủy trong cùng giao dịch")
-    void record_thaoTacChinhRollbackThiKhongConDongNhatKy() {
-        CurrentUser actor = new CurrentUser(userId, UserRole.BRANCH_MANAGER);
+    @DisplayName("TC-F17.1.1-02a: Thao tác lỗi 422 sau khi ghi thì giao dịch rollback và không còn dòng nhật ký")
+    void thaoTacLoi422SauKhiGhiThiRollbackKhongConDong() {
+        setAuthenticatedUser(userId, "BRANCH_MANAGER");
 
         assertThatThrownBy(() -> tx.executeWithoutResult(status -> {
             jdbc.update("UPDATE branches SET name = 'Ten moi se bi rollback' WHERE id = ?", branchId);
             auditLogService.record(
-                actor,
-                branchId,
-                "UPDATE",
+                AuditLogService.UPDATE,
                 "branches",
+                branchId,
                 branchId,
                 Map.of("name", "Chi nhanh Audit"),
                 Map.of("name", "Ten moi se bi rollback")
             );
-            throw new IllegalStateException("Giả lập lỗi nghiệp vụ để rollback");
+            throw new BusinessRuleException("Lỗi nghiệp vụ 422 sau khi ghi nhật ký.");
         }))
-            .isInstanceOf(IllegalStateException.class)
-            .hasMessageContaining("rollback");
+            .isInstanceOf(BusinessRuleException.class);
 
         String branchName = jdbc.queryForObject("SELECT name FROM branches WHERE id = ?", String.class, branchId);
         Integer auditCount = jdbc.queryForObject("SELECT COUNT(*) FROM audit_logs", Integer.class);
@@ -140,21 +141,70 @@ class AuditLogServiceTest {
     }
 
     @Test
-    @DisplayName("Gọi từ tác vụ nền (recordSystem) thì user_id và ip đều rỗng")
-    void recordSystem_tacVuNenThiUserIdVaIpRong() {
-        // Kể cả khi còn RequestContext sót lại, recordSystem vẫn phải để user_id và ip là null.
-        MockHttpServletRequest request = new MockHttpServletRequest();
-        request.setRemoteAddr("198.51.100.7");
-        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+    @DisplayName("TC-F17.1.1-02b: Dòng vừa ghi đọc được ngay bằng JDBC trong cùng giao dịch")
+    void dongVuaGhiDocDuocBangJdbcTrongCungGiaoDich() {
+        setAuthenticatedUser(userId, "BRANCH_MANAGER");
 
-        auditLogService.recordSystem(
-            branchId,
-            "EXPIRE",
+        tx.executeWithoutResult(status -> {
+            auditLogService.record(
+                "CLASS_BOOKING_LOCK",
+                "members",
+                100L,
+                branchId,
+                null,
+                Map.of("lockedUntil", "2026-12-10T00:00:00Z")
+            );
+
+            Integer countInSameTx = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM audit_logs
+                WHERE entity = 'members' AND entity_id = 100 AND action = 'CLASS_BOOKING_LOCK'""",
+                Integer.class);
+            assertThat(countInSameTx).isEqualTo(1);
+        });
+    }
+
+    @Test
+    @DisplayName("TC-F17.1.1-03a: Thiếu action thì báo lỗi và thao tác chính bị hủy")
+    void thieuActionThiBaoLoiVaHuyThaoTacChinh() {
+        setAuthenticatedUser(userId, "BRANCH_MANAGER");
+
+        assertThatThrownBy(() -> tx.executeWithoutResult(status -> {
+            jdbc.update("UPDATE branches SET name = 'Ten moi phai bi huy' WHERE id = ?", branchId);
+            auditLogService.record(
+                "   ",
+                "branches",
+                branchId,
+                branchId,
+                Map.of("name", "Chi nhanh Audit"),
+                Map.of("name", "Ten moi phai bi huy")
+            );
+        }))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("action");
+
+        String branchName = jdbc.queryForObject("SELECT name FROM branches WHERE id = ?", String.class, branchId);
+        Integer auditCount = jdbc.queryForObject("SELECT COUNT(*) FROM audit_logs", Integer.class);
+
+        assertThat(branchName).isEqualTo("Chi nhanh Audit");
+        assertThat(auditCount).isZero();
+    }
+
+    @Test
+    @DisplayName("TC-F17.1.1-04a: Không đăng nhập (tác vụ nền) thì user_id và ip rỗng")
+    void khongDangNhapThiUserIdVaIpRong() {
+        // Spring Boot Mock WebEnvironment tự gắn MockHttpServletRequest trước mỗi test; xóa đi để mô phỏng đúng
+        // luồng tác vụ nền 00:00 (không có SecurityContext và không có HTTP request).
+        SecurityContextHolder.clearContext();
+        RequestContextHolder.resetRequestAttributes();
+
+        tx.executeWithoutResult(status -> auditLogService.record(
+            AuditLogService.UPDATE,
             "memberships",
             99L,
+            branchId,
             Map.of("status", "ACTIVE"),
             Map.of("status", "EXPIRED")
-        );
+        ));
 
         Map<String, Object> row = jdbc.queryForMap("""
             SELECT user_id, branch_id, action, entity, entity_id,
@@ -166,7 +216,7 @@ class AuditLogServiceTest {
         assertThat(row.get("user_id")).isNull();
         assertThat(row.get("ip")).isNull();
         assertThat(row.get("branch_id")).isEqualTo(branchId);
-        assertThat(row.get("action")).isEqualTo("EXPIRE");
+        assertThat(row.get("action")).isEqualTo(AuditLogService.UPDATE);
         assertThat(row.get("entity")).isEqualTo("memberships");
         assertThat(row.get("entity_id")).isEqualTo(99L);
         assertThat(row.get("old_status")).isEqualTo("ACTIVE");
@@ -174,69 +224,138 @@ class AuditLogServiceTest {
     }
 
     @Test
-    @DisplayName("Cho phép old_value/new_value/branch_id/entity_id rỗng và fallback sang remoteAddr khi không có X-Forwarded-For")
-    void record_choPhepGiaTriNullVaFallbackRemoteAddr() {
+    @DisplayName("TC-F17.1.1-05a: Bỏ các khóa nhạy cảm đệ quy không phân biệt hoa thường; Map rỗng sau lọc lưu null")
+    void boKhoaNhayCamDeQuyVaMapRongSauLocLuuNull() {
+        setAuthenticatedUser(userId, "SUPER_ADMIN");
+
+        Map<String, Object> oldOnlySensitive = Map.of(
+            "password", "old-secret",
+            "PasswordHash", "$2a$old",
+            "REFRESHTOKEN", "rt-old"
+        );
+        Map<String, Object> newWithNestedSensitive = Map.of(
+            "email", "member@gym.vn",
+            "password", "new-secret",
+            "token", "jwt-abc",
+            "resetToken", "reset-123",
+            "nested", Map.of(
+                "role", "MEMBER",
+                "PASSWORD", "nested-secret",
+                "Token", "nested-token"
+            ),
+            "sessions", List.of(
+                Map.of("device", "web", "refreshToken", "rt-session-1")
+            )
+        );
+
+        tx.executeWithoutResult(status -> auditLogService.record(
+            AuditLogService.UPDATE,
+            "users",
+            userId,
+            null,
+            oldOnlySensitive,
+            newWithNestedSensitive
+        ));
+
+        Map<String, Object> row = jdbc.queryForMap(
+            "SELECT old_value, new_value::text AS new_value_text FROM audit_logs");
+
+        assertThat(row.get("old_value")).isNull();
+
+        String newValueText = (String) row.get("new_value_text");
+        JsonNode newNode = jsonMapper.readTree(newValueText);
+        assertThat(newNode.get("email").asString()).isEqualTo("member@gym.vn");
+        assertThat(newNode.has("password")).isFalse();
+        assertThat(newNode.has("token")).isFalse();
+        assertThat(newNode.has("resetToken")).isFalse();
+        assertThat(newNode.get("nested").get("role").asString()).isEqualTo("MEMBER");
+        assertThat(newNode.get("nested").has("PASSWORD")).isFalse();
+        assertThat(newNode.get("nested").has("Token")).isFalse();
+        assertThat(newNode.get("sessions").get(0).get("device").asString()).isEqualTo("web");
+        assertThat(newNode.get("sessions").get(0).has("refreshToken")).isFalse();
+    }
+
+    @Test
+    @DisplayName("TC-F17.1.1-06a: Gọi ngoài giao dịch thì báo lỗi IllegalTransactionStateException và không ghi dòng nào")
+    void goiNgoaiGiaoDichThiBaoLoiVaKhongCoDong() {
+        setAuthenticatedUser(userId, "BRANCH_MANAGER");
+
+        assertThatThrownBy(() -> auditLogService.record(
+            AuditLogService.CREATE,
+            "equipment",
+            10L,
+            branchId,
+            null,
+            Map.of("status", "ACTIVE")
+        ))
+            .isInstanceOf(IllegalTransactionStateException.class);
+
+        Integer auditCount = jdbc.queryForObject("SELECT COUNT(*) FROM audit_logs", Integer.class);
+        assertThat(auditCount).isZero();
+    }
+
+    @Test
+    @DisplayName("TC-F17.1.1-07a: Không có header X-Forwarded-For thì dùng getRemoteAddr và cắt tối đa 45 ký tự")
+    void khongCoHeaderThiDungRemoteAddrVaCatToiDa45KyTu() {
+        setAuthenticatedUser(userId, "BRANCH_MANAGER");
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setRemoteAddr("192.168.1.50");
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
 
-        CurrentUser actor = new CurrentUser(userId, UserRole.SUPER_ADMIN);
-        auditLogService.record(
-            actor,
-            null,
-            "CREATE",
-            "system_configs",
-            null,
-            null,
-            Map.of("configKey", "FREEZE_MAX_TIMES", "configValue", "2")
-        );
-
-        Map<String, Object> row = jdbc.queryForMap("""
-            SELECT user_id, branch_id, action, entity, entity_id,
-                   old_value, new_value->>'configKey' AS config_key, ip
-            FROM audit_logs""");
-
-        assertThat(row.get("user_id")).isEqualTo(userId);
-        assertThat(row.get("branch_id")).isNull();
-        assertThat(row.get("entity_id")).isNull();
-        assertThat(row.get("old_value")).isNull();
-        assertThat(row.get("config_key")).isEqualTo("FREEZE_MAX_TIMES");
-        assertThat(row.get("ip")).isEqualTo("192.168.1.50");
-    }
-
-    @Test
-    @DisplayName("Ghi tường minh userId/ip và tự cắt IP quá 45 ký tự để không làm lỗi giao dịch")
-    void record_tuongMinhUserIdVaCatIpQua45KyTu() {
-        String overlongIp = "  " + "a".repeat(60) + "  ";
-
-        auditLogService.record(
-            userId,
-            branchId,
-            "UPDATE",
+        tx.executeWithoutResult(status -> auditLogService.record(
+            AuditLogService.CREATE,
             "equipment",
             15L,
-            Map.of("condition", "GOOD"),
-            Map.of("condition", "BROKEN"),
-            overlongIp
-        );
+            branchId,
+            null,
+            Map.of("name", "May chay bo")
+        ));
 
-        String storedIp = jdbc.queryForObject("SELECT ip FROM audit_logs", String.class);
-        assertThat(storedIp).hasSize(45).isEqualTo("a".repeat(45));
+        String storedIp = jdbc.queryForObject("SELECT ip FROM audit_logs WHERE entity_id = 15", String.class);
+        assertThat(storedIp).isEqualTo("192.168.1.50");
+
+        // Kiểm tra thêm trường hợp X-Forwarded-For vượt 45 ký tự vẫn cắt an toàn không làm lỗi giao dịch.
+        MockHttpServletRequest longIpRequest = new MockHttpServletRequest();
+        longIpRequest.addHeader("X-Forwarded-For", "  " + "a".repeat(60) + ", 10.0.0.1");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(longIpRequest));
+
+        tx.executeWithoutResult(status -> auditLogService.record(
+            AuditLogService.DEACTIVATE,
+            "equipment",
+            16L,
+            branchId,
+            Map.of("status", "ACTIVE"),
+            Map.of("status", "INACTIVE")
+        ));
+
+        String truncatedIp = jdbc.queryForObject("SELECT ip FROM audit_logs WHERE entity_id = 16", String.class);
+        assertThat(truncatedIp).hasSize(45).isEqualTo("a".repeat(45));
     }
 
     @Test
-    @DisplayName("Bắt buộc action và entity không rỗng và không vượt quá 50 ký tự")
-    void record_kiemTraThamSoBatBuoc() {
-        assertThatThrownBy(() -> auditLogService.recordSystem(branchId, "   ", "equipment", 1L, null, null))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("action");
+    @DisplayName("TC-F17.1.1-08a: oldValue bằng newValue thì không ghi dòng nhật ký nào")
+    void cuBangMoiThiKhongGhi() {
+        setAuthenticatedUser(userId, "BRANCH_MANAGER");
 
-        assertThatThrownBy(() -> auditLogService.recordSystem(branchId, "UPDATE", null, 1L, null, null))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("entity");
+        tx.executeWithoutResult(status -> auditLogService.record(
+            AuditLogService.UPDATE,
+            "packages",
+            25L,
+            branchId,
+            Map.of("name", "Goi 1 thang", "price", 500000),
+            Map.of("name", "Goi 1 thang", "price", 500000)
+        ));
 
-        assertThatThrownBy(() -> auditLogService.recordSystem(branchId, "A".repeat(51), "equipment", 1L, null, null))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("50");
+        Integer auditCount = jdbc.queryForObject("SELECT COUNT(*) FROM audit_logs", Integer.class);
+        assertThat(auditCount).isZero();
+    }
+
+    private static void setAuthenticatedUser(Long userId, String role) {
+        var auth = new UsernamePasswordAuthenticationToken(
+            String.valueOf(userId),
+            null,
+            List.of(new SimpleGrantedAuthority("ROLE_" + role))
+        );
+        SecurityContextHolder.getContext().setAuthentication(auth);
     }
 }
