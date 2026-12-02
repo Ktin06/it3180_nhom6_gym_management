@@ -69,10 +69,10 @@ class SeedDataMigrationIntegrationTest {
             .isEqualTo(12);
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships"))
-            .as("Tổng số gói tập mẫu là 12 (10 ACTIVE, 1 UPCOMING, 1 PENDING)")
-            .isEqualTo(12);
+            .as("Tổng số gói tập mẫu là 15 (13 ACTIVE, 1 UPCOMING, 1 PENDING)")
+            .isEqualTo(15);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships WHERE status = 'ACTIVE'"))
-            .isEqualTo(10);
+            .isEqualTo(13);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships WHERE status = 'UPCOMING'"))
             .isEqualTo(1);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships WHERE status = 'PENDING'"))
@@ -85,18 +85,18 @@ class SeedDataMigrationIntegrationTest {
             .isZero();
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM invoices"))
-            .as("Tổng số hóa đơn mẫu là 12 (INV2611001 + HD999001..HD999011)")
-            .isEqualTo(12);
+            .as("Tổng số hóa đơn mẫu là 18 (12 hóa đơn cũ và 6 hóa đơn Sprint 3)")
+            .isEqualTo(18);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM invoices WHERE status = 'PAID'"))
-            .isEqualTo(11);
+            .isEqualTo(17);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM invoices WHERE status = 'PENDING' AND source = 'COUNTER'"))
             .isEqualTo(1);
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM invoice_items"))
-            .isEqualTo(12);
+            .isEqualTo(19);
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM payments WHERE status = 'CONFIRMED'"))
-            .isEqualTo(11);
+            .isEqualTo(17);
 
         assertThat(count(jdbc, "SELECT COUNT(DISTINCT day_of_week) FROM trainer_availabilities a JOIN staff s ON s.id = a.trainer_id WHERE s.staff_code = 'PT999001'"))
             .as("PT999001 có lịch rảnh đủ 7 ngày trong tuần")
@@ -107,6 +107,15 @@ class SeedDataMigrationIntegrationTest {
         assertThat(count(jdbc, "SELECT COUNT(*) FROM trainer_availabilities"))
             .as("Tổng số dòng lịch rảnh của 2 PT không đổi khi chạy lại")
             .isEqualTo(17);
+
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM pt_sessions")).isEqualTo(6);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM workout_logs")).isEqualTo(2);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM checkins")).isEqualTo(96);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM shifts")).isEqualTo(8);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM attendances")).isEqualTo(8);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM equipment")).isEqualTo(12);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM maintenance_logs")).isEqualTo(5);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM membership_freezes")).isEqualTo(1);
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM class_sessions"))
             .as("Không tạo class_sessions trong seed")
