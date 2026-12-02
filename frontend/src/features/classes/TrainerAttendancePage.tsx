@@ -1,6 +1,6 @@
 import { Alert, Button, Card, Tag, Typography } from 'antd'
 import { useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useMatch, useParams } from 'react-router-dom'
 import { errorMessage } from '../../services/api-error'
 import { useRemoteQuery } from '../../services/use-remote-query'
 import { ClassQueryState } from './ClassCalendar'
@@ -13,6 +13,7 @@ const results: [AttendanceStatus, string][] = [
 ]
 
 function AttendanceRoster({ sessionId }: { sessionId: number }) {
+  const managerRoute = useMatch('/classes/:sessionId/diem-danh')
   const roster = useRemoteQuery(classApi.roster, sessionId)
   const now = useClassClock()
   const [pending, setPending] = useState<number>()
@@ -45,7 +46,9 @@ function AttendanceRoster({ sessionId }: { sessionId: number }) {
   return (
     <section className="class-calendar-page" aria-labelledby="attendance-heading">
       <header>
-        <Link to="/trainer/classes">Về lịch dạy</Link>
+        <Link to={managerRoute ? '/classes' : '/trainer/classes'}>
+          {managerRoute ? 'Về lớp học' : 'Về lịch dạy'}
+        </Link>
         <Typography.Title level={2} id="attendance-heading">
           Điểm danh lớp nhóm
         </Typography.Title>

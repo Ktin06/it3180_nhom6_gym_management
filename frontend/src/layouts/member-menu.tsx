@@ -1,4 +1,10 @@
-import { CalendarOutlined, HomeOutlined, IdcardOutlined, UserOutlined } from '@ant-design/icons'
+import {
+  TrophyOutlined,
+  CalendarOutlined,
+  HomeOutlined,
+  IdcardOutlined,
+  UserOutlined,
+} from '@ant-design/icons'
 import { HOME_PATH_BY_ROLE } from '../auth/roles'
 import { menuItemsForRole, type MenuItem } from './menu'
 
@@ -17,7 +23,8 @@ export const MEMBER_MENU: MenuItem[] = [
     icon: <CalendarOutlined />,
     ready: true,
   }, // F8
-  { path: '/member/pt', label: 'PT', icon: <UserOutlined />, ready: false, roles: ['MEMBER'] }, // F9
+  { path: '/member/pt', label: 'PT', icon: <UserOutlined />, ready: true }, // F9
+  { path: '/member/thanh-tich', label: 'Thành tích', icon: <TrophyOutlined />, ready: true },
 ]
 
 export function memberMenu(): MenuItem[] {

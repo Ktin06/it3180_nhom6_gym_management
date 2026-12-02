@@ -1,3 +1,21 @@
+import { TrainerAvailabilityPage } from '../features/trainer/pages/TrainerAvailabilityPage'
+import { TrainerSchedulePage } from '../features/trainer/pages/TrainerSchedulePage'
+import { MemberPtPage } from '../features/trainer/pages/MemberPtPage'
+import { ManagerClassesPage } from '../features/classes/pages/ManagerClassesPage'
+import { ReceptionClassBookingPage } from '../features/classes/pages/ReceptionClassBookingPage'
+import { StaffPtSessionsPage } from '../features/trainer/pages/StaffPtSessionsPage'
+import { EquipmentPage } from '../features/equipment/pages/EquipmentPage'
+import { InventoryPage } from '../features/sales/pages/InventoryPage'
+import { PosPage } from '../features/sales/pages/PosPage'
+import { ShiftsPage } from '../features/hr/pages/ShiftsPage'
+import { PayrollPage } from '../features/hr/pages/PayrollPage'
+import { MyShiftsPage } from '../features/hr/pages/MyShiftsPage'
+import { PromotionsPage } from '../features/promotions/pages/PromotionsPage'
+import { MembershipChangesPage } from '../features/membership-changes/pages/MembershipChangesPage'
+import { ReportsPage } from '../features/reports/pages/ReportsPage'
+import { AuditLogPage } from '../features/audit-logs/pages/AuditLogPage'
+import { BranchesPage } from '../features/branches/pages/BranchesPage'
+import { AchievementsPage } from '../features/gamification/pages/AchievementsPage'
 import type { ReactNode } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router-dom'
 import { HOME_PATH_BY_ROLE, STAFF_ROLES } from '../auth/roles'
@@ -83,6 +101,23 @@ export const routes: RouteObject[] = [
       guarded('/hoa-don/:id', <InvoiceDetailPage />),
       // S2-20.2: giao diện học viên của huấn luyện viên (F9)
       guarded('/pt/hoc-vien', <TrainerStudentsPage />),
+      guarded('/pt/lich-ranh', <TrainerAvailabilityPage />),
+      guarded('/pt/lich-day', <TrainerSchedulePage />),
+      guarded('/classes', <ManagerClassesPage />),
+      guarded('/classes/:sessionId/diem-danh', <TrainerAttendancePage />),
+      guarded('/classes/dat-ho', <ReceptionClassBookingPage />),
+      guarded('/pt/buoi-tap-hoi-vien', <StaffPtSessionsPage />),
+      guarded('/thiet-bi', <EquipmentPage />),
+      guarded('/kho', <InventoryPage />),
+      guarded('/ban-hang', <PosPage />),
+      guarded('/nhan-su/ca-lam', <ShiftsPage />),
+      guarded('/nhan-su/luong', <PayrollPage />),
+      guarded('/ca-cua-toi', <MyShiftsPage />),
+      guarded('/khuyen-mai', <PromotionsPage />),
+      guarded('/bao-luu-chuyen-nhuong', <MembershipChangesPage />),
+      guarded('/bao-cao', <ReportsPage />),
+      guarded('/nhat-ky', <AuditLogPage />),
+      guarded('/branches', <BranchesPage />),
       // Trang mới của nhân viên: thêm một dòng guarded(...) ở đây.
     ],
   },
@@ -97,6 +132,8 @@ export const routes: RouteObject[] = [
       guarded('/member/classes', <MemberClassCalendarPage />),
       guarded('/member/invoices/:id/pdf', <MemberInvoicePdfPage />),
       guarded('/member/memberships', <MemberPortalPage />),
+      guarded('/member/pt', <MemberPtPage />),
+      guarded('/member/thanh-tich', <AchievementsPage />),
       // Trang mới của hội viên: thêm một dòng guarded(...) ở đây.
     ],
   },
