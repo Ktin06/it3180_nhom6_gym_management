@@ -15,10 +15,12 @@ Web quản lý chuỗi phòng tập gym – bài tập lớn IT3180 (Nhập môn
 | Phạm vi, quy tắc nghiệp vụ, yêu cầu phi chức năng (NF1–NF6, S1–S10) | [ban-chot-pham-vi.md](../requirements/ban-chot-pham-vi.md) |
 | Dữ liệu (bản chuẩn của ERD) | [erd-v2.dbml](../design/erd/erd-v2.dbml) |
 | Giải thích dữ liệu, ràng buộc cần kiểm thử | [thiet-ke-du-lieu.md](../design/erd/thiet-ke-du-lieu.md) |
-| User story, tiêu chí chấp nhận (AC), quy tắc nghiệp vụ (BR) của từng chức năng | [srs/](../requirements/srs/), mỗi chức năng một file |
+| User story, tiêu chí chấp nhận (AC), quy tắc nghiệp vụ (BR) của từng chức năng | [srs/](../requirements/srs/), mỗi chức năng một file. Chức năng Sprint 3 làm bằng Spec Kit: [specs/](../../specs/) đến code freeze 08/12 ([hướng dẫn](huong-dan-spec-kit.md)) |
 | Quy ước mã truy vết UC → US → AC → TC | [ADR 0012](../decisions/0012-quy-uoc-ma-truy-vet.md), [docs/testing/README.md](../testing/README.md) |
 | Quyết định kiến trúc | [decisions/](../decisions/) |
 | Quy ước làm việc | [CONTRIBUTING.md](../../CONTRIBUTING.md) |
+
+**Chức năng có thư mục `specs/<số>-f<số F>-<ten>/`** (Sprint 3) thì thư mục đó là bản chuẩn thay cho file SRS: `spec.md` là nghiệp vụ và AC, `data-model.md` là bảng, `contracts/api.md` là API. Đến code freeze (23:59 08/12) trưởng nhóm ghép thành file SRS; từ đó SRS là bản chuẩn. Không tự tạo file SRS cho các chức năng này, vì sẽ thành hai bản lệch nhau.
 
 Khi tài liệu mâu thuẫn: bản chốt phạm vi (nghiệp vụ) và `erd-v2.dbml` (dữ liệu) là đúng. Điều gì không có trong tài liệu thì **hỏi lại** trưởng nhóm, không tự đoán.
 
