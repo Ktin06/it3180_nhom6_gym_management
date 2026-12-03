@@ -51,6 +51,31 @@ describe('ROUTE_ACCESS', () => {
     for (const role of ROLES) expect(canOpen(role, '/unknown')).toBe(false)
   })
 
+  it.each<[string, string[]]>([
+    ['/pt/lich-ranh', ['TRAINER']],
+    ['/pt/lich-day', ['TRAINER']],
+    ['/member/pt', ['MEMBER']],
+    ['/classes', ['BRANCH_MANAGER', 'SUPER_ADMIN']],
+    ['/classes/17/diem-danh', ['BRANCH_MANAGER']],
+    ['/classes/dat-ho', ['RECEPTIONIST', 'BRANCH_MANAGER']],
+    ['/pt/buoi-tap-hoi-vien', ['RECEPTIONIST', 'BRANCH_MANAGER']],
+    ['/thiet-bi', ['BRANCH_MANAGER', 'SUPER_ADMIN', 'RECEPTIONIST', 'TRAINER']],
+    ['/kho', ['BRANCH_MANAGER', 'SUPER_ADMIN']],
+    ['/ban-hang', ['RECEPTIONIST', 'BRANCH_MANAGER']],
+    ['/nhan-su/ca-lam', ['BRANCH_MANAGER', 'SUPER_ADMIN']],
+    ['/nhan-su/luong', ['BRANCH_MANAGER', 'SUPER_ADMIN']],
+    ['/ca-cua-toi', ['RECEPTIONIST', 'TRAINER', 'BRANCH_MANAGER']],
+    ['/khuyen-mai', ['BRANCH_MANAGER', 'SUPER_ADMIN']],
+    ['/bao-luu-chuyen-nhuong', ['RECEPTIONIST', 'BRANCH_MANAGER', 'SUPER_ADMIN']],
+    ['/bao-cao', ['BRANCH_MANAGER', 'SUPER_ADMIN']],
+    ['/nhat-ky', ['SUPER_ADMIN', 'BRANCH_MANAGER']],
+    ['/branches', ['SUPER_ADMIN']],
+    ['/huy-hieu', ['SUPER_ADMIN']],
+    ['/member/thanh-tich', ['MEMBER']],
+  ])('quyền Sprint 3 cho %s', (path, allowed) => {
+    for (const role of ROLES) expect(canOpen(role, path)).toBe(allowed.includes(role))
+  })
+
   it('mọi khóa trong bảng là đường dẫn tuyệt đối', () => {
     for (const path of Object.keys(ROUTE_ACCESS)) expect(path.startsWith('/')).toBe(true)
   })

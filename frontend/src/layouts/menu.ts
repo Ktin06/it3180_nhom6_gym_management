@@ -2,6 +2,11 @@ import type { ReactNode } from 'react'
 import type { Role } from '../auth/roles'
 import { canOpen } from '../routes/route-access'
 
+export interface MenuGroup {
+  label: string
+  items: MenuItem[]
+}
+
 interface MenuItemBase {
   path: string
   label: string
