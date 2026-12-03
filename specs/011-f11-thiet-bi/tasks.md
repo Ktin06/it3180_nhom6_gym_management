@@ -31,14 +31,14 @@ description: "Danh sách việc F11 – Thiết bị"
 
 ## Phase 1: Setup
 
-- [ ] T001 Tạo nhánh `feature/F11-api-phong` từ `main`; tạo khung gói `BE/facility/{controller,dto,entity,repository,service}` và `BT/facility/`
-- [ ] T002 [P] Tạo collection `postman/f11-thiet-bi.postman_collection.json` theo khung `quickstart.md` (thêm dần request ở từng phase)
+- [x] T001 Tạo nhánh `feature/F11-api-phong` từ `main`; tạo khung gói `BE/facility/{controller,dto,entity,repository,service}` và `BT/facility/`
+- [x] T002 [P] Tạo collection `postman/f11-thiet-bi.postman_collection.json` theo khung `quickstart.md` (thêm dần request ở từng phase)
 
 ---
 
 ## Phase 2: Foundational (chặn mọi user story)
 
-- [ ] T003 `FacilityScope` trong `BE/facility/service/FacilityScope.java` (research R4, BR-F11-01): trả chi nhánh người gọi qua `StaffService.requireActiveStaff(userId).branchId()`; chủ chuỗi trả "mọi chi nhánh" hoặc `branchId` tham số; hàm `requireInScope(CurrentUser, branchId)` ném `NotFoundException` khi ngoài phạm vi. Kiểm thử đơn vị `BT/facility/FacilityScopeTest.java`
+- [x] T003 `FacilityScope` trong `BE/facility/service/FacilityScope.java` (research R4, BR-F11-01): trả chi nhánh người gọi qua `StaffService.requireActiveStaff(userId).branchId()`; chủ chuỗi trả "mọi chi nhánh" hoặc `branchId` tham số; hàm `requireInScope(CurrentUser, branchId)` ném `NotFoundException` khi ngoài phạm vi. Kiểm thử đơn vị `BT/facility/FacilityScopeTest.java`
 
 **Checkpoint**: xác định được chi nhánh người gọi cho mọi API.
 
@@ -51,15 +51,15 @@ description: "Danh sách việc F11 – Thiết bị"
 
 ### Tests (viết trước)
 
-- [ ] T004 [P] [US1] `BT/facility/RoomListIntegrationTest.java`: TC-F11.6.1-01a … TC-F11.6.1-03a (AC-F11.6.1-01 đến -03): chỉ `ACTIVE`, `includeInactive=true`, lễ tân truyền `branchId` khác bị bỏ qua, chủ chuỗi lọc được, hội viên `403`, không token `401`
+- [x] T004 [P] [US1] `BT/facility/RoomListIntegrationTest.java`: TC-F11.6.1-01a … TC-F11.6.1-03a (AC-F11.6.1-01 đến -03): chỉ `ACTIVE`, `includeInactive=true`, lễ tân truyền `branchId` khác bị bỏ qua, chủ chuỗi lọc được, hội viên `403`, không token `401`
 
 ### Implementation
 
-- [ ] T005 [P] [US1] `RoomDto` (record) trong `BE/facility/dto/RoomDto.java` theo data-model.md `rooms.id`, `rooms.branch_id`, `rooms.name`, `rooms.type`, `rooms.capacity`, `rooms.status`
-- [ ] T006 [US1] `RoomQueryRepository` (native, chỉ đọc) trong `BE/facility/repository/RoomQueryRepository.java`: lọc `branch_id` (hoặc mọi chi nhánh), `status = 'ACTIVE'` trừ khi `includeInactive`, sắp `branch_id, name` (BR-F11-13)
-- [ ] T007 [US1] `RoomService.list(CurrentUser, Long branchId, boolean includeInactive)` trong `BE/facility/service/RoomService.java` (research R10: nhân viên thường bỏ qua `branchId`)
-- [ ] T008 [US1] `RoomController` `GET /api/v1/rooms` trong `BE/facility/controller/RoomController.java`, `@PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER','RECEPTIONIST','TRAINER')")`
-- [ ] T009 [US1] Thêm request phòng vào Postman; `./mvnw -B verify`; mở PR S3-32a, nhờ Anh Tú duyệt (và báo Gia Bảo dùng cho S3-45)
+- [x] T005 [P] [US1] `RoomDto` (record) trong `BE/facility/dto/RoomDto.java` theo data-model.md `rooms.id`, `rooms.branch_id`, `rooms.name`, `rooms.type`, `rooms.capacity`, `rooms.status`
+- [x] T006 [US1] `RoomQueryRepository` (native, chỉ đọc) trong `BE/facility/repository/RoomQueryRepository.java`: lọc `branch_id` (hoặc mọi chi nhánh), `status = 'ACTIVE'` trừ khi `includeInactive`, sắp `branch_id, name` (BR-F11-13)
+- [x] T007 [US1] `RoomService.list(CurrentUser, Long branchId, boolean includeInactive)` trong `BE/facility/service/RoomService.java` (research R10: nhân viên thường bỏ qua `branchId`)
+- [x] T008 [US1] `RoomController` `GET /api/v1/rooms` trong `BE/facility/controller/RoomController.java`, `@PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER','RECEPTIONIST','TRAINER')")`
+- [x] T009 [US1] Thêm request phòng vào Postman; `./mvnw -B verify`; mở PR S3-32a, nhờ Anh Tú duyệt (và báo Gia Bảo dùng cho S3-45)
 
 **Checkpoint**: PR S3-32a gộp; S3-45 dùng được.
 
