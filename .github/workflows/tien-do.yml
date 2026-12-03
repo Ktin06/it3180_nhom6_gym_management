@@ -2,7 +2,7 @@ name: Trang tiến độ
 
 # Dựng lại trang tiến độ Sprint 3 từ trạng thái issue, PR mới nhất và đăng lên GitHub Pages.
 # Chạy mỗi 30 phút (để bắt cả lượt review), ngay khi issue hoặc PR đổi trạng thái, và khi bấm chạy tay.
-# Sự kiện PR do tien-do-kich-hoat.yml nhận rồi gọi lại file này trên main (workflow_dispatch),
+# Sự kiện PR: tien-do-kich-hoat.yml chạy sau mỗi lượt CI rồi gọi lại file này trên main (workflow_dispatch),
 # vì môi trường github-pages chỉ cho đăng từ main.
 on:
   schedule:
