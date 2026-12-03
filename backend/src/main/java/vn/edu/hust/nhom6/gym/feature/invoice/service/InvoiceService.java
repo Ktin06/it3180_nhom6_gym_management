@@ -4,11 +4,14 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Objects;
 
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.PageRequest;
@@ -26,9 +29,11 @@ import vn.edu.hust.nhom6.gym.common.time.VnTime;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.ActivatedMembershipDto;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.CancelledInvoiceDto;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.CreateInvoiceRequest;
+import vn.edu.hust.nhom6.gym.feature.invoice.dto.CreatedInvoice;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.InvoiceDetailDto;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.InvoiceBranchDto;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.InvoiceItemDto;
+import vn.edu.hust.nhom6.gym.feature.invoice.dto.InvoiceLineDraft;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.InvoicePaymentDto;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.InvoiceSummaryDto;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.PackageInvoiceDto;
@@ -103,24 +108,122 @@ public class InvoiceService {
     @Transactional
     public PackageInvoiceDto createPackageInvoice(Long createdBy, Long branchId, Long memberId, Long packageId,
             InvoiceSource source) {
-        Member member = members.lockForUpdate(memberId);
-        if (!branchId.equals(member.getHomeBranchId())) {
-            throw new NotFoundException(MEMBER_NOT_FOUND);
-        }
-        if (member.getStatus() != MemberStatus.ACTIVE) {
-            throw new BusinessRuleException("Hội viên đã ngừng hoạt động, không thể bán gói tập.");
-        }
-        SellablePackage pkg = packages.requireSellable(packageId, branchId);
-        memberships.requireCanSell(memberId, pkg);
+        CreatedInvoice created = createInvoice(createdBy, branchId, memberId, source,
+            List.of(InvoiceLineDraft.packageLine(packageId)), null, null);
+        Invoice invoice = created.invoice();
+        InvoiceItem item = invoice.getItems().getFirst();
+        Membership membership = created.memberships().getFirst();
 
-        Invoice invoice = Invoice.pending(nextCode(), branchId, memberId, createdBy, source);
-        InvoiceItem item = invoice.addItem(InvoiceItem.forPackage(pkg.id(), pkg.name(), pkg.price()));
-        invoices.saveAndFlush(invoice);
-        Membership membership = memberships.createPending(memberId, pkg, branchId, item.getId());
-
-        return new PackageInvoiceDto(invoice.getId(), invoice.getCode(), membership.getId(), memberId, pkg.id(),
-            pkg.name(), invoice.getSubtotal(), invoice.getDiscount(), invoice.getTotal(), invoice.getStatus(),
+        return new PackageInvoiceDto(invoice.getId(), invoice.getCode(), membership.getId(), memberId, item.getPackageId(),
+            item.getDescription(), invoice.getSubtotal(), invoice.getDiscount(), invoice.getTotal(), invoice.getStatus(),
             membership.getStatus(), membership.getStartDate(), membership.getEndDate());
+    }
+
+    /**
+     * F12/F15 lập hóa đơn COUNTER nội bộ, không nhận JSON trực tiếp. F12 truyền memberId null
+     * và các dòng product có tên/giá đọc từ products ở server. F15 truyền memberId người nhận,
+     * một dòng transferFee có phí tính từ system_configs, không giảm giá.
+     * Ví dụ: createCounterInvoice(actor, branch, recipient,
+     * List.of(InvoiceLineDraft.transferFee("Phí chuyển nhượng", serverFee))).
+     */
+    @Transactional
+    public Invoice createCounterInvoice(Long createdBy, Long branchId, Long memberId, List<InvoiceLineDraft> lines) {
+        return createInvoice(createdBy, branchId, memberId, InvoiceSource.COUNTER, lines, null, null).invoice();
+    }
+
+    /**
+     * Lõi tạo nhiều dòng PENDING nguyên tử. Caller nội bộ chịu trách nhiệm quyền tác nhân/chi nhánh,
+     * xác thực sản phẩm và snapshot PRODUCT (F12), tính phí TRANSFER_FEE từ cấu hình (F15),
+     * kiểm promotion/tiền giảm (F14). Không dùng command này làm HTTP request.
+     * PACKAGE lấy giá/tên từ catalog, quantity = 1 và có đúng một membership PENDING cho mỗi dòng.
+     * Khóa hội viên trước kiểm tra bán gói như F3/F7; mọi lỗi rollback toàn bộ.
+     * Khi lập TRANSFER_FEE, F15 kiểm người nhận theo BR-F15-08 trước khi gọi; N2 chỉ kiểm ACTIVE
+     * lúc lập khi có PACKAGE. Khi thu tiền, pay luôn kiểm lại status/deletedAt của hội viên dưới khóa.
+     * Hóa đơn có TRANSFER_FEE không nhận khoản giảm dương hoặc promotionId (BR-F15-09).
+     *
+     * @param discountAmount tiền giảm VND đã tính ở server, null = 0; từ 0 đến subtotal
+     * @param promotionId mã đã được service khuyến mãi kiểm, có thể null
+     * @throws BusinessRuleException dữ liệu dòng, hội viên hoặc tiền không hợp lệ/vượt integer
+     * @throws NotFoundException hội viên/gói không tồn tại hoặc sai phạm vi bán gói
+     */
+    @Transactional
+    public CreatedInvoice createInvoice(Long createdBy, Long branchId, Long memberId, InvoiceSource source,
+            List<InvoiceLineDraft> lines, Integer discountAmount, Long promotionId) {
+        if (createdBy == null || createdBy <= 0 || branchId == null || branchId <= 0 || source == null
+                || lines == null || lines.isEmpty() || lines.stream().anyMatch(Objects::isNull)) {
+            throw new BusinessRuleException("Thông tin hoặc danh sách dòng hóa đơn không hợp lệ.");
+        }
+        int discount = discountAmount == null ? 0 : discountAmount;
+        boolean hasTransferFee = lines.stream().anyMatch(l -> l.type() == InvoiceItemType.TRANSFER_FEE);
+        if (hasTransferFee && (discount > 0 || promotionId != null)) {
+            throw new BusinessRuleException("Không áp mã khuyến mãi cho hóa đơn phí chuyển nhượng.");
+        }
+        boolean hasPackage = lines.stream().anyMatch(l -> l.type() == InvoiceItemType.PACKAGE);
+        if (memberId == null && lines.stream().anyMatch(l -> l.type() != InvoiceItemType.PRODUCT)) {
+            throw new BusinessRuleException("Hóa đơn gói tập hoặc phí chuyển nhượng phải có hội viên.");
+        }
+        if (memberId != null) {
+            Member member = members.lockForUpdate(memberId);
+            if (hasPackage && !branchId.equals(member.getHomeBranchId())) {
+                throw new NotFoundException(MEMBER_NOT_FOUND);
+            }
+            if (hasPackage && member.getStatus() != MemberStatus.ACTIVE) {
+                throw new BusinessRuleException("Hội viên đã ngừng hoạt động, không thể bán gói tập.");
+            }
+        }
+        List<InvoiceItem> items = new ArrayList<>();
+        Map<InvoiceItem, SellablePackage> packageSnapshots = new LinkedHashMap<>();
+        long subtotal = 0;
+        for (InvoiceLineDraft line : lines) {
+            InvoiceItem item;
+            switch (line.type()) {
+                case PACKAGE -> {
+                    SellablePackage pkg = packages.requireSellable(line.packageId(), branchId);
+                    memberships.requireCanSell(memberId, pkg);
+                    item = InvoiceItem.forPackage(pkg.id(), pkg.name(), pkg.price());
+                    packageSnapshots.put(item, pkg);
+                }
+                case PRODUCT -> item = InvoiceItem.forProduct(line.productId(), line.description(),
+                    line.unitPrice(), line.quantity());
+                case TRANSFER_FEE -> item = InvoiceItem.forTransferFee(line.description(), line.unitPrice());
+                default -> throw new BusinessRuleException("Loại dòng hóa đơn không hợp lệ.");
+            }
+            subtotal += item.getAmount();
+            if (subtotal > Integer.MAX_VALUE) {
+                throw new BusinessRuleException("Tổng tiền hóa đơn vượt giới hạn cho phép.");
+            }
+            items.add(item);
+        }
+        if (discount < 0 || discount > subtotal || (promotionId != null && promotionId <= 0)) {
+            throw new BusinessRuleException("Số tiền giảm hoặc mã khuyến mãi không hợp lệ.");
+        }
+        Invoice invoice = Invoice.pendingWithItems(nextCode(), branchId, memberId, createdBy, source, items);
+        invoices.saveAndFlush(invoice);
+        if (discount != 0 || promotionId != null) {
+            invoice.applyDiscount(promotionId, discount);
+        }
+        List<Membership> pending = new ArrayList<>();
+        for (var entry : packageSnapshots.entrySet()) {
+            pending.add(memberships.createPending(memberId, entry.getValue(), branchId, entry.getKey().getId()));
+        }
+        invoices.flush();
+        return new CreatedInvoice(invoice, pending);
+    }
+
+    /**
+     * F14: đọc bằng getInScope, kiểm mã, applyDiscount/clearDiscount rồi gọi hàm này trong cùng
+     * transaction ghi với cập nhật lượt mã. Không retry khi version xung đột. saveAndFlush chỉ
+     * tăng version khi có thay đổi thực; clear trên hóa đơn chưa có giảm là no-op.
+     *
+     * @throws ConflictException HTTP 409 khi invoice vừa được transaction khác cập nhật
+     */
+    @Transactional
+    public Invoice saveDiscount(Invoice invoice) {
+        try {
+            return invoices.saveAndFlush(invoice);
+        } catch (OptimisticLockingFailureException ex) {
+            throw new ConflictException("Dữ liệu hóa đơn vừa được cập nhật bởi thao tác khác. Vui lòng tải lại hóa đơn.");
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -141,7 +244,7 @@ public class InvoiceService {
      *
      * @throws NotFoundException (404) hóa đơn không có hoặc thuộc chi nhánh khác (E4)
      * @throws BusinessRuleException (422) hóa đơn không PENDING (E6a), đã có gói cùng loại UPCOMING (E6b),
-     *     hóa đơn MEMBER_PORTAL quá hạn (E6c)
+     *     hóa đơn MEMBER_PORTAL quá hạn (E6c), hội viên ngừng hoạt động hoặc xóa mềm (E6d)
      * @throws ConflictException (409) người khác vừa xác nhận hoặc hủy hóa đơn này (E5)
      */
     @Transactional
@@ -151,7 +254,10 @@ public class InvoiceService {
             throw new BusinessRuleException("Hóa đơn đã được thanh toán hoặc đã bị hủy trước đó.");
         }
         if (invoice.getMemberId() != null) {
-            members.lockForUpdate(invoice.getMemberId());
+            Member member = members.lockForInvoicePayment(invoice.getMemberId());
+            if (member.getStatus() != MemberStatus.ACTIVE || member.getDeletedAt() != null) {
+                throw new BusinessRuleException("Hội viên đã ngừng hoạt động, không thể thu tiền.");
+            }
         }
         requireWithinPaymentDeadline(invoice);
 

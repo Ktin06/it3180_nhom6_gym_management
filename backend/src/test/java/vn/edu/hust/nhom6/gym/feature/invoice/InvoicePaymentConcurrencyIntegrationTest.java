@@ -165,7 +165,7 @@ class InvoicePaymentConcurrencyIntegrationTest {
         doAnswer(invocation -> {
             bothReadPending.await(10, TimeUnit.SECONDS);
             return invocation.callRealMethod();
-        }).when(memberService).lockForUpdate(memberId);
+        }).when(memberService).lockForInvoicePayment(memberId);
     }
 
     private MockHttpServletResponse pay(Long userId, Long invoiceId) throws Exception {

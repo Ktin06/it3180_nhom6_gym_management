@@ -35,7 +35,8 @@ import vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService;
  * Không gắn {@code @Transactional} lên lớp test để kiểm chứng {@code Propagation.MANDATORY} và rollback thật.
  */
 @Import(TestcontainersConfiguration.class)
-@SpringBootTest
+// A distinct context owns a separate PostgreSQL container: these tests commit destructive cleanup.
+@SpringBootTest(properties = "gym.test.context=audit-log-service")
 class AuditLogServiceTest {
 
     @Autowired

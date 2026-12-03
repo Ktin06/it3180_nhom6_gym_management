@@ -12,13 +12,13 @@
 | F2 | 5 | 6 | 31 | 31 | 0 | 125 |
 | F3 | 5 | 6 | 45 | 45 | 0 | 138 |
 | F4 | 5 | 5 | 37 | 37 | 0 | 63 |
-| F5 | 5 | 5 | 49 | 49 | 0 | 154 |
+| F5 | 5 | 5 | 50 | 50 | 0 | 160 |
 | F6 | 5 | 5 | 16 | 16 | 0 | 26 |
 | F7 | 5 | 5 | 34 | 33 | 1 | 76 |
 | F8 | 9 | 9 | 55 | 55 | 0 | 83 |
 | F9 | 7 | 7 | 62 | 62 | 0 | 164 |
 | F10 | 5 | 4 | 25 | 25 | 0 | 59 |
-| **Tổng** | **57** | **58** | **385** | **384** | **1** | **1033** |
+| **Tổng** | **57** | **58** | **386** | **385** | **1** | **1039** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -800,6 +800,13 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F5.2.1-12 Không thu tiền hóa đơn cổng hội viên quá hạn (BR-F5-07)
       - TC-F5.2.1-12a `InvoiceExpiryIntegrationTest#paymentAndVietQrRespectPortalDeadline`
       - TC-F5.2.1-12b `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.2.1-12b: hóa đơn portal quá hạn hiện lỗi server và khô`
+    - AC-F5.2.1-13 Không thu tiền cho hội viên đã ngừng hoạt động hoặc xóa mềm
+      - TC-F5.2.1-13a `InvoicePaymentIntegrationTest#inactiveMemberCannotPayPackage`
+      - TC-F5.2.1-13b `InvoicePaymentIntegrationTest#deletedMemberCannotPayPackage`
+      - TC-F5.2.1-13c `InvoicePaymentIntegrationTest#inactiveRecipientCannotPayTransferFee`
+      - TC-F5.2.1-13d `InvoicePaymentIntegrationTest#deletedRecipientCannotPayTransferFee`
+      - TC-F5.2.1-13e `InvoicePaymentIntegrationTest#activeRecipientCanPayTransferFee`
+      - TC-F5.2.1-13f `InvoicePaymentIntegrationTest#walkInCustomerCanPay`
 - **UC-F5.3** Tra cứu và quản lý hóa đơn tại quầy (và toàn chuỗi)
   - **US-F5.3.1** Tra cứu và hủy hóa đơn chờ (#142) ✅ mọi AC có TC
     - AC-F5.3.1-01 Danh sách hóa đơn theo chi nhánh của nhân viên (BR-F5-06)
@@ -2144,6 +2151,12 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F5.2.1-11a | AC-F5.2.1-11 | US-F5.2.1 | UC-F5.2 | BR-F3-11, BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-12 | `InvoicePaymentIntegrationTest#zeroSessionPtStillHeldSchedulesAfterOldEndDate` |
 | TC-F5.2.1-12a | AC-F5.2.1-12 | US-F5.2.1 | UC-F5.2 | BR-F5-07, BR-F5-03, BR-F5-04, BR-F5-05, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoiceExpiryIntegrationTest#paymentAndVietQrRespectPortalDeadline` |
 | TC-F5.2.1-12b | AC-F5.2.1-12 | US-F5.2.1 | UC-F5.2 | BR-F5-07, BR-F5-03, BR-F5-04, BR-F5-05, BR-F3-06, BR-F3-11, BR-F3-12 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.2.1-12b: hóa đơn portal quá hạn hiện lỗi server và khô` |
+| TC-F5.2.1-13a | AC-F5.2.1-13 | US-F5.2.1 | UC-F5.2 | BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoicePaymentIntegrationTest#inactiveMemberCannotPayPackage` |
+| TC-F5.2.1-13b | AC-F5.2.1-13 | US-F5.2.1 | UC-F5.2 | BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoicePaymentIntegrationTest#deletedMemberCannotPayPackage` |
+| TC-F5.2.1-13c | AC-F5.2.1-13 | US-F5.2.1 | UC-F5.2 | BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoicePaymentIntegrationTest#inactiveRecipientCannotPayTransferFee` |
+| TC-F5.2.1-13d | AC-F5.2.1-13 | US-F5.2.1 | UC-F5.2 | BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoicePaymentIntegrationTest#deletedRecipientCannotPayTransferFee` |
+| TC-F5.2.1-13e | AC-F5.2.1-13 | US-F5.2.1 | UC-F5.2 | BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoicePaymentIntegrationTest#activeRecipientCanPayTransferFee` |
+| TC-F5.2.1-13f | AC-F5.2.1-13 | US-F5.2.1 | UC-F5.2 | BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoicePaymentIntegrationTest#walkInCustomerCanPay` |
 | TC-F5.3.1-01a | AC-F5.3.1-01 | US-F5.3.1 | UC-F5.3 | BR-F5-06, BR-F5-07, BR-F5-08 | `InvoiceQueryIntegrationTest#receptionistListsOwnBranchNewestFirstWithPaging` |
 | TC-F5.3.1-01b | AC-F5.3.1-01 | US-F5.3.1 | UC-F5.3 | BR-F5-06, BR-F5-07, BR-F5-08 | `InvoiceQueryIntegrationTest#staffCannotOverrideBranchFilter` |
 | TC-F5.3.1-01c | AC-F5.3.1-01 | US-F5.3.1 | UC-F5.3 | BR-F5-06, BR-F5-07, BR-F5-08 | `features/invoices/pages/InvoicesPage.test.tsx › TC-F5.3.1-01c: %s không tải danh mục hoặc chọn chi nhánh khá` |
@@ -2652,7 +2665,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 
 ## 6. Kiểm thử chưa mang mã TC
 
-Có 183 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
+Có 200 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
 
 | File | Số kiểm thử |
 | --- | --- |
@@ -2668,6 +2681,8 @@ Có 183 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật 
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/AuthServiceTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/JwtTokenServiceTest.java` | 5 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/groupclass/ClassApiIntegrationTest.java` | 2 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/invoice/entity/InvoiceDiscountTest.java` | 9 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/invoice/InvoiceMultipleItemsIntegrationTest.java` | 8 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/invoice/InvoiceSaleIntegrationTest.java` | 2 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/member/F1RegistrationIntegrationTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/member/MemberApiIntegrationTest.java` | 1 |
