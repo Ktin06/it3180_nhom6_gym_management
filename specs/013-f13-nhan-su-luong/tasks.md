@@ -194,7 +194,7 @@ description: "Danh sách việc F13 – Nhân sự và lương"
 
 ## Phase 14: Phối hợp chức năng khác (trưởng nhóm, không sửa mã của người khác)
 
-- [ ] T059 Đăng issue G1 cho Nguyễn Trọng Việt (F9, `trainer/repository/PtCommissionLookupRepository.java`, nháp ở `HKT/van-de-can-quyet-01-12.md` mục 9.1). Đến 02/12 chưa thấy trên GitHub; hạn trước 05/12 (spec §5, research R12)
+- [x] T059 Đăng issue G1 cho Nguyễn Trọng Việt (F9, `trainer/repository/PtCommissionLookupRepository.java`, nháp ở `HKT/van-de-can-quyet-01-12.md` mục 9.1). Đến 02/12 chưa thấy trên GitHub; hạn trước 05/12 (spec §5, research R12)
 - [ ] T060 Nhờ Nguyễn Anh Tú (N1, S3-10) thêm `SUPER_ADMIN` vào route `/nhan-su/ca-lam` và sửa dòng M-13a ở `docs/plans/sprint-3-ke-hoach.md` mục 8 (vai trò "QL, SA"); nếu N1 đã gộp thì để T038 làm
 - [ ] T061 Ghi vào S3-13 (N4, Nguyễn Phú Trọng) dữ liệu mẫu F13 ở spec §5: `base_salary` mọi nhân viên, `commission_rate` huấn luyện viên, ca tháng 11–12 có vắng, muộn, về sớm; một buổi PT `BOOKED` đã qua giờ tháng 11
 - [ ] T062 Báo Lê Phước Minh Quân (F16): bảng lương F13 cộng hoa hồng mọi chi nhánh của huấn luyện viên, F16 lọc theo chi nhánh của buổi; với v3 một chi nhánh hai số bằng nhau, từ v4 có thể khác (checklist CHK015). Đã chốt 02/12 phương án A: ghi rõ ở BR-F13-12, BR-F16-07, không đổi mã; chỉ cần báo Minh Quân biết câu mới trong spec F16

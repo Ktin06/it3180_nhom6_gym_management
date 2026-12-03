@@ -148,7 +148,7 @@ description: "Danh sách việc F15 – Bảo lưu và chuyển nhượng gói"
 
 ## Phase 10: Phối hợp chức năng khác (không sửa mã của người khác)
 
-- [ ] T048 Mở issue cho Trọng Việt (F9): `trainer/repository/PtCommissionLookupRepository.java` tìm dòng hóa đơn qua `membership_transfers` khi `memberships.invoice_item_id` rỗng (AC-F15.5.1-04); kiểm thử TC-F15.5.1-04a nằm ở F9
+- [x] T048 Mở issue cho Trọng Việt (F9): `trainer/repository/PtCommissionLookupRepository.java` tìm dòng hóa đơn qua `membership_transfers` khi `memberships.invoice_item_id` rỗng (AC-F15.5.1-04); kiểm thử TC-F15.5.1-04a nằm ở F9
 - [ ] T049 Mở issue cho Gia Bảo (F8, `ClassBookingService`) và Trọng Việt (F9, `PtSessionService`): từ chối đặt lịch vào ngày trong kỳ bảo lưu `APPROVED` (BR-F15-14, AC-F15.2.1-10), gọi hàm của T050
 - [ ] T050 [US2] Hàm `MembershipFreezeService.isFrozenOn(membershipId, date)` trong `BE/membershipchange/service/MembershipFreezeService.java` + kiểm thử; gộp sớm để F8, F9 gọi
 
