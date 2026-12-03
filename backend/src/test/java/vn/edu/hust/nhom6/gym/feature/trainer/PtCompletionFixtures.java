@@ -73,6 +73,30 @@ final class PtCompletionFixtures {
             Long.class, a.memberId(), pkg, f.cn01, f.cn01, item, start, end, total, remaining, status);
     }
 
+    /**
+     * Gói PT nhận chuyển nhượng từ {@code fromMembershipId} (F15, G1): {@code invoice_item_id} rỗng, gói gốc chuyển
+     * {@code TRANSFERRED}, chép {@code package_id}, {@code total_sessions}, {@code end_date}, ghi một dòng
+     * {@code membership_transfers} {@code COMPLETED}.
+     */
+    Long transferredPt(Account fromMember, Long fromMembershipId, Account toMember, LocalDate start, int remaining) {
+        Map<String, Object> orig = jdbc.queryForMap(
+            "SELECT package_id, branch_id, sold_branch_id, end_date, total_sessions FROM memberships WHERE id = ?",
+            fromMembershipId);
+        jdbc.update("UPDATE memberships SET status = 'TRANSFERRED' WHERE id = ?", fromMembershipId);
+        Long toMembershipId = jdbc.queryForObject("""
+            INSERT INTO memberships (member_id, package_id, package_type, branch_id, sold_branch_id, invoice_item_id,
+                                     start_date, end_date, total_sessions, remaining_sessions, status)
+            VALUES (?, ?, 'PT', ?, ?, NULL, ?, ?, ?, ?, 'ACTIVE') RETURNING id""",
+            Long.class, toMember.memberId(), orig.get("package_id"), orig.get("branch_id"), orig.get("sold_branch_id"),
+            start, orig.get("end_date"), orig.get("total_sessions"), remaining);
+        jdbc.update("""
+            INSERT INTO membership_transfers (from_membership_id, to_membership_id, from_member_id, to_member_id,
+                                              fee, status, approved_by)
+            VALUES (?, ?, ?, ?, 200000, 'COMPLETED', ?)""",
+            fromMembershipId, toMembershipId, fromMember.memberId(), toMember.memberId(), manager);
+        return toMembershipId;
+    }
+
     Long session(Trainer pt, Account a, Long membershipId, LocalDateTime vnStart) {
         return f.ptSession(pt.staffId(), a.memberId(), membershipId, vnStart, "BOOKED");
     }
