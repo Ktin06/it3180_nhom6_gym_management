@@ -177,16 +177,16 @@ description: "Danh sách việc F16 – Báo cáo nâng cao"
 **Goal**: trang `/bao-cao` 4 tab, bộ lọc, biểu đồ tab theo gói, nút xuất file; rộng từ 360px.
 **Independent Test**: Vitest với API giả; chạy tay theo quickstart.md "Kịch bản xuất file" bước 4.
 
-- [ ] T042 [P] [US6] `FE/reports/types/reports.ts`: kiểu theo contracts/api.md §1–§4
-- [ ] T043 [P] [US6] `FE/reports/api/reports-api.ts`: 4 hàm xem; `exportReport(type, format, params)` dùng `http.get(…, { responseType: 'blob' })`, đọc tên file từ `Content-Disposition`, lỗi blob đọc như `invoices/invoice-errors.ts` (research R8); kiểm thử `reports-api.test.ts` (TC-F16.5.1-01b: gọi đúng URL và `responseType`)
-- [ ] T044 [P] [US1] `FE/reports/components/ReportFilter.tsx`: hai ô ngày (mặc định ngày 1 tháng này đến hôm nay, BR-F16-02), ô chọn chi nhánh chỉ cho chủ chuỗi dùng `GET /api/v1/dashboard/branches`; chặn chọn ngày sau hôm nay; kiểm thử TC-F16.1.2-04b
-- [ ] T045 [P] [US2] `FE/reports/components/PackageRevenueChart.tsx`: cột ngang vẽ bằng thẻ và CSS như `dashboard/components/HourlyCheckinChart.tsx` (BR-F16-12), không thêm thư viện; kiểm thử TC-F16.1.1-08a (thứ tự, nhãn `3.000.000 đ`, trạng thái rỗng)
-- [ ] T046 [P] [US2] `FE/reports/components/PackageReportTable.tsx` (bảng + ba dòng tổng + "Tổng cộng")
-- [ ] T047 [P] [US3] `FE/reports/components/TrainerReportTable.tsx`
-- [ ] T048 [P] [US4] `FE/reports/components/ClassReportTable.tsx` (tỷ lệ `null` hiện "—")
-- [ ] T049 [P] [US5] `FE/reports/components/RetentionReportTable.tsx` (ghi chú khi `pendingWindow`, kiểm thử TC-F16.4.1-09b)
-- [ ] T050 [P] [US6] `FE/reports/components/ExportButtons.tsx`: "Xuất Excel", "Xuất PDF" cho tab đang xem, khóa nút khi đang tải, báo lỗi tiếng Việt
-- [ ] T051 [US6] `FE/reports/pages/ReportsPage.tsx`: thay trang tạm của N1; 4 tab; trạng thái đang tải, rỗng ("Không có số liệu trong kỳ đã chọn."), lỗi; bảng cuộn ngang ở 360px; kiểm thử `ReportsPage.test.tsx`
+- [x] T042 [P] [US6] `FE/reports/types/reports.ts`: kiểu theo contracts/api.md §1–§4
+- [x] T043 [P] [US6] `FE/reports/api/reports-api.ts`: 4 hàm xem; `exportReport(type, format, params)` dùng `http.get(…, { responseType: 'blob' })`, đọc tên file từ `Content-Disposition`, lỗi blob đọc như `invoices/invoice-errors.ts` (research R8); kiểm thử `reports-api.test.ts` (TC-F16.5.1-01b: gọi đúng URL và `responseType`)
+- [x] T044 [P] [US1] `FE/reports/components/ReportFilter.tsx`: hai ô ngày (mặc định ngày 1 tháng này đến hôm nay, BR-F16-02), ô chọn chi nhánh chỉ cho chủ chuỗi dùng `GET /api/v1/dashboard/branches`; chặn chọn ngày sau hôm nay; kiểm thử TC-F16.1.2-04b
+- [x] T045 [P] [US2] `FE/reports/components/PackageRevenueChart.tsx`: cột ngang vẽ bằng thẻ và CSS như `dashboard/components/HourlyCheckinChart.tsx` (BR-F16-12), không thêm thư viện; kiểm thử TC-F16.1.1-08a (thứ tự, nhãn `3.000.000 đ`, trạng thái rỗng)
+- [x] T046 [P] [US2] `FE/reports/components/PackageReportTable.tsx` (bảng + ba dòng tổng + "Tổng cộng")
+- [x] T047 [P] [US3] `FE/reports/components/TrainerReportTable.tsx`
+- [x] T048 [P] [US4] `FE/reports/components/ClassReportTable.tsx` (tỷ lệ `null` hiện "—")
+- [x] T049 [P] [US5] `FE/reports/components/RetentionReportTable.tsx` (ghi chú khi `pendingWindow`, kiểm thử TC-F16.4.1-09b)
+- [x] T050 [P] [US6] `FE/reports/components/ExportButtons.tsx`: "Xuất Excel", "Xuất PDF" cho tab đang xem, khóa nút khi đang tải, báo lỗi tiếng Việt
+- [x] T051 [US6] `FE/reports/pages/ReportsPage.tsx`: thay trang tạm của N1; 4 tab; trạng thái đang tải, rỗng ("Không có số liệu trong kỳ đã chọn."), lỗi; bảng cuộn ngang ở 360px; kiểm thử `ReportsPage.test.tsx`
 
 ---
 
