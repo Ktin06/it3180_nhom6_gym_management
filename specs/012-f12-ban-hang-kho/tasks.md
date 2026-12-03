@@ -124,7 +124,7 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 ### Tests (viết trước)
 
 - [ ] T025 [P] [US5] `BT/sales/InventoryQueryIntegrationTest.java`: TC-F12.4.1-01a … TC-F12.4.1-07a (AC-F12.4.1-01 đến -07), gồm sản phẩm chưa có dòng tồn, sản phẩm ngừng bán không vào số cần nhập, tìm có dấu (`găng`), lịch sử mới nhất trước kèm mã hóa đơn, lễ tân `403`, lọc lịch sử sai ngày hoặc `size` → `400`
-- [ ] T026 [P] [US5] `FE/sales/pages/InventoryPage.test.tsx`: TC-F12.4.1-06b (menu không có "Kho" với lễ tân), hiển thị nhãn tình trạng, ô điều chỉnh tính chênh lệch từ số đếm (BR-F12-05)
+- [x] T026 [P] [US5] `FE/sales/pages/InventoryPage.test.tsx`: TC-F12.4.1-06b (menu không có "Kho" với lễ tân), hiển thị nhãn tình trạng, ô điều chỉnh tính chênh lệch từ số đếm (BR-F12-05)
 
 ### Implementation (backend)
 
@@ -132,12 +132,12 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 
 ### Implementation (giao diện M-12a)
 
-- [ ] T028 [P] [US5] `FE/sales/types/sales.ts`, `FE/sales/api/products-api.ts`, `FE/sales/api/inventories-api.ts` theo contracts/api.md mục 1–10
-- [ ] T029 [US5] `FE/sales/pages/InventoryPage.tsx` (thay trang tạm N1): thẻ đầu trang "Cần nhập: N", bảng tồn có tìm, lọc tình trạng và trạng thái bán, phân trang; chủ chuỗi chọn chi nhánh (v3 điền sẵn chi nhánh mặc định)
-- [ ] T030 [P] [US5] `FE/sales/components/ProductFormModal.tsx` (tạo, sửa; ngừng, mở bán có xác nhận) – US1. Nút thêm, sửa, ngừng, mở bán chỉ hiện cho chủ chuỗi; quản lý chi nhánh chỉ xem danh mục
-- [ ] T031 [P] [US5] `FE/sales/components/StockImportModal.tsx` – US2; `StockAdjustModal.tsx` (nhập số đếm thực tế, hiện chênh lệch trước khi gửi, lý do bắt buộc) – US3; `MinQuantityModal.tsx` – US4
-- [ ] T032 [P] [US5] `FE/sales/components/StockMovementDrawer.tsx`: lịch sử kho một sản phẩm, lọc loại và khoảng ngày, hiện số có dấu, mã hóa đơn, lý do, người thao tác
-- [ ] T033 [US5] Responsive từ 360px; thông báo lỗi lấy `detail` của `ProblemDetail`
+- [x] T028 [P] [US5] `FE/sales/types/sales.ts`, `FE/sales/api/products-api.ts`, `FE/sales/api/inventories-api.ts` theo contracts/api.md mục 1–10
+- [x] T029 [US5] `FE/sales/pages/InventoryPage.tsx` (thay trang tạm N1): thẻ đầu trang "Cần nhập: N", bảng tồn có tìm, lọc tình trạng và trạng thái bán, phân trang; chủ chuỗi chọn chi nhánh (v3 điền sẵn chi nhánh mặc định)
+- [x] T030 [P] [US5] `FE/sales/components/ProductFormModal.tsx` (tạo, sửa; ngừng, mở bán có xác nhận) – US1. Nút thêm, sửa, ngừng, mở bán chỉ hiện cho chủ chuỗi; quản lý chi nhánh chỉ xem danh mục
+- [x] T031 [P] [US5] `FE/sales/components/StockImportModal.tsx` – US2; `StockAdjustModal.tsx` (nhập số đếm thực tế, hiện chênh lệch trước khi gửi, lý do bắt buộc) – US3; `MinQuantityModal.tsx` – US4
+- [x] T032 [P] [US5] `FE/sales/components/StockMovementDrawer.tsx`: lịch sử kho một sản phẩm, lọc loại và khoảng ngày, hiện số có dấu, mã hóa đơn, lý do, người thao tác
+- [x] T033 [US5] Responsive từ 360px; thông báo lỗi lấy `detail` của `ProblemDetail`
 - [ ] T034 [P] [US5] Request Postman mục "Kho" (quickstart kho bước 4–8, 10)
 
 **Checkpoint**: M-12a dùng được, demo được dù S3-36 bị cắt.
