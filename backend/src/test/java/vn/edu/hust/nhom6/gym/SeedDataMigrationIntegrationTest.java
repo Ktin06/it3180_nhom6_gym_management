@@ -43,6 +43,27 @@ class SeedDataMigrationIntegrationTest {
 
             assertSeedCounts(jdbc);
 
+            var invoiceIds = jdbc.queryForList(
+                "SELECT id FROM invoices WHERE code BETWEEN 'HD998001' AND 'HD998006' ORDER BY code", Long.class);
+            assertThat(invoiceIds).hasSize(6);
+            jdbc.update("""
+                UPDATE invoices i SET code = v.old_code FROM (VALUES
+                    ('HD998001','S3-CN01-10'), ('HD998002','S3-CN02-10'),
+                    ('HD998003','S3-CN01-11'), ('HD998004','S3-CN02-11'),
+                    ('HD998005','S3-CN01-12'), ('HD998006','S3-CN02-12')
+                ) v(new_code,old_code) WHERE i.code=v.new_code
+                """);
+            // R__04 đã nạp trước R__06: gói còn hạn nhưng ngày bảo lưu cũ đã qua.
+            jdbc.update("""
+                UPDATE memberships ms SET start_date=ms.start_date-10, end_date=ms.end_date-10
+                FROM invoice_items it JOIN invoices i ON i.id=it.invoice_id
+                WHERE i.code='HD999002' AND ms.invoice_item_id=it.id
+                """);
+            jdbc.update("""
+                UPDATE membership_freezes f SET requested_by=m.user_id,
+                    from_date=ms.start_date+7, to_date=ms.start_date+13
+                FROM memberships ms JOIN members m ON m.id=ms.member_id WHERE f.membership_id=ms.id
+                """);
             // Tái tạo đúng dấu hiệu chấm công của R__06 cũ trên database staging.
             jdbc.update("""
                 UPDATE attendances a SET status='ON_TIME', check_in_at=s.start_at, check_out_at=s.end_at,
@@ -53,6 +74,9 @@ class SeedDataMigrationIntegrationTest {
             flyway.migrate();
 
             assertSeedCounts(jdbc);
+            assertThat(jdbc.queryForList(
+                "SELECT id FROM invoices WHERE code BETWEEN 'HD998001' AND 'HD998006' ORDER BY code", Long.class))
+                .isEqualTo(invoiceIds);
         }
     }
 
@@ -130,7 +154,7 @@ class SeedDataMigrationIntegrationTest {
             """)).isEqualTo(2);
         assertThat(count(jdbc, """
             SELECT count(*) FROM checkins c JOIN members m ON m.id=c.member_id
-            WHERE m.member_code='HV998004' AND extract(day FROM c.checkin_date) IN (14,15)
+            WHERE m.member_code='HV998004' AND extract(day FROM c.checkin_date) IN (1,14,15)
             """)).isZero();
         // Dùng tháng trước để kiểm tra đủ thứ hạng kể cả khi nạp seed ngày đầu tháng.
         assertThat(jdbc.queryForList("""
@@ -179,6 +203,14 @@ class SeedDataMigrationIntegrationTest {
         assertThat(count(jdbc, "SELECT COUNT(*) FROM equipment")).isEqualTo(12);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM maintenance_logs")).isEqualTo(5);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM membership_freezes")).isEqualTo(1);
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM membership_freezes f JOIN memberships ms ON ms.id=f.membership_id
+            JOIN invoice_items it ON it.id=ms.invoice_item_id JOIN invoices i ON i.id=it.invoice_id
+            JOIN users u ON u.id=f.requested_by
+            WHERE i.code='HD999002' AND f.requested_by=i.created_by AND u.role='RECEPTIONIST'
+              AND f.status='PENDING' AND f.to_date=f.from_date+6
+              AND f.from_date BETWEEN (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AND ms.end_date
+            """)).isOne();
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM class_sessions"))
             .as("Không tạo class_sessions trong seed")

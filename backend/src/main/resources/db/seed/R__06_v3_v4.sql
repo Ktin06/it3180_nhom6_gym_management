@@ -9,25 +9,36 @@ JOIN branches b ON b.code = v.branch
 ON CONFLICT (member_code) DO NOTHING;
 
 -- Hai giao dịch mua gói tháng 10; tháng 11 và 12 có cả giao dịch khách lẻ.
+-- Nâng cấp mã mẫu tại chỗ để giữ nguyên ID hóa đơn và các liên kết đã có.
+UPDATE invoices i SET code = v.new_code
+FROM (VALUES
+    ('S3-CN01-10','HD998001'), ('S3-CN02-10','HD998002'),
+    ('S3-CN01-11','HD998003'), ('S3-CN02-11','HD998004'),
+    ('S3-CN01-12','HD998005'), ('S3-CN02-12','HD998006')
+) v(old_code,new_code)
+WHERE i.code = v.old_code;
+
 INSERT INTO invoices (code, branch_id, member_id, created_by, source, subtotal, total, status, created_at, paid_at)
 SELECT v.code, b.id, m.id, u.id, 'COUNTER', v.amount, v.amount, 'PAID', v.sold_at, v.sold_at
 FROM (VALUES
-    ('S3-CN01-10','CN01','HV998001',8000000, TIMESTAMPTZ '2026-10-01 07:00+07'),
-    ('S3-CN02-10','CN02','HV998002',5000000, TIMESTAMPTZ '2026-10-01 07:00+07'),
-    ('S3-CN01-11','CN01',NULL,10000, TIMESTAMPTZ '2026-11-15 09:00+07'),
-    ('S3-CN02-11','CN02','HV998002',10000, TIMESTAMPTZ '2026-11-20 10:00+07'),
-    ('S3-CN01-12','CN01','HV998001',10000, TIMESTAMPTZ '2026-12-01 09:00+07'),
-    ('S3-CN02-12','CN02',NULL,10000, TIMESTAMPTZ '2026-12-01 10:00+07')
+    ('HD998001','CN01','HV998001',8000000, TIMESTAMPTZ '2026-10-01 07:00+07'),
+    ('HD998002','CN02','HV998002',5000000, TIMESTAMPTZ '2026-10-01 07:00+07'),
+    ('HD998003','CN01',NULL,10000, TIMESTAMPTZ '2026-11-15 09:00+07'),
+    ('HD998004','CN02','HV998002',10000, TIMESTAMPTZ '2026-11-20 10:00+07'),
+    ('HD998005','CN01','HV998001',10000, TIMESTAMPTZ '2026-12-01 09:00+07'),
+    ('HD998006','CN02',NULL,10000, TIMESTAMPTZ '2026-12-01 10:00+07')
 ) v(code,branch,member_code,amount,sold_at)
 JOIN branches b ON b.code = v.branch
 JOIN users u ON u.email = CASE v.branch WHEN 'CN01' THEN 'receptionist@example.com' ELSE 'receptionist2@example.com' END
 LEFT JOIN members m ON m.member_code = v.member_code
-ON CONFLICT (code) DO NOTHING;
+-- Nếu mã HD đã thuộc hóa đơn khác, để ràng buộc UNIQUE dừng seed an toàn.
+WHERE NOT EXISTS (SELECT FROM invoices x WHERE x.code=v.code AND x.branch_id=b.id
+                  AND x.created_at=v.sold_at AND x.created_by=u.id);
 
 INSERT INTO invoice_items (invoice_id,item_type,package_id,description,unit_price,amount,created_at)
 SELECT i.id,'PACKAGE',p.id,p.name,v.price,v.price,i.paid_at
-FROM (VALUES ('S3-CN01-10','PT_10',3000000), ('S3-CN01-10','TIME_12M',5000000),
-             ('S3-CN02-10','TIME_12M',5000000)) v(invoice,package,price)
+FROM (VALUES ('HD998001','PT_10',3000000), ('HD998001','TIME_12M',5000000),
+             ('HD998002','TIME_12M',5000000)) v(invoice,package,price)
 JOIN invoices i ON i.code = v.invoice
 JOIN packages p ON p.code = v.package
 WHERE NOT EXISTS (SELECT FROM invoice_items x WHERE x.invoice_id=i.id AND x.package_id=p.id);
@@ -35,12 +46,12 @@ WHERE NOT EXISTS (SELECT FROM invoice_items x WHERE x.invoice_id=i.id AND x.pack
 INSERT INTO invoice_items (invoice_id,item_type,product_id,description,unit_price,amount,created_at)
 SELECT i.id,'PRODUCT',p.id,p.name,i.total,i.total,i.paid_at
 FROM invoices i JOIN products p ON p.sku='SP01'
-WHERE i.code IN ('S3-CN01-11','S3-CN01-12','S3-CN02-11','S3-CN02-12')
+WHERE i.code IN ('HD998003','HD998005','HD998004','HD998006')
 AND NOT EXISTS (SELECT FROM invoice_items x WHERE x.invoice_id=i.id AND x.product_id=p.id);
 
 INSERT INTO payments (invoice_id,method,amount,status,received_by,paid_at,created_at)
 SELECT i.id,'CASH',i.total,'CONFIRMED',i.created_by,i.paid_at,i.paid_at
-FROM invoices i WHERE i.code IN ('S3-CN01-10','S3-CN01-11','S3-CN01-12','S3-CN02-10','S3-CN02-11','S3-CN02-12')
+FROM invoices i WHERE i.code IN ('HD998001','HD998003','HD998005','HD998002','HD998004','HD998006')
 AND NOT EXISTS (SELECT FROM payments x WHERE x.invoice_id=i.id);
 
 -- Gói PT đã trừ ba buổi (2 DONE + 1 NO_SHOW); các buổi BOOKED chưa trừ.
@@ -50,7 +61,7 @@ SELECT i.member_id,p.id,p.type,p.branch_id,i.branch_id,it.id,i.paid_at::date,
        i.paid_at::date+p.duration_days-1,p.session_count,p.session_count-3,'ACTIVE'
 FROM invoices i JOIN invoice_items it ON it.invoice_id=i.id
 JOIN packages p ON p.id=it.package_id
-WHERE i.code IN ('S3-CN01-10','S3-CN02-10')
+WHERE i.code IN ('HD998001','HD998002')
 AND NOT EXISTS (SELECT FROM memberships x WHERE x.invoice_item_id=it.id);
 
 INSERT INTO pt_sessions (trainer_id,member_id,membership_id,branch_id,start_at,end_at,status,
@@ -61,7 +72,7 @@ SELECT s.id,ms.member_id,ms.id,i.branch_id,v.starts,v.starts+interval '1 hour',v
 FROM (VALUES (TIMESTAMPTZ '2026-11-03 09:00+07','DONE'), (TIMESTAMPTZ '2026-11-10 09:00+07','DONE'),
              (TIMESTAMPTZ '2026-11-17 09:00+07','NO_SHOW'), (TIMESTAMPTZ '2026-11-24 09:00+07','BOOKED'),
              (TIMESTAMPTZ '2026-12-01 09:00+07','BOOKED'), (TIMESTAMPTZ '2026-12-08 09:00+07','BOOKED')) v(starts,status)
-JOIN invoices i ON i.code='S3-CN01-10'
+JOIN invoices i ON i.code='HD998001'
 JOIN invoice_items it ON it.invoice_id=i.id
 JOIN memberships ms ON ms.invoice_item_id=it.id AND ms.package_type='PT'
 JOIN staff s ON s.staff_code='PT999001'
@@ -72,16 +83,6 @@ SELECT ps.member_id,ps.id,ps.start_at::date,'Squat',3,12
 FROM pt_sessions ps JOIN members m ON m.id=ps.member_id
 WHERE m.member_code='HV998001' AND ps.start_at IN ('2026-11-03 09:00+07','2026-11-10 09:00+07')
 AND ps.status='DONE' AND NOT EXISTS (SELECT FROM workout_logs x WHERE x.pt_session_id=ps.id AND x.exercise='Squat');
-
--- Chuyển dữ liệu R__06 cũ sang lịch tương đối của F19. Chỉ nhận diện các lượt
--- mẫu 08:00–08:50, đúng hội viên, gói, chi nhánh, người tạo và lịch cũ.
-DELETE FROM checkins c USING memberships ms, invoice_items it, invoices i, generate_series(0,62) n
-WHERE i.id=it.invoice_id AND ms.invoice_item_id=it.id AND ms.package_type='TIME'
-  AND (i.code='S3-CN01-10' OR (i.code='S3-CN02-10' AND n%2=0))
-  AND c.membership_id=ms.id AND c.member_id=i.member_id AND c.branch_id=i.branch_id
-  AND c.created_by=i.created_by AND c.method='MANUAL' AND NOT c.session_deducted
-  AND c.checkin_date=DATE '2026-10-01'+n
-  AND c.checked_in_at=c.checkin_date+time '08:00' AND c.checked_out_at=c.checkin_date+time '08:50';
 
 INSERT INTO users (email,password_hash,role,status)
 VALUES ('an.f19@example.com','${seed_password_hash}','MEMBER','ACTIVE')
@@ -126,8 +127,8 @@ BEGIN
     JOIN users u ON u.email=CASE b.code WHEN 'CN01' THEN 'receptionist@example.com' ELSE 'receptionist2@example.com' END
     LEFT JOIN invoice_items it ON it.id=ms.invoice_item_id
     LEFT JOIN invoices i ON i.id=it.invoice_id
-    WHERE (m.member_code='HV998001' AND i.code='S3-CN01-10')
-       OR (m.member_code='HV998002' AND i.code='S3-CN02-10')
+    WHERE (m.member_code='HV998001' AND i.code='HD998001')
+       OR (m.member_code='HV998002' AND i.code='HD998002')
        OR (m.member_code IN ('HV998003','HV998004','HV998005','HV998006') AND ms.invoice_item_id IS NULL);
 
     UPDATE memberships ms SET start_date=CURRENT_DATE-63, end_date=CURRENT_DATE-63+d.duration_days-1
@@ -294,7 +295,7 @@ INSERT INTO stock_movements (branch_id,product_id,invoice_id,created_by,type,qua
 SELECT i.branch_id,it.product_id,i.id,pm.received_by,'OUT',it.quantity,pm.paid_at
 FROM invoices i JOIN invoice_items it ON it.invoice_id=i.id AND it.item_type='PRODUCT'
 JOIN payments pm ON pm.invoice_id=i.id AND pm.status='CONFIRMED'
-WHERE i.code IN ('S3-CN01-11','S3-CN01-12','S3-CN02-11','S3-CN02-12') AND i.status='PAID'
+WHERE i.code IN ('HD998003','HD998005','HD998004','HD998006') AND i.status='PAID'
 AND NOT EXISTS (SELECT FROM stock_movements x WHERE x.invoice_id=i.id AND x.product_id=it.product_id AND x.type='OUT');
 
 INSERT INTO promotions (branch_id,code,type,value,max_discount,min_amount,start_at,end_at,usage_limit,used_count,status)
@@ -314,10 +315,25 @@ LEFT JOIN branches b ON b.code=v.branch
 WHERE v.branch IS NULL OR b.id IS NOT NULL
 ON CONFLICT (code) DO NOTHING;
 
--- Hội viên có tài khoản và gói TIME đang hoạt động từ R__04.
+-- Sửa đúng yêu cầu mẫu PENDING do bản R__06 cũ ghi nhầm người tạo.
+UPDATE membership_freezes f
+SET requested_by = i.created_by,
+    from_date = CASE WHEN ms.end_date >= CURRENT_DATE THEN GREATEST(f.from_date, CURRENT_DATE) ELSE f.from_date END,
+    to_date = CASE WHEN ms.end_date >= CURRENT_DATE THEN GREATEST(f.from_date, CURRENT_DATE) + 6 ELSE f.to_date END
+FROM invoices i JOIN invoice_items it ON it.invoice_id = i.id
+JOIN memberships ms ON ms.invoice_item_id = it.id
+JOIN members m ON m.id = ms.member_id
+WHERE i.code = 'HD999002' AND f.membership_id = ms.id AND f.requested_by = m.user_id
+  AND f.status = 'PENDING' AND f.approved_by IS NULL AND f.decided_at IS NULL
+  AND f.reason = 'Nghỉ tập đi công tác' AND f.from_date = ms.start_date + 7
+  AND f.to_date = ms.start_date + 13;
+
+-- Chuẩn bị bảy ngày bảo lưu, với ngày bắt đầu hợp lệ tại thời điểm nạp seed.
 INSERT INTO membership_freezes (membership_id,requested_by,from_date,to_date,reason,status)
-SELECT ms.id,m.user_id,ms.start_date+7,ms.start_date+13,'Nghỉ tập đi công tác','PENDING'
+SELECT ms.id,i.created_by,GREATEST(ms.start_date+7,CURRENT_DATE),
+       GREATEST(ms.start_date+7,CURRENT_DATE)+6,'Nghỉ tập đi công tác','PENDING'
 FROM invoices i JOIN invoice_items it ON it.invoice_id=i.id
-JOIN memberships ms ON ms.invoice_item_id=it.id JOIN members m ON m.id=ms.member_id
+JOIN memberships ms ON ms.invoice_item_id=it.id
 WHERE i.code='HD999002' AND ms.status='ACTIVE'
-AND NOT EXISTS (SELECT FROM membership_freezes x WHERE x.membership_id=ms.id AND x.from_date=ms.start_date+7);
+AND GREATEST(ms.start_date+7,CURRENT_DATE) <= ms.end_date
+AND NOT EXISTS (SELECT FROM membership_freezes x WHERE x.membership_id=ms.id);

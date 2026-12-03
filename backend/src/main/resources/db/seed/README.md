@@ -13,10 +13,18 @@ Dữ liệu cần có ở mọi môi trường (chi nhánh mặc định, giá t
 4. Dữ liệu là dữ liệu giả: tên, số điện thoại, email không thuộc người thật (dùng tên miền `example.com`). Repo công khai.
 5. Có ít nhất một kiểm thử tích hợp chạy Flyway với cả `db/seed` để CI phát hiện lỗi SQL trong dữ liệu mẫu.
 
+## Demo F15
+
+Yêu cầu bảo lưu mẫu của hóa đơn `HD999002` do lễ tân tạo. Trước khi demo duyệt trên
+staging, kiểm tra yêu cầu còn `PENDING`, gói còn `ACTIVE` và ngày bắt đầu bảo lưu
+từ hôm nay (giờ Việt Nam) đến ngày hết hạn gói. Flyway chỉ nạp lại khi seed đổi.
+Nếu ngày bắt đầu đã qua, quản lý từ chối yêu cầu cũ rồi lễ tân tạo yêu cầu mới
+với ngày hợp lệ. Nếu gói đã hết hạn, chọn một gói đang hoạt động còn hạn.
+
 ## Demo F19
 
 Đăng nhập bằng `an.f19@example.com` và mật khẩu demo của môi trường. An và Chi (CN01)
-tập đủ 63 ngày tới hôm qua theo giờ Việt Nam. Dũng nghỉ hai ngày 14–15, Hà tập
+tập đủ 63 ngày tới hôm qua theo giờ Việt Nam. Dũng nghỉ các ngày 1, 14 và 15 hằng tháng, Hà tập
 ngày chẵn, Lan tập ngày chia hết cho 3. Chi có hồ sơ hội viên chưa liên kết tài khoản.
 Bình ở CN02 tập cách ngày. Ngày đầu tháng có thể xem tháng trước để thử đồng hạng 1, 1, 3.
 

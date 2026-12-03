@@ -13,7 +13,7 @@ if ($setting.Count -ne 1 -or -not [int]::TryParse($setting[0].value, [ref]$timeo
     throw 'Expected one enabled testTimeout with a positive integer value in milliseconds.'
 }
 
-$arguments = @('newman', 'run', $Collection, '-e', $Environment, '--timeout-request', $timeoutMs)
+$arguments = @('--yes', 'newman@6.2.3', 'run', $Collection, '-e', $Environment, '--timeout-request', $timeoutMs)
 if ($Folder) { $arguments += @('--folder', $Folder) }
 $npx = Get-Command npx -CommandType Application | Select-Object -First 1
 & $npx.Source @arguments
