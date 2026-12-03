@@ -1,13 +1,13 @@
 {
   "info": {
     "name": "F3 – Danh mục gói tập (bốn API nội bộ và bảng giá công khai)",
-    "description": "Thư mục đầu \"Bảng giá công khai – US-F3.1.2\" không cần token (noauth): gọi GET /public/packages, chạy được ngay không cần đăng nhập. Các thư mục còn lại là bốn API nội bộ: Danh sách, thêm, sửa và ngừng bán. baseUrl gồm /api/v1. Chỉ dùng dữ liệu kiểm thử; nhập token tại máy, không lưu lên Git. Chạy lần lượt danh sách, thêm, sửa, ngừng bán. outsidePackageId phải là gói tồn tại ở chi nhánh khác; globalPackageId là gói toàn chuỗi. POST TIME tự lưu packageId, POST PT tự lưu emptyBodyPackageId để kiểm tra hai cách gọi ngừng bán độc lập.",
+    "description": "Thư mục đầu \"Bảng giá công khai – US-F3.1.2\" không cần token (noauth): gọi GET /public/packages, chạy được ngay không cần đăng nhập. Các thư mục còn lại là bốn API nội bộ: Danh sách, thêm, sửa và ngừng bán. baseUrl là địa chỉ máy chủ. Chỉ dùng dữ liệu kiểm thử; nhập token tại máy, không lưu lên Git. Chạy lần lượt danh sách, thêm, sửa, ngừng bán. outsidePackageId phải là gói tồn tại ở chi nhánh khác; globalPackageId là gói toàn chuỗi. POST TIME tự lưu packageId, POST PT tự lưu emptyBodyPackageId để kiểm tra hai cách gọi ngừng bán độc lập.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080/api/v1"
+      "value": "http://localhost:8080"
     },
     {
       "key": "accessToken",
@@ -95,7 +95,7 @@
           "name": "TC-F3.1.2-01a 200 – Khách xem bảng giá",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/public/packages",
+            "url": "{{baseUrl}}/api/v1/public/packages",
             "description": "Không gửi Authorization. Trả gói ACTIVE của chi nhánh mặc định CN01 và gói toàn chuỗi, sắp TIME → SESSION → PT rồi theo giá. Không phân trang."
           },
           "event": [
@@ -115,7 +115,7 @@
           "name": "401 – POST vào đường dẫn công khai",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/public/packages",
+            "url": "{{baseUrl}}/api/v1/public/packages",
             "description": "Đường dẫn /api/v1/public/** chỉ mở GET; phương thức khác vẫn cần đăng nhập (S3)."
           },
           "event": [
@@ -136,7 +136,7 @@
       "name": "Danh mục ACTIVE mặc định",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/packages",
+        "url": "{{baseUrl}}/api/v1/packages",
         "description": "JWT Quản lý/Lễ tân: chỉ chi nhánh mình và toàn chuỗi. JWT Chủ chuỗi: toàn bộ. Đối chiếu dữ liệu seed để xác minh phạm vi."
       },
       "event": [
@@ -156,7 +156,7 @@
       "name": "Lọc PT và phân trang",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/packages?type=PT&status=ACTIVE&page=0&size=10"
+        "url": "{{baseUrl}}/api/v1/packages?type=PT&status=ACTIVE&page=0&size=10"
       },
       "event": [
         {
@@ -174,7 +174,7 @@
       "name": "Tra cứu gói ngừng bán",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/packages?status=INACTIVE&page=0&size=20"
+        "url": "{{baseUrl}}/api/v1/packages?status=INACTIVE&page=0&size=20"
       },
       "event": [
         {
@@ -192,7 +192,7 @@
       "name": "400 – kích thước trang vượt giới hạn",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/packages?size=101"
+        "url": "{{baseUrl}}/api/v1/packages?size=101"
       },
       "event": [
         {
@@ -210,7 +210,7 @@
       "name": "400 – loại gói sai",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/packages?type=INVALID"
+        "url": "{{baseUrl}}/api/v1/packages?type=INVALID"
       },
       "event": [
         {
@@ -228,7 +228,7 @@
       "name": "401 – không có token",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/packages",
+        "url": "{{baseUrl}}/api/v1/packages",
         "auth": {
           "type": "noauth"
         }
@@ -249,7 +249,7 @@
       "name": "403 – token Hội viên hoặc Huấn luyện viên",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/packages",
+        "url": "{{baseUrl}}/api/v1/packages",
         "auth": {
           "type": "bearer",
           "bearer": [
@@ -291,7 +291,7 @@
           "name": "201 – Thêm TIME",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/packages",
+            "url": "{{baseUrl}}/api/v1/packages",
             "header": [
               {
                 "key": "Content-Type",
@@ -329,7 +329,7 @@
           "name": "201 – Thêm SESSION",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/packages",
+            "url": "{{baseUrl}}/api/v1/packages",
             "header": [
               {
                 "key": "Content-Type",
@@ -366,7 +366,7 @@
           "name": "201 – Thêm PT",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/packages",
+            "url": "{{baseUrl}}/api/v1/packages",
             "header": [
               {
                 "key": "Content-Type",
@@ -404,7 +404,7 @@
           "name": "409 – Mã vừa tạo đã tồn tại",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/packages",
+            "url": "{{baseUrl}}/api/v1/packages",
             "header": [
               {
                 "key": "Content-Type",
@@ -432,7 +432,7 @@
           "name": "400 – SESSION thiếu số buổi",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/packages",
+            "url": "{{baseUrl}}/api/v1/packages",
             "header": [
               {
                 "key": "Content-Type",
@@ -460,7 +460,7 @@
           "name": "400 – Không nhận branchId từ client",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/packages",
+            "url": "{{baseUrl}}/api/v1/packages",
             "header": [
               {
                 "key": "Content-Type",
@@ -488,7 +488,7 @@
           "name": "403 – Hội viên hoặc Huấn luyện viên",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/packages",
+            "url": "{{baseUrl}}/api/v1/packages",
             "header": [
               {
                 "key": "Content-Type",
@@ -526,7 +526,7 @@
           "name": "401 – Không có token",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/packages",
+            "url": "{{baseUrl}}/api/v1/packages",
             "header": [
               {
                 "key": "Content-Type",
@@ -573,7 +573,7 @@
           "name": "200 – Chỉ sửa giá",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{packageId}}",
+            "url": "{{baseUrl}}/api/v1/packages/{{packageId}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -601,7 +601,7 @@
           "name": "200 – Xóa mô tả bằng null",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{packageId}}",
+            "url": "{{baseUrl}}/api/v1/packages/{{packageId}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -629,7 +629,7 @@
           "name": "200 – Body rỗng giữ nguyên",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{packageId}}",
+            "url": "{{baseUrl}}/api/v1/packages/{{packageId}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -657,7 +657,7 @@
           "name": "400 – Không xóa giá bắt buộc",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{packageId}}",
+            "url": "{{baseUrl}}/api/v1/packages/{{packageId}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -685,7 +685,7 @@
           "name": "400 – Không đổi mã",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{packageId}}",
+            "url": "{{baseUrl}}/api/v1/packages/{{packageId}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -713,7 +713,7 @@
           "name": "403 – Gói thuộc chi nhánh khác",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{outsidePackageId}}",
+            "url": "{{baseUrl}}/api/v1/packages/{{outsidePackageId}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -741,7 +741,7 @@
           "name": "403 – Gói toàn chuỗi",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{globalPackageId}}",
+            "url": "{{baseUrl}}/api/v1/packages/{{globalPackageId}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -769,7 +769,7 @@
           "name": "404 – ID gói không tồn tại",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/9223372036854775807",
+            "url": "{{baseUrl}}/api/v1/packages/9223372036854775807",
             "header": [
               {
                 "key": "Content-Type",
@@ -797,7 +797,7 @@
           "name": "403 – Hội viên/HLV không được sửa",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{packageId}}",
+            "url": "{{baseUrl}}/api/v1/packages/{{packageId}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -835,7 +835,7 @@
           "name": "401 – Không token",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{packageId}}",
+            "url": "{{baseUrl}}/api/v1/packages/{{packageId}}",
             "header": [
               {
                 "key": "Content-Type",
@@ -882,7 +882,7 @@
           "name": "200 – Ngừng bán",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{packageId}}/deactivate"
+            "url": "{{baseUrl}}/api/v1/packages/{{packageId}}/deactivate"
           },
           "event": [
             {
@@ -900,7 +900,7 @@
           "name": "422 – Gọi lại với body {}",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{packageId}}/deactivate",
+            "url": "{{baseUrl}}/api/v1/packages/{{packageId}}/deactivate",
             "header": [
               {
                 "key": "Content-Type",
@@ -928,7 +928,7 @@
           "name": "403 – Gói thuộc chi nhánh khác",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{outsidePackageId}}/deactivate"
+            "url": "{{baseUrl}}/api/v1/packages/{{outsidePackageId}}/deactivate"
           },
           "event": [
             {
@@ -946,7 +946,7 @@
           "name": "403 – Gói toàn chuỗi",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{globalPackageId}}/deactivate"
+            "url": "{{baseUrl}}/api/v1/packages/{{globalPackageId}}/deactivate"
           },
           "event": [
             {
@@ -964,7 +964,7 @@
           "name": "404 – ID gói không tồn tại",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/9223372036854775807/deactivate"
+            "url": "{{baseUrl}}/api/v1/packages/9223372036854775807/deactivate"
           },
           "event": [
             {
@@ -982,7 +982,7 @@
           "name": "400 – ID không hợp lệ",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/0/deactivate"
+            "url": "{{baseUrl}}/api/v1/packages/0/deactivate"
           },
           "event": [
             {
@@ -1000,7 +1000,7 @@
           "name": "200 – Ngừng bán với body {}",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{emptyBodyPackageId}}/deactivate",
+            "url": "{{baseUrl}}/api/v1/packages/{{emptyBodyPackageId}}/deactivate",
             "header": [
               {
                 "key": "Content-Type",
@@ -1028,7 +1028,7 @@
           "name": "401 – Không token",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{packageId}}/deactivate",
+            "url": "{{baseUrl}}/api/v1/packages/{{packageId}}/deactivate",
             "auth": {
               "type": "noauth"
             }
@@ -1049,7 +1049,7 @@
           "name": "403 – Sai vai trò",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{packageId}}/deactivate",
+            "url": "{{baseUrl}}/api/v1/packages/{{packageId}}/deactivate",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -1077,7 +1077,7 @@
     },
     {
       "name": "S2-07 – Bán và gia hạn tại quầy (#182)",
-      "description": "Dùng receptionistToken riêng. Cấu hình ID số hợp lệ và expectedSalePrice bằng giá thật. Chạy 201 trước 422 gói chờ; chọn hội viên chưa có gói chờ. Các request này tạo dữ liệu local, không tự xóa. baseUrl bao gồm /api/v1.",
+      "description": "Dùng receptionistToken riêng. Cấu hình ID số hợp lệ và expectedSalePrice bằng giá thật. Chạy 201 trước 422 gói chờ; chọn hội viên chưa có gói chờ. Các request này tạo dữ liệu local, không tự xóa. baseUrl là địa chỉ máy chủ.",
       "auth": {
         "type": "bearer",
         "bearer": [
@@ -1093,7 +1093,7 @@
           "name": "TC-F3.5.1-12a 200 – Gói đang giữ và ngày gia hạn",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/memberships?memberId={{memberId}}"
+            "url": "{{baseUrl}}/api/v1/memberships?memberId={{memberId}}"
           },
           "event": [
             {
@@ -1112,7 +1112,7 @@
           "name": "TC-F3.5.1-01a, TC-F3.5.1-13a 201 – Bán/gia hạn, bỏ qua giá client",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "header": [
               {
                 "key": "Content-Type",
@@ -1148,7 +1148,7 @@
           "name": "TC-F3.5.1-06a 422 – Gửi lại khi đã có gói chờ",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "header": [
               {
                 "key": "Content-Type",
@@ -1182,7 +1182,7 @@
           "name": "TC-F3.5.1-08b 422 – Gói ngừng bán",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "header": [
               {
                 "key": "Content-Type",
@@ -1216,7 +1216,7 @@
           "name": "TC-F3.5.1-08a 422 – Hội viên ngừng hoạt động",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "header": [
               {
                 "key": "Content-Type",
@@ -1250,7 +1250,7 @@
           "name": "TC-F3.5.1-08d 404 – Gói không tồn tại",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "header": [
               {
                 "key": "Content-Type",
@@ -1283,7 +1283,7 @@
           "name": "TC-F3.5.1-08d 404 – Hội viên không tồn tại",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "header": [
               {
                 "key": "Content-Type",
@@ -1316,7 +1316,7 @@
           "name": "TC-F3.5.1-11a 400 – Thiếu memberId và items",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "header": [
               {
                 "key": "Content-Type",
@@ -1351,7 +1351,7 @@
           "name": "TC-F3.5.1-11b 403 – Quản lý không được bán",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "header": [
               {
                 "key": "Content-Type",
@@ -1394,7 +1394,7 @@
           "name": "TC-F3.5.1-11c 401 – Không token",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "header": [
               {
                 "key": "Content-Type",

@@ -1,13 +1,13 @@
 {
   "info": {
     "name": "F9 – Huấn luyện viên: lịch rảnh, lịch dạy, đặt, hủy, xác nhận buổi PT, giáo án, nhật ký, tiến độ",
-    "description": "API của thẻ S2-19.1 (#193, UC-F9.1 và đọc lịch rảnh UC-F9.2). baseUrl gồm /api/v1. Nhập token tại máy, không lưu lên Git. trainer1Token: trainer1@example.com (PT999001, CN01); trainer2Token: trainer2@example.com (PT999002, CN01); memberToken: member1@example.com; receptionistToken: receptionist@example.com; trainer1Id là staff.id của PT999001. Chạy tuần tự trên khung giờ 20:00-22:00 để không trùng lịch rảnh mẫu 08:00-20:00. Thư mục S2-19.2: memberToken phải là hội viên có gói PT ACTIVE dùng được ở CN01 (bán gói PT_10 qua F5 nếu chưa có); managerToken: manager@example.com (CN01); ptStartAt: giờ UTC còn ≥ 12 giờ, rơi vào 08:00–19:00 giờ VN (mặc định 2026-11-25T03:00:00Z = 10:00 thứ Tư). Chạy thư mục lịch rảnh trước để có trainer1Id. Thư mục S2-19.3: pastPtSessionId, noShowPtSessionId (buổi BOOKED của PT999001 đã qua giờ, hôm nay giờ VN) và lateSessionId (buổi BOOKED CN01 từ hôm qua trở về trước) tạo bằng SQL.",
+    "description": "API của thẻ S2-19.1 (#193, UC-F9.1 và đọc lịch rảnh UC-F9.2). baseUrl là địa chỉ máy chủ. Nhập token tại máy, không lưu lên Git. trainer1Token: trainer1@example.com (PT999001, CN01); trainer2Token: trainer2@example.com (PT999002, CN01); memberToken: member1@example.com; receptionistToken: receptionist@example.com; trainer1Id là staff.id của PT999001. Chạy tuần tự trên khung giờ 20:00-22:00 để không trùng lịch rảnh mẫu 08:00-20:00. Thư mục S2-19.2: memberToken phải là hội viên có gói PT ACTIVE dùng được ở CN01 (bán gói PT_10 qua F5 nếu chưa có); managerToken: manager@example.com (CN01); ptStartAt: giờ UTC còn ≥ 12 giờ, rơi vào 08:00–19:00 giờ VN (mặc định 2026-11-25T03:00:00Z = 10:00 thứ Tư). Chạy thư mục lịch rảnh trước để có trainer1Id. Thư mục S2-19.3: pastPtSessionId, noShowPtSessionId (buổi BOOKED của PT999001 đã qua giờ, hôm nay giờ VN) và lateSessionId (buổi BOOKED CN01 từ hôm qua trở về trước) tạo bằng SQL.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080/api/v1"
+      "value": "http://localhost:8080"
     },
     {
       "key": "trainer1Token",
@@ -74,7 +74,7 @@
           "name": "US-F9.1.1 KB1 201 – PT1 thêm khung giờ rảnh thứ Ba 20:00–21:30",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/availabilities",
+            "url": "{{baseUrl}}/api/v1/pt/availabilities",
             "description": "Tạo khung rảnh mới. Mã PT và chi nhánh lấy từ JWT qua StaffService. Lưu id vào availabilityId.",
             "auth": {
               "type": "bearer",
@@ -121,7 +121,7 @@
           "name": "US-F9.1.1 E1 400 – Giờ kết thúc không sau giờ bắt đầu",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/availabilities",
+            "url": "{{baseUrl}}/api/v1/pt/availabilities",
             "description": "endTime <= startTime trả 400.",
             "auth": {
               "type": "bearer",
@@ -160,7 +160,7 @@
           "name": "US-F9.1.1 E4 422 – Khung chồng lên khung đã khai báo của cùng PT",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/availabilities",
+            "url": "{{baseUrl}}/api/v1/pt/availabilities",
             "description": "Chồng lên khung 20:00–21:30 thứ Ba của PT1.",
             "auth": {
               "type": "bearer",
@@ -199,7 +199,7 @@
           "name": "US-F9.1.1 E2 403 – PT2 sửa khung của PT1",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/pt/availabilities/{{availabilityId}}",
+            "url": "{{baseUrl}}/api/v1/pt/availabilities/{{availabilityId}}",
             "description": "Không sở hữu khung trả 403.",
             "auth": {
               "type": "bearer",
@@ -238,7 +238,7 @@
           "name": "US-F9.1.1 KB 200 – PT1 sửa nới rộng khung thành 20:00–22:00",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/pt/availabilities/{{availabilityId}}",
+            "url": "{{baseUrl}}/api/v1/pt/availabilities/{{availabilityId}}",
             "description": "Cập nhật hợp lệ.",
             "auth": {
               "type": "bearer",
@@ -278,7 +278,7 @@
           "name": "US-F9.1.1 KB6 200 – PT1 xem lịch dạy (khung rảnh, buổi PT, buổi lớp nhóm)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/pt/schedule?from=2026-11-20&to=2026-11-27",
+            "url": "{{baseUrl}}/api/v1/pt/schedule?from=2026-11-20&to=2026-11-27",
             "description": "Trả về availabilities, ptSessions và classSessions trong khoảng ngày Việt Nam.",
             "auth": {
               "type": "bearer",
@@ -314,7 +314,7 @@
           "name": "US-F9.2.1 KB 200 – Hội viên xem khung rảnh của PT1",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/trainers/{{trainer1Id}}/availabilities",
+            "url": "{{baseUrl}}/api/v1/trainers/{{trainer1Id}}/availabilities",
             "description": "Hội viên đọc khung rảnh để chọn giờ đặt buổi PT.",
             "auth": {
               "type": "bearer",
@@ -345,7 +345,7 @@
           "name": "US-F9.1.1 E2 403 – Lễ tân gọi lịch dạy PT",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/pt/schedule",
+            "url": "{{baseUrl}}/api/v1/pt/schedule",
             "description": "Không phải TRAINER bị chặn 403.",
             "auth": {
               "type": "bearer",
@@ -375,7 +375,7 @@
           "name": "US-F9.1.1 E5 204 – PT1 xóa khung rảnh vừa tạo (ghi audit_logs)",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/pt/availabilities/{{availabilityId}}",
+            "url": "{{baseUrl}}/api/v1/pt/availabilities/{{availabilityId}}",
             "description": "Xóa hẳn dòng khi không có buổi BOOKED tương lai, ghi audit_logs.",
             "auth": {
               "type": "bearer",
@@ -405,7 +405,7 @@
           "name": "US-F9.1.1 E3 404 – Xóa lại khung đã xóa",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/pt/availabilities/{{availabilityId}}",
+            "url": "{{baseUrl}}/api/v1/pt/availabilities/{{availabilityId}}",
             "description": "Khung không tồn tại trả 404.",
             "auth": {
               "type": "bearer",
@@ -440,7 +440,7 @@
           "name": "US-F9.2.1 KB 201 – Hội viên đặt buổi PT 60 phút với PT1",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt-sessions",
+            "url": "{{baseUrl}}/api/v1/pt-sessions",
             "description": "Hội viên có gói PT ACTIVE dùng được ở CN01. ptStartAt: còn ≥ 12 giờ, trong khung rảnh 08:00–20:00 giờ VN. Không trừ buổi (BR-F9.5). Lưu id vào ptSessionId.",
             "auth": {
               "type": "bearer",
@@ -485,7 +485,7 @@
           "name": "US-F9.2.1 E5 422 – Đặt lại đúng khung vừa đặt (trùng lịch)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt-sessions",
+            "url": "{{baseUrl}}/api/v1/pt-sessions",
             "description": "Trùng buổi PT BOOKED của chính hội viên và của PT1 (BR-F9.3).",
             "auth": {
               "type": "bearer",
@@ -524,7 +524,7 @@
           "name": "US-F9.2.1 E1 400 – Thiếu giờ bắt đầu",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt-sessions",
+            "url": "{{baseUrl}}/api/v1/pt-sessions",
             "description": "Thiếu startAt.",
             "auth": {
               "type": "bearer",
@@ -563,7 +563,7 @@
           "name": "US-F9.2.1 E3 404 – Huấn luyện viên không tồn tại",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt-sessions",
+            "url": "{{baseUrl}}/api/v1/pt-sessions",
             "description": "trainerId không có trong staff.",
             "auth": {
               "type": "bearer",
@@ -602,7 +602,7 @@
           "name": "US-F9.2.1 E2 403 – Lễ tân gọi API đặt buổi PT",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt-sessions",
+            "url": "{{baseUrl}}/api/v1/pt-sessions",
             "description": "Chỉ hội viên được đặt.",
             "auth": {
               "type": "bearer",
@@ -641,7 +641,7 @@
           "name": "US-F9.7.1 E1 403 – PT tự hủy buổi",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt-sessions/{{ptSessionId}}/cancel",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/{{ptSessionId}}/cancel",
             "description": "PT không tự hủy (BR-F9.17).",
             "auth": {
               "type": "bearer",
@@ -680,7 +680,7 @@
           "name": "US-F9.7.1 E6 400 – Quản lý hủy hộ không nhập lý do",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt-sessions/{{ptSessionId}}/cancel",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/{{ptSessionId}}/cancel",
             "description": "reason bắt buộc với quản lý chi nhánh.",
             "auth": {
               "type": "bearer",
@@ -719,7 +719,7 @@
           "name": "US-F9.7.1 KB 200 – Hội viên hủy buổi của mình (còn ≥ 12 giờ)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt-sessions/{{ptSessionId}}/cancel",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/{{ptSessionId}}/cancel",
             "description": "Không cần body. Gói không bị trừ buổi (BR-F9.16).",
             "auth": {
               "type": "bearer",
@@ -755,7 +755,7 @@
           "name": "US-F9.7.1 E3 422 – Hủy lại buổi đã hủy",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt-sessions/{{ptSessionId}}/cancel",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/{{ptSessionId}}/cancel",
             "description": "Buổi không còn BOOKED.",
             "auth": {
               "type": "bearer",
@@ -790,7 +790,7 @@
           "name": "US-F9.2.1 KB 201 – Đặt lại khung vừa trống",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt-sessions",
+            "url": "{{baseUrl}}/api/v1/pt-sessions",
             "description": "Giờ đã hủy trống lại cho người khác đặt. Lưu id mới vào ptSessionId.",
             "auth": {
               "type": "bearer",
@@ -830,7 +830,7 @@
           "name": "US-F9.7.1 KB 200 – Quản lý chi nhánh hủy hộ có lý do",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt-sessions/{{ptSessionId}}/cancel",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/{{ptSessionId}}/cancel",
             "description": "Ghi audit_logs (action CANCEL, lý do trong new_value) và phát sự kiện PtSessionCancelledByManagerEvent cho F10.",
             "auth": {
               "type": "bearer",
@@ -875,7 +875,7 @@
           "name": "US-F9.3.1 E5 422 – Xác nhận buổi chưa diễn ra",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/pt-sessions/{{ptSessionId}}/confirm",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/{{ptSessionId}}/confirm",
             "description": "ptSessionId của thư mục S2-19.2 (buổi tương lai, có thể đã bị hủy ở request cuối thư mục đó). Chưa tới giờ: 'Buổi tập chưa diễn ra.'; đã hủy: 'Buổi PT đã bị hủy.'. Gói không đổi.",
             "auth": {
               "type": "bearer",
@@ -905,7 +905,7 @@
           "name": "US-F9.3.1 E2 403 – PT khác xác nhận",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/pt-sessions/{{pastPtSessionId}}/confirm",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/{{pastPtSessionId}}/confirm",
             "description": "pastPtSessionId: buổi BOOKED của PT999001, đã qua giờ bắt đầu, cùng ngày hôm nay giờ VN (tạo bằng SQL vì API đặt buổi chỉ nhận giờ còn ≥ 12 giờ).",
             "auth": {
               "type": "bearer",
@@ -935,7 +935,7 @@
           "name": "US-F9.3.1 E2 403 – Hội viên không xác nhận được",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/pt-sessions/{{pastPtSessionId}}/confirm",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/{{pastPtSessionId}}/confirm",
             "description": "Chỉ TRAINER, BRANCH_MANAGER.",
             "auth": {
               "type": "bearer",
@@ -965,7 +965,7 @@
           "name": "US-F9.3.1 E3 404 – Buổi không tồn tại",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/pt-sessions/999999999/confirm",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/999999999/confirm",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -995,7 +995,7 @@
           "name": "US-F9.3.1 KB1 200 – PT xác nhận buổi đã diễn ra",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/pt-sessions/{{pastPtSessionId}}/confirm",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/{{pastPtSessionId}}/confirm",
             "description": "DONE, trừ 1 buổi, chốt hoa hồng = commission_rate × (amount − discount_amount) ÷ total_sessions (HALF_UP). Buổi cuối: gói EXPIRED, gói PT UPCOMING nối tiếp ACTIVE từ hôm nay; buổi BOOKED tương lai chuyển sang gói đó hoặc bị hủy (movedSessionIds, cancelledSessionIds). Hạn: tới 23:59 cùng ngày giờ VN.",
             "auth": {
               "type": "bearer",
@@ -1031,7 +1031,7 @@
           "name": "US-F9.3.1 E5 422 – Xác nhận lần hai",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/pt-sessions/{{pastPtSessionId}}/confirm",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/{{pastPtSessionId}}/confirm",
             "description": "Không trừ buổi lần hai.",
             "auth": {
               "type": "bearer",
@@ -1061,7 +1061,7 @@
           "name": "US-F9.3.1 E5 422 – Ghi vắng buổi đã xác nhận",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/pt-sessions/{{pastPtSessionId}}/no-show",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/{{pastPtSessionId}}/no-show",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -1091,7 +1091,7 @@
           "name": "US-F9.3.1 BR-F9.18 200 – PT ghi vắng",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/pt-sessions/{{noShowPtSessionId}}/no-show",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/{{noShowPtSessionId}}/no-show",
             "description": "noShowPtSessionId: một buổi BOOKED khác của PT999001, đã qua giờ, cùng ngày. NO_SHOW, vẫn trừ 1 buổi, commissionAmount rỗng.",
             "auth": {
               "type": "bearer",
@@ -1126,7 +1126,7 @@
           "name": "US-F9.3.1 BR-F9.19 200 – Quản lý xác nhận buổi quá hạn",
           "request": {
             "method": "PATCH",
-            "url": "{{baseUrl}}/pt-sessions/{{lateSessionId}}/confirm",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/{{lateSessionId}}/confirm",
             "description": "lateSessionId: buổi BOOKED của CN01 từ hôm qua trở về trước (PT nhận 422 'Đã quá hạn xác nhận, liên hệ quản lý chi nhánh'). Quản lý làm được, ghi audit_logs action CONFIRM.",
             "auth": {
               "type": "bearer",
@@ -1162,7 +1162,7 @@
           "name": "US-F9.4.1 KB1 200 – Danh sách học viên của PT",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/pt/students",
+            "url": "{{baseUrl}}/api/v1/pt/students",
             "description": "Học viên có buổi PT (BOOKED, DONE, NO_SHOW) hoặc chỗ lớp chưa hủy ở buổi lớp trainer1 dạy. Lưu học viên đầu tiên vào studentId cho các request sau. Danh sách rỗng thì chạy thư mục đặt buổi PT (S2-19.2) trước.",
             "auth": {
               "type": "bearer",
@@ -1195,7 +1195,7 @@
           "name": "US-F9.4.1 KB1 201 – Soạn giáo án",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-plans",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-plans",
             "description": "PT lấy từ token; nội dung lưu jsonb. Lưu id vào workoutPlanId.",
             "auth": {
               "type": "bearer",
@@ -1235,7 +1235,7 @@
           "name": "US-F9.4.1 E1 400 – Giáo án không có buổi nào",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-plans",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-plans",
             "description": "content rỗng → 400, errors.content.",
             "auth": {
               "type": "bearer",
@@ -1274,7 +1274,7 @@
           "name": "US-F9.4.1 E2 403 – PT không dạy hội viên",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-plans",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-plans",
             "description": "trainer2 chưa có buổi PT, chỗ lớp nào với studentId và cùng chi nhánh → 403. Nếu học viên ở chi nhánh khác trainer2 thì nhận 404 (GĐ-2).",
             "auth": {
               "type": "bearer",
@@ -1313,7 +1313,7 @@
           "name": "US-F9.4.1 200 – Xem các giáo án của học viên",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-plans",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-plans",
             "description": "Mới nhất trước; gồm cả giáo án PT khác soạn.",
             "auth": {
               "type": "bearer",
@@ -1343,7 +1343,7 @@
           "name": "US-F9.5.1 KB1 201 – Ghi nhật ký tập ngoài buổi PT",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-logs",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-logs",
             "description": "Không gửi ptSessionId. Ghi kèm audit_logs CREATE workout_logs. Đổi loggedAt thành hôm nay hoặc ngày đã qua.",
             "auth": {
               "type": "bearer",
@@ -1382,7 +1382,7 @@
           "name": "US-F9.5.1 422 – Gắn buổi PT chưa DONE",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-logs",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-logs",
             "description": "ptSessionId của thư mục S2-19.2 (buổi tương lai hoặc đã hủy) → 422 'Chỉ ghi nhật ký cho buổi PT đã xác nhận diễn ra.' hoặc 'Buổi PT không thuộc huấn luyện viên và hội viên này.' nếu buổi của hội viên khác.",
             "auth": {
               "type": "bearer",
@@ -1421,7 +1421,7 @@
           "name": "US-F9.5.1 E1 400 – Ngày tập sau hôm nay",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-logs",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-logs",
             "description": "Ngày tính theo giờ Việt Nam.",
             "auth": {
               "type": "bearer",
@@ -1460,7 +1460,7 @@
           "name": "US-F9.6.1 KB1 200 – PT xem tiến độ học viên",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/members/{{studentId}}/progress?from=2026-11-01&to=2026-11-30",
+            "url": "{{baseUrl}}/api/v1/members/{{studentId}}/progress?from=2026-11-01&to=2026-11-30",
             "description": "Dữ liệu thô: bodyMetrics, workoutLogs sắp ngày tăng dần; không có gợi ý (BR-F9.13).",
             "auth": {
               "type": "bearer",
@@ -1492,7 +1492,7 @@
           "name": "US-F9.6.1 200 – Hội viên xem tiến độ của mình",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/me/progress",
+            "url": "{{baseUrl}}/api/v1/me/progress",
             "description": "Hội viên lấy từ token; bỏ trống from, to thì 90 ngày đến hôm nay.",
             "auth": {
               "type": "bearer",
@@ -1522,7 +1522,7 @@
           "name": "US-F9.6.1 E1 400 – from sau to",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/me/progress?from=2026-11-30&to=2026-11-01",
+            "url": "{{baseUrl}}/api/v1/me/progress?from=2026-11-30&to=2026-11-01",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -1552,7 +1552,7 @@
           "name": "US-F9.6.1 GĐ-9 403 – Lễ tân không xem tiến độ",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/members/{{studentId}}/progress",
+            "url": "{{baseUrl}}/api/v1/members/{{studentId}}/progress",
             "description": "UC-F9.6 chỉ cho PT và hội viên.",
             "auth": {
               "type": "bearer",

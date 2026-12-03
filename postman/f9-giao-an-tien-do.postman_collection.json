@@ -1,13 +1,13 @@
 {
   "info": {
     "name": "F9 – Giáo án, nhật ký tập, tiến độ học viên (S2-20)",
-    "description": "API của S2-20 (UC-F9.4, UC-F9.5, UC-F9.6). baseUrl gồm /api/v1. Nhập token tại máy, không lưu lên Git. Chỉ số cơ thể (UC-F2.5) nằm ở bộ F2.",
+    "description": "API của S2-20 (UC-F9.4, UC-F9.5, UC-F9.6). baseUrl là địa chỉ máy chủ. Nhập token tại máy, không lưu lên Git. Chỉ số cơ thể (UC-F2.5) nằm ở bộ F2.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080/api/v1"
+      "value": "http://localhost:8080"
     },
     {
       "key": "trainer1Token",
@@ -47,7 +47,7 @@
           "name": "TC-F9.4.1-01g 200 – Danh sách học viên của PT",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/pt/students",
+            "url": "{{baseUrl}}/api/v1/pt/students",
             "description": "Học viên có buổi PT (BOOKED, DONE, NO_SHOW) với trainer1. Lưu học viên đầu tiên vào studentId cho các request sau.",
             "auth": {
               "type": "bearer",
@@ -80,7 +80,7 @@
           "name": "TC-F9.4.1-01a 201 – Soạn giáo án",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-plans",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-plans",
             "description": "PT lấy từ token; nội dung lưu jsonb. Lưu id vào workoutPlanId.",
             "auth": {
               "type": "bearer",
@@ -120,7 +120,7 @@
           "name": "TC-F9.4.1-05a 400 – Giáo án không có buổi nào",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-plans",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-plans",
             "description": "content rỗng → 400, errors.content.",
             "auth": {
               "type": "bearer",
@@ -159,7 +159,7 @@
           "name": "TC-F9.4.1-03a 403 – PT không dạy hội viên",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-plans",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-plans",
             "description": "trainer2 chưa có buổi PT với studentId và cùng chi nhánh → 403. Nếu học viên ở chi nhánh khác trainer2 thì nhận 404.",
             "auth": {
               "type": "bearer",
@@ -198,7 +198,7 @@
           "name": "TC-F9.4.1-01c 200 – Xem các giáo án của học viên",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-plans",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-plans",
             "description": "Mới nhất trước; gồm cả giáo án PT khác soạn.",
             "auth": {
               "type": "bearer",
@@ -228,7 +228,7 @@
           "name": "TC-F9.5.1-01a 201 – Ghi nhật ký tập ngoài buổi PT",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-logs",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-logs",
             "description": "Không gửi ptSessionId. Ghi kèm audit_logs CREATE workout_logs. Đổi loggedAt thành hôm nay hoặc ngày đã qua.",
             "auth": {
               "type": "bearer",
@@ -267,7 +267,7 @@
           "name": "TC-F9.5.1-03c 422 – Gắn buổi PT chưa DONE",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-logs",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-logs",
             "description": "Buổi tương lai hoặc đã hủy → 422.",
             "auth": {
               "type": "bearer",
@@ -306,7 +306,7 @@
           "name": "TC-F9.5.1-04a 400 – Ngày tập sau hôm nay",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/pt/members/{{studentId}}/workout-logs",
+            "url": "{{baseUrl}}/api/v1/pt/members/{{studentId}}/workout-logs",
             "description": "Ngày tính theo giờ Việt Nam.",
             "auth": {
               "type": "bearer",
@@ -345,7 +345,7 @@
           "name": "TC-F9.6.1-02a 200 – PT xem tiến độ học viên",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/members/{{studentId}}/progress?from=2026-11-01&to=2026-11-30",
+            "url": "{{baseUrl}}/api/v1/members/{{studentId}}/progress?from=2026-11-01&to=2026-11-30",
             "description": "Dữ liệu thô: bodyMetrics, workoutLogs sắp ngày tăng dần; không có gợi ý (BR-F9.13).",
             "auth": {
               "type": "bearer",
@@ -377,7 +377,7 @@
           "name": "TC-F9.6.1-01a 200 – Hội viên xem tiến độ của mình",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/me/progress",
+            "url": "{{baseUrl}}/api/v1/me/progress",
             "description": "Hội viên lấy từ token; bỏ trống from, to thì 90 ngày đến hôm nay.",
             "auth": {
               "type": "bearer",
@@ -407,7 +407,7 @@
           "name": "TC-F9.6.1-05a 400 – from sau to",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/me/progress?from=2026-11-30&to=2026-11-01",
+            "url": "{{baseUrl}}/api/v1/me/progress?from=2026-11-30&to=2026-11-01",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -437,7 +437,7 @@
           "name": "TC-F9.6.1-07a 403 – Lễ tân không xem tiến độ",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/members/{{studentId}}/progress",
+            "url": "{{baseUrl}}/api/v1/members/{{studentId}}/progress",
             "description": "UC-F9.6 chỉ cho PT và hội viên.",
             "auth": {
               "type": "bearer",

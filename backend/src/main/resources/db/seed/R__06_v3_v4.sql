@@ -166,23 +166,41 @@ $f19$;
 
 CALL refresh_f19_demo_checkins();
 
--- Ca thứ Ba tháng 11 ở CN01; chấm công dùng đúng ca, người và chi nhánh.
+-- Ca thứ Ba tháng 11 và 12 ở CN01.
 WITH roster AS (
     SELECT s.id AS staff_id,s.branch_id,u.id AS manager_id,d.starts
     FROM staff s JOIN users u ON u.email='manager@example.com'
-    CROSS JOIN generate_series(TIMESTAMPTZ '2026-11-03 08:00+07', TIMESTAMPTZ '2026-11-24 08:00+07', interval '7 days') d(starts)
+    CROSS JOIN generate_series(TIMESTAMPTZ '2026-11-03 08:00+07', TIMESTAMPTZ '2026-12-29 08:00+07', interval '7 days') d(starts)
     WHERE s.staff_code IN ('PT999001','NV999002')
 )
 INSERT INTO shifts (staff_id,branch_id,start_at,end_at,created_by)
 SELECT staff_id,branch_id,starts,starts+interval '8 hours',manager_id FROM roster r
 WHERE NOT EXISTS (SELECT FROM shifts x WHERE x.staff_id=r.staff_id AND x.start_at=r.starts);
 
-INSERT INTO attendances (shift_id,staff_id,check_in_at,check_out_at,status)
-SELECT sh.id,s.id,sh.start_at,sh.end_at,'ON_TIME'
-FROM shifts sh JOIN staff s ON s.id=sh.staff_id
-WHERE s.staff_code IN ('PT999001','NV999002')
-AND sh.start_at IN ('2026-11-03 08:00+07','2026-11-10 08:00+07','2026-11-17 08:00+07','2026-11-24 08:00+07')
-ON CONFLICT (shift_id) DO NOTHING;
+WITH november AS (
+    SELECT sh.*, CASE
+        WHEN s.staff_code='NV999002' AND sh.start_at::date=DATE '2026-11-03' THEN 'ABSENT'
+        WHEN s.staff_code='NV999002' AND sh.start_at::date=DATE '2026-11-10' THEN 'LATE'
+        WHEN s.staff_code='PT999001' AND sh.start_at::date=DATE '2026-11-17' THEN 'EARLY_LEAVE'
+        ELSE 'ON_TIME' END AS attendance_status
+    FROM shifts sh JOIN staff s ON s.id=sh.staff_id AND s.branch_id=sh.branch_id
+    JOIN users u ON u.id=sh.created_by AND u.email='manager@example.com'
+    JOIN branches b ON b.id=sh.branch_id AND b.code='CN01'
+    WHERE s.staff_code IN ('PT999001','NV999002') AND sh.end_at=sh.start_at+interval '8 hours'
+      AND sh.start_at IN ('2026-11-03 08:00+07','2026-11-10 08:00+07','2026-11-17 08:00+07','2026-11-24 08:00+07')
+)
+INSERT INTO attendances AS a (shift_id,staff_id,check_in_at,check_out_at,status)
+SELECT id,staff_id,
+       CASE WHEN attendance_status='LATE' THEN start_at+interval '15 minutes' END,
+       CASE WHEN attendance_status='EARLY_LEAVE' THEN end_at-interval '30 minutes' END,
+       attendance_status FROM november
+ON CONFLICT (shift_id) DO UPDATE SET status=excluded.status,
+    check_in_at=excluded.check_in_at, check_out_at=excluded.check_out_at
+-- Chỉ nâng cấp dòng còn đúng dấu hiệu của seed cũ.
+WHERE a.status='ON_TIME' AND a.created_at=a.updated_at AND EXISTS (
+    SELECT FROM november n WHERE n.id=a.shift_id AND n.staff_id=a.staff_id
+    AND n.start_at=a.check_in_at AND n.end_at=a.check_out_at
+);
 
 INSERT INTO equipment (code,name,branch_id,room_id,status)
 SELECT v.code,v.name,b.id,r.id,v.status
@@ -216,10 +234,85 @@ JOIN equipment e ON e.code=v.code JOIN branches b ON b.id=e.branch_id
 JOIN users u ON u.email=CASE b.code WHEN 'CN01' THEN 'manager@example.com' ELSE 'manager2@example.com' END
 WHERE NOT EXISTS (SELECT FROM maintenance_logs x WHERE x.equipment_id=e.id AND x.issue=v.issue);
 
+-- F18: gói TIME 30 ngày riêng của từng chi nhánh, dùng để thử bán chéo chi nhánh.
+INSERT INTO packages (branch_id, code, name, type, duration_days, price, status)
+SELECT b.id, b.code || '-TIME-30', 'Gói 30 ngày ' || b.code, 'TIME', 30, 450000, 'ACTIVE'
+FROM branches b WHERE b.code IN ('CN01', 'CN02')
+ON CONFLICT (code) DO NOTHING;
+
+-- F12: bổ sung vào hai sản phẩm SP01, SP02 của R__04.
+INSERT INTO products (sku, name, price, unit, status) VALUES
+    ('NUOC-SUOI-500', 'Nước suối 500ml', 10000, 'Chai', 'ACTIVE'),
+    ('GANG-TAY', 'Găng tay', 150000, 'Đôi', 'ACTIVE'),
+    ('KHAN', 'Khăn tập', 50000, 'Cái', 'ACTIVE'),
+    ('BANH-PROTEIN', 'Bánh protein', 35000, 'Thanh', 'INACTIVE'),
+    ('DAY-NHAY', 'Dây nhảy', 90000, 'Sợi', 'ACTIVE'),
+    ('DAY-KHANG-LUC', 'Dây kháng lực', 75000, 'Sợi', 'ACTIVE'),
+    ('THAM-YOGA', 'Thảm yoga', 220000, 'Tấm', 'ACTIVE'),
+    ('BANG-CO-TAY', 'Băng cổ tay', 60000, 'Đôi', 'ACTIVE')
+ON CONFLICT (sku) DO NOTHING;
+
+-- Ghi phiếu nhập đầu kỳ cùng lúc tạo tồn kho; chạy lại sau khi bán vẫn giữ tồn thực tế.
+WITH opening_stock AS (
+    INSERT INTO inventories (branch_id, product_id, quantity, min_quantity)
+    SELECT b.id, p.id, v.quantity, v.min_quantity
+    FROM (VALUES
+        ('NUOC-SUOI-500', 20, 24), ('GANG-TAY', 5, 2), ('KHAN', 0, 5),
+        ('BANH-PROTEIN', 3, 5), ('DAY-NHAY', 12, 4), ('DAY-KHANG-LUC', 4, 6),
+        ('THAM-YOGA', 8, 3), ('BANG-CO-TAY', 16, 4)
+    ) v(sku, quantity, min_quantity)
+    JOIN products p ON p.sku = v.sku
+    JOIN branches b ON b.code = 'CN01'
+    ON CONFLICT (branch_id, product_id) DO NOTHING
+    RETURNING branch_id, product_id, quantity
+)
+INSERT INTO stock_movements (branch_id, product_id, created_by, type, quantity, note, created_at)
+SELECT s.branch_id, s.product_id, u.id, 'IN', s.quantity, 'Nhập hàng đầu kỳ CN01',
+       TIMESTAMPTZ '2026-11-01 08:00+07'
+FROM opening_stock s JOIN users u ON u.email = 'manager@example.com'
+WHERE s.quantity > 0;
+
 INSERT INTO inventories (branch_id,product_id,quantity,min_quantity)
 SELECT b.id,p.id,3,10 FROM branches b CROSS JOIN products p
 WHERE b.code='CN02' AND p.sku IN ('SP01','SP02')
 ON CONFLICT (branch_id,product_id) DO NOTHING;
+
+-- SP01 có hai lượt xuất mỗi chi nhánh; sau kiểm kê và bán còn 100 / 3 chai.
+INSERT INTO stock_movements (branch_id,product_id,created_by,type,quantity,note,created_at)
+SELECT b.id,p.id,u.id,v.kind,v.qty,v.note,v.moved_at
+FROM (VALUES
+    ('CN01','IN',103,'Nhập nước khoáng đầu kỳ', TIMESTAMPTZ '2026-11-01 08:00+07'),
+    ('CN01','ADJUST',-1,'Kiểm kê: một chai hỏng', TIMESTAMPTZ '2026-11-02 08:00+07'),
+    ('CN02','IN',5,'Nhập nước khoáng đầu kỳ', TIMESTAMPTZ '2026-11-01 08:00+07')
+) v(branch,kind,qty,note,moved_at)
+JOIN branches b ON b.code=v.branch JOIN products p ON p.sku='SP01'
+JOIN users u ON u.email=CASE v.branch WHEN 'CN01' THEN 'manager@example.com' ELSE 'manager2@example.com' END
+WHERE NOT EXISTS (SELECT FROM stock_movements x WHERE x.branch_id=b.id AND x.product_id=p.id
+                  AND x.type=v.kind AND x.created_at=v.moved_at);
+
+INSERT INTO stock_movements (branch_id,product_id,invoice_id,created_by,type,quantity,created_at)
+SELECT i.branch_id,it.product_id,i.id,pm.received_by,'OUT',it.quantity,pm.paid_at
+FROM invoices i JOIN invoice_items it ON it.invoice_id=i.id AND it.item_type='PRODUCT'
+JOIN payments pm ON pm.invoice_id=i.id AND pm.status='CONFIRMED'
+WHERE i.code IN ('S3-CN01-11','S3-CN01-12','S3-CN02-11','S3-CN02-12') AND i.status='PAID'
+AND NOT EXISTS (SELECT FROM stock_movements x WHERE x.invoice_id=i.id AND x.product_id=it.product_id AND x.type='OUT');
+
+INSERT INTO promotions (branch_id,code,type,value,max_discount,min_amount,start_at,end_at,usage_limit,used_count,status)
+SELECT b.id,v.code,v.kind,v.amount,v.cap,v.minimum,now()-interval '30 days',
+       CASE WHEN v.code='HETHAN' THEN now()-interval '1 day' ELSE now()+interval '1 year' END,
+       v.lim,v.used,v.status
+FROM (VALUES
+    ('CN01','HE2026','PERCENT',10,150000,500000,100,0,'ACTIVE'),
+    (NULL,'GIAM50K','FIXED',50000,NULL,0,NULL,0,'ACTIVE'),
+    ('CN01','CUOIDONG','FIXED',10000,NULL,0,1,0,'ACTIVE'),
+    ('CN01','HETHAN','PERCENT',10,NULL,0,NULL,0,'ACTIVE'),
+    ('CN01','NGUNG','PERCENT',10,NULL,0,NULL,0,'INACTIVE'),
+    ('CN02','CN2','FIXED',10000,NULL,0,NULL,0,'ACTIVE'),
+    ('CN01','HETLUOT','FIXED',10000,NULL,0,1,1,'ACTIVE')
+) v(branch,code,kind,amount,cap,minimum,lim,used,status)
+LEFT JOIN branches b ON b.code=v.branch
+WHERE v.branch IS NULL OR b.id IS NOT NULL
+ON CONFLICT (code) DO NOTHING;
 
 -- Hội viên có tài khoản và gói TIME đang hoạt động từ R__04.
 INSERT INTO membership_freezes (membership_id,requested_by,from_date,to_date,reason,status)
