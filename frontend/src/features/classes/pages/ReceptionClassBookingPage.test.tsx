@@ -121,6 +121,9 @@ describe('đặt và hủy lớp hộ tại quầy M-05 (F8)', () => {
     await user.click(screen.getByRole('button', { name: 'Chọn Nguyễn Minh Anh' }))
 
     expect(await screen.findByText(/Đang thao tác cho:/)).toBeInTheDocument()
+    expect(api.upcomingSessions).toHaveBeenLastCalledWith(
+      expect.objectContaining({ branchId: 1 }),
+    )
     await user.click(screen.getByRole('button', { name: 'Đặt hộ Yoga Buổi Sáng' }))
 
     expect(api.bookForMember).toHaveBeenCalledWith(11, 47)

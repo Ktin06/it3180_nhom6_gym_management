@@ -6,7 +6,7 @@ import { StaffMemberLookup } from '../../../components/StaffMemberLookup'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import type { MemberSummary } from '../../members/types/member'
 import { CalendarFilters, ClassCalendar, ClassQueryState } from '../ClassCalendar'
-import type { CalendarSession } from '../class-api'
+import type { CalendarFilter, CalendarSession } from '../class-api'
 import { classTimeRange, currentWeek, useClassClock } from '../class-time'
 import {
   receptionBookingApi,
@@ -60,8 +60,9 @@ export function ReceptionClassBookingPage({
   const loadBranches = useCallback(() => api.branches(), [api])
   const loadSessions = useCallback((filter: Parameters<ReceptionBookingGateway['upcomingSessions']>[0]) => api.upcomingSessions(filter), [api])
 
+  const initialFilter: CalendarFilter = currentWeek(now)
   const branches = useRemoteQuery(loadBranches, undefined)
-  const calendar = useRemoteQuery(loadSessions, currentWeek(now))
+  const calendar = useRemoteQuery(loadSessions, initialFilter)
 
   const [selectedMember, setSelectedMember] = useState<MemberSummary | null>(null)
   const [bookingsByMember, setBookingsByMember] = useState<
@@ -186,8 +187,16 @@ export function ReceptionClassBookingPage({
           onSelect={(member) => {
             setSelectedMember(member)
             setFeedback(undefined)
+            calendar.changeQuery({
+              from: calendar.query.from,
+              to: calendar.query.to,
+              branchId: member.homeBranchId,
+            })
           }}
-          onClear={() => setSelectedMember(null)}
+          onClear={() => {
+            setSelectedMember(null)
+            calendar.changeQuery({ from: calendar.query.from, to: calendar.query.to })
+          }}
           formatError={receptionBookingErrorMessage}
         />
 
@@ -215,6 +224,7 @@ export function ReceptionClassBookingPage({
           }
         >
           <CalendarFilters
+            key={selectedMember?.id ?? 'none'}
             initial={calendar.query}
             branches={branches.data}
             onApply={(filter) => {
