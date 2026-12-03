@@ -1,0 +1,120 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { AxiosError, AxiosHeaders } from 'axios'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { memberPtApi, type MemberPtSession } from '../api/member-pt-api'
+import { MemberPtPage } from './MemberPtPage'
+
+function problem(status: number, detail: string) {
+  const error = new AxiosError('Request failed')
+  error.response = {
+    status,
+    data: { status, detail },
+    statusText: 'Error',
+    headers: {},
+    config: { headers: new AxiosHeaders() },
+  }
+  return error
+}
+
+const booked: MemberPtSession = {
+  id: 8,
+  trainerName: 'Lê Văn Huấn',
+  startAt: '2099-01-05T03:00:00Z',
+  endAt: '2099-01-05T04:00:00Z',
+  status: 'BOOKED',
+}
+
+async function chooseTrainer() {
+  const user = userEvent.setup()
+  render(<MemberPtPage />)
+  await user.click(await screen.findByRole('combobox', { name: 'Huấn luyện viên' }))
+  await user.click(await screen.findByTitle('Lê Văn Huấn · Giảm cân'))
+  const form = await screen.findByRole('form', { name: 'Đặt buổi PT' })
+  // 05/01/2099 là thứ Hai.
+  await user.type(within(form).getByLabelText('Ngày tập'), '2099-01-05')
+  await user.type(within(form).getByLabelText('Giờ bắt đầu'), '10:00')
+  return { user, form }
+}
+
+beforeEach(() => {
+  vi.spyOn(memberPtApi, 'trainers').mockResolvedValue([
+    { id: 3, fullName: 'Lê Văn Huấn', specialties: 'Giảm cân' },
+  ])
+  vi.spyOn(memberPtApi, 'availabilities').mockResolvedValue([
+    { id: 1, dayOfWeek: 1, startTime: '08:00:00', endTime: '12:00:00' },
+  ])
+  vi.spyOn(memberPtApi, 'sessions').mockResolvedValue([booked])
+})
+afterEach(() => vi.restoreAllMocks())
+
+describe('buổi PT của hội viên M-03', () => {
+  it('TC-F9.2.1-01e: đặt buổi gửi giờ Việt Nam và báo thành công', async () => {
+    const book = vi.spyOn(memberPtApi, 'book').mockResolvedValue()
+    const { user, form } = await chooseTrainer()
+
+    expect(screen.getByText('Giờ rảnh ngày đã chọn: 08:00–12:00.')).toBeVisible()
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+
+    await waitFor(() => expect(book).toHaveBeenCalledWith(3, '2099-01-05T10:00:00+07:00'))
+    expect(await screen.findByText('Đã đặt buổi PT 60 phút.')).toBeVisible()
+  })
+
+  it.each([
+    ['TC-F9.2.1-07c', 422, 'Bạn không có gói PT đang hiệu lực.'],
+    ['TC-F9.2.1-10g', 409, 'Khung giờ này vừa có người khác đặt.'],
+  ])('%s: lỗi đặt buổi hiện nguyên câu của API', async (_code, status, detail) => {
+    vi.spyOn(memberPtApi, 'book').mockRejectedValue(problem(status, detail))
+    const { user, form } = await chooseTrainer()
+
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+
+    expect(await screen.findByText(detail)).toBeVisible()
+  })
+
+  it('TC-F9.7.1-01b: hủy buổi phải xác nhận rồi tải lại danh sách', async () => {
+    const cancel = vi.spyOn(memberPtApi, 'cancel').mockResolvedValue()
+    const user = userEvent.setup()
+    render(<MemberPtPage />)
+
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await user.click(await screen.findByRole('button', { name: 'Hủy' }))
+    expect(cancel).not.toHaveBeenCalled()
+    await user.click(await screen.findByRole('button', { name: 'Hủy buổi' }))
+
+    await waitFor(() => expect(cancel).toHaveBeenCalledWith(8))
+    expect(await screen.findByText('Đã hủy buổi PT.')).toBeVisible()
+    expect(memberPtApi.sessions).toHaveBeenCalledTimes(2)
+  })
+
+  it('TC-F9.7.1-02d: hủy sát giờ hiện nguyên câu của API', async () => {
+    vi.spyOn(memberPtApi, 'cancel').mockRejectedValue(problem(422, 'Đã quá hạn hủy buổi tập.'))
+    const user = userEvent.setup()
+    render(<MemberPtPage />)
+
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await user.click(await screen.findByRole('button', { name: 'Hủy' }))
+    await user.click(await screen.findByRole('button', { name: 'Hủy buổi' }))
+
+    expect(await screen.findByText('Đã quá hạn hủy buổi tập.')).toBeVisible()
+  })
+
+  it('TC-F9.6.1-01b: tab tiến độ đọc tiến độ của chính hội viên', async () => {
+    const progress = vi.spyOn(memberPtApi, 'progress').mockResolvedValue({
+      memberId: 5,
+      memberCode: 'HV000005',
+      fullName: 'Nguyễn Văn An',
+      from: '2026-09-05',
+      to: '2026-12-03',
+      bodyMetrics: [],
+      workoutLogs: [],
+    })
+    const user = userEvent.setup()
+    render(<MemberPtPage />)
+
+    await user.click(screen.getByRole('tab', { name: 'Tiến độ' }))
+
+    expect(await screen.findByText('Chưa có dữ liệu tiến độ')).toBeVisible()
+    expect(progress).toHaveBeenCalledWith({})
+  })
+})
