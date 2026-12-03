@@ -1,0 +1,53 @@
+name: Trang tiến độ
+
+# Dựng lại trang tiến độ Sprint 3 từ trạng thái issue, PR mới nhất và đăng lên GitHub Pages.
+# Chạy mỗi 30 phút (để bắt cả lượt review), ngay khi issue hoặc PR đổi trạng thái, và khi bấm chạy tay.
+# Dùng pull_request_target để job chạy trên mã của main (môi trường github-pages chỉ nhận main);
+# job không checkout mã của PR.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  issues:
+    types: [opened, closed, reopened, edited, assigned]
+  pull_request_target:
+    types: [opened, closed, reopened, edited, ready_for_review]
+  push:
+    branches: [main]
+    paths: ['tools/tien-do/**', '.github/workflows/tien-do.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: tien-do-pages
+  cancel-in-progress: false
+
+jobs:
+  dung-va-dang:
+    name: Dựng và đăng trang
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Dựng trang
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/tien-do/build.cjs . _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
