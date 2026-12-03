@@ -1,6 +1,6 @@
 # Đặc tả Use Case – F5: Thanh toán tại quầy
 
-- **Cập nhật:** 26/11/2026 — S2-09/S2-10 (#184, #185), đồng bộ SRS từ S2-50 (#186, PR #256), bổ sung các lựa chọn triển khai đã thống nhất và giữ quy tắc chặn hóa đơn cổng hội viên quá hạn theo [nhận xét PR #257](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/257#issuecomment-7157367483).
+- **Cập nhật:** 03/12/2026 — bổ sung AC-F5.2.1-13 theo review PR #297: chặn thu tiền hội viên INACTIVE hoặc xóa mềm; bản trước 26/11/2026 — S2-09/S2-10 (#184, #185), đồng bộ SRS từ S2-50 (#186, PR #256), bổ sung các lựa chọn triển khai đã thống nhất và giữ quy tắc chặn hóa đơn cổng hội viên quá hạn theo [nhận xét PR #257](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/257#issuecomment-7157367483).
 - **Mã chức năng:** F5
 - **Version:** v1 (Bắt buộc)
 - **Người biên soạn:** Thái Hùng Lân
@@ -207,7 +207,7 @@ Chức năng **F5 – Thanh toán tại quầy** là trung tâm dòng tiền và
 1. Lễ tân chọn phương thức thanh toán (`CASH` hoặc `BANK_TRANSFER`), nhập mã tham chiếu giao dịch `transactionRef` (tùy chọn với chuyển khoản), và bấm "Xác nhận đã nhận tiền".
 2. Hệ thống kiểm tra JWT hợp lệ và vai trò Lễ tân/Quản lý chi nhánh (Spring Security – S2, S3, S7).
 3. Hệ thống kiểm tra tính hợp lệ của dữ liệu đầu vào (Bean Validation – S5): `method` bắt buộc là `CASH` hoặc `BANK_TRANSFER`; `transactionRef` tùy chọn, tối đa 100 ký tự theo ERD.
-4. Hệ thống nạp hóa đơn từ bảng `invoices`, kiểm tra thuộc chi nhánh và có `status = PENDING`.
+4. Hệ thống nạp hóa đơn từ bảng `invoices`, kiểm tra thuộc chi nhánh và có `status = PENDING`. Nếu hóa đơn có `member_id`, khóa dòng hội viên (kể cả hồ sơ xóa mềm) rồi kiểm tra `status = ACTIVE` và `deleted_at IS NULL`; nếu không thỏa thì chuyển E6d trước mọi cập nhật tiền hoặc kích hoạt dịch vụ. Hóa đơn khách lẻ không có hội viên bỏ qua kiểm tra này.
 5. Hệ thống thực hiện các thay đổi dữ liệu trong cùng một giao dịch an toàn `@Transactional`:
    - a. Khóa lạc quan kiểm tra phiên bản `@Version` trên bản ghi `invoices` để chống ghi đè đồng thời.
    - b. Tạo bản ghi `payments`: `invoice_id`, `method`, `amount = invoices.total`, `status = CONFIRMED`, `transaction_ref`, `received_by = current_user.id`, `paid_at = now()`.
@@ -245,6 +245,10 @@ Chức năng **F5 – Thanh toán tại quầy** là trung tâm dòng tiền và
 - **E6c – Hóa đơn cổng hội viên quá hạn (422 Unprocessable Content):**
   - Sau khi khóa hội viên và trước khi cập nhật hóa đơn, kiểm tra now > created_at + PENDING_INVOICE_TTL_DAYS ngày đối với MEMBER_PORTAL; đọc TTL theo chi nhánh rồi toàn chuỗi.
   - Trả `ProblemDetail` (422): *"Hóa đơn chờ đã quá hạn thanh toán, vui lòng lập hóa đơn mới tại quầy."*; không ghi phiếu thu hay đổi hóa đơn/gói. Tác vụ hủy vẫn thuộc F7; hóa đơn COUNTER không áp dụng hạn này.
+- **E6d – Hội viên đã ngừng hoạt động hoặc xóa mềm (422 Unprocessable Content):**
+  - Tại bước 4, hội viên của hóa đơn có `status != ACTIVE` hoặc `deleted_at` khác rỗng, kể cả trạng thái đã đổi sau khi lập hóa đơn.
+  - Trả **"Hội viên đã ngừng hoạt động, không thể thu tiền."**; hóa đơn và gói chờ giữ `PENDING`, không ghi phiếu thu hoặc kích hoạt/chuyển quyền tập. Áp dụng cả dòng PACKAGE và TRANSFER_FEE. Hóa đơn khách lẻ `member_id` rỗng không bị chặn bởi điều kiện này.
+
 - **E6b – Hội viên đã có gói cùng loại đang chờ kích hoạt (422 Unprocessable Content):**
   - Tại bước 5d, kiểm tra lại điều kiện kích hoạt: nếu hội viên đã có một gói khác cùng loại ở trạng thái `UPCOMING` (do một hóa đơn khác vừa được xác nhận thanh toán trước đó), hệ thống từ chối kích hoạt và trả `ProblemDetail` (422): *"Hội viên đã có gói cùng loại đang chờ kích hoạt (UPCOMING). Không thể kích hoạt thêm gói này. Vui lòng liên hệ quản lý để kiểm tra hoặc hoàn tiền hóa đơn."*
 
@@ -373,6 +377,11 @@ Chức năng **F5 – Thanh toán tại quầy** là trung tâm dòng tiền và
     - **Given** Hóa đơn MEMBER_PORTAL còn PENDING đúng phạm vi nhưng now > created_at + PENDING_INVOICE_TTL_DAYS ngày, tác vụ tự hủy F7 chưa chạy
     - **When** Lễ tân/Quản lý xác nhận thu tiền
     - **Then** 422 “Hóa đơn chờ đã quá hạn thanh toán, vui lòng lập hóa đơn mới tại quầy.”; hóa đơn/gói vẫn PENDING, không ghi phiếu thu, không kích hoạt gói. TTL đọc theo chi nhánh rồi toàn chuỗi; trước hoặc đúng mốc hạn vẫn được thu nếu đủ điều kiện khác. Hóa đơn COUNTER không áp dụng hạn này
+
+  - **AC-F5.2.1-13: Không thu tiền cho hội viên đã ngừng hoạt động hoặc xóa mềm** (S7, NF6; chốt tại [review PR #297](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/297#pullrequestreview-6166037571))
+    - **Given** Hóa đơn PENDING đúng chi nhánh, có hội viên; sau khi lập, hội viên chuyển INACTIVE hoặc có deleted_at (kể cả status vẫn ACTIVE). Hóa đơn là bán gói PACKAGE hoặc thu phí TRANSFER_FEE.
+    - **When** Lễ tân/Quản lý chi nhánh xác nhận đã nhận tiền.
+    - **Then** Trả 422 **"Hội viên đã ngừng hoạt động, không thể thu tiền."** sau khi khóa/kiểm lại hội viên; hóa đơn giữ PENDING, paid_at và version không đổi, không phát sinh payment. Với PACKAGE, membership giữ PENDING và không đổi ngày/số buổi; với TRANSFER_FEE, không chuyển PAID để hoàn tất chuyển nhượng. Hội viên ACTIVE chưa xóa và POS không có member_id tiếp tục được thu nếu đủ điều kiện khác.
 
 ---
 

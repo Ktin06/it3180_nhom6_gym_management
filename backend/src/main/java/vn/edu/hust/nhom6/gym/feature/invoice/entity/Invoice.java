@@ -89,8 +89,12 @@ public class Invoice extends BaseEntity {
     @OrderBy("id")
     private List<InvoiceItem> items = new ArrayList<>();
 
-    /** Hóa đơn PENDING chưa có dòng; thêm dòng bằng {@link #addItem}. */
-    public static Invoice pending(String code, Long branchId, Long memberId, Long createdBy, InvoiceSource source) {
+    /** Dựng aggregate mới; InvoiceService chịu trách nhiệm lưu và tạo membership cho các dòng PACKAGE. */
+    public static Invoice pendingWithItems(String code, Long branchId, Long memberId, Long createdBy,
+            InvoiceSource source, List<InvoiceItem> items) {
+        if (items == null || items.isEmpty()) {
+            throw new BusinessRuleException("Danh sách dòng hóa đơn không được để trống.");
+        }
         Invoice invoice = new Invoice();
         invoice.code = code;
         invoice.branchId = branchId;
@@ -101,13 +105,17 @@ public class Invoice extends BaseEntity {
         invoice.discount = 0;
         invoice.total = 0;
         invoice.status = InvoiceStatus.PENDING;
+        items.forEach(invoice::addItem);
         return invoice;
     }
 
     /** Thêm dòng trước khi áp giảm; kiểm tra trước khi thay đổi collection và tổng. */
-    public InvoiceItem addItem(InvoiceItem item) {
+    InvoiceItem addItem(InvoiceItem item) {
+        if (item == null) {
+            throw new BusinessRuleException("Dòng hóa đơn không được để trống.");
+        }
         requireDiscountPending();
-        if (item == null || promotionId != null || discount != 0 || item.getDiscountAmount() != 0) {
+        if (promotionId != null || discount != 0 || item.getDiscountAmount() != 0) {
             throw new BusinessRuleException("Không thể thêm dòng vào hóa đơn đã áp giảm giá.");
         }
         if (memberId == null && item.getItemType() != InvoiceItemType.PRODUCT) {
@@ -120,8 +128,7 @@ public class Invoice extends BaseEntity {
         item.attachTo(this);
         items.add(item);
         subtotal = (int) nextSubtotal;
-        discount = Math.addExact(discount, item.getDiscountAmount());
-        total = subtotal - discount;
+        total = subtotal;
         return item;
     }
 
@@ -137,6 +144,9 @@ public class Invoice extends BaseEntity {
      */
     public void applyDiscount(Long promotionId, int discount) {
         requireDiscountPending();
+        if (hasItemType(InvoiceItemType.TRANSFER_FEE) && (discount > 0 || promotionId != null)) {
+            throw new BusinessRuleException("Không áp mã khuyến mãi cho hóa đơn phí chuyển nhượng.");
+        }
         if (this.promotionId != null || this.discount != 0) {
             throw new BusinessRuleException("Hóa đơn đã có giảm giá. Vui lòng gỡ trước khi áp lại.");
         }

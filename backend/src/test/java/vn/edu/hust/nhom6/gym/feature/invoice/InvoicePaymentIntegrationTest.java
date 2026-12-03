@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,6 +35,7 @@ import vn.edu.hust.nhom6.gym.common.time.MutableClockConfiguration;
 import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 import vn.edu.hust.nhom6.gym.feature.auth.service.JwtTokenService;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.PackageInvoiceDto;
+import vn.edu.hust.nhom6.gym.feature.invoice.dto.InvoiceLineDraft;
 import vn.edu.hust.nhom6.gym.feature.invoice.entity.InvoiceSource;
 import vn.edu.hust.nhom6.gym.feature.invoice.service.InvoiceService;
 import vn.edu.hust.nhom6.gym.feature.membership.service.MembershipService;
@@ -424,6 +426,89 @@ class InvoicePaymentIntegrationTest {
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors.id").isString());
         assertUnpaid(sale);
+    }
+
+    @Test
+    @DisplayName("TC-F5.2.1-13a: Hội viên INACTIVE sau bán gói: thu tiền trả 422, gói/hóa đơn không đổi")
+    void inactiveMemberCannotPayPackage() throws Exception {
+        assertDeactivatedMemberCannotPay(false, false);
+    }
+
+    @Test
+    @DisplayName("TC-F5.2.1-13b: Hội viên xóa mềm còn status ACTIVE: không thu tiền hóa đơn gói")
+    void deletedMemberCannotPayPackage() throws Exception {
+        assertDeactivatedMemberCannotPay(false, true);
+    }
+
+    @Test
+    @DisplayName("TC-F5.2.1-13c: Người nhận chuyển INACTIVE sau lập phí: không thu tiền")
+    void inactiveRecipientCannotPayTransferFee() throws Exception {
+        assertDeactivatedMemberCannotPay(true, false);
+    }
+
+    @Test
+    @DisplayName("TC-F5.2.1-13d: Người nhận xóa mềm còn status ACTIVE: phí trả 422 thay vì 404")
+    void deletedRecipientCannotPayTransferFee() throws Exception {
+        assertDeactivatedMemberCannotPay(true, true);
+    }
+
+    @Test
+    @DisplayName("TC-F5.2.1-13e: Người nhận ACTIVE chưa xóa vẫn thu tiền phí được")
+    void activeRecipientCanPayTransferFee() throws Exception {
+        var invoice = invoiceService.createCounterInvoice(receptionist, f.cn01, member,
+            List.of(InvoiceLineDraft.transferFee("Phí chuyển nhượng", 200_000)));
+        pay(receptionist, invoice.getId(), "{\"method\":\"CASH\"}")
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("PAID"))
+            .andExpect(jsonPath("$.amount").value(200_000))
+            .andExpect(jsonPath("$.activatedMemberships.length()").value(0));
+        assertThat(f.count("payments")).isEqualTo(1);
+        assertThat(f.count("memberships")).isZero();
+    }
+
+    @Test
+    @DisplayName("TC-F5.2.1-13f: POS khách lẻ không có member_id vẫn thu tiền được")
+    void walkInCustomerCanPay() throws Exception {
+        Long product = jdbc.queryForObject("""
+            INSERT INTO products (sku, name, price) VALUES ('PAY_WALKIN', 'Nước', 10000)
+            ON CONFLICT (sku) DO UPDATE SET price = EXCLUDED.price RETURNING id
+            """, Long.class);
+        var invoice = invoiceService.createCounterInvoice(receptionist, f.cn01, null,
+            List.of(InvoiceLineDraft.product(product, "Nước", 10_000, 2)));
+        pay(receptionist, invoice.getId(), "{\"method\":\"CASH\"}")
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("PAID"))
+            .andExpect(jsonPath("$.amount").value(20_000));
+        assertThat(f.count("payments")).isEqualTo(1);
+        assertThat(f.count("memberships")).isZero();
+    }
+
+    private void assertDeactivatedMemberCannotPay(boolean transferFee, boolean deleted) throws Exception {
+        PackageInvoiceDto sale = transferFee ? null : sellAtCounter(timePkg);
+        Long invoiceId = transferFee
+            ? invoiceService.createCounterInvoice(receptionist, f.cn01, member,
+                List.of(InvoiceLineDraft.transferFee("Phí chuyển nhượng", 200_000))).getId()
+            : sale.invoiceId();
+        Map<String, Object> before = jdbc.queryForMap("SELECT * FROM invoices WHERE id = ?", invoiceId);
+        Map<String, Object> membershipBefore = sale == null ? null
+            : jdbc.queryForMap("SELECT * FROM memberships WHERE id = ?", sale.membershipId());
+        if (deleted) {
+            jdbc.update("UPDATE members SET deleted_at = '2026-11-21T00:00:00Z'::timestamptz WHERE id = ?", member);
+        } else {
+            jdbc.update("UPDATE members SET status = 'INACTIVE' WHERE id = ?", member);
+        }
+        clock.setVn(LocalDateTime.of(2026, 11, 25, 10, 0));
+        pay(receptionist, invoiceId, "{\"method\":\"CASH\"}")
+            .andExpect(status().isUnprocessableContent())
+            .andExpect(jsonPath("$.detail").value("Hội viên đã ngừng hoạt động, không thể thu tiền."));
+        assertThat(jdbc.queryForMap("SELECT * FROM invoices WHERE id = ?", invoiceId)).isEqualTo(before);
+        assertThat(f.count("payments")).isZero();
+        if (sale != null) {
+            assertThat(jdbc.queryForMap("SELECT * FROM memberships WHERE id = ?", sale.membershipId()))
+                .isEqualTo(membershipBefore);
+        } else {
+            assertThat(f.count("memberships")).isZero();
+        }
     }
 
     private ResultActions pay(Long userId, Long invoiceId, String body) throws Exception {

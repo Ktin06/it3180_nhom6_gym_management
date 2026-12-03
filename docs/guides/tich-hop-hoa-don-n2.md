@@ -1,6 +1,6 @@
 # Tích hợp hóa đơn nhiều dòng N2 — issue #293
 
-Cập nhật: 02/12/2026. Hợp đồng nội bộ cho F12, F14, F15, giữ API bán gói F3/F5/F7 hiện có.
+Cập nhật: 03/12/2026. Hợp đồng nội bộ cho F12, F14, F15, giữ API bán gói F3/F5/F7 hiện có.
 
 ## Hàm tạo
 
@@ -38,7 +38,7 @@ Invoice invoice = invoices.createCounterInvoice(actorId, branchId, recipientMemb
     List.of(InvoiceLineDraft.transferFee("Phí chuyển nhượng", serverFee)));
 ```
 
-memberId là người nhận và phải tồn tại. F15 chịu trách nhiệm các điều kiện chuyển nhượng, phạm vi và nguồn phí. Hóa đơn ban đầu không có mã, discount và discountAmount bằng 0. N2 chưa hoàn tất chuyển nhượng khi pay/cancel.
+memberId là người nhận và phải tồn tại. F15 kiểm điều kiện người nhận ACTIVE theo BR-F15-08 khi lập, phạm vi và nguồn phí. Khi thu tiền, N2 khóa và kiểm lại hội viên: status phải ACTIVE và deletedAt phải rỗng; vi phạm trả 422 "Hội viên đã ngừng hoạt động, không thể thu tiền." trước khi đổi hóa đơn hoặc ghi phiếu thu. Hóa đơn POS không có memberId bỏ qua kiểm hội viên. Hóa đơn ban đầu không có mã, discount và discountAmount bằng 0. N2 chưa hoàn tất chuyển nhượng khi pay/cancel.
 
 ## PACKAGE — giữ luồng F3/F5/F7
 
@@ -54,7 +54,7 @@ Luồng mẫu dưới đây là mã minh họa trong **service F14 có `@Transac
 Invoice invoice = invoices.getInScope(invoiceId, me);
 invoices.requireWithinPaymentDeadline(invoice);
 if (invoice.hasItemType(InvoiceItemType.TRANSFER_FEE)) {
-    // F14 từ chối theo BR-F15-09.
+    throw new BusinessRuleException("Không áp mã khuyến mãi cho hóa đơn phí chuyển nhượng.");
 }
 // F14 kiểm trạng thái, hiệu lực/điều kiện mã và tính discount ở server.
 invoice.applyDiscount(promotionId, discount);
@@ -64,6 +64,7 @@ invoices.saveDiscount(invoice);
 
 Gỡ mã: F14 đọc trong scope, ghi nhận promotionId cũ nếu cần hoàn lượt, gọi `invoice.clearDiscount()` rồi `invoices.saveDiscount(invoice)`; hoàn lượt cùng transaction theo quy tắc F14. N2 không tự đọc/kiểm mã hoặc thay đổi lượt dùng.
 
+- Hóa đơn có bất kỳ TRANSFER_FEE nào không nhận giảm dương hoặc promotionId, kể cả mã giảm 0 đồng. createInvoice kiểm trước khi ghi; applyDiscount cũng tự kiểm ở domain theo BR-F15-09, ngoài phép kiểm sớm của F14.
 - apply/clear chỉ cho PENDING. apply từ chối nếu đã có promotionId **hoặc** khoản giảm dương; cần gỡ trước khi áp lại.
 - apply nhận promotionId null để phục vụ khoản giảm nội bộ lúc tạo; F14 phải truyền ID mã đã kiểm.
 - clear trên PENDING chưa có giảm là no-op. `saveAndFlush` không cam kết tăng version với thao tác không đổi dữ liệu.
@@ -84,7 +85,7 @@ Phân bổ dùng chung trong `Invoice.applyDiscount`, áp dụng cả lúc tạo
 
 Ví dụ 300.000 + 200.000 giảm 100.000 → 60.000 + 40.000. Ba dòng 100.000 giảm 100.000 → 33.334 vào ID nhỏ nhất, còn lại 33.333 mỗi dòng. Giảm toàn bộ → mỗi dòng giảm đúng amount.
 
-**Điểm điều chỉnh cần người duyệt chú ý:** bình luận F14 ghi dồn toàn bộ phần dư vào một dòng. N2 bổ sung giới hạn theo giá trị dòng để giữ bất biến tiền: 10 dòng mỗi dòng 1 đồng, giảm 9 đồng, phải giảm 1 đồng trên chín dòng; không thể giảm 9 đồng trên một dòng. Cần thống nhất quy tắc này với F14 khi review; chưa có xác nhận từ các thành viên trên GitHub.
+Quy tắc phần dư đã chốt ngày 02/12 tại BR-F14-05, mục 6.5 của [đặc tả F14](https://github.com/Ktin06/it3180_nhom6_gym_management/blob/main/specs/014-f14-khuyen-mai/spec.md), được xác nhận trong [review PR #297](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/297#pullrequestreview-6166037571). Ví dụ 10 dòng mỗi dòng 1 đồng, giảm 9 đồng: chín dòng có ID nhỏ nhất mỗi dòng giảm 1 đồng, dòng cuối giảm 0; không dòng nào vượt giá trị của nó.
 
 ## Kiểm thử
 
@@ -95,8 +96,8 @@ Ví dụ 300.000 + 200.000 giảm 100.000 → 60.000 + 40.000. Ba dòng 100.000 
 Windows, trong backend:
 
 ```powershell
-$env:JAVA_TOOL_OPTIONS = '-Duser.timezone=UTC'
+$env:JAVA_TOOL_OPTIONS = '-Duser.timezone=Asia/Ho_Chi_Minh'
 .\mvnw.cmd -B verify
 ```
 
-UTC dùng cho môi trường kiểm thử vì JVM trên máy này mặc định Asia/Saigon, PostgreSQL container từ chối alias đó. Không sửa timezone production hay quy tắc ngày Việt Nam qua VnTime. Môi trường hiện có JDK 25.0.3, compiler target release 21; CI JDK 21 vẫn là bước cần chạy trước khi merge.
+Yêu cầu JDK 21 và Docker đang chạy cho Testcontainers. Múi giờ JVM theo quy ước nhóm là Asia/Ho_Chi_Minh; các quy tắc ngày Việt Nam vẫn đi qua VnTime, thời gian lưu UTC. Kiểm thử thu tiền bao phủ AC-F5.2.1-13 cho hội viên INACTIVE/xóa mềm, hóa đơn PACKAGE/TRANSFER_FEE và đối chứng POS không có hội viên.

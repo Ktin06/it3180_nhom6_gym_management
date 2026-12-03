@@ -1,9 +1,10 @@
-package vn.edu.hust.nhom6.gym.feature.invoice;
+package vn.edu.hust.nhom6.gym.feature.invoice.entity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -15,10 +16,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.InvoiceLineDraft;
-import vn.edu.hust.nhom6.gym.feature.invoice.entity.Invoice;
-import vn.edu.hust.nhom6.gym.feature.invoice.entity.InvoiceItem;
-import vn.edu.hust.nhom6.gym.feature.invoice.entity.InvoiceItemType;
-import vn.edu.hust.nhom6.gym.feature.invoice.entity.InvoiceSource;
 
 /** N2 không có AC mới; kiểm trực tiếp bất biến tiền và hợp đồng nội bộ của issue #293. */
 class InvoiceDiscountTest {
@@ -138,13 +135,51 @@ class InvoiceDiscountTest {
         assertThat(other.hasItemType(InvoiceItemType.PRODUCT)).isTrue();
     }
 
-    private Invoice invoice(int... amounts) {
-        Invoice invoice = Invoice.pending("HD000001", 1L, null, 1L, InvoiceSource.COUNTER);
-        for (int i = 0; i < amounts.length; i++) {
-            InvoiceItem item = invoice.addItem(InvoiceItem.forProduct((long) i + 1, "Sản phẩm", amounts[i], 1));
-            ReflectionTestUtils.setField(item, "id", (long) i + 1);
+    @Test
+    @DisplayName("N2: phí chuyển nhượng chặn giảm/mã trước khi đổi tổng và các dòng")
+    void transferFeeDiscountIsRejectedInDomain() {
+        for (boolean mixed : List.of(false, true)) {
+            List<InvoiceItem> items = new ArrayList<>();
+            items.add(InvoiceItem.forTransferFee("Phí", 100_000));
+            if (mixed) items.add(InvoiceItem.forProduct(1L, "Nước", 10_000, 1));
+            Invoice invoice = Invoice.pendingWithItems("HD000001", 1L, 1L, 1L, InvoiceSource.COUNTER, items);
+            for (int variant = 0; variant < 3; variant++) {
+                int discount = variant == 1 ? 0 : 1;
+                Long promotionId = variant == 0 ? null : 1L;
+                assertThatThrownBy(() -> invoice.applyDiscount(promotionId, discount))
+                    .isInstanceOf(BusinessRuleException.class)
+                    .hasMessage("Không áp mã khuyến mãi cho hóa đơn phí chuyển nhượng.");
+                assertThat(invoice.getPromotionId()).isNull();
+                assertInvariant(invoice);
+                assertThat(invoice.getDiscount()).isZero();
+            }
+            invoice.applyDiscount(null, 0);
+            invoice.clearDiscount();
+            assertInvariant(invoice);
         }
-        return invoice;
+    }
+
+    @Test
+    @DisplayName("N2: dòng null có lỗi riêng; factory không nhận danh sách rỗng và getItems không sửa trực tiếp")
+    void nullLineAndCollectionAreProtected() {
+        Invoice invoice = invoice(1);
+        assertThatThrownBy(() -> invoice.addItem(null)).isInstanceOf(BusinessRuleException.class)
+            .hasMessage("Dòng hóa đơn không được để trống.");
+        assertThatThrownBy(() -> Invoice.pendingWithItems("HD000001", 1L, null, 1L,
+            InvoiceSource.COUNTER, List.of())).isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> invoice.getItems().add(InvoiceItem.forProduct(2L, "Khăn", 1, 1)))
+            .isInstanceOf(UnsupportedOperationException.class);
+        assertInvariant(invoice);
+    }
+
+    private Invoice invoice(int... amounts) {
+        List<InvoiceItem> items = new ArrayList<>();
+        for (int i = 0; i < amounts.length; i++) {
+            InvoiceItem item = InvoiceItem.forProduct((long) i + 1, "Sản phẩm", amounts[i], 1);
+            ReflectionTestUtils.setField(item, "id", (long) i + 1);
+            items.add(item);
+        }
+        return Invoice.pendingWithItems("HD000001", 1L, null, 1L, InvoiceSource.COUNTER, items);
     }
 
     private void assertInvariant(Invoice invoice) {

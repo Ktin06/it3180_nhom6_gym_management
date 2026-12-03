@@ -81,11 +81,10 @@ class InvoiceMultipleItemsIntegrationTest {
     @DisplayName("N2: nhiều loại dòng, giá snapshot, membership đúng dòng và giảm được lưu xuống DB")
     void mixedInvoiceAndSnapshot() {
         var created = service.createInvoice(actor, f.cn01, member, InvoiceSource.COUNTER,
-            List.of(InvoiceLineDraft.packageLine(pkg), product(2),
-                InvoiceLineDraft.transferFee("Phí chuyển nhượng", 100_000)), 100_000, promotion);
+            List.of(InvoiceLineDraft.packageLine(pkg), product(2)), 100_000, promotion);
         Invoice invoice = created.invoice();
-        assertThat(invoice.getSubtotal()).isEqualTo(600_000);
-        assertThat(invoice.getTotal()).isEqualTo(500_000);
+        assertThat(invoice.getSubtotal()).isEqualTo(500_000);
+        assertThat(invoice.getTotal()).isEqualTo(400_000);
         assertThat(created.memberships()).hasSize(1);
         Long packageItem = invoice.getItems().getFirst().getId();
         assertThat(jdbc.queryForObject("SELECT invoice_item_id FROM memberships WHERE id = ?", Long.class,
@@ -94,12 +93,73 @@ class InvoiceMultipleItemsIntegrationTest {
         jdbc.update("UPDATE products SET name = 'Nước mới', price = 1 WHERE id = ?", product);
         tx.executeWithoutResult(s -> {
             Invoice loaded = load(invoice.getId());
-            assertThat(loaded.hasItemType(InvoiceItemType.TRANSFER_FEE)).isTrue();
-            assertThat(loaded.getItems()).extracting(InvoiceItem::getAmount).containsExactly(300_000, 200_000, 100_000);
+            assertThat(loaded.hasItemType(InvoiceItemType.TRANSFER_FEE)).isFalse();
+            assertThat(loaded.getItems()).extracting(InvoiceItem::getAmount).containsExactly(300_000, 200_000);
             assertThat(loaded.getItems().get(1).getDescription()).isEqualTo("Nước");
             assertThat(loaded.getItems().stream().mapToInt(InvoiceItem::getDiscountAmount).sum()).isEqualTo(100_000);
             assertThat(loaded.getPromotionId()).isEqualTo(promotion);
         });
+    }
+
+    @Test
+    @DisplayName("N2: hỗn hợp ba loại dòng chỉ hợp lệ khi không có giảm giá hoặc mã")
+    void mixedInvoiceWithTransferFeeWithoutDiscount() {
+        var created = service.createInvoice(actor, f.cn01, member, InvoiceSource.COUNTER,
+            List.of(InvoiceLineDraft.packageLine(pkg), product(2),
+                InvoiceLineDraft.transferFee("Phí chuyển nhượng", 100_000)), null, null);
+        assertThat(created.invoice().getSubtotal()).isEqualTo(600_000);
+        assertThat(created.invoice().getTotal()).isEqualTo(600_000);
+        assertThat(created.memberships()).hasSize(1);
+        tx.executeWithoutResult(s -> {
+            Invoice loaded = load(created.invoice().getId());
+            assertThat(loaded.hasItemType(InvoiceItemType.TRANSFER_FEE)).isTrue();
+            assertThat(loaded.getItems()).extracting(InvoiceItem::getDiscountAmount).containsOnly(0);
+            loaded.applyDiscount(null, 0);
+            loaded.clearDiscount();
+        });
+    }
+
+    @Test
+    @DisplayName("N2: phí chuyển nhượng từ chối giảm dương hoặc mã 0 đồng ở cả service và domain")
+    void transferFeeRejectsDiscountWithoutMutation() {
+        for (boolean mixed : List.of(false, true)) {
+            for (int variant = 0; variant < 3; variant++) {
+                int discount = variant == 1 ? 0 : 1;
+                Long promotionId = variant == 0 ? null : promotion;
+                List<InvoiceLineDraft> lines = mixed
+                    ? List.of(InvoiceLineDraft.packageLine(pkg), product(1),
+                        InvoiceLineDraft.transferFee("Phí", 100_000))
+                    : List.of(InvoiceLineDraft.transferFee("Phí", 100_000));
+                assertThatThrownBy(() -> service.createInvoice(actor, f.cn01, member,
+                    InvoiceSource.COUNTER, lines, discount, promotionId))
+                    .isInstanceOf(BusinessRuleException.class)
+                    .hasMessage("Không áp mã khuyến mãi cho hóa đơn phí chuyển nhượng.");
+            }
+        }
+        assertThat(f.count("invoices")).isZero();
+        assertThat(f.count("invoice_items")).isZero();
+        assertThat(f.count("memberships")).isZero();
+        assertThat(f.count("payments")).isZero();
+        Invoice invoice = service.createCounterInvoice(actor, f.cn01, member,
+            List.of(product(1), InvoiceLineDraft.transferFee("Phí", 100_000)));
+        tx.executeWithoutResult(s -> {
+            Invoice loaded = load(invoice.getId());
+            for (int variant = 0; variant < 3; variant++) {
+                int discount = variant == 1 ? 0 : 1;
+                Long promotionId = variant == 0 ? null : promotion;
+                assertThatThrownBy(() -> loaded.applyDiscount(promotionId, discount))
+                    .isInstanceOf(BusinessRuleException.class);
+            }
+            service.saveDiscount(loaded);
+        });
+        assertThat(jdbc.queryForObject("SELECT discount FROM invoices WHERE id = ?", Integer.class, invoice.getId()))
+            .isZero();
+        assertThat(jdbc.queryForObject("SELECT promotion_id FROM invoices WHERE id = ?", Long.class, invoice.getId()))
+            .isNull();
+        assertThat(jdbc.queryForObject("SELECT total FROM invoices WHERE id = ?", Integer.class, invoice.getId()))
+            .isEqualTo(invoice.getSubtotal());
+        assertThat(jdbc.queryForList("SELECT discount_amount FROM invoice_items WHERE invoice_id = ?", Integer.class,
+            invoice.getId())).containsOnly(0);
     }
 
     @Test
