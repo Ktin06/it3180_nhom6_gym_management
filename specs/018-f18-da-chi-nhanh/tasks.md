@@ -35,8 +35,8 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 
 ## Phase 1: Setup (Trọng Việt, S3-30)
 
-- [ ] T001 Tạo nhánh `feature/F18-chi-nhanh` từ `main` sau khi N3 (S3-12, `AuditLogService`) đã gộp; tạo khung `BE/branch/{controller,dto,entity}` (gói `repository`, `service` đã có) và `BT/branch/`
-- [ ] T002 [P] Tạo collection `postman/f18-da-chi-nhanh.postman_collection.json` theo khung `quickstart.md` (thư mục con: chi nhánh, gói toàn chuỗi, hội viên chi nhánh khác, báo cáo)
+- [x] T001 Tạo nhánh `feature/F18-chi-nhanh` từ `main` sau khi N3 (S3-12, `AuditLogService`) đã gộp; tạo khung `BE/branch/{controller,dto,entity}` (gói `repository`, `service` đã có) và `BT/branch/`
+- [x] T002 [P] Tạo collection `postman/f18-da-chi-nhanh.postman_collection.json` theo khung `quickstart.md` (thư mục con: chi nhánh, gói toàn chuỗi, hội viên chi nhánh khác, báo cáo)
 - [ ] T003 [P] Gửi yêu cầu dữ liệu mẫu vào S3-13 (Phú Trọng) theo giả định A1 của spec: `CN02` `ACTIVE` có quản lý, lễ tân, huấn luyện viên; gói `TC-TIME-30`, `TC-SESSION-10` toàn chuỗi; hội viên `CN01` có gói toàn chuỗi; một buổi lớp `CN02` còn chỗ
 
 ---
@@ -45,8 +45,8 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 
 **Mục đích:** `BranchAccessService` là thứ hai issue người giữ mã cần. Làm và có thể gộp trước phần CRUD (plan "Rủi ro").
 
-- [ ] T004 [P] Kiểm thử `BT/branch/BranchAccessServiceTest.java`: `canServeVisitingMember` đúng khi có gói `branch_id` rỗng loại TIME hoặc SESSION ở `ACTIVE`, `FROZEN`; sai khi chỉ có gói riêng, gói toàn chuỗi `UPCOMING`, `PENDING`, `EXPIRED`, gói PT toàn chuỗi (TC-F18.7.2-01a, TC-F18.7.2-03a, TC-F18.7.2-07a)
-- [ ] T005 Viết truy vấn chỉ đọc có tham số và `BranchAccessService.canServeVisitingMember(Long memberId)` trong `BE/branch/service/BranchAccessService.java` (research R5; đọc data-model.md `memberships.branch_id`), Javadoc ghi ba nơi gọi (F4, F2 ảnh, F8)
+- [x] T004 [P] Kiểm thử `BT/branch/BranchAccessServiceTest.java`: `canServeVisitingMember` đúng khi có gói `branch_id` rỗng loại TIME hoặc SESSION ở `ACTIVE`, `FROZEN`; sai khi chỉ có gói riêng, gói toàn chuỗi `UPCOMING`, `PENDING`, `EXPIRED`, gói PT toàn chuỗi (TC-F18.7.2-01a, TC-F18.7.2-03a, TC-F18.7.2-07a)
+- [x] T005 Viết truy vấn chỉ đọc có tham số và `BranchAccessService.canServeVisitingMember(Long memberId)` trong `BE/branch/service/BranchAccessService.java` (research R5; đọc data-model.md `memberships.branch_id`), Javadoc ghi ba nơi gọi (F4, F2 ảnh, F8)
 
 **Checkpoint:** issue F4, F8 (Phase 9) bắt đầu được.
 
@@ -58,16 +58,16 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 
 ### Tests
 
-- [ ] T006 [P] [US1] Kiểm thử tích hợp `BT/branch/BranchQueryIntegrationTest.java`: CC thấy ba chi nhánh, lọc `status` (TC-F18.1.1-01a); LT `CN02` nhận một phần tử dù gửi `status` (TC-F18.1.1-02a); QL `CN01` xem chi tiết `CN02` → `404` (TC-F18.1.1-03a); HV `403`, không token `401` (TC-F18.1.1-04a)
+- [x] T006 [P] [US1] Kiểm thử tích hợp `BT/branch/BranchQueryIntegrationTest.java`: CC thấy ba chi nhánh, lọc `status` (TC-F18.1.1-01a); LT `CN02` nhận một phần tử dù gửi `status` (TC-F18.1.1-02a); QL `CN01` xem chi tiết `CN02` → `404` (TC-F18.1.1-03a); HV `403`, không token `401` (TC-F18.1.1-04a)
 
 ### Implementation
 
-- [ ] T007 [P] [US1] Entity `Branch`, enum `BranchStatus` trong `BE/branch/entity/`, ánh xạ data-model.md `branches.code`, `branches.name`, `branches.address`, `branches.phone`, `branches.open_time`, `branches.close_time`, `branches.capacity`, `branches.status`; giờ đọc, ghi dạng chữ như `BranchLookupRepository` (lỗi VD-13 múi giờ)
-- [ ] T008 [P] [US1] `BranchRepository` (JPA, có `findForUpdate` khóa `PESSIMISTIC_WRITE`, research R3) trong `BE/branch/repository/BranchRepository.java`
-- [ ] T009 [P] [US1] `BranchDto` (có `isDefault` = mã `CN01`, giờ dạng `HH:mm`) trong `BE/branch/dto/BranchDto.java` theo contracts mục 1
-- [ ] T010 [US1] `BranchService.list(me, status)` và `detail(me, id)` trong `BE/branch/service/BranchService.java`: CC mọi chi nhánh; nhân viên qua `StaffService.requireBranchId` (research R11)
-- [ ] T011 [US1] `BranchController` `GET /api/v1/branches`, `GET /api/v1/branches/{id}` trong `BE/branch/controller/BranchController.java`, `@PreAuthorize` CC, QL, LT, HLV
-- [ ] T012 [P] [US1] Request Postman mục "Danh sách chi nhánh" (CC, LT `CN02`, HV)
+- [x] T007 [P] [US1] Entity `Branch`, enum `BranchStatus` trong `BE/branch/entity/`, ánh xạ data-model.md `branches.code`, `branches.name`, `branches.address`, `branches.phone`, `branches.open_time`, `branches.close_time`, `branches.capacity`, `branches.status`; giờ đọc, ghi dạng chữ như `BranchLookupRepository` (lỗi VD-13 múi giờ)
+- [x] T008 [P] [US1] `BranchRepository` (JPA, có `findForUpdate` khóa `PESSIMISTIC_WRITE`, research R3) trong `BE/branch/repository/BranchRepository.java`
+- [x] T009 [P] [US1] `BranchDto` (có `isDefault` = mã `CN01`, giờ dạng `HH:mm`) trong `BE/branch/dto/BranchDto.java` theo contracts mục 1
+- [x] T010 [US1] `BranchService.list(me, status)` và `detail(me, id)` trong `BE/branch/service/BranchService.java`: CC mọi chi nhánh; nhân viên qua `StaffService.requireBranchId` (research R11)
+- [x] T011 [US1] `BranchController` `GET /api/v1/branches`, `GET /api/v1/branches/{id}` trong `BE/branch/controller/BranchController.java`, `@PreAuthorize` CC, QL, LT, HLV
+- [x] T012 [P] [US1] Request Postman mục "Danh sách chi nhánh" (CC, LT `CN02`, HV)
 
 ---
 
@@ -77,16 +77,16 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 
 ### Tests
 
-- [ ] T013 [P] [US2] Kiểm thử `BT/branch/BranchCommandIntegrationTest.java`: thêm hợp lệ, có dòng `audit_logs` `CREATE` (TC-F18.2.1-01a); mã trùng kể cả chi nhánh `INACTIVE` → `409` (TC-F18.2.1-02a); biên giờ bằng nhau, giờ đóng trước, sức chứa `0`, mã `cn-2` → `400`, giờ đóng sau 1 phút và sức chứa `1` → `201` (TC-F18.2.1-03a); sửa có `code` khác thì mã giữ nguyên, nhật ký ghi cũ và mới (TC-F18.2.1-04a); QL, LT `403`, không token `401` (TC-F18.2.1-06a)
-- [ ] T014 [P] [US2] Kiểm thử `BT/branch/BranchHoursCheckinTest.java`: sửa giờ đóng thành 21:00 thì check-in 21:30 bị từ chối như F4 (TC-F18.2.1-05a)
-- [ ] T015 [P] [US2] Kiểm thử đồng thời: hai lần thêm cùng mã cùng lúc → một `201`, một `409` (TC-F18.2.1-02b, NF6)
+- [x] T013 [P] [US2] Kiểm thử `BT/branch/BranchCommandIntegrationTest.java`: thêm hợp lệ, có dòng `audit_logs` `CREATE` (TC-F18.2.1-01a); mã trùng kể cả chi nhánh `INACTIVE` → `409` (TC-F18.2.1-02a); biên giờ bằng nhau, giờ đóng trước, sức chứa `0`, mã `cn-2` → `400`, giờ đóng sau 1 phút và sức chứa `1` → `201` (TC-F18.2.1-03a); sửa có `code` khác thì mã giữ nguyên, nhật ký ghi cũ và mới (TC-F18.2.1-04a); QL, LT `403`, không token `401` (TC-F18.2.1-06a)
+- [x] T014 [P] [US2] Kiểm thử `BT/branch/BranchHoursCheckinTest.java`: sửa giờ đóng thành 21:00 thì check-in 21:30 bị từ chối như F4 (TC-F18.2.1-05a)
+- [x] T015 [P] [US2] Kiểm thử đồng thời: hai lần thêm cùng mã cùng lúc → một `201`, một `409` (TC-F18.2.1-02b, NF6)
 
 ### Implementation
 
-- [ ] T016 [P] [US2] `BranchRequest` với Bean Validation theo bảng contracts mục 3 (đọc data-model.md `branches.code`, `branches.name`, `branches.address`, `branches.phone`, `branches.capacity`; kiểm `closeTime > openTime` bằng ràng buộc mức lớp) trong `BE/branch/dto/BranchRequest.java`
-- [ ] T017 [US2] `BranchService.create`, `update` trong `BE/branch/service/BranchService.java`: bỏ qua `code` khi sửa; bắt vi phạm `uq_branches_code` → `ConflictException`; gọi `AuditLogService.record` với data-model.md `audit_logs.branch_id` = id chi nhánh (research R12, BR-F18-13)
-- [ ] T018 [US2] `POST /api/v1/branches`, `PUT /api/v1/branches/{id}` (CC) trong `BE/branch/controller/BranchController.java`
-- [ ] T019 [P] [US2] Request Postman mục "Thêm, sửa chi nhánh"
+- [x] T016 [P] [US2] `BranchRequest` với Bean Validation theo bảng contracts mục 3 (đọc data-model.md `branches.code`, `branches.name`, `branches.address`, `branches.phone`, `branches.capacity`; kiểm `closeTime > openTime` bằng ràng buộc mức lớp) trong `BE/branch/dto/BranchRequest.java`
+- [x] T017 [US2] `BranchService.create`, `update` trong `BE/branch/service/BranchService.java`: bỏ qua `code` khi sửa; bắt vi phạm `uq_branches_code` → `ConflictException`; gọi `AuditLogService.record` với data-model.md `audit_logs.branch_id` = id chi nhánh (research R12, BR-F18-13)
+- [x] T018 [US2] `POST /api/v1/branches`, `PUT /api/v1/branches/{id}` (CC) trong `BE/branch/controller/BranchController.java`
+- [x] T019 [P] [US2] Request Postman mục "Thêm, sửa chi nhánh"
 
 ---
 
@@ -96,15 +96,15 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 
 ### Tests
 
-- [ ] T020 [P] [US3] Kiểm thử `BT/branch/BranchOpenItemsIntegrationTest.java`: dữ liệu như AC-F18.3.1-01 → đúng năm con số; gói toàn chuỗi không đếm; buổi lớp đã qua, buổi lớp không có chỗ `BOOKED` không đếm (TC-F18.3.1-01a)
-- [ ] T021 [P] [US3] Kiểm thử `BT/branch/BranchStatusIntegrationTest.java`: ngừng dù còn việc dở, gói và hóa đơn giữ nguyên, nhật ký `UPDATE` (TC-F18.3.1-02a); `CN01` → `422` (TC-F18.3.1-03a); sau khi ngừng, LT `CN02` gọi `GET /checkins/search-member` → `403`, `GET /public/class-branches` không có `CN02`, CC lọc hóa đơn theo `CN02` vẫn được (TC-F18.3.1-04a); mở lại → LT dùng lại được (TC-F18.3.1-05a); ngừng lần hai → `422` (TC-F18.3.1-06a); QL của `CN02` → `403`, không token `401` (TC-F18.3.1-07a); hai lần ngừng đồng thời → một `200`, một `422` (TC-F18.3.1-06b, NF6)
+- [x] T020 [P] [US3] Kiểm thử `BT/branch/BranchOpenItemsIntegrationTest.java`: dữ liệu như AC-F18.3.1-01 → đúng năm con số; gói toàn chuỗi không đếm; buổi lớp đã qua, buổi lớp không có chỗ `BOOKED` không đếm (TC-F18.3.1-01a)
+- [x] T021 [P] [US3] Kiểm thử `BT/branch/BranchStatusIntegrationTest.java`: ngừng dù còn việc dở, gói và hóa đơn giữ nguyên, nhật ký `UPDATE` (TC-F18.3.1-02a); `CN01` → `422` (TC-F18.3.1-03a); sau khi ngừng, LT `CN02` gọi `GET /checkins/search-member` → `403`, `GET /public/class-branches` không có `CN02`, CC lọc hóa đơn theo `CN02` vẫn được (TC-F18.3.1-04a); mở lại → LT dùng lại được (TC-F18.3.1-05a); ngừng lần hai → `422` (TC-F18.3.1-06a); QL của `CN02` → `403`, không token `401` (TC-F18.3.1-07a); hai lần ngừng đồng thời → một `200`, một `422` (TC-F18.3.1-06b, NF6)
 
 ### Implementation
 
-- [ ] T022 [P] [US3] `BranchOpenItemsRepository` (năm truy vấn đếm chỉ đọc theo data-model.md mục 3) và `BranchOpenItemsDto` trong `BE/branch/repository/`, `BE/branch/dto/`
-- [ ] T023 [US3] `BranchService.openItems`, `deactivate`, `activate` trong `BE/branch/service/BranchService.java`: khóa dòng trước khi đọc `branches.status` (data-model.md `branches.status`, research R3); chặn `CN01`; ghi nhật ký với data-model.md `audit_logs.branch_id` = id chi nhánh
-- [ ] T024 [US3] `GET /api/v1/branches/{id}/open-items`, `PUT /api/v1/branches/{id}/deactivate`, `PUT /api/v1/branches/{id}/activate` (CC) trong `BE/branch/controller/BranchController.java`
-- [ ] T025 [P] [US3] Request Postman mục "Ngừng, mở lại"
+- [x] T022 [P] [US3] `BranchOpenItemsRepository` (năm truy vấn đếm chỉ đọc theo data-model.md mục 3) và `BranchOpenItemsDto` trong `BE/branch/repository/`, `BE/branch/dto/`
+- [x] T023 [US3] `BranchService.openItems`, `deactivate`, `activate` trong `BE/branch/service/BranchService.java`: khóa dòng trước khi đọc `branches.status` (data-model.md `branches.status`, research R3); chặn `CN01`; ghi nhật ký với data-model.md `audit_logs.branch_id` = id chi nhánh
+- [x] T024 [US3] `GET /api/v1/branches/{id}/open-items`, `PUT /api/v1/branches/{id}/deactivate`, `PUT /api/v1/branches/{id}/activate` (CC) trong `BE/branch/controller/BranchController.java`
+- [x] T025 [P] [US3] Request Postman mục "Ngừng, mở lại"
 
 ---
 
@@ -112,8 +112,8 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 
 **Goal:** chứng minh BR-F18-04 đến BR-F18-06 trên vài API đại diện; phủ hết mọi API là S3-55 (giai đoạn kiểm thử, dùng bảng "Đầu vào S3-55" bên dưới).
 
-- [ ] T026 [P] [US5] Kiểm thử `BT/branch/BranchScopeSampleIntegrationTest.java` với dữ liệu hai chi nhánh: LT `CN02` gọi `GET /invoices`, `GET /checkins` có và không có `branchId=<CN01>` chỉ thấy `CN02` (TC-F18.5.1-01a); QL `CN02` xem, sửa hồ sơ và hủy hóa đơn của `CN01` → `404`/`403` đúng SRS F2, F5 (TC-F18.5.1-02a); CC `GET /invoices` có và không có `branchId` (TC-F18.5.1-03a); CC dashboard `branchId=999` → `404`, thiếu → `400` (TC-F18.5.1-04a); gói toàn chuỗi của hội viên `CN01`: QL `CN01` thấy, QL `CN02` nhận `404` ở `GET /memberships?memberId=` (TC-F18.5.1-05a); HV A gọi `/members/{B}` → `404` (TC-F18.5.1-06a)
-- [ ] T027 [US5] Phần CC lọc danh sách hội viên của AC-F18.5.1-03 (TC-F18.5.1-03b) để trong issue F2 (T045), không viết ở S3-30
+- [x] T026 [P] [US5] Kiểm thử `BT/branch/BranchScopeSampleIntegrationTest.java` với dữ liệu hai chi nhánh: LT `CN02` gọi `GET /invoices`, `GET /checkins` có và không có `branchId=<CN01>` chỉ thấy `CN02` (TC-F18.5.1-01a); QL `CN02` xem, sửa hồ sơ và hủy hóa đơn của `CN01` → `404`/`403` đúng SRS F2, F5 (TC-F18.5.1-02a); CC `GET /invoices` có và không có `branchId` (TC-F18.5.1-03a); CC dashboard `branchId=999` → `404`, thiếu → `400` (TC-F18.5.1-04a); gói toàn chuỗi của hội viên `CN01`: QL `CN01` thấy, QL `CN02` nhận `404` ở `GET /memberships?memberId=` (TC-F18.5.1-05a); HV A gọi `/members/{B}` → `404` (TC-F18.5.1-06a)
+- [x] T027 [US5] Phần CC lọc danh sách hội viên của AC-F18.5.1-03 (TC-F18.5.1-03b) để trong issue F2 (T045), không viết ở S3-30
 
 ---
 
