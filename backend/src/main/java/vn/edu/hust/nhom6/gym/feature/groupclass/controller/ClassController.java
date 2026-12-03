@@ -43,6 +43,13 @@ public class ClassController {
         return calendars.publicSessions(branchId, from, to);
     }
 
+    @GetMapping("/class-types")
+    @PreAuthorize("hasRole('BRANCH_MANAGER')")
+    @Operation(summary = "Danh sách loại lớp để quản lý chọn khi tạo, sửa lịch lặp")
+    public List<ClassTypeOption> classTypes() {
+        return schedules.classTypes();
+    }
+
     @GetMapping("/members/me/class-sessions")
     @PreAuthorize("hasRole('MEMBER')")
     @Operation(summary = "Lịch lớp, chỗ trống và trạng thái chỗ đặt của hội viên đang đăng nhập")

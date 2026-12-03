@@ -677,6 +677,22 @@ class ClassApiIntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-F8.7.1-01b: Quản lý lấy được danh sách loại lớp, vai trò khác bị từ chối")
+    void managerListsClassTypes() throws Exception {
+        jdbc.update("INSERT INTO class_types(name,status) VALUES ('Boxing','INACTIVE')");
+        mvc.perform(get("/api/v1/class-types").header("Authorization", bearer(manager, "BRANCH_MANAGER")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(2))
+            .andExpect(jsonPath("$[0].name").value("Boxing"))
+            .andExpect(jsonPath("$[0].status").value("INACTIVE"))
+            .andExpect(jsonPath("$[1].id").value(type))
+            .andExpect(jsonPath("$[1].name").value("Yoga"));
+        mvc.perform(get("/api/v1/class-types").header("Authorization", bearer(receptionist, "RECEPTIONIST")))
+            .andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/class-types")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     @DisplayName("TC-F8.7.1-01a: Tạo, đọc, cập nhật và ngừng lịch lặp qua API")
     void scheduleApiCreatesReadsUpdatesDeactivatesAndChecksNumericFields() throws Exception {
         String body=json.writeValueAsString(request(2,NOW.toLocalDate(),null));

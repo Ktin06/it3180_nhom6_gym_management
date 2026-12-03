@@ -503,7 +503,7 @@ Lịch lặp hợp lệ được lưu hoặc ngừng cho các lần sinh sau. Th
 
 #### G. Thiết kế giao diện và API liên quan
 
-Màn hình quản lý lịch lặp, phân công và thay đổi buổi. #198 xác nhận API lịch lặp; #199 xác nhận API thay đổi buổi và hợp đồng sự kiện với F10.
+Màn hình quản lý lịch lặp, phân công và thay đổi buổi. #198 xác nhận API lịch lặp; #199 xác nhận API thay đổi buổi và hợp đồng sự kiện với F10. Form lịch lặp lấy danh sách loại lớp qua `GET /api/v1/class-types` (chỉ quản lý chi nhánh; gồm cả loại đã ngừng dùng để lịch cũ hiện được tên).
 
 #### H. User story và tiêu chí chấp nhận (Acceptance Criteria)
 
