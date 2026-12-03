@@ -1,0 +1,215 @@
+{
+  "info": {
+    "name": "F11 – Thiết bị và danh sách phòng",
+    "description": "Collection Postman theo specs/011-f11-thiet-bi/quickstart.md (T002, T009 – S3-32a). baseUrl gồm /api/v1. Nhập token tại máy, không lưu lên Git.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "managerToken",
+      "value": ""
+    },
+    {
+      "key": "receptionistToken",
+      "value": ""
+    },
+    {
+      "key": "trainerToken",
+      "value": ""
+    },
+    {
+      "key": "ownerToken",
+      "value": ""
+    },
+    {
+      "key": "memberToken",
+      "value": ""
+    },
+    {
+      "key": "branch2Id",
+      "value": "2"
+    }
+  ],
+  "item": [
+    {
+      "name": "Kịch bản phòng – US-F11.6.1 (S3-32a)",
+      "item": [
+        {
+          "name": "Bước 1 – AC-F11.6.1-01 200 – Quản lý CN01 xem danh sách phòng ACTIVE",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/rooms",
+            "description": "Mặc định chỉ trả phòng ACTIVE của chi nhánh quản lý, xếp theo branchId rồi name.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('chỉ gồm phòng ACTIVE và đủ trường theo contract', () => {",
+                  "  const list = pm.response.json();",
+                  "  pm.expect(list).to.be.an('array');",
+                  "  list.forEach(r => {",
+                  "    pm.expect(r).to.have.keys('id', 'branchId', 'name', 'type', 'capacity', 'status');",
+                  "    pm.expect(r.status).to.eql('ACTIVE');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 1b – AC-F11.6.1-01 200 – Quản lý CN01 xem cả phòng INACTIVE (includeInactive=true)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/rooms?includeInactive=true",
+            "description": "Trả cả phòng ACTIVE và INACTIVE của chi nhánh quản lý.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('trả mảng phòng', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 2 – AC-F11.6.1-02 200 – Lễ tân CN01 truyền branchId CN02 bị bỏ qua",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/rooms?branchId={{branch2Id}}",
+            "description": "Nhân viên thường truyền branchId chi nhánh khác vẫn chỉ nhận phòng chi nhánh mình (BR-F11-13).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('không lộ phòng chi nhánh 2', () => {",
+                  "  const list = pm.response.json();",
+                  "  pm.expect(list).to.be.an('array');",
+                  "  const b2 = Number(pm.collectionVariables.get('branch2Id'));",
+                  "  list.forEach(r => pm.expect(r.branchId).to.not.eql(b2));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 3 – AC-F11.6.1-02 200 – Chủ chuỗi lọc phòng theo branchId CN02",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/rooms?branchId={{branch2Id}}",
+            "description": "Chủ chuỗi lọc được theo branchId; bỏ trống trả mọi chi nhánh.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('chỉ gồm phòng của branch2Id', () => {",
+                  "  const list = pm.response.json();",
+                  "  pm.expect(list).to.be.an('array');",
+                  "  const b2 = Number(pm.collectionVariables.get('branch2Id'));",
+                  "  list.forEach(r => pm.expect(r.branchId).to.eql(b2));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 4 – AC-F11.6.1-03 403 – Hội viên không được xem danh sách phòng",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/rooms",
+            "description": "Chỉ 4 vai trò nhân viên (SUPER_ADMIN, BRANCH_MANAGER, RECEPTIONIST, TRAINER) gọi được.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{memberToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
