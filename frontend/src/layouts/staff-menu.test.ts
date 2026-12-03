@@ -3,6 +3,64 @@ import { HOME_PATH_BY_ROLE, ROLES, STAFF_ROLES } from '../auth/roles'
 import { canOpen } from '../routes/route-access'
 import { groupsForRole, menuForRole, STAFF_MENU } from './staff-menu'
 
+const expectedGroups = {
+  SUPER_ADMIN: {
+    Quầy: ['/members', '/hoa-don', '/bao-luu-chuyen-nhuong'],
+    'Lớp và PT': ['/classes'],
+    'Vận hành': [
+      '/packages',
+      '/khuyen-mai',
+      '/thiet-bi',
+      '/kho',
+      '/nhan-su/ca-lam',
+      '/nhan-su/luong',
+    ],
+    'Báo cáo': ['/dashboard', '/bao-cao', '/nhat-ky'],
+    Chuỗi: ['/branches', '/huy-hieu'],
+  },
+  BRANCH_MANAGER: {
+    Quầy: [
+      '/members',
+      '/ban-hang',
+      '/checkins',
+      '/hoa-don',
+      '/bao-luu-chuyen-nhuong',
+      '/classes/dat-ho',
+      '/pt/buoi-tap-hoi-vien',
+    ],
+    'Lớp và PT': ['/classes'],
+    'Vận hành': [
+      '/packages',
+      '/khuyen-mai',
+      '/thiet-bi',
+      '/kho',
+      '/nhan-su/ca-lam',
+      '/nhan-su/luong',
+      '/ca-cua-toi',
+    ],
+    'Báo cáo': ['/dashboard', '/bao-cao', '/nhat-ky'],
+  },
+  RECEPTIONIST: {
+    Quầy: [
+      '/members',
+      '/ban-goi',
+      '/ban-hang',
+      '/checkins',
+      '/hoa-don',
+      '/bao-luu-chuyen-nhuong',
+      '/classes/dat-ho',
+      '/pt/buoi-tap-hoi-vien',
+    ],
+    'Vận hành': ['/packages', '/thiet-bi', '/ca-cua-toi'],
+    'Báo cáo': ['/dashboard'],
+  },
+  TRAINER: {
+    'Lớp và PT': ['/trainer/classes', '/pt/lich-ranh', '/pt/lich-day', '/pt/hoc-vien'],
+    'Vận hành': ['/thiet-bi', '/ca-cua-toi'],
+  },
+  MEMBER: {},
+}
+
 describe('menu quản lý F2/F3', () => {
   it.each(['SUPER_ADMIN', 'BRANCH_MANAGER', 'RECEPTIONIST'] as const)(
     '%s có thể mở hội viên và gói tập',
@@ -39,16 +97,10 @@ describe('menu nhân viên đọc quyền từ ROUTE_ACCESS', () => {
     }
   })
 
-  it.each(STAFF_ROLES)('nhóm menu của %s chỉ chứa mục có quyền', (role) => {
-    const groups = groupsForRole(role)
-    const paths = groups.flatMap((group) => group.items.map((item) => item.path))
-    expect(groups.every((group) => group.items.length > 0)).toBe(true)
-    expect(paths).toEqual(
-      STAFF_MENU.filter((item) => item.label !== 'Trang chủ' && canOpen(role, item.path)).map(
-        (item) => item.path,
-      ),
-    )
-    expect(groups.some((group) => group.label === 'Chuỗi')).toBe(role === 'SUPER_ADMIN')
+  it.each(ROLES)('nhóm menu của %s khớp phân công S3-10', (role) => {
+    expect(
+      groupsForRole(role).map(({ label, items }) => [label, items.map(({ path }) => path)]),
+    ).toEqual(Object.entries(expectedGroups[role]))
   })
 
   it('mỗi vai trò nhân viên thấy đúng một mục Trang chủ, là trang chủ của mình', () => {

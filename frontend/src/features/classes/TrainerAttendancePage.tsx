@@ -13,18 +13,21 @@ const results: [AttendanceStatus, string][] = [
 ]
 
 function AttendanceRoster({ sessionId }: { sessionId: number }) {
-  const managerRoute = useMatch('/classes/:sessionId/diem-danh')
+  const managerRoute = useMatch('/classes/:sessionId/diem-danh') !== null
   const roster = useRemoteQuery(classApi.roster, sessionId)
   const now = useClassClock()
   const [pending, setPending] = useState<number>()
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string }>()
   const running = useRef(false)
   const session = roster.data?.session
-  const canMark =
+  const dayOver = session !== undefined && classDateKey(now) > classDateKey(session.startAt)
+  const canMarkSession =
     session &&
     session.status !== 'CANCELLED' &&
-    now.getTime() >= Date.parse(session.startAt) &&
-    classDateKey(now) === classDateKey(session.startAt)
+    (managerRoute ? dayOver : !dayOver && now.getTime() >= Date.parse(session.startAt))
+  const attendanceHint = managerRoute
+    ? 'Quản lý chỉ sửa được điểm danh sau khi hết ngày diễn ra buổi học, và chỉ với hội viên đã được điểm danh.'
+    : 'Có thể điểm danh từ giờ bắt đầu đến hết ngày diễn ra theo giờ Việt Nam.'
 
   async function mark(row: AttendanceRow, status: AttendanceStatus) {
     if (running.current) return
@@ -58,10 +61,10 @@ function AttendanceRoster({ sessionId }: { sessionId: number }) {
           </Typography.Text>
         )}
       </header>
-      {session && !canMark && (
+      {session && !canMarkSession && (
         <Alert
           type="info"
-          title="Có thể điểm danh từ giờ bắt đầu đến hết ngày diễn ra theo giờ Việt Nam."
+          title={session.status === 'CANCELLED' ? 'Buổi học đã hủy.' : attendanceHint}
         />
       )}
       {feedback && <Alert showIcon type={feedback.type} title={feedback.text} />}
@@ -87,7 +90,13 @@ function AttendanceRoster({ sessionId }: { sessionId: number }) {
               <Button
                 key={status}
                 type={row.status === status ? 'primary' : 'default'}
-                disabled={!canMark || pending != null || row.status === status}
+                disabled={
+                  !canMarkSession ||
+                  row.status === 'CANCELLED' ||
+                  (managerRoute && row.status === 'BOOKED') ||
+                  pending != null ||
+                  row.status === status
+                }
                 loading={pending === row.bookingId && row.status !== status}
                 onClick={() => void mark(row, status)}
               >
