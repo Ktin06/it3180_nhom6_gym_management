@@ -1,6 +1,7 @@
 import { Alert, Button, Card, Pagination, Popconfirm, Tag, Typography } from 'antd'
 import { useState } from 'react'
 import { useRemoteQuery } from '../../../services/use-remote-query'
+import { formatVnDate } from '../../trainer/trainer-time'
 import { ClassQueryState } from '../ClassCalendar'
 import { managerClassApi, type ClassSchedule, type ScheduleInput } from '../manager-class-api'
 import { useClassAction } from '../use-class-action'
@@ -99,8 +100,8 @@ export function ScheduleTab() {
               </div>
               <div>{trainerName(schedule.trainerId)}</div>
               <Typography.Text type="secondary">
-                Từ {schedule.validFrom}
-                {schedule.validTo ? ` đến ${schedule.validTo}` : ''}
+                Từ {formatVnDate(schedule.validFrom)}
+                {schedule.validTo ? ` đến ${formatVnDate(schedule.validTo)}` : ''}
               </Typography.Text>
               {schedule.status === 'ACTIVE' && (
                 <div className="class-calendar-actions">
