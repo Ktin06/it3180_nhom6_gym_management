@@ -1,38 +1,21 @@
 {
   "info": {
     "name": "F11 – Thiết bị và danh sách phòng",
-    "description": "Collection Postman theo specs/011-f11-thiet-bi/quickstart.md (T002, T009 – S3-32a). baseUrl gồm /api/v1. Nhập token tại máy, không lưu lên Git.",
+    "description": "Collection Postman theo specs/011-f11-thiet-bi/quickstart.md (S3-32a + S3-32b). baseUrl gồm /api/v1. Nhập token tại máy, không lưu lên Git.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:8080/api/v1"
-    },
-    {
-      "key": "managerToken",
-      "value": ""
-    },
-    {
-      "key": "receptionistToken",
-      "value": ""
-    },
-    {
-      "key": "trainerToken",
-      "value": ""
-    },
-    {
-      "key": "ownerToken",
-      "value": ""
-    },
-    {
-      "key": "memberToken",
-      "value": ""
-    },
-    {
-      "key": "branch2Id",
-      "value": "2"
-    }
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "managerToken", "value": "" },
+    { "key": "receptionistToken", "value": "" },
+    { "key": "trainerToken", "value": "" },
+    { "key": "ownerToken", "value": "" },
+    { "key": "memberToken", "value": "" },
+    { "key": "branch2Id", "value": "2" },
+    { "key": "gymRoomId", "value": "1" },
+    { "key": "equipmentId", "value": "" },
+    { "key": "maintenanceLogId", "value": "" },
+    { "key": "plannedLogId", "value": "" }
   ],
   "item": [
     {
@@ -44,16 +27,7 @@
             "method": "GET",
             "url": "{{baseUrl}}/rooms",
             "description": "Mặc định chỉ trả phòng ACTIVE của chi nhánh quản lý, xếp theo branchId rồi name.",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{managerToken}}",
-                  "type": "string"
-                }
-              ]
-            },
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
             "header": []
           },
           "event": [
@@ -70,6 +44,8 @@
                   "    pm.expect(r).to.have.keys('id', 'branchId', 'name', 'type', 'capacity', 'status');",
                   "    pm.expect(r.status).to.eql('ACTIVE');",
                   "  });",
+                  "  const gym = list.find(r => r.name === 'Khu Gym') || list[0];",
+                  "  if (gym) pm.collectionVariables.set('gymRoomId', String(gym.id));",
                   "});"
                 ]
               }
@@ -82,16 +58,7 @@
             "method": "GET",
             "url": "{{baseUrl}}/rooms?includeInactive=true",
             "description": "Trả cả phòng ACTIVE và INACTIVE của chi nhánh quản lý.",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{managerToken}}",
-                  "type": "string"
-                }
-              ]
-            },
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
             "header": []
           },
           "event": [
@@ -113,16 +80,7 @@
             "method": "GET",
             "url": "{{baseUrl}}/rooms?branchId={{branch2Id}}",
             "description": "Nhân viên thường truyền branchId chi nhánh khác vẫn chỉ nhận phòng chi nhánh mình (BR-F11-13).",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{receptionistToken}}",
-                  "type": "string"
-                }
-              ]
-            },
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
             "header": []
           },
           "event": [
@@ -149,16 +107,7 @@
             "method": "GET",
             "url": "{{baseUrl}}/rooms?branchId={{branch2Id}}",
             "description": "Chủ chuỗi lọc được theo branchId; bỏ trống trả mọi chi nhánh.",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{ownerToken}}",
-                  "type": "string"
-                }
-              ]
-            },
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }] },
             "header": []
           },
           "event": [
@@ -185,16 +134,198 @@
             "method": "GET",
             "url": "{{baseUrl}}/rooms",
             "description": "Chỉ 4 vai trò nhân viên (SUPER_ADMIN, BRANCH_MANAGER, RECEPTIONIST, TRAINER) gọi được.",
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{memberToken}}",
-                  "type": "string"
-                }
-              ]
-            },
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{memberToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kịch bản thiết bị và bảo trì (S3-32b)",
+      "item": [
+        {
+          "name": "Bước 1 – AC-F11.2.1-01 201 – Quản lý thêm thiết bị T9 (TB-099)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/equipment",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Máy chạy bộ T9\",\n  \"code\": \"TB-099\",\n  \"type\": \"Cardio\",\n  \"roomId\": {{gymRoomId}},\n  \"purchasedAt\": \"2025-06-01\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test('status GOOD', () => pm.expect(b.status).to.eql('GOOD'));",
+                  "pm.collectionVariables.set('equipmentId', String(b.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 2 – AC-F11.2.1-02 409 – Thêm thiết bị trùng mã TB-099",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/equipment",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Máy trùng mã\",\n  \"code\": \"TB-099\",\n  \"roomId\": {{gymRoomId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('409', () => pm.response.to.have.status(409));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 3 – AC-F11.2.1-09 403 – Lễ tân không được thêm thiết bị",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/equipment",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Máy LT\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 3b – AC-F11.2.1-05 200 – Quản lý sửa thiết bị T9 (gửi status=RETIRED bị bỏ qua)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/equipment/{{equipmentId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Máy chạy bộ T9 (đã cập nhật)\",\n  \"code\": \"TB-099\",\n  \"type\": \"Cardio\",\n  \"roomId\": {{gymRoomId}},\n  \"purchasedAt\": \"2025-06-01\",\n  \"status\": \"RETIRED\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('status giữ nguyên GOOD', () => pm.expect(pm.response.json().status).to.eql('GOOD'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 4 – AC-F11.3.1-07 201 – Huấn luyện viên báo hỏng T9",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/equipment/{{equipmentId}}/breakdowns",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{trainerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"issue\": \"Băng chạy bị trượt khi chạy trên 10 km/h\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test('REPORTED & BROKEN', () => {",
+                  "  pm.expect(b.status).to.eql('REPORTED');",
+                  "  pm.expect(b.equipmentStatus).to.eql('BROKEN');",
+                  "  pm.expect(b.cost).to.be.null;",
+                  "});",
+                  "pm.collectionVariables.set('maintenanceLogId', String(b.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 5 – AC-F11.3.1-02 409 – Lễ tân báo hỏng T9 lần nữa bị chặn",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/equipment/{{equipmentId}}/breakdowns",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"issue\": \"Báo hỏng trùng\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('409', () => pm.response.to.have.status(409));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 6 – AC-F11.4.1-01 200 – Quản lý hẹn ngày sửa",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/maintenance-logs/{{maintenanceLogId}}/schedule",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"scheduledDate\": \"2026-12-20\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('SCHEDULED', () => pm.expect(pm.response.json().status).to.eql('SCHEDULED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 7 – AC-F11.4.1-10 403 – Lễ tân không được bắt đầu sửa",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/maintenance-logs/{{maintenanceLogId}}/start",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 8 – AC-F11.4.1-04 200 – Quản lý bắt đầu sửa",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/maintenance-logs/{{maintenanceLogId}}/start",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
             "header": []
           },
           "event": [
@@ -203,7 +334,205 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('403', () => pm.response.to.have.status(403));"
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('IN_PROGRESS & MAINTENANCE', () => {",
+                  "  pm.expect(b.status).to.eql('IN_PROGRESS');",
+                  "  pm.expect(b.equipmentStatus).to.eql('MAINTENANCE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 9 – AC-F11.4.1-05 200 – Quản lý hoàn tất phiếu kèm chi phí 350000",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/maintenance-logs/{{maintenanceLogId}}/complete",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"completedDate\": \"2026-12-03\",\n  \"cost\": 350000\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('DONE & GOOD', () => {",
+                  "  pm.expect(b.status).to.eql('DONE');",
+                  "  pm.expect(b.equipmentStatus).to.eql('GOOD');",
+                  "  pm.expect(b.cost).to.eql(350000);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 10 – AC-F11.5.1-02/04 200 – Lễ tân xem lịch sử bảo trì T9 (ẩn cost)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/equipment/{{equipmentId}}/maintenance-logs",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const items = pm.response.json().content;",
+                  "pm.test('ẩn cost với lễ tân', () => items.forEach(i => pm.expect(i.cost).to.be.null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 11 – AC-F11.4.2-01 201 – Quản lý tạo lịch bảo trì cho máy GOOD T9",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/equipment/{{equipmentId}}/maintenance-logs",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"issue\": \"Tra dầu băng chạy định kỳ\",\n  \"scheduledDate\": \"2026-12-25\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test('SCHEDULED & GOOD', () => {",
+                  "  pm.expect(b.status).to.eql('SCHEDULED');",
+                  "  pm.expect(b.equipmentStatus).to.eql('GOOD');",
+                  "});",
+                  "pm.collectionVariables.set('plannedLogId', String(b.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 12 – AC-F11.5.1-01 200 – Xem lịch bảo trì chi nhánh",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/maintenance-logs",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('có content', () => pm.expect(pm.response.json().content).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 13 – AC-F11.2.1-07 422 – Không thanh lý được T9 khi còn phiếu mở",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/equipment/{{equipmentId}}/retire",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('422', () => pm.response.to.have.status(422));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 14a – Hoàn tất phiếu bước 11 để đóng phiếu mở",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/maintenance-logs/{{plannedLogId}}/complete",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"completedDate\": \"2026-12-03\",\n  \"cost\": 0\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 14b – AC-F11.2.1-06 200 – Thanh lý T9 (RETIRED + ghi audit_logs)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/equipment/{{equipmentId}}/retire",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('RETIRED', () => pm.expect(pm.response.json().status).to.eql('RETIRED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 15a – AC-F11.1.1-01 200 – Danh sách thiết bị mặc định ẩn T9 (RETIRED)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/equipment",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get('equipmentId'));",
+                  "pm.test('không chứa T9', () => pm.expect(pm.response.json().content.some(e => e.id === id)).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 15b – AC-F11.1.1-03 200 – Lọc status=RETIRED thấy T9",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/equipment?status=RETIRED",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get('equipmentId'));",
+                  "pm.test('có T9', () => pm.expect(pm.response.json().content.some(e => e.id === id)).to.be.true);"
                 ]
               }
             }
