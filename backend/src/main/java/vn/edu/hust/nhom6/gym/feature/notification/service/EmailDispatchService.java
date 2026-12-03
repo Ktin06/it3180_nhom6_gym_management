@@ -76,7 +76,7 @@ public class EmailDispatchService {
                 outcome = tx.execute(status -> dispatchOne(id, now));
             } catch (RuntimeException ex) {
                 log.error("Xử lý email thông báo {} gặp lỗi", id, ex);
-                continue;
+                outcome = markFailedInNewTransaction(id);
             }
             if (outcome == null) {
                 continue;
@@ -92,6 +92,27 @@ public class EmailDispatchService {
             log.info("Gửi email thông báo lúc {}: {} gửi, {} lỗi, {} hẹn lại", now, sent, failed, rescheduled);
         }
         return new DispatchResult(sent, failed, rescheduled);
+    }
+
+    /**
+     * Đánh dấu {@code FAILED} trong giao dịch riêng khi {@link #dispatchOne} lỗi trước bước gửi email,
+     * tránh dòng bị kẹt {@code PENDING} mãi ở đầu các lượt quét tiếp theo.
+     */
+    private Outcome markFailedInNewTransaction(Long id) {
+        try {
+            Outcome outcome = tx.execute(status -> {
+                Notification row = notifications.lockPendingEmail(id).orElse(null);
+                if (row == null) {
+                    return Outcome.SKIPPED;
+                }
+                row.markFailed();
+                return Outcome.FAILED;
+            });
+            return outcome == null ? Outcome.SKIPPED : outcome;
+        } catch (RuntimeException ex) {
+            log.error("Không đánh dấu FAILED được cho email thông báo {}", id, ex);
+            return Outcome.SKIPPED;
+        }
     }
 
     private Outcome dispatchOne(Long id, OffsetDateTime now) {

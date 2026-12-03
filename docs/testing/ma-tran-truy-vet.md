@@ -17,8 +17,8 @@
 | F7 | 5 | 5 | 34 | 33 | 1 | 76 |
 | F8 | 9 | 9 | 55 | 55 | 0 | 83 |
 | F9 | 7 | 7 | 62 | 62 | 0 | 164 |
-| F10 | 5 | 4 | 25 | 25 | 0 | 59 |
-| **Tổng** | **57** | **58** | **385** | **384** | **1** | **1033** |
+| F10 | 5 | 4 | 25 | 25 | 0 | 61 |
+| **Tổng** | **57** | **58** | **385** | **384** | **1** | **1035** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -1547,6 +1547,8 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F10.1.1-07h `OpeningHoursTest#afterCloseSendsNextMorning`
       - TC-F10.1.1-07i `OpeningHoursTest#beforeOpenSendsSameDay`
       - TC-F10.1.1-07j `OpeningHoursTest#boundaries`
+      - TC-F10.1.1-07k `BrevoEmailSenderTest#luonGanRequestFactoryCoTimeoutLenBuilderCoSan`
+      - TC-F10.1.1-07l `EmailDispatchServiceTest#errorBeforeSendMarksFailedInSeparateTransaction`
 - **UC-F10.2** Gửi thông báo nhắc lịch lớp
   - **US-F10.2.1** Nhận thông báo nhắc lịch lớp học nhóm ✅ mọi AC có TC
     - AC-F10.2.1-01 Tạo thông báo nhắc cho lượt đặt chỗ BOOKED
@@ -2612,6 +2614,8 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F10.1.1-07h | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `OpeningHoursTest#afterCloseSendsNextMorning` |
 | TC-F10.1.1-07i | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `OpeningHoursTest#beforeOpenSendsSameDay` |
 | TC-F10.1.1-07j | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `OpeningHoursTest#boundaries` |
+| TC-F10.1.1-07k | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `BrevoEmailSenderTest#luonGanRequestFactoryCoTimeoutLenBuilderCoSan` |
+| TC-F10.1.1-07l | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `EmailDispatchServiceTest#errorBeforeSendMarksFailedInSeparateTransaction` |
 | TC-F10.2.1-01a | AC-F10.2.1-01 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#classWithin24Hours` |
 | TC-F10.2.1-01b | AC-F10.2.1-01 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#classReminderUsesSessionClassTypeNotSchedule` |
 | TC-F10.2.1-02a | AC-F10.2.1-02 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#classReminderOnce` |
