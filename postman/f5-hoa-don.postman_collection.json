@@ -1415,6 +1415,51 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Kiểm tra hội viên trước thu tiền – AC-F5.2.1-13 (chuẩn bị thủ công)",
+      "description": "Chạy riêng từng ca trên dữ liệu kiểm thử: lập hóa đơn PENDING đúng CN01 khi hội viên ACTIVE, sau đó đổi INACTIVE hoặc xóa mềm. Điền unavailableMemberInvoiceId cho từng ca độc lập: 13a PACKAGE/INACTIVE; 13b PACKAGE/xóa mềm còn status ACTIVE; 13c TRANSFER_FEE/INACTIVE; 13d TRANSFER_FEE/xóa mềm còn status ACTIVE. Kiểm tra DB: hóa đơn/gói chờ không đổi, không thêm payments. JUnit InvoicePaymentIntegrationTest tự động dựng và kiểm cả bốn ca.",
+      "item": [
+        {
+          "name": "TC-F5.2.1-13a–13d 422 – Không thu tiền hội viên ngừng hoạt động hoặc xóa mềm",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{unavailableMemberInvoiceId}}/payments",
+            "description": "Dùng invoice PENDING đã chuẩn bị; hồ sơ gắn invoice vừa chuyển INACTIVE hoặc có deleted_at. Hóa đơn khách lẻ không thuộc ca bị chặn này.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"method\": \"CASH\" }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422 và đúng thông báo hội viên ngừng hoạt động', () => { pm.response.to.have.status(422); pm.expect(pm.response.json().detail).to.eql('Hội viên đã ngừng hoạt động, không thể thu tiền.'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
@@ -1500,6 +1545,10 @@
     },
     {
       "key": "usedInvoiceId",
+      "value": ""
+    },
+    {
+      "key": "unavailableMemberInvoiceId",
       "value": ""
     }
   ]

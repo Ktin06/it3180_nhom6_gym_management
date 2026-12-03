@@ -124,6 +124,18 @@ public class MemberService {
     }
 
     /**
+     * Khóa hồ sơ phục vụ thu tiền, kể cả hồ sơ xóa mềm. Caller phải kiểm status/deletedAt sau khóa;
+     * phép đọc này không cấp quyền dùng hồ sơ đã xóa. Các luồng bán/đặt lịch vẫn dùng lockForUpdate.
+     *
+     * @throws NotFoundException khi ID không có bản ghi thật
+     */
+    @Transactional
+    public Member lockForInvoicePayment(Long memberId) {
+        return members.findForInvoicePayment(memberId).orElseThrow(() ->
+            new NotFoundException("Hội viên không tồn tại trên hệ thống."));
+    }
+
+    /**
      * Khóa dòng hội viên như {@link #lockForUpdate} nhưng <b>không chờ</b>: dòng đang bị giao dịch khác khóa (check-in,
      * đặt lớp, đặt PT của cùng hội viên) thì ném ngay {@link org.springframework.dao.PessimisticLockingFailureException}.
      * Chỉ dùng cho check-in tại quầy (SRS F4 Scenario 7: bên đến sau nhận 409 ngay); F8, F9 vẫn dùng

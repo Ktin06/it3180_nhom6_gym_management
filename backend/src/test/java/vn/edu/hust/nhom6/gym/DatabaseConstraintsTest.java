@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,16 @@ class DatabaseConstraintsTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    /** Prepare the branch fixture explicitly instead of relying on Flyway seed state. */
+    @BeforeEach
+    void prepareDefaultBranch() {
+        jdbcTemplate.update("""
+            INSERT INTO branches (code, name, open_time, close_time, status)
+            VALUES ('CN01', 'Chi nhánh kiểm thử ràng buộc', '06:00', '22:00', 'ACTIVE')
+            ON CONFLICT (code) DO NOTHING
+            """);
+    }
 
     @Test
     @DisplayName("Email người dùng phải ở dạng chữ thường (ck_users_email_lowercase)")
