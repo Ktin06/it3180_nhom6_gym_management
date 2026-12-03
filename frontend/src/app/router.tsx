@@ -25,6 +25,8 @@ import {
   TrainerClassCalendarPage,
 } from '../features/classes/ClassCalendarPages'
 import { TrainerAttendancePage } from '../features/classes/TrainerAttendancePage'
+import { ManagerClassesPage } from '../features/classes/pages/ManagerClassesPage'
+import { ReceptionClassBookingPage } from '../features/classes/pages/ReceptionClassBookingPage'
 import { PublicPricingPage } from '../features/packages/pages/PublicPricingPage'
 import { CheckinPage } from '../features/checkins/pages/CheckinPage'
 import { SellPackagePage } from '../features/packages/pages/SellPackagePage'
@@ -33,6 +35,23 @@ import { InvoicesPage } from '../features/invoices/pages/InvoicesPage'
 import { InvoiceDetailPage } from '../features/invoices/pages/InvoiceDetailPage'
 import { MemberInvoicePdfPage } from '../features/invoices/pages/MemberInvoicePdfPage'
 import { MemberPortalPage } from '../features/member-portal/pages/MemberPortalPage'
+import { AuditLogPage } from '../features/audit-logs/pages/AuditLogPage'
+import { BranchesPage } from '../features/branches/pages/BranchesPage'
+import { EquipmentPage } from '../features/equipment/pages/EquipmentPage'
+import { AchievementsPage } from '../features/gamification/pages/AchievementsPage'
+import { BadgeCatalogPage } from '../features/gamification/pages/BadgeCatalogPage'
+import { MyShiftsPage } from '../features/hr/pages/MyShiftsPage'
+import { PayrollPage } from '../features/hr/pages/PayrollPage'
+import { ShiftsPage } from '../features/hr/pages/ShiftsPage'
+import { MembershipChangesPage } from '../features/membership-changes/pages/MembershipChangesPage'
+import { PromotionsPage } from '../features/promotions/pages/PromotionsPage'
+import { ReportsPage } from '../features/reports/pages/ReportsPage'
+import { InventoryPage } from '../features/sales/pages/InventoryPage'
+import { PosPage } from '../features/sales/pages/PosPage'
+import { MemberPtPage } from '../features/trainer/pages/MemberPtPage'
+import { StaffPtSessionsPage } from '../features/trainer/pages/StaffPtSessionsPage'
+import { TrainerAvailabilityPage } from '../features/trainer/pages/TrainerAvailabilityPage'
+import { TrainerSchedulePage } from '../features/trainer/pages/TrainerSchedulePage'
 // S2-20.2: giao diện học viên của huấn luyện viên (F9)
 import { TrainerStudentsPage } from '../features/trainer/pages/TrainerStudentsPage'
 
@@ -83,6 +102,24 @@ export const routes: RouteObject[] = [
       guarded('/hoa-don/:id', <InvoiceDetailPage />),
       // S2-20.2: giao diện học viên của huấn luyện viên (F9)
       guarded('/pt/hoc-vien', <TrainerStudentsPage />),
+      guarded('/pt/lich-ranh', <TrainerAvailabilityPage />),
+      guarded('/pt/lich-day', <TrainerSchedulePage />),
+      guarded('/classes', <ManagerClassesPage />),
+      guarded('/classes/:sessionId/diem-danh', <TrainerAttendancePage />),
+      guarded('/classes/dat-ho', <ReceptionClassBookingPage />),
+      guarded('/pt/buoi-tap-hoi-vien', <StaffPtSessionsPage />),
+      guarded('/thiet-bi', <EquipmentPage />),
+      guarded('/kho', <InventoryPage />),
+      guarded('/ban-hang', <PosPage />),
+      guarded('/nhan-su/ca-lam', <ShiftsPage />),
+      guarded('/nhan-su/luong', <PayrollPage />),
+      guarded('/ca-cua-toi', <MyShiftsPage />),
+      guarded('/khuyen-mai', <PromotionsPage />),
+      guarded('/bao-luu-chuyen-nhuong', <MembershipChangesPage />),
+      guarded('/bao-cao', <ReportsPage />),
+      guarded('/nhat-ky', <AuditLogPage />),
+      guarded('/branches', <BranchesPage />),
+      guarded('/huy-hieu', <BadgeCatalogPage />),
       // Trang mới của nhân viên: thêm một dòng guarded(...) ở đây.
     ],
   },
@@ -97,6 +134,8 @@ export const routes: RouteObject[] = [
       guarded('/member/classes', <MemberClassCalendarPage />),
       guarded('/member/invoices/:id/pdf', <MemberInvoicePdfPage />),
       guarded('/member/memberships', <MemberPortalPage />),
+      guarded('/member/pt', <MemberPtPage />),
+      guarded('/member/thanh-tich', <AchievementsPage />),
       // Trang mới của hội viên: thêm một dòng guarded(...) ở đây.
     ],
   },

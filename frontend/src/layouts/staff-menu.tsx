@@ -8,94 +8,84 @@ import {
   ShopOutlined,
   ShoppingCartOutlined,
   TeamOutlined,
+  TrophyOutlined,
 } from '@ant-design/icons'
-import { HOME_PATH_BY_ROLE, type Role } from '../auth/roles'
-import { menuItemsForRole, type MenuItem } from './menu'
+import type { ReactNode } from 'react'
+import { HOME_PATH_BY_ROLE, STAFF_ROLES, type Role } from '../auth/roles'
+import type { ProtectedPath } from '../routes/route-access'
+import { menuItemsForRole, type MenuGroup, type MenuItem } from './menu'
 
 export type StaffMenuItem = MenuItem
 
-const home = (role: Role): StaffMenuItem => ({
-  path: HOME_PATH_BY_ROLE[role],
-  label: 'Trang chủ',
-  icon: <HomeOutlined />,
-  ready: true,
-})
+function item(path: ProtectedPath, label: string, icon: ReactNode): MenuItem {
+  return { path, label, icon, ready: true }
+}
 
-/**
- * Menu bên trái của nhân viên. Mục `ready: true` hiện cho vai trò được mở trang trong
- * ROUTE_ACCESS; mục chưa làm hiện mờ cho các vai trò ghi tạm trong `roles`.
- */
-export const STAFF_MENU: StaffMenuItem[] = [
-  home('SUPER_ADMIN'),
-  home('BRANCH_MANAGER'),
-  home('RECEPTIONIST'),
-  home('TRAINER'),
+export const STAFF_HOME = STAFF_ROLES.map((role) =>
+  item(HOME_PATH_BY_ROLE[role], 'Trang chủ', <HomeOutlined />),
+)
+
+const groups: MenuGroup[] = [
   {
-    path: '/members',
-    label: 'Hội viên (F2)',
-    icon: <TeamOutlined />,
-    ready: true,
+    label: 'Quầy',
+    items: [
+      item('/members', 'Hội viên (F2)', <TeamOutlined />),
+      item('/ban-goi', 'Bán gói (F3)', <ShoppingCartOutlined />),
+      item('/ban-hang', 'Bán hàng', <ShoppingCartOutlined />),
+      item('/checkins', 'Check-in (F4)', <LoginOutlined />),
+      item('/hoa-don', 'Thanh toán (F5)', <DollarOutlined />),
+      item('/bao-luu-chuyen-nhuong', 'Bảo lưu và chuyển nhượng', <IdcardOutlined />),
+      item('/classes/dat-ho', 'Đặt lớp hộ', <CalendarOutlined />),
+      item('/pt/buoi-tap-hoi-vien', 'Buổi PT của hội viên', <CalendarOutlined />),
+    ],
   },
   {
-    path: '/packages',
-    label: 'Gói tập (F3)',
-    icon: <IdcardOutlined />,
-    ready: true,
+    label: 'Lớp và PT',
+    items: [
+      item('/classes', 'Lớp học (F8)', <CalendarOutlined />),
+      item('/trainer/classes', 'Lịch dạy lớp nhóm', <CalendarOutlined />),
+      item('/pt/lich-ranh', 'Lịch rảnh', <CalendarOutlined />),
+      item('/pt/lich-day', 'Lịch dạy PT', <CalendarOutlined />),
+      item('/pt/hoc-vien', 'Học viên (F9)', <TeamOutlined />),
+    ],
   },
   {
-    path: '/ban-goi',
-    label: 'Bán gói (F3)',
-    icon: <ShoppingCartOutlined />,
-    ready: true,
+    label: 'Vận hành',
+    items: [
+      item('/packages', 'Gói tập (F3)', <IdcardOutlined />),
+      item('/khuyen-mai', 'Khuyến mãi', <ShopOutlined />),
+      item('/thiet-bi', 'Thiết bị', <ShopOutlined />),
+      item('/kho', 'Kho', <ShopOutlined />),
+      item('/nhan-su/ca-lam', 'Ca làm', <CalendarOutlined />),
+      item('/nhan-su/luong', 'Lương', <DollarOutlined />),
+      item('/ca-cua-toi', 'Ca của tôi', <CalendarOutlined />),
+    ],
   },
   {
-    path: '/checkins',
-    label: 'Check-in (F4)',
-    icon: <LoginOutlined />,
-    ready: true,
+    label: 'Báo cáo',
+    items: [
+      item('/dashboard', 'Dashboard (F6)', <BarChartOutlined />),
+      item('/bao-cao', 'Báo cáo', <BarChartOutlined />),
+      item('/nhat-ky', 'Nhật ký hoạt động', <CalendarOutlined />),
+    ],
   },
   {
-    path: '/hoa-don',
-    label: 'Thanh toán (F5)',
-    icon: <DollarOutlined />,
-    ready: true,
-  },
-  // S2-12.2: giao diện dashboard cơ bản (F6)
-  {
-    path: '/dashboard',
-    label: 'Dashboard (F6)',
-    icon: <BarChartOutlined />,
-    ready: true,
-  },
-  {
-    path: '/classes',
-    label: 'Lớp học (F8)',
-    icon: <CalendarOutlined />,
-    roles: ['BRANCH_MANAGER', 'RECEPTIONIST'],
-    ready: false,
-  },
-  {
-    path: '/trainer/classes',
-    label: 'Lịch dạy lớp nhóm',
-    icon: <CalendarOutlined />,
-    ready: true,
-  },
-  // S2-20.2: giao diện học viên của huấn luyện viên (F9)
-  {
-    path: '/pt/hoc-vien',
-    label: 'Học viên (F9)',
-    icon: <TeamOutlined />,
-    ready: true,
-  },
-  {
-    path: '/branches',
-    label: 'Chi nhánh (F18)',
-    icon: <ShopOutlined />,
-    roles: ['SUPER_ADMIN'],
-    ready: false,
+    label: 'Chuỗi',
+    items: [
+      item('/branches', 'Chi nhánh (F18)', <ShopOutlined />),
+      item('/huy-hieu', 'Huy hiệu', <TrophyOutlined />),
+    ],
   },
 ]
 
-export function menuForRole(role: Role): StaffMenuItem[] {
+export const STAFF_MENU = [...STAFF_HOME, ...groups.flatMap((group) => group.items)]
+
+export function menuForRole(role: Role) {
   return menuItemsForRole(STAFF_MENU, role)
+}
+
+export function groupsForRole(role: Role) {
+  return groups
+    .map((group) => ({ ...group, items: menuItemsForRole(group.items, role) }))
+    .filter((group) => group.items.length > 0)
 }
