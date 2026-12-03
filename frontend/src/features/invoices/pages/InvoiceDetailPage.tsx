@@ -23,11 +23,13 @@ import {
   Typography,
 } from 'antd'
 import axios from 'axios'
-import { useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AuthContext } from '../../../auth/AuthContext'
 import { errorMessage } from '../../../services/api-error'
 import { useRemoteQuery } from '../../../services/use-remote-query'
+import { PromotionCodeInput } from '../../promotions/components/PromotionCodeInput'
+import type { InvoiceDiscountDto } from '../../promotions/types/promotion'
 import { invoicesApi } from '../api/invoices'
 import { ActivatedMemberships } from '../components/ActivatedMemberships'
 import { invoiceFieldErrors } from '../invoice-errors'
@@ -42,6 +44,7 @@ import {
   parseInvoiceId,
 } from '../invoice-format'
 import type {
+  InvoiceDetail,
   InvoiceItem,
   InvoicePayment,
   InvoicesGateway,
@@ -77,6 +80,13 @@ export interface InvoiceDetailPageProps {
   api?: InvoicesGateway
 }
 
+interface VietQrState {
+  invoiceTotal: number
+  requestVersion: number
+  data?: VietQrPayment
+  error?: string
+}
+
 /** Màn hình chi tiết hóa đơn, thu tiền tại quầy (tiền mặt / VietQR), hủy hóa đơn chờ và in PDF (S2-10.1). */
 export function InvoiceDetailPage(props: InvoiceDetailPageProps) {
   const { id } = useParams()
@@ -93,6 +103,7 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
 
   // Chủ chuỗi chỉ tra cứu và hủy hóa đơn chờ; thu tiền, VietQR và in PDF dành cho lễ tân / quản lý chi nhánh.
   const canCollectPayment = role === 'RECEPTIONIST' || role === 'BRANCH_MANAGER'
+  const canEditPromotion = canCollectPayment || role === 'SUPER_ADMIN'
   const canExportPdf = canCollectPayment
   // BR-F5-11: chỉ quản lý chi nhánh mới được hoàn tiền hóa đơn PAID.
   const canRefund = role === 'BRANCH_MANAGER'
@@ -103,17 +114,28 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
     [api],
   )
   const detailQuery = useRemoteQuery(fetchDetail, validId ? invoiceId : 0)
-  const invoice = validId ? detailQuery.data : undefined
+  const [invoiceWithPromotion, setInvoiceWithPromotion] = useState<InvoiceDetail>()
+  const [promotionPending, setPromotionPending] = useState(false)
+  const invoice = invoiceWithPromotion ?? (validId ? detailQuery.data : undefined)
   const loading = validId ? detailQuery.loading : false
   const loadError = validId ? detailQuery.error : undefined
 
   const [method, setMethod] = useState<PaymentMethod>('CASH')
   const [transactionRef, setTransactionRef] = useState('')
-  const [vietQr, setVietQr] = useState<VietQrPayment>()
-  const [loadingQr, setLoadingQr] = useState(false)
-  const [qrError, setQrError] = useState<string>()
+  const [qrVersion, setQrVersion] = useState(0)
+  const [qrState, setQrState] = useState<VietQrState>()
   const [qrImageFailed, setQrImageFailed] = useState(false)
   const [transactionRefError, setTransactionRefError] = useState<string>()
+  const qrTotal =
+    method === 'BANK_TRANSFER' && canCollectPayment && invoice?.status === 'PENDING'
+      ? invoice.total
+      : undefined
+  const currentQr =
+    qrState?.invoiceTotal === qrTotal && qrState?.requestVersion === qrVersion ? qrState : undefined
+  const vietQr = currentQr?.data
+  const qrError = currentQr?.error
+  const bankTransferBlocked = method === 'BANK_TRANSFER' && !vietQr
+  const loadingQr = bankTransferBlocked && !qrError
 
   const [paying, setPaying] = useState(false)
   const [actionError, setActionError] = useState<string>()
@@ -131,7 +153,6 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
 
   const active = useRef(false)
   const mutationInFlight = useRef(false)
-  const qrRequest = useRef(0)
   useEffect(() => {
     active.current = true
     return () => {
@@ -141,40 +162,82 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
 
   const loadDetail = useCallback(() => {
     if (!validId) return
+    setInvoiceWithPromotion(undefined)
     detailQuery.reload()
   }, [detailQuery, validId])
 
-  async function loadVietQr() {
-    if (!validId || !canCollectPayment || invoice?.status !== 'PENDING') return
-    const request = ++qrRequest.current
-    setLoadingQr(true)
-    setQrError(undefined)
-    setVietQr(undefined)
-    setQrImageFailed(false)
-    try {
-      const data = await api.vietqr(invoiceId)
-      if (active.current && request === qrRequest.current) setVietQr(data)
-    } catch (cause) {
-      if (!active.current || request !== qrRequest.current) return
-      setVietQr(undefined)
-      setQrError(errorMessage(cause))
-      if (axios.isAxiosError(cause) && cause.response?.status === 422) loadDetail()
-    } finally {
-      if (active.current && request === qrRequest.current) setLoadingQr(false)
+  function handleReloadInvoice() {
+    reloadVietQr()
+    loadDetail()
+  }
+
+  function reloadVietQr() {
+    setQrVersion((version) => version + 1)
+  }
+
+  const reloadAfterQrError = useEffectEvent(loadDetail)
+  useEffect(() => {
+    if (qrTotal === undefined || currentQr) return
+    let current = true
+    const request = { invoiceTotal: qrTotal, requestVersion: qrVersion }
+    void api.vietqr(invoiceId).then(
+      (data) => {
+        if (!current) return
+        if (data.total !== qrTotal) {
+          setQrState({ ...request, error: 'Số tiền VietQR vừa thay đổi. Vui lòng tải lại hóa đơn.' })
+          return
+        }
+        setQrImageFailed(false)
+        setQrState({ ...request, data })
+      },
+      (cause: unknown) => {
+        if (!current) return
+        setQrState({ ...request, error: errorMessage(cause) })
+        if (axios.isAxiosError(cause) && cause.response?.status === 422) reloadAfterQrError()
+      },
+    )
+    return () => {
+      current = false
     }
+  }, [api, invoiceId, qrTotal, qrVersion, currentQr])
+
+  function handlePromotionPending(pending: boolean) {
+    if (!active.current) return
+    mutationInFlight.current = pending
+    setPromotionPending(pending)
+  }
+
+  function updateInvoiceDiscount(totals: InvoiceDiscountDto) {
+    if (!active.current || !invoice || totals.invoiceId !== invoice.id) return
+    const itemsById = new Map(totals.items.map((item) => [item.id, item]))
+    setInvoiceWithPromotion({
+      ...invoice,
+      promotionCode: totals.promotionCode,
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      total: totals.total,
+      items: invoice.items.map((item) => ({
+        ...item,
+        discountAmount: itemsById.get(item.id)?.discountAmount ?? item.discountAmount,
+      })),
+    })
   }
 
   function handleMethodChange(nextMethod: PaymentMethod) {
     setMethod(nextMethod)
     setActionError(undefined)
     setTransactionRefError(undefined)
-    if (nextMethod === 'BANK_TRANSFER' && invoice?.status === 'PENDING' && canCollectPayment) {
-      void loadVietQr()
-    }
+    if (nextMethod === 'BANK_TRANSFER') reloadVietQr()
   }
 
   async function handleConfirmPayment() {
-    if (!invoice || !canCollectPayment || invoice.status !== 'PENDING' || mutationInFlight.current)
+    if (
+      !invoice ||
+      !canCollectPayment ||
+      invoice.status !== 'PENDING' ||
+      mutationInFlight.current ||
+      bankTransferBlocked
+    )
       return
     mutationInFlight.current = true
     setPaying(true)
@@ -397,7 +460,8 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
           )}
           <Button
             icon={<ReloadOutlined />}
-            onClick={() => void loadDetail()}
+            disabled={promotionPending}
+            onClick={handleReloadInvoice}
             style={{ minHeight: 40 }}
           >
             Tải lại
@@ -499,7 +563,9 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
               <Descriptions.Item label="Tạm tính">
                 {vndFormat.format(invoice.subtotal)}
               </Descriptions.Item>
-              <Descriptions.Item label="Giảm giá">
+              <Descriptions.Item
+                label={invoice.promotionCode ? `Giảm giá (${invoice.promotionCode})` : 'Giảm giá'}
+              >
                 {vndFormat.format(invoice.discount)}
               </Descriptions.Item>
               {invoice.status === 'REFUNDED' && (
@@ -554,6 +620,16 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
           {invoice.status === 'PENDING' && (
             <Card title="Thu tiền và xử lý hóa đơn chờ">
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {canEditPromotion && (
+                  <PromotionCodeInput
+                    invoiceId={invoice.id}
+                    appliedCode={invoice.promotionCode}
+                    discount={invoice.discount}
+                    disabled={paying || cancelling || cancelModalOpen || loadingQr}
+                    onChange={updateInvoiceDiscount}
+                    onPendingChange={handlePromotionPending}
+                  />
+                )}
                 {canCollectPayment ? (
                   <>
                     <div>
@@ -562,7 +638,7 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
                       </Typography.Text>
                       <Radio.Group
                         value={method}
-                        disabled={paying || cancelling}
+                        disabled={paying || cancelling || promotionPending}
                         onChange={(event) =>
                           handleMethodChange(event.target.value as PaymentMethod)
                         }
@@ -583,14 +659,19 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
                             size="small"
                             icon={<ReloadOutlined />}
                             loading={loadingQr}
-                            onClick={() => void loadVietQr()}
+                            disabled={promotionPending}
+                            onClick={reloadVietQr}
                           >
                             Tải lại QR
                           </Button>
                         }
                       >
-                        {loadingQr ? (
-                          <Spin description="Đang tạo mã VietQR…" />
+                        {loadingQr || promotionPending ? (
+                          <Spin
+                            description={
+                              promotionPending ? 'Đang cập nhật tổng tiền…' : 'Đang tạo mã VietQR…'
+                            }
+                          />
                         ) : qrError ? (
                           <Alert type="error" showIcon title={qrError} />
                         ) : vietQr ? (
@@ -685,7 +766,7 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
                             id="invoice-transaction-ref"
                             placeholder="Ví dụ: FT263078912345"
                             maxLength={100}
-                            disabled={paying || cancelling}
+                            disabled={paying || cancelling || promotionPending}
                             status={transactionRefError ? 'error' : undefined}
                             aria-invalid={Boolean(transactionRefError)}
                             aria-describedby={
@@ -732,7 +813,7 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
                     <Button
                       danger
                       icon={<CloseCircleOutlined />}
-                      disabled={paying || cancelling}
+                      disabled={paying || cancelling || promotionPending}
                       onClick={() => setCancelModalOpen(true)}
                       style={{ minHeight: 40 }}
                     >
@@ -744,7 +825,7 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
                       type="primary"
                       icon={<CheckCircleOutlined />}
                       loading={paying}
-                      disabled={cancelling || (method === 'BANK_TRANSFER' && loadingQr)}
+                      disabled={cancelling || promotionPending || bankTransferBlocked}
                       onClick={() => void handleConfirmPayment()}
                       style={{ minHeight: 40 }}
                     >

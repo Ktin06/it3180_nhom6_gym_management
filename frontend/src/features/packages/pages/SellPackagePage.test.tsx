@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { ROLES } from '../../../auth/roles'
 import { menuForRole } from '../../../layouts/staff-menu'
 import { canOpen } from '../../../routes/route-access'
+import { http } from '../../../services/http'
 import { createMockMembersApi } from '../../members/api/mock-members'
 import { mockPackagesApi } from '../api/mock-packages'
 import type { HeldMembership, PackageInvoice, PackageSalesGateway } from '../types/sale'
@@ -52,6 +53,46 @@ function createSalesStub(
 }
 
 describe('màn hình bán và gia hạn gói tại quầy F3', () => {
+  it('TC-F14.4.1-01c: hóa đơn vừa tạo hiện tổng mới sau khi áp mã', async () => {
+    const user = userEvent.setup()
+    const post = vi.spyOn(http, 'post').mockResolvedValueOnce({
+      data: {
+        invoiceId: 88,
+        invoiceCode: 'HD000088',
+        status: 'PENDING',
+        promotionId: 7,
+        promotionCode: 'HE2026',
+        subtotal: 500000,
+        discount: 150000,
+        total: 350000,
+        items: [],
+      },
+    })
+    try {
+      render(
+        <App>
+          <SellPackagePage
+            members={createMockMembersApi()}
+            packages={mockPackagesApi}
+            sales={createSalesStub()}
+          />
+        </App>,
+      )
+
+      await user.click(await screen.findByRole('button', { name: 'Chọn HV000030' }))
+      await user.click(await screen.findByRole('button', { name: 'Chọn gói TIME-1M' }))
+      await user.click(await screen.findByRole('button', { name: /Tạo hóa đơn/ }))
+      await user.type(await screen.findByLabelText('Mã giảm giá'), 'HE2026')
+      await user.click(screen.getByRole('button', { name: 'Áp dụng' }))
+
+      expect(await screen.findByText(/^350\.000/)).toBeInTheDocument()
+      expect(screen.getByText(/Đã áp mã HE2026/)).toBeInTheDocument()
+      expect(post).toHaveBeenCalledExactlyOnceWith('/invoices/88/promotion', { code: 'HE2026' })
+    } finally {
+      post.mockRestore()
+    }
+  })
+
   it('TC-F3.5.1-01e: Chọn hội viên và gói, chỉ gửi memberId và items lên POST /invoices, hiển thị mã hóa đơn, tổng tiền VND, ngày dự kiến và trạng thái Chờ thanh toán', async () => {
     const user = userEvent.setup()
     const membersApi = createMockMembersApi()

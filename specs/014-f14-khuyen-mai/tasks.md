@@ -126,9 +126,9 @@ description: "Danh sách việc F14 – Khuyến mãi"
 
 ### Ô nhập mã M-14b – PR riêng, **gộp 05/12**
 
-- [ ] T033 [P] Kiểu dữ liệu `FE/promotions/types/promotion.ts` và hàm gọi API `FE/promotions/api/promotions-api.ts` qua `services/http.ts` theo contracts/api.md (mục 7, 8 trước)
-- [ ] T034 `FE/promotions/components/PromotionCodeInput.tsx` theo research R9: ô nhập, nút "Áp dụng"; đã có mã thì hiện "Đã áp mã HE2026: −150.000 đ" và nút "Gỡ mã"; lỗi `422` hiện nguyên câu của server; số tiền lấy từ phản hồi (S7); rộng 360px
-- [ ] T035 [P] Vitest cho `PromotionCodeInput`: áp thành công cập nhật tổng, hiện câu lỗi `422`, gỡ mã, khóa nút khi đang gửi
+- [x] T033 [P] Kiểu dữ liệu `FE/promotions/types/promotion.ts` và hàm gọi API `FE/promotions/api/promotions-api.ts` qua `services/http.ts` theo contracts/api.md (mục 7, 8 trước)
+- [x] T034 `FE/promotions/components/PromotionCodeInput.tsx` theo research R9: ô nhập, nút "Áp dụng"; đã có mã thì hiện "Đã áp mã HE2026: −150.000 đ" và nút "Gỡ mã"; lỗi `422` hiện nguyên câu của server; số tiền lấy từ phản hồi (S7); rộng 360px
+- [x] T035 [P] Vitest cho `PromotionCodeInput`: áp thành công cập nhật tổng, hiện câu lỗi `422`, gỡ mã, khóa nút khi đang gửi
 - [ ] T036 Gắn M-14b vào `/ban-goi` (`FE/packages/pages/SellPackagePage.tsx`, thẻ "Hóa đơn vừa tạo") và `/hoa-don/{id}` (`FE/invoices/pages/InvoiceDetailPage.tsx`, thẻ "Thu tiền và xử lý hóa đơn chờ"; đọc mã đang áp từ `promotionCode` của T044). Mời Hùng Lân duyệt thêm phần `InvoiceDetailPage` (chốt 02/12)
 - [ ] T037 Báo Phú Trọng (S3-36) cách dùng `PromotionCodeInput` khi PR gộp
 
@@ -192,3 +192,9 @@ T023 ApplyIntegrationTest  |  T024 ConcurrencyIntegrationTest  |  T025 PtCommiss
 2. **04/12 (Gia Bảo):** US4, US5 sau khi N2 gộp. Mở PR "áp mã". Hạn S3-33.
 3. **05/12 (Anh Tú):** M-14b (T033–T037), gộp trong ngày để Phú Trọng gắn POS.
 4. **06/12 (Anh Tú):** M-14 (T038–T042). Hạn S3-39.
+
+## Phase 11: Convergence (S3-39a, #355)
+
+- [x] T053 [US4] Làm mới hoặc ẩn VietQR khi tải lại chi tiết hóa đơn mà tổng tiền đã đổi do áp hoặc gỡ mã từ phiên khác. Giữ nút xác nhận chuyển khoản ở trạng thái khóa trong lúc đồng bộ số tiền. Bổ sung Vitest đổi tổng từ 350.000 đ thành 500.000 đ sau khi tải lại và xác nhận QR cũ biến mất (T036, AC-F14.4.1-20, BR-F5-01, partial).
+- [x] T054 [US4] Kiểm tra độ dài mã trong `PromotionCodeInput` và hiển thị lỗi khi mã vượt 50 ký tự. Thêm Vitest nhập 51 ký tự và xác nhận không gửi yêu cầu áp mã bằng chuỗi bị cắt (T034–T035, UC-F14.4 E1, partial).
+- [x] T055 [US4] Rà mã TC trên ca chủ chuỗi thấy mã đã áp trong `InvoiceDetailPage.test.tsx`. Giữ liên kết với AC-F14.4.1-19 và dùng mã theo AC-F14.4.1-14 cho ca kiểm tra hành vi từ chối tương ứng (T035–T036, AC-F14.4.1-14, partial).

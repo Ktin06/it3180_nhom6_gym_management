@@ -15,6 +15,8 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { membersApi } from '../../members/api/members'
 import type { MemberQuery, MembersGateway, MemberSummary } from '../../members/types/member'
+import { PromotionCodeInput } from '../../promotions/components/PromotionCodeInput'
+import type { InvoiceDiscountDto } from '../../promotions/types/promotion'
 import { errorMessage } from '../../../services/api-error'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { packagesApi } from '../api/packages'
@@ -171,6 +173,20 @@ export function SellPackagePage({
     } finally {
       setCreating(false)
     }
+  }
+
+  function updateInvoiceDiscount(totals: InvoiceDiscountDto) {
+    setCreatedInvoice((invoice) =>
+      invoice?.invoiceId === totals.invoiceId
+        ? {
+            ...invoice,
+            promotionCode: totals.promotionCode,
+            subtotal: totals.subtotal,
+            discount: totals.discount,
+            total: totals.total,
+          }
+        : invoice,
+    )
   }
 
   const saleMode =
@@ -493,16 +509,27 @@ export function SellPackagePage({
                 </Tag>
               </Descriptions.Item>
               <Descriptions.Item label="Gói tập">{createdInvoice.packageName}</Descriptions.Item>
-              <Descriptions.Item label="Tổng tiền">
-                <strong>{vndFormat.format(createdInvoice.total)}</strong>
-              </Descriptions.Item>
               <Descriptions.Item label="Ngày bắt đầu dự kiến">
                 {formatVnDate(createdInvoice.startDate)}
               </Descriptions.Item>
               <Descriptions.Item label="Ngày kết thúc dự kiến">
                 {formatVnDate(createdInvoice.endDate)}
               </Descriptions.Item>
+              <Descriptions.Item label="Tổng tiền">
+                <strong>{vndFormat.format(createdInvoice.total)}</strong>
+              </Descriptions.Item>
             </Descriptions>
+            {createdInvoice.status === 'PENDING' && (
+              <div style={{ marginTop: 12 }}>
+                <PromotionCodeInput
+                  key={createdInvoice.invoiceId}
+                  invoiceId={createdInvoice.invoiceId}
+                  appliedCode={createdInvoice.promotionCode}
+                  discount={createdInvoice.discount}
+                  onChange={updateInvoiceDiscount}
+                />
+              </div>
+            )}
             <Typography.Paragraph type="secondary" style={{ margin: '12px 0 0' }}>
               Vui lòng thu tiền tại quầy và xác nhận thanh toán ở màn hình Hóa đơn (F5) để kích hoạt
               gói.
