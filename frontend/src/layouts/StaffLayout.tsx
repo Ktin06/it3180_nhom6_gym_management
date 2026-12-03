@@ -1,9 +1,10 @@
 import { MenuOutlined } from '@ant-design/icons'
 import { Button, Drawer, Grid, Layout, Menu, Typography, type MenuProps } from 'antd'
 import { useState } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { matchPath, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { menuForRole } from './staff-menu'
+import { menuItemsForRole, type MenuItem } from './menu'
+import { groupsForRole, STAFF_HOME } from './staff-menu'
 import { UserMenu } from './UserMenu'
 
 const { Header, Sider, Content } = Layout
@@ -17,17 +18,32 @@ export function StaffLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const isWide = screens.lg ?? false
 
-  const items: MenuProps['items'] = (user ? menuForRole(user.role) : []).map((item) => ({
+  const toMenuEntry = (item: MenuItem) => ({
     key: item.path,
     icon: item.icon,
     label: item.ready ? item.label : `${item.label} – sẽ bổ sung`,
     disabled: !item.ready,
-  }))
+  })
+  const homeItems = user ? menuItemsForRole(STAFF_HOME, user.role) : []
+  const groups = user ? groupsForRole(user.role) : []
+  const items: MenuProps['items'] = [
+    ...homeItems.map(toMenuEntry),
+    ...groups.map((group) => ({
+      type: 'group' as const,
+      key: group.label,
+      label: group.label,
+      children: group.items.map(toMenuEntry),
+    })),
+  ]
+  const selectedPath = [...homeItems, ...groups.flatMap((group) => group.items)]
+    .filter(({ path }) => matchPath({ path, end: false }, location.pathname))
+    .map(({ path }) => path)
+    .sort((a, b) => b.length - a.length)[0]
 
   const menu = (
     <Menu
       mode="inline"
-      selectedKeys={[location.pathname]}
+      selectedKeys={selectedPath ? [selectedPath] : []}
       items={items}
       onClick={({ key }) => {
         navigate(key)
@@ -61,6 +77,8 @@ export function StaffLayout() {
               onClick={() => setDrawerOpen(true)}
             />
           )}
+          {/* S3-42: vị trí BranchSwitcher trên thanh nhân viên. */}
+          <div style={{ flex: 1 }} />
           <UserMenu />
         </Header>
         <Content style={{ padding: 16 }}>

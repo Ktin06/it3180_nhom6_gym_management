@@ -42,6 +42,26 @@ export const ROUTE_ACCESS = {
   '/member/memberships': { roles: ['MEMBER'] }, // F7
   // S2-20.2: giao diện học viên của huấn luyện viên (F9)
   '/pt/hoc-vien': { roles: ['TRAINER'] }, // F9
+  '/pt/lich-ranh': { roles: ['TRAINER'] },
+  '/pt/lich-day': { roles: ['TRAINER'] },
+  '/member/pt': { roles: ['MEMBER'] },
+  '/classes': { roles: ['BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  '/classes/:sessionId/diem-danh': { roles: ['BRANCH_MANAGER'] },
+  '/classes/dat-ho': { roles: ['RECEPTIONIST', 'BRANCH_MANAGER'] },
+  '/pt/buoi-tap-hoi-vien': { roles: ['RECEPTIONIST', 'BRANCH_MANAGER'] },
+  '/thiet-bi': { roles: ['BRANCH_MANAGER', 'SUPER_ADMIN', 'RECEPTIONIST', 'TRAINER'] },
+  '/kho': { roles: ['BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  '/ban-hang': { roles: ['RECEPTIONIST', 'BRANCH_MANAGER'] },
+  '/nhan-su/ca-lam': { roles: ['BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  '/nhan-su/luong': { roles: ['BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  '/ca-cua-toi': { roles: ['RECEPTIONIST', 'TRAINER', 'BRANCH_MANAGER'] },
+  '/khuyen-mai': { roles: ['BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  '/bao-luu-chuyen-nhuong': { roles: ['RECEPTIONIST', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  '/bao-cao': { roles: ['BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  '/nhat-ky': { roles: ['SUPER_ADMIN', 'BRANCH_MANAGER'] },
+  '/branches': { roles: ['SUPER_ADMIN'] },
+  '/huy-hieu': { roles: ['SUPER_ADMIN'] },
+  '/member/thanh-tich': { roles: ['MEMBER'] },
 } satisfies RouteAccessTable
 
 /** Đường dẫn đã khai báo quyền; viết sai tên thì TypeScript báo lỗi. */
