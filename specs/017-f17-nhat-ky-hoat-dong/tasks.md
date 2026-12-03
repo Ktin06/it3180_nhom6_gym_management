@@ -78,17 +78,17 @@ description: "Danh sách việc F17 – Nhật ký hoạt động"
 
 ### Tests (viết trước)
 
-- [ ] T013 Tạo nhánh `feature/F17-nhat-ky-hoat-dong` từ `main` (sau khi N1 S3-10 và N3 gộp)
-- [ ] T014 [P] [US2] `BT/auditlog/AuditLogQueryIntegrationTest.java`: TC-F17.2.1-01a (đủ 6 dòng, `created_at` giảm dần, dòng `user_id` rỗng có `actorName` rỗng), TC-F17.2.1-02a (lọc `userId` + `entity`), TC-F17.2.1-03a (dòng 17:30Z ngày 02/12 thuộc ngày 03/12 giờ Việt Nam), TC-F17.2.1-05a (45 dòng, `page=2`, `size=20` → 5 dòng)
-- [ ] T015 [P] [US2] `BT/auditlog/AuditLogControllerTest.java`: TC-F17.2.1-04a (từ ngày sau đến ngày → 400; 32 ngày → 400; 31 ngày → 200), TC-F17.2.1-05b (`size=101` → 400), TC-F17.2.1-06a (`actorName` = `staff.full_name`; chủ chuỗi thì `users.email`; `changedFields` đúng)
+- [x] T013 Tạo nhánh `feature/F17-nhat-ky-hoat-dong` từ `main` (sau khi N1 S3-10 và N3 gộp)
+- [x] T014 [P] [US2] `BT/auditlog/AuditLogQueryIntegrationTest.java`: TC-F17.2.1-01a (đủ 6 dòng, `created_at` giảm dần, dòng `user_id` rỗng có `actorName` rỗng), TC-F17.2.1-02a (lọc `userId` + `entity`), TC-F17.2.1-03a (dòng 17:30Z ngày 02/12 thuộc ngày 03/12 giờ Việt Nam), TC-F17.2.1-05a (45 dòng, `page=2`, `size=20` → 5 dòng)
+- [x] T015 [P] [US2] `BT/auditlog/AuditLogControllerTest.java`: TC-F17.2.1-04a (từ ngày sau đến ngày → 400; 32 ngày → 400; 31 ngày → 200), TC-F17.2.1-05b (`size=101` → 400), TC-F17.2.1-06a (`actorName` = `staff.full_name`; chủ chuỗi thì `users.email`; `changedFields` đúng)
 
 ### Implementation
 
-- [ ] T016 [P] [US2] DTO `AuditLogFilter`, `AuditLogSummaryDto`, `AuditActorDto` trong `BE/auditlog/dto/` theo contracts/api.md mục 1, 3; validation theo data-model.md mục 4 (`fromDate`, `toDate`, `userId`, `branchId`, `entity`, `action`, `page`, `size`)
-- [ ] T017 [US2] `AuditLogQueryRepository` trong `BE/auditlog/repository/AuditLogQueryRepository.java`: truy vấn native có tham số theo research R8 (LEFT JOIN `users`, `staff`, `members`, `branches`; `COALESCE` tên; sắp `created_at DESC, id DESC`; đếm tổng); hàm `actors(...)` cho research R9
-- [ ] T018 [US2] `AuditLogQueryService` trong `BE/auditlog/service/AuditLogQueryService.java`: mặc định 7 ngày, thiếu một đầu theo data-model.md mục 4, kiểm tối đa 31 ngày (`InvalidRequestException` 400 *"Khoảng thời gian không hợp lệ."*), đổi ngày Việt Nam sang khoảng UTC bằng `VnTime.dayStart` (BR-F17-07); tính `changedFields`
-- [ ] T019 [US2] `AuditLogController` trong `BE/auditlog/controller/AuditLogController.java`: `GET /api/v1/audit-logs`, `GET /api/v1/audit-logs/actors`, `@PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER')")`, tài liệu springdoc đủ mã lỗi
-- [ ] T020 [US2] Request Postman cho kịch bản xem 1, 2, 7, 8 của quickstart.md trong `postman/f17-nhat-ky-hoat-dong.postman_collection.json`
+- [x] T016 [P] [US2] DTO `AuditLogFilter`, `AuditLogSummaryDto`, `AuditActorDto` trong `BE/auditlog/dto/` theo contracts/api.md mục 1, 3; validation theo data-model.md mục 4 (`fromDate`, `toDate`, `userId`, `branchId`, `entity`, `action`, `page`, `size`)
+- [x] T017 [US2] `AuditLogQueryRepository` trong `BE/auditlog/repository/AuditLogQueryRepository.java`: truy vấn native có tham số theo research R8 (LEFT JOIN `users`, `staff`, `members`, `branches`; `COALESCE` tên; sắp `created_at DESC, id DESC`; đếm tổng); hàm `actors(...)` cho research R9
+- [x] T018 [US2] `AuditLogQueryService` trong `BE/auditlog/service/AuditLogQueryService.java`: mặc định 7 ngày, thiếu một đầu theo data-model.md mục 4, kiểm tối đa 31 ngày (`InvalidRequestException` 400 *"Khoảng thời gian không hợp lệ."*), đổi ngày Việt Nam sang khoảng UTC bằng `VnTime.dayStart` (BR-F17-07); tính `changedFields`
+- [x] T019 [US2] `AuditLogController` trong `BE/auditlog/controller/AuditLogController.java`: `GET /api/v1/audit-logs`, `GET /api/v1/audit-logs/actors`, `@PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER')")`, tài liệu springdoc đủ mã lỗi
+- [x] T020 [US2] Request Postman cho kịch bản xem 1, 2, 7, 8 của quickstart.md trong `postman/f17-nhat-ky-hoat-dong.postman_collection.json`
 
 **Checkpoint**: chủ chuỗi lọc được nhật ký qua API.
 
@@ -101,13 +101,13 @@ description: "Danh sách việc F17 – Nhật ký hoạt động"
 
 ### Tests (viết trước)
 
-- [ ] T021 [P] [US3] Thêm vào `BT/auditlog/AuditLogQueryIntegrationTest.java`: TC-F17.2.2-01a (chỉ 3 dòng của A), TC-F17.2.2-02a (gửi `branchId` = B vẫn chỉ dòng của A), TC-F17.2.2-01b (`/actors` của quản lý A không có người chỉ làm ở B)
-- [ ] T022 [P] [US3] Thêm vào `BT/auditlog/AuditLogControllerTest.java`: TC-F17.2.2-03a (lễ tân, huấn luyện viên, hội viên → 403; không token → 401), TC-F17.2.2-04a (`PUT`, `DELETE /api/v1/audit-logs/{id}` → 405, dòng không đổi)
+- [x] T021 [P] [US3] Thêm vào `BT/auditlog/AuditLogQueryIntegrationTest.java`: TC-F17.2.2-01a (chỉ 3 dòng của A), TC-F17.2.2-02a (gửi `branchId` = B vẫn chỉ dòng của A), TC-F17.2.2-01b (`/actors` của quản lý A không có người chỉ làm ở B)
+- [x] T022 [P] [US3] Thêm vào `BT/auditlog/AuditLogControllerTest.java`: TC-F17.2.2-03a (lễ tân, huấn luyện viên, hội viên → 403; không token → 401), TC-F17.2.2-04a (`PUT`, `DELETE /api/v1/audit-logs/{id}` → 405, dòng không đổi)
 
 ### Implementation
 
-- [ ] T023 [US3] Trong `AuditLogQueryService`: `BRANCH_MANAGER` thì ghi đè `branchId` = `StaffService.requireBranchId(userId)` và loại dòng `branch_id` rỗng; `SUPER_ADMIN` dùng tham số (research R8)
-- [ ] T024 [US3] Request Postman cho kịch bản xem 3, 4, 6 của quickstart.md
+- [x] T023 [US3] Trong `AuditLogQueryService`: `BRANCH_MANAGER` thì ghi đè `branchId` = `StaffService.requireBranchId(userId)` và loại dòng `branch_id` rỗng; `SUPER_ADMIN` dùng tham số (research R8)
+- [x] T024 [US3] Request Postman cho kịch bản xem 3, 4, 6 của quickstart.md
 
 ---
 
@@ -118,12 +118,12 @@ description: "Danh sách việc F17 – Nhật ký hoạt động"
 
 ### Tests
 
-- [ ] T025 [P] [US4] Thêm vào `BT/auditlog/AuditLogQueryIntegrationTest.java`: TC-F17.3.1-01a (trả đủ `oldValue`, `newValue`), TC-F17.3.1-02a (quản lý A xem dòng của B → 404; id không tồn tại → 404), TC-F17.3.1-03a (dòng `DELETE` có `newValue` rỗng)
+- [x] T025 [P] [US4] Thêm vào `BT/auditlog/AuditLogQueryIntegrationTest.java`: TC-F17.3.1-01a (trả đủ `oldValue`, `newValue`), TC-F17.3.1-02a (quản lý A xem dòng của B → 404; id không tồn tại → 404), TC-F17.3.1-03a (dòng `DELETE` có `newValue` rỗng)
 
 ### Implementation
 
-- [ ] T026 [US4] DTO `AuditLogDetailDto` (contracts/api.md mục 2); hàm `detail(...)` trong `AuditLogQueryService` dùng cùng điều kiện phạm vi của T023; `NotFoundException` *"Nhật ký không tồn tại trên hệ thống."*
-- [ ] T027 [US4] `GET /api/v1/audit-logs/{id}` trong `AuditLogController`; request Postman cho kịch bản xem 5
+- [x] T026 [US4] DTO `AuditLogDetailDto` (contracts/api.md mục 2); hàm `detail(...)` trong `AuditLogQueryService` dùng cùng điều kiện phạm vi của T023; `NotFoundException` *"Nhật ký không tồn tại trên hệ thống."*
+- [x] T027 [US4] `GET /api/v1/audit-logs/{id}` trong `AuditLogController`; request Postman cho kịch bản xem 5
 
 ---
 

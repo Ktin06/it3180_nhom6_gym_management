@@ -55,9 +55,12 @@ class AuditLogServiceTest {
 
     @BeforeEach
     void chuanBiDuLieu() {
-        DatabaseCleaner.truncate(jdbc, "audit_logs", "branches", "users");
-        branchId = jdbc.queryForObject(
-            "INSERT INTO branches (code, name, open_time, close_time) VALUES ('AUD01', 'Chi nhanh Audit', '06:00', '22:00') RETURNING id",
+        DatabaseCleaner.truncate(jdbc, "audit_logs", "users");
+        branchId = jdbc.queryForObject("""
+            INSERT INTO branches (code, name, open_time, close_time, status)
+            VALUES ('AUD01', 'Chi nhanh Audit', '06:00', '22:00', 'ACTIVE')
+            ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, status = 'ACTIVE'
+            RETURNING id""",
             Long.class);
         userId = jdbc.queryForObject(
             "INSERT INTO users (email, password_hash, role) VALUES ('audit.manager@gym.vn', 'hash', 'BRANCH_MANAGER') RETURNING id",
@@ -68,6 +71,8 @@ class AuditLogServiceTest {
     void donNguCanh() {
         SecurityContextHolder.clearContext();
         RequestContextHolder.resetRequestAttributes();
+        DatabaseCleaner.truncate(jdbc, "audit_logs", "users");
+        jdbc.update("DELETE FROM branches WHERE code = 'AUD01'");
     }
 
     @Test
