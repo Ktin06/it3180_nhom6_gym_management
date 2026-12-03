@@ -129,7 +129,7 @@ description: "Danh sách việc F14 – Khuyến mãi"
 - [x] T033 [P] Kiểu dữ liệu `FE/promotions/types/promotion.ts` và hàm gọi API `FE/promotions/api/promotions-api.ts` qua `services/http.ts` theo contracts/api.md (mục 7, 8 trước)
 - [x] T034 `FE/promotions/components/PromotionCodeInput.tsx` theo research R9: ô nhập, nút "Áp dụng"; đã có mã thì hiện "Đã áp mã HE2026: −150.000 đ" và nút "Gỡ mã"; lỗi `422` hiện nguyên câu của server; số tiền lấy từ phản hồi (S7); rộng 360px
 - [x] T035 [P] Vitest cho `PromotionCodeInput`: áp thành công cập nhật tổng, hiện câu lỗi `422`, gỡ mã, khóa nút khi đang gửi
-- [ ] T036 Gắn M-14b vào `/ban-goi` (`FE/packages/pages/SellPackagePage.tsx`, thẻ "Hóa đơn vừa tạo") và `/hoa-don/{id}` (`FE/invoices/pages/InvoiceDetailPage.tsx`, thẻ "Thu tiền và xử lý hóa đơn chờ"; đọc mã đang áp từ `promotionCode` của T044). Mời Hùng Lân duyệt thêm phần `InvoiceDetailPage` (chốt 02/12)
+- [x] T036 Gắn M-14b vào `/ban-goi` (`FE/packages/pages/SellPackagePage.tsx`, thẻ "Hóa đơn vừa tạo") và `/hoa-don/{id}` (`FE/invoices/pages/InvoiceDetailPage.tsx`, thẻ "Thu tiền và xử lý hóa đơn chờ"; đọc mã đang áp từ `promotionCode` của T044). Mời Hùng Lân duyệt thêm phần `InvoiceDetailPage` (chốt 02/12)
 - [ ] T037 Báo Phú Trọng (S3-36) cách dùng `PromotionCodeInput` khi PR gộp
 
 ### Màn quản lý mã M-14
