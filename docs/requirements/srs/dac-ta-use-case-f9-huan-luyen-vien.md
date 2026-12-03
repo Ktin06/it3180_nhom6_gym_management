@@ -10,6 +10,7 @@
 
 - **Cập nhật 23/11/2026 (Nguyễn Trọng Việt):** viết lại mục H của UC-F9.1 đến UC-F9.7 theo cây truy vết ([ADR 0012](../../decisions/0012-quy-uoc-ma-truy-vet.md)): 7 user story, 63 AC có mã.
 - **Cập nhật 29/11/2026 (Hoàng Kim Tiến):** theo VD-26, "học viên mình dạy" chỉ tính buổi PT 1-1; bỏ AC-F9.4.1-02 (học viên lớp nhóm), sửa BR-F9.10; đường dẫn ghi chỉ số cơ thể theo API chung của F2.
+- **Cập nhật 03/12/2026 (Nguyễn Trọng Việt, S3-44a #347):** bổ sung 4 API phụ trợ giao diện (`GET /api/v1/trainers?branchId=`, `GET /api/v1/members/me/pt-sessions?from=&to=`, `GET /api/v1/members/{id}/pt-sessions`, `GET /api/v1/pt-sessions/overdue`) và 6 tiêu chí chấp nhận (`AC-F9.2.1-13`, `AC-F9.2.1-14`, `AC-F9.3.1-11`, `AC-F9.3.1-12`, `AC-F9.7.1-12`, `AC-F9.7.1-13`).
 
 - **Nguồn yêu cầu:** US-F9.1 (#71), US-F9.2 (#72), US-F9.3 (#73), US-F9.4 (#74); quyết định ngày 03/11 (ADR 0005 mục 25–32, PR #82)
 
@@ -408,7 +409,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 #### G. Thiết kế giao diện và API liên quan
 
-- **API Endpoint:** `POST /api/v1/pt-sessions` **(đề xuất)**
+- **API Endpoint:** `POST /api/v1/pt-sessions`, `GET /api/v1/trainers?branchId=` (danh sách huấn luyện viên đang hoạt động cho hội viên, quản lý chi nhánh và chủ chuỗi), `GET /api/v1/trainers/{trainerId}/availabilities`
 
 - **Header:** `Authorization: Bearer <access_token>`
 
@@ -531,6 +532,22 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **Then** Không có token hoặc token sai trả `401`; các trường hợp còn lại trả `403` **"Bạn không có quyền thực hiện thao tác này."**; mã hội viên luôn lấy từ token
 
+  - **AC-F9.2.1-13: Danh sách huấn luyện viên đang hoạt động theo chi nhánh** (S3)
+
+    - **Given** Chi nhánh `CN01` có 2 huấn luyện viên `ACTIVE` (kèm mã `staff_code`, họ tên, chuyên môn `specialties`), 1 huấn luyện viên `INACTIVE` và 1 lễ tân `ACTIVE`; chi nhánh `CN02` có 1 huấn luyện viên `ACTIVE`
+
+    - **When** Hội viên `CN01` gọi `GET /api/v1/trainers` (không truyền `branchId`) hoặc `GET /api/v1/trainers?branchId=<CN02>`; Quản lý chi nhánh `CN01` gọi `GET /api/v1/trainers` (kể cả khi truyền `branchId=<CN02>`); Chủ chuỗi gọi `GET /api/v1/trainers` hoặc `?branchId=<CN02>`
+
+    - **Then** `200 OK`; mỗi phần tử gồm `id`, `staffCode`, `fullName`, `specialties`, `branchId`; chỉ gồm nhân viên `ACTIVE` có vai trò `TRAINER` (tài khoản không `DISABLED`) thuộc chi nhánh `ACTIVE`; Hội viên mặc định nhận huấn luyện viên thuộc chi nhánh gốc khi bỏ trống `branchId` và lọc được theo `branchId` truyền lên; Quản lý chi nhánh luôn nhận huấn luyện viên chi nhánh mình (bỏ qua `branchId` gửi lên); Chủ chuỗi nhận theo `branchId` hoặc toàn chuỗi nếu bỏ trống; không lộ nhân viên `INACTIVE` hay vai trò khác
+
+  - **AC-F9.2.1-14: Phân quyền và kiểm tra tham số danh sách huấn luyện viên** (S2, S3, S5)
+
+    - **Given** Không gửi token; hoặc người gọi là Lễ tân, Huấn luyện viên; hoặc Hội viên / Chủ chuỗi gửi `branchId` không phải số nguyên dương
+
+    - **When** Gọi `GET /api/v1/trainers`
+
+    - **Then** Thiếu hoặc sai token trả `401`; Lễ tân hoặc Huấn luyện viên trả `403`; `branchId` không hợp lệ (`<= 0` hoặc sai định dạng) trả `400 Bad Request`
+
 ---
 
 ### 3.3. UC-F9.3: Xác nhận buổi PT đã diễn ra
@@ -646,7 +663,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 #### G. Thiết kế giao diện và API liên quan
 
-- **API Endpoint:** `PATCH /api/v1/pt-sessions/{id}/confirm` **(đề xuất)**
+- **API Endpoint:** `PATCH /api/v1/pt-sessions/{id}/confirm`, `PATCH /api/v1/pt-sessions/{id}/no-show`, `GET /api/v1/pt-sessions/overdue` (danh sách buổi PT quá hạn chưa xác nhận của chi nhánh, chỉ quản lý chi nhánh — BR-F9.19)
 
 - **Header:** `Authorization: Bearer <access_token>`
 
@@ -745,6 +762,22 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
     - **When** Nam xác nhận buổi `id=1`; hoặc xác nhận buổi không tồn tại; hoặc người gọi không phải PT hay quản lý; hoặc không gửi token
 
     - **Then** Lần lượt trả `403` **"Bạn không có quyền thực hiện thao tác này."**, `404`, `403`, `401`; buổi và gói giữ nguyên
+
+  - **AC-F9.3.1-11: Quản lý chi nhánh xem danh sách buổi PT quá hạn chưa xác nhận** (BR-F9.19, S3)
+
+    - **Given** Hôm nay là `04/11/2026` (giờ Việt Nam); chi nhánh `CN01` có buổi PT `BOOKED` ngày `03/11/2026` (kể cả buổi muộn 23:00 giờ Việt Nam, đã qua 23:59 ngày tập), buổi `BOOKED` ngày `04/11/2026` (chưa quá hạn), buổi `DONE`/`CANCELLED`/`NO_SHOW` ngày `03/11/2026`; chi nhánh `CN02` có buổi `BOOKED` ngày `03/11/2026`
+
+    - **When** Quản lý chi nhánh `CN01` gọi `GET /api/v1/pt-sessions/overdue`
+
+    - **Then** `200 OK`; chỉ trả các buổi `BOOKED` của `CN01` có ngày tập theo giờ Việt Nam nhỏ hơn hôm nay (`start_at < 00:00` hôm nay giờ Việt Nam), sắp theo `startAt` tăng dần, kèm thông tin huấn luyện viên và hội viên; không gồm buổi trong ngày hôm nay hoặc tương lai, không gồm buổi đã `DONE`/`CANCELLED`/`NO_SHOW`, không gồm buổi của chi nhánh khác
+
+  - **AC-F9.3.1-12: Chỉ quản lý chi nhánh được xem buổi PT quá hạn chưa xác nhận** (BR-F9.19, S2, S3)
+
+    - **Given** Không gửi token; hoặc người gọi là Hội viên, Lễ tân, Huấn luyện viên, Chủ chuỗi
+
+    - **When** Gọi `GET /api/v1/pt-sessions/overdue`
+
+    - **Then** Không có token hoặc token sai trả `401`; Hội viên, Lễ tân, Huấn luyện viên, Chủ chuỗi đều trả `403`
 
 ---
 
@@ -1371,7 +1404,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 #### G. Thiết kế giao diện và API liên quan
 
-- **API Endpoint:** `POST /api/v1/pt-sessions/{id}/cancel` **(đề xuất)**
+- **API Endpoint:** `POST /api/v1/pt-sessions/{id}/cancel`, `GET /api/v1/members/me/pt-sessions?from=&to=` (buổi PT của hội viên đang đăng nhập), `GET /api/v1/members/{id}/pt-sessions?from=&to=` (nhân viên xem buổi PT của một hội viên trong chi nhánh)
 
 - **Header:** `Authorization: Bearer <access_token>`
 
@@ -1478,3 +1511,19 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
     - **When** Cả hai yêu cầu tới server
 
     - **Then** Đúng một yêu cầu `200 OK`; yêu cầu còn lại `422` **"Buổi tập không còn ở trạng thái đã đặt."**; `cancelled_at` chỉ được ghi một lần
+
+  - **AC-F9.7.1-12: Hội viên xem danh sách buổi PT của chính mình theo khoảng ngày** (S2, S3, S5)
+
+    - **Given** Hội viên An có các buổi PT (`BOOKED`, `DONE`, `CANCELLED`, `NO_SHOW`) ở nhiều ngày; hội viên Bình cũng có buổi PT
+
+    - **When** An gọi `GET /api/v1/members/me/pt-sessions` (không tham số hoặc kèm `from`, `to` định dạng `YYYY-MM-DD` theo ngày Việt Nam); hoặc gửi `from` sau `to` / sai định dạng ngày; hoặc vai trò khác `MEMBER` / thiếu token gọi API
+
+    - **Then** Hợp lệ trả `200 OK` gồm các buổi PT của An (mã hội viên lấy từ token) trong khoảng `[from, to]` giờ Việt Nam (tính cả hai đầu), kèm thông tin huấn luyện viên và trạng thái, không có buổi của Bình; `from > to` hoặc sai định dạng trả `400 Bad Request`; vai trò khác `MEMBER` trả `403`; thiếu hoặc sai token trả `401`
+
+  - **AC-F9.7.1-13: Nhân viên xem danh sách buổi PT của một hội viên trong chi nhánh** (S2, S3, S5)
+
+    - **Given** Lễ tân và Quản lý chi nhánh `CN01` đã đăng nhập; An là hội viên `CN01` có các buổi PT tại `CN01`; Dũng là hội viên `CN02`; hoặc `id` không tồn tại / đã xóa mềm
+
+    - **When** Lễ tân hoặc Quản lý `CN01` gọi `GET /api/v1/members/{id}/pt-sessions` (có thể kèm `from`, `to`) cho An, Dũng, `id` không tồn tại, `id <= 0` hoặc `from > to`; hoặc Hội viên, Huấn luyện viên, Chủ chuỗi, người chưa đăng nhập gọi API
+
+    - **Then** Với An trả `200 OK` gồm các buổi PT của An tại `CN01` (lọc theo `from`, `to` nếu có); với Dũng (khác chi nhánh) hoặc không tồn tại / đã xóa mềm trả `404`; `id <= 0`, `from > to` hoặc sai định dạng ngày trả `400 Bad Request`; Hội viên, Huấn luyện viên, Chủ chuỗi trả `403`; thiếu hoặc sai token trả `401`

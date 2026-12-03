@@ -1,0 +1,1292 @@
+{
+ "people": {
+  "DV": {
+   "name": "Bùi Trần Đức Việt",
+   "login": "VietBTD306"
+  },
+  "HL": {
+   "name": "Thái Hùng Lân",
+   "login": "hunglan25"
+  },
+  "TV": {
+   "name": "Nguyễn Trọng Việt",
+   "login": "vietnguyen72"
+  },
+  "AT": {
+   "name": "Nguyễn Anh Tú",
+   "login": "natus26"
+  },
+  "GB": {
+   "name": "Phạm Gia Bảo",
+   "login": "GamBug"
+  },
+  "MQ": {
+   "name": "Lê Phước Minh Quân",
+   "login": "minhquan1608"
+  },
+  "PT": {
+   "name": "Nguyễn Phú Trọng",
+   "login": "trongnp-hust"
+  },
+  "KT": {
+   "name": "Hoàng Kim Tiến",
+   "login": "Ktin06"
+  }
+ },
+ "tasks": [
+  {
+   "code": "S3-20a",
+   "title": "F17: API xem, lọc và chi tiết nhật ký hoạt động",
+   "who": "DV",
+   "side": "backend",
+   "type": "feature",
+   "start": 3,
+   "due": 4,
+   "dueText": null,
+   "waits": [
+    "S3-12"
+   ],
+   "rev": [
+    "HL"
+   ],
+   "extraRev": null,
+   "screens": "M-17",
+   "f": [
+    "F17"
+   ],
+   "us": [
+    "US-F17.2.1",
+    "US-F17.2.2",
+    "US-F17.3.1"
+   ],
+   "num": 336
+  },
+  {
+   "code": "S3-26",
+   "title": "F16: API báo cáo theo gói, huấn luyện viên, lớp và tỷ lệ gia hạn",
+   "who": "DV",
+   "side": "backend",
+   "type": "feature",
+   "start": 4,
+   "due": 5,
+   "dueText": null,
+   "waits": [
+    "S3-13"
+   ],
+   "rev": [
+    "HL"
+   ],
+   "extraRev": null,
+   "screens": "M-16",
+   "f": [
+    "F16"
+   ],
+   "us": [
+    "US-F16.1.1",
+    "US-F16.1.2",
+    "US-F16.2.1",
+    "US-F16.3.1",
+    "US-F16.4.1"
+   ],
+   "num": 337
+  },
+  {
+   "code": "S3-29a",
+   "title": "F13: API ca làm, chấm công, ca của tôi, sửa lương cứng và tỷ lệ hoa hồng",
+   "who": "DV",
+   "side": "backend",
+   "type": "feature",
+   "start": 5,
+   "due": 6,
+   "dueText": null,
+   "waits": [
+    "S3-12"
+   ],
+   "rev": [
+    "HL"
+   ],
+   "extraRev": "Nguyễn Trọng Việt (đọc `staff`, `pt_sessions`)",
+   "screens": "M-13a, M-13c",
+   "f": [
+    "F13"
+   ],
+   "us": [
+    "US-F13.1.1",
+    "US-F13.1.2",
+    "US-F13.2.1",
+    "US-F13.3.1",
+    "US-F13.4.1"
+   ],
+   "num": 338
+  },
+  {
+   "code": "S3-27a",
+   "title": "F16: API xuất báo cáo Excel và PDF",
+   "who": "DV",
+   "side": "backend",
+   "type": "feature",
+   "start": 7,
+   "due": 7,
+   "dueText": null,
+   "waits": [
+    "S3-26",
+    "S3-13"
+   ],
+   "rev": [
+    "HL"
+   ],
+   "extraRev": null,
+   "screens": "M-16",
+   "f": [
+    "F16"
+   ],
+   "us": [
+    "US-F16.5.1"
+   ],
+   "num": 339
+  },
+  {
+   "code": "S3-31a",
+   "title": "F13: API tính, chốt và đánh dấu đã trả bảng lương",
+   "who": "DV",
+   "side": "backend",
+   "type": "feature",
+   "start": 7,
+   "due": 8,
+   "dueText": null,
+   "waits": [
+    "S3-29a"
+   ],
+   "rev": [
+    "HL"
+   ],
+   "extraRev": "Nguyễn Trọng Việt (hoa hồng PT)",
+   "screens": "M-13b",
+   "f": [
+    "F13"
+   ],
+   "us": [
+    "US-F13.5.1",
+    "US-F13.5.2"
+   ],
+   "num": 340
+  },
+  {
+   "code": "S3-53",
+   "title": "Đo hiệu năng NF1, NF3",
+   "who": "DV",
+   "side": null,
+   "type": "test",
+   "start": 9,
+   "due": 11,
+   "dueText": null,
+   "waits": [
+    "code freeze"
+   ],
+   "rev": [
+    "KT"
+   ],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 341
+  },
+  {
+   "code": "S3-47",
+   "title": "F17 ở mã F3, F5: ghi nhật ký khi đổi giá gói, ngừng gói, hủy hóa đơn, hoàn tiền",
+   "who": "HL",
+   "side": "backend",
+   "type": "feature",
+   "start": 4,
+   "due": 4,
+   "dueText": null,
+   "waits": [
+    "S3-12"
+   ],
+   "rev": [
+    "TV"
+   ],
+   "extraRev": null,
+   "screens": null,
+   "f": [
+    "F17",
+    "F3",
+    "F5"
+   ],
+   "us": [
+    "US-F17.1.2"
+   ],
+   "num": 342
+  },
+  {
+   "code": "S3-35a",
+   "title": "F12: API sản phẩm, nhập hàng, điều chỉnh, tồn kho và trừ kho khi thu tiền",
+   "who": "HL",
+   "side": "backend",
+   "type": "feature",
+   "start": 4,
+   "due": 5,
+   "dueText": null,
+   "waits": [
+    "S3-11",
+    "S3-12"
+   ],
+   "rev": [
+    "TV"
+   ],
+   "extraRev": null,
+   "screens": "M-12a",
+   "f": [
+    "F12"
+   ],
+   "us": [
+    "US-F12.1.1",
+    "US-F12.2.1",
+    "US-F12.3.1",
+    "US-F12.3.2",
+    "US-F12.4.1",
+    "US-F12.6.1"
+   ],
+   "num": 343
+  },
+  {
+   "code": "S3-23",
+   "title": "F15: API bảo lưu có duyệt, chuyển nhượng có phí; chặn đặt lịch trong kỳ bảo lưu",
+   "who": "HL",
+   "side": "backend",
+   "type": "feature",
+   "start": 5,
+   "due": 6,
+   "dueText": null,
+   "waits": [
+    "S3-11",
+    "S3-12"
+   ],
+   "rev": [
+    "TV"
+   ],
+   "extraRev": "Phạm Gia Bảo (T049 sửa `ClassBookingService`)",
+   "screens": "M-15",
+   "f": [
+    "F15"
+   ],
+   "us": [
+    "US-F15.1.1",
+    "US-F15.2.1",
+    "US-F15.3.1",
+    "US-F15.4.1",
+    "US-F15.5.1",
+    "US-F15.6.1"
+   ],
+   "num": 344
+  },
+  {
+   "code": "S3-36a",
+   "title": "F12: API bán hàng tại quầy (POS)",
+   "who": "HL",
+   "side": "backend",
+   "type": "feature",
+   "start": 6,
+   "due": 7,
+   "dueText": null,
+   "waits": [
+    "S3-35a",
+    "S3-11"
+   ],
+   "rev": [
+    "TV"
+   ],
+   "extraRev": null,
+   "screens": "M-12b",
+   "f": [
+    "F12"
+   ],
+   "us": [
+    "US-F12.5.1"
+   ],
+   "num": 345
+  },
+  {
+   "code": "S3-48",
+   "title": "F5 cho F14: hóa đơn và PDF hiện mã giảm giá; trả lượt dùng mã khi hủy hóa đơn",
+   "who": "HL",
+   "side": "backend",
+   "type": "feature",
+   "start": 7,
+   "due": 7,
+   "dueText": null,
+   "waits": [
+    "S3-33"
+   ],
+   "rev": [
+    "TV"
+   ],
+   "extraRev": null,
+   "screens": "M-14b",
+   "f": [
+    "F14",
+    "F5"
+   ],
+   "us": [
+    "US-F14.4.1",
+    "US-F14.5.1"
+   ],
+   "num": 346
+  },
+  {
+   "code": "S3-44a",
+   "title": "F9: API phụ trợ cho giao diện (huấn luyện viên, buổi PT, buổi quá hạn) và sửa G1",
+   "who": "TV",
+   "side": "backend",
+   "type": "feature",
+   "start": 3,
+   "due": 3,
+   "dueText": null,
+   "waits": [],
+   "rev": [
+    "DV"
+   ],
+   "extraRev": "Phạm Gia Bảo (người dùng API)",
+   "screens": "M-03, M-04, M-06",
+   "f": [
+    "F9"
+   ],
+   "us": [
+    "US-F9.7.1"
+   ],
+   "num": 347
+  },
+  {
+   "code": "S3-32a",
+   "title": "F11: API danh sách phòng GET /api/v1/rooms",
+   "who": "TV",
+   "side": "backend",
+   "type": "feature",
+   "start": 3,
+   "due": 3,
+   "dueText": null,
+   "waits": [],
+   "rev": [
+    "DV"
+   ],
+   "extraRev": null,
+   "screens": "M-04, M-11",
+   "f": [
+    "F11"
+   ],
+   "us": [
+    "US-F11.6.1"
+   ],
+   "num": 348
+  },
+  {
+   "code": "S3-32b",
+   "title": "F11: API thiết bị, báo hỏng, lịch và lịch sử bảo trì",
+   "who": "TV",
+   "side": "backend",
+   "type": "feature",
+   "start": 4,
+   "due": 4,
+   "dueText": null,
+   "waits": [
+    "S3-32a",
+    "S3-12"
+   ],
+   "rev": [
+    "DV"
+   ],
+   "extraRev": null,
+   "screens": "M-11",
+   "f": [
+    "F11"
+   ],
+   "us": [
+    "US-F11.1.1",
+    "US-F11.2.1",
+    "US-F11.3.1",
+    "US-F11.4.1",
+    "US-F11.4.2",
+    "US-F11.5.1"
+   ],
+   "num": 349
+  },
+  {
+   "code": "S3-33",
+   "title": "F14: API mã giảm giá; áp, gỡ mã trên hóa đơn chờ",
+   "who": "TV",
+   "side": "backend",
+   "type": "feature",
+   "start": 5,
+   "due": 5,
+   "dueText": null,
+   "waits": [
+    "S3-11",
+    "S3-12"
+   ],
+   "rev": [
+    "DV"
+   ],
+   "extraRev": "Thái Hùng Lân (hóa đơn)",
+   "screens": "M-14, M-14b",
+   "f": [
+    "F14"
+   ],
+   "us": [
+    "US-F14.1.1",
+    "US-F14.2.1",
+    "US-F14.3.1",
+    "US-F14.4.1",
+    "US-F14.5.1"
+   ],
+   "num": 350
+  },
+  {
+   "code": "S3-34a",
+   "title": "F19: API chuỗi ngày tập, huy hiệu, bảng xếp hạng và danh mục huy hiệu",
+   "who": "TV",
+   "side": "backend",
+   "type": "feature",
+   "start": 7,
+   "due": 7,
+   "dueText": null,
+   "waits": [
+    "S3-14"
+   ],
+   "rev": [
+    "DV"
+   ],
+   "extraRev": "Hoàng Kim Tiến (migration)",
+   "screens": "M-19, M-19b",
+   "f": [
+    "F19"
+   ],
+   "us": [
+    "US-F19.1.1",
+    "US-F19.2.1",
+    "US-F19.3.1",
+    "US-F19.4.1"
+   ],
+   "num": 351
+  },
+  {
+   "code": "S3-55",
+   "title": "Kiểm thử phân quyền theo chi nhánh trên mọi API",
+   "who": "TV",
+   "side": null,
+   "type": "test",
+   "start": 9,
+   "due": 10,
+   "dueText": null,
+   "waits": [
+    "code freeze"
+   ],
+   "rev": [
+    "KT"
+   ],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 352
+  },
+  {
+   "code": "S3-20b",
+   "title": "F17: giao diện xem, lọc và chi tiết nhật ký hoạt động",
+   "who": "AT",
+   "side": "frontend",
+   "type": "feature",
+   "start": 4,
+   "due": 5,
+   "dueText": null,
+   "waits": [
+    "S3-10",
+    "S3-20a"
+   ],
+   "rev": [
+    "GB"
+   ],
+   "extraRev": null,
+   "screens": "M-17",
+   "f": [
+    "F17"
+   ],
+   "us": [
+    "US-F17.2.1",
+    "US-F17.2.2",
+    "US-F17.3.1"
+   ],
+   "num": 353
+  },
+  {
+   "code": "S3-38",
+   "title": "F11: giao diện thiết bị, báo hỏng và bảo trì",
+   "who": "AT",
+   "side": "frontend",
+   "type": "feature",
+   "start": 5,
+   "due": 6,
+   "dueText": null,
+   "waits": [
+    "S3-10",
+    "S3-32b"
+   ],
+   "rev": [
+    "GB"
+   ],
+   "extraRev": null,
+   "screens": "M-11",
+   "f": [
+    "F11"
+   ],
+   "us": [
+    "US-F11.1.1",
+    "US-F11.2.1",
+    "US-F11.3.1",
+    "US-F11.4.1",
+    "US-F11.4.2",
+    "US-F11.5.1"
+   ],
+   "num": 354
+  },
+  {
+   "code": "S3-39a",
+   "title": "F14: ô nhập mã giảm giá dùng chung, gắn vào /ban-goi và /hoa-don/{id}",
+   "who": "AT",
+   "side": "frontend",
+   "type": "feature",
+   "start": 6,
+   "due": 6,
+   "dueText": null,
+   "waits": [
+    "S3-10",
+    "S3-33"
+   ],
+   "rev": [
+    "GB"
+   ],
+   "extraRev": "Thái Hùng Lân (thu tiền hóa đơn)",
+   "screens": "M-14b",
+   "f": [
+    "F14"
+   ],
+   "us": [
+    "US-F14.4.1",
+    "US-F14.5.1"
+   ],
+   "num": 355
+  },
+  {
+   "code": "S3-24",
+   "title": "F15: giao diện bảo lưu và chuyển nhượng",
+   "who": "AT",
+   "side": "frontend",
+   "type": "feature",
+   "start": 7,
+   "due": 7,
+   "dueText": null,
+   "waits": [
+    "S3-10",
+    "S3-23"
+   ],
+   "rev": [
+    "GB"
+   ],
+   "extraRev": null,
+   "screens": "M-15",
+   "f": [
+    "F15"
+   ],
+   "us": [
+    "US-F15.1.1",
+    "US-F15.2.1",
+    "US-F15.3.1",
+    "US-F15.4.1",
+    "US-F15.5.1",
+    "US-F15.6.1"
+   ],
+   "num": 356
+  },
+  {
+   "code": "S3-39b",
+   "title": "F14: giao diện quản lý mã giảm giá",
+   "who": "AT",
+   "side": "frontend",
+   "type": "feature",
+   "start": 7,
+   "due": 7,
+   "dueText": null,
+   "waits": [
+    "S3-10",
+    "S3-33"
+   ],
+   "rev": [
+    "GB"
+   ],
+   "extraRev": null,
+   "screens": "M-14",
+   "f": [
+    "F14"
+   ],
+   "us": [
+    "US-F14.1.1",
+    "US-F14.2.1",
+    "US-F14.3.1"
+   ],
+   "num": 357
+  },
+  {
+   "code": "S3-41",
+   "title": "Sinh lại bảng truy vết ma-tran-truy-vet.md (04/12, 09/12, 12/12)",
+   "who": "AT",
+   "side": null,
+   "type": "docs",
+   "start": 4,
+   "due": 12,
+   "dueText": "04/12, 09/12 và 12/12 (mỗi lần một PR)",
+   "waits": [],
+   "rev": [
+    "GB"
+   ],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 358
+  },
+  {
+   "code": "S3-43",
+   "title": "F9: giao diện lịch rảnh, lịch dạy và xác nhận buổi PT cho huấn luyện viên",
+   "who": "GB",
+   "side": "frontend",
+   "type": "feature",
+   "start": 3,
+   "due": 4,
+   "dueText": null,
+   "waits": [
+    "S3-10"
+   ],
+   "rev": [
+    "AT"
+   ],
+   "extraRev": null,
+   "screens": "M-01, M-02",
+   "f": [
+    "F9"
+   ],
+   "us": [],
+   "num": 359
+  },
+  {
+   "code": "S3-45",
+   "title": "F8: giao diện quản lý lịch lặp, buổi lớp, gỡ khóa đặt lớp và sửa điểm danh",
+   "who": "GB",
+   "side": "frontend",
+   "type": "feature",
+   "start": 4,
+   "due": 5,
+   "dueText": null,
+   "waits": [
+    "S3-10",
+    "S3-44a",
+    "S3-32a"
+   ],
+   "rev": [
+    "AT"
+   ],
+   "extraRev": null,
+   "screens": "M-04, M-04b",
+   "f": [
+    "F8"
+   ],
+   "us": [],
+   "num": 360
+  },
+  {
+   "code": "S3-44b",
+   "title": "F9: giao diện hội viên chọn huấn luyện viên, đặt, xem, hủy buổi PT và xem tiến độ",
+   "who": "GB",
+   "side": "frontend",
+   "type": "feature",
+   "start": 5,
+   "due": 6,
+   "dueText": null,
+   "waits": [
+    "S3-10",
+    "S3-44a"
+   ],
+   "rev": [
+    "AT"
+   ],
+   "extraRev": null,
+   "screens": "M-03",
+   "f": [
+    "F9"
+   ],
+   "us": [
+    "US-F9.7.1"
+   ],
+   "num": 361
+  },
+  {
+   "code": "S3-29b",
+   "title": "F13: giao diện ca làm, chấm công, sửa lương cứng và ca của tôi",
+   "who": "GB",
+   "side": "frontend",
+   "type": "feature",
+   "start": 7,
+   "due": 7,
+   "dueText": null,
+   "waits": [
+    "S3-10",
+    "S3-29a"
+   ],
+   "rev": [
+    "AT"
+   ],
+   "extraRev": null,
+   "screens": "M-13a, M-13c",
+   "f": [
+    "F13"
+   ],
+   "us": [
+    "US-F13.1.1",
+    "US-F13.1.2",
+    "US-F13.2.1",
+    "US-F13.3.1",
+    "US-F13.4.1"
+   ],
+   "num": 362
+  },
+  {
+   "code": "S3-34b",
+   "title": "F19: giao diện thành tích hội viên và danh mục huy hiệu",
+   "who": "GB",
+   "side": "frontend",
+   "type": "feature",
+   "start": 8,
+   "due": 8,
+   "dueText": null,
+   "waits": [
+    "S3-10",
+    "S3-34a"
+   ],
+   "rev": [
+    "AT"
+   ],
+   "extraRev": null,
+   "screens": "M-19, M-19b",
+   "f": [
+    "F19"
+   ],
+   "us": [
+    "US-F19.2.1",
+    "US-F19.3.1",
+    "US-F19.4.1"
+   ],
+   "num": 363
+  },
+  {
+   "code": "S3-31b",
+   "title": "F13: giao diện bảng lương tháng",
+   "who": "GB",
+   "side": "frontend",
+   "type": "feature",
+   "start": 8,
+   "due": 8,
+   "dueText": null,
+   "waits": [
+    "S3-29b",
+    "S3-31a"
+   ],
+   "rev": [
+    "AT"
+   ],
+   "extraRev": null,
+   "screens": "M-13b",
+   "f": [
+    "F13"
+   ],
+   "us": [
+    "US-F13.5.1",
+    "US-F13.5.2"
+   ],
+   "num": 364
+  },
+  {
+   "code": "S3-54",
+   "title": "Kiểm giao diện NF4: 360px, Chrome, Edge, Firefox",
+   "who": "GB",
+   "side": null,
+   "type": "test",
+   "start": 9,
+   "due": 10,
+   "dueText": null,
+   "waits": [
+    "code freeze"
+   ],
+   "rev": [
+    "KT"
+   ],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 365
+  },
+  {
+   "code": "S3-46",
+   "title": "F8, F9: lễ tân đặt, hủy lớp hộ; hủy buổi PT hộ; tab buổi PT quá hạn",
+   "who": "MQ",
+   "side": "frontend",
+   "type": "feature",
+   "start": 4,
+   "due": 5,
+   "dueText": null,
+   "waits": [
+    "S3-10",
+    "S3-44a"
+   ],
+   "rev": [
+    "GB"
+   ],
+   "extraRev": "Nguyễn Trọng Việt (API F9)",
+   "screens": "M-05, M-06",
+   "f": [
+    "F8",
+    "F9"
+   ],
+   "us": [
+    "US-F9.7.1"
+   ],
+   "num": 366
+  },
+  {
+   "code": "S3-35b",
+   "title": "F12: giao diện kho, sản phẩm, nhập hàng, điều chỉnh và lịch sử kho",
+   "who": "MQ",
+   "side": "frontend",
+   "type": "feature",
+   "start": 6,
+   "due": 6,
+   "dueText": null,
+   "waits": [
+    "S3-10",
+    "S3-35a"
+   ],
+   "rev": [
+    "GB"
+   ],
+   "extraRev": null,
+   "screens": "M-12a",
+   "f": [
+    "F12"
+   ],
+   "us": [
+    "US-F12.1.1",
+    "US-F12.2.1",
+    "US-F12.3.1",
+    "US-F12.3.2",
+    "US-F12.4.1"
+   ],
+   "num": 367
+  },
+  {
+   "code": "S3-27b",
+   "title": "F16: giao diện báo cáo 4 tab, biểu đồ và nút xuất Excel, PDF",
+   "who": "MQ",
+   "side": "frontend",
+   "type": "feature",
+   "start": 6,
+   "due": 7,
+   "dueText": null,
+   "waits": [
+    "S3-10",
+    "S3-26",
+    "S3-27a"
+   ],
+   "rev": [
+    "GB"
+   ],
+   "extraRev": null,
+   "screens": "M-16",
+   "f": [
+    "F16"
+   ],
+   "us": [
+    "US-F16.1.1",
+    "US-F16.1.2",
+    "US-F16.2.1",
+    "US-F16.3.1",
+    "US-F16.4.1",
+    "US-F16.5.1"
+   ],
+   "num": 368
+  },
+  {
+   "code": "S3-36b",
+   "title": "F12: giao diện bán hàng tại quầy (POS), gắn ô nhập mã giảm giá",
+   "who": "MQ",
+   "side": "frontend",
+   "type": "feature",
+   "start": 8,
+   "due": 8,
+   "dueText": null,
+   "waits": [
+    "S3-36a",
+    "S3-39a"
+   ],
+   "rev": [
+    "GB"
+   ],
+   "extraRev": "Thái Hùng Lân (thu tiền)",
+   "screens": "M-12b",
+   "f": [
+    "F12"
+   ],
+   "us": [
+    "US-F12.5.1",
+    "US-F12.6.1"
+   ],
+   "num": 369
+  },
+  {
+   "code": "S2-28",
+   "title": "Sơ đồ lớp thiết kế khớp mã đã đóng băng",
+   "who": "MQ",
+   "side": null,
+   "type": "docs",
+   "start": 9,
+   "due": 11,
+   "dueText": null,
+   "waits": [
+    "code freeze"
+   ],
+   "rev": [
+    "KT"
+   ],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 370
+  },
+  {
+   "code": "S3-37",
+   "title": "Staging và kiểm thử cuốn chiếu hằng ngày (04/12 – 08/12)",
+   "who": "PT",
+   "side": null,
+   "type": "test",
+   "start": 4,
+   "due": 8,
+   "dueText": null,
+   "waits": [
+    "S3-13"
+   ],
+   "rev": [
+    "KT"
+   ],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 371
+  },
+  {
+   "code": "S3-52",
+   "title": "Quét bảo mật S10 và kiểm sao lưu NF5",
+   "who": "PT",
+   "side": null,
+   "type": "test",
+   "start": 9,
+   "due": 10,
+   "dueText": null,
+   "waits": [
+    "code freeze"
+   ],
+   "rev": [
+    "KT"
+   ],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 372
+  },
+  {
+   "code": "S3-56",
+   "title": "Rà AC chưa có kiểm thử",
+   "who": "PT",
+   "side": null,
+   "type": "test",
+   "start": 9,
+   "due": 10,
+   "dueText": null,
+   "waits": [
+    "code freeze"
+   ],
+   "rev": [
+    "KT"
+   ],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 373
+  },
+  {
+   "code": "S3-50",
+   "title": "Điều phối nghiệm thu chéo trên staging",
+   "who": "PT",
+   "side": null,
+   "type": "test",
+   "start": 9,
+   "due": 10,
+   "dueText": null,
+   "waits": [
+    "staging lần 2"
+   ],
+   "rev": [
+    "KT"
+   ],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 374
+  },
+  {
+   "code": "S3-40",
+   "title": "Ảnh bằng chứng cho báo cáo",
+   "who": "PT",
+   "side": null,
+   "type": "docs",
+   "start": 10,
+   "due": 12,
+   "dueText": null,
+   "waits": [
+    "staging lần 2"
+   ],
+   "rev": [
+    "KT"
+   ],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 375
+  },
+  {
+   "code": "S3-04",
+   "title": "Họp giữa sprint: rà tiến độ, quyết định giữ hay cắt F18",
+   "who": "KT",
+   "side": null,
+   "type": "chore",
+   "start": 4,
+   "due": 4,
+   "dueText": null,
+   "waits": [],
+   "rev": [],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 376
+  },
+  {
+   "code": "S3-06",
+   "title": "Ghép specs/ F11–F19 thành file SRS",
+   "who": "KT",
+   "side": null,
+   "type": "docs",
+   "start": 9,
+   "due": 10,
+   "dueText": null,
+   "waits": [
+    "code freeze"
+   ],
+   "rev": [],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 377
+  },
+  {
+   "code": "S3-07",
+   "title": "Báo cáo cuối kỳ",
+   "who": "KT",
+   "side": null,
+   "type": "docs",
+   "start": 3,
+   "due": 13,
+   "dueText": null,
+   "waits": [],
+   "rev": [],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 378
+  },
+  {
+   "code": "S3-09",
+   "title": "Nộp bài: staging lần cuối, gắn tag, đóng milestone",
+   "who": "KT",
+   "side": null,
+   "type": "chore",
+   "start": 13,
+   "due": 13,
+   "dueText": null,
+   "waits": [],
+   "rev": [],
+   "extraRev": null,
+   "screens": null,
+   "f": [],
+   "us": [],
+   "num": 379
+  },
+  {
+   "code": "S3-30",
+   "title": "F18: API chi nhánh, BranchAccessService và phân quyền mẫu",
+   "who": "TV",
+   "side": "backend",
+   "type": "feature",
+   "start": 5,
+   "due": 6,
+   "dueText": null,
+   "waits": [
+    "S3-12"
+   ],
+   "rev": [
+    "DV"
+   ],
+   "extraRev": "Hoàng Kim Tiến (F18)",
+   "screens": "M-18a, M-18b",
+   "f": [
+    "F18"
+   ],
+   "us": [
+    "US-F18.1.1",
+    "US-F18.2.1",
+    "US-F18.3.1",
+    "US-F18.5.1"
+   ],
+   "num": 380
+  },
+  {
+   "code": "S3-25",
+   "title": "F18: gói toàn chuỗi ở danh mục và khi bán gói",
+   "who": "HL",
+   "side": "backend",
+   "type": "feature",
+   "start": 8,
+   "due": 8,
+   "dueText": null,
+   "waits": [
+    "S3-30"
+   ],
+   "rev": [
+    "TV"
+   ],
+   "extraRev": "Hoàng Kim Tiến (F18)",
+   "screens": "Danh mục gói F3 (ô phạm vi do S3-42 làm)",
+   "f": [
+    "F18"
+   ],
+   "us": [
+    "US-F18.6.1",
+    "US-F18.7.1"
+   ],
+   "num": 381
+  },
+  {
+   "code": "S3-28a",
+   "title": "F18: báo cáo toàn chuỗi; hồ sơ hội viên chi nhánh khác",
+   "who": "DV",
+   "side": "backend",
+   "type": "feature",
+   "start": 8,
+   "due": 8,
+   "dueText": null,
+   "waits": [
+    "S3-30",
+    "S3-26"
+   ],
+   "rev": [
+    "HL"
+   ],
+   "extraRev": "Hoàng Kim Tiến (F18)",
+   "screens": "M-16",
+   "f": [
+    "F18",
+    "F16",
+    "F2"
+   ],
+   "us": [
+    "US-F18.7.2",
+    "US-F18.8.1"
+   ],
+   "num": 382
+  },
+  {
+   "code": "S3-57",
+   "title": "F18: hội viên chi nhánh khác ở check-in và đặt lớp",
+   "who": "TV",
+   "side": "backend",
+   "type": "feature",
+   "start": 8,
+   "due": 8,
+   "dueText": null,
+   "waits": [
+    "S3-30"
+   ],
+   "rev": [
+    "DV"
+   ],
+   "extraRev": "Lê Phước Minh Quân (`CheckinService`); Phạm Gia Bảo (`ClassBookingService`); Hoàng Kim Tiến (F18)",
+   "screens": "`/checkins`, M-05",
+   "f": [
+    "F18",
+    "F4",
+    "F8"
+   ],
+   "us": [
+    "US-F18.7.2"
+   ],
+   "num": 383
+  },
+  {
+   "code": "S3-42",
+   "title": "F18: giao diện chi nhánh, ô chọn chi nhánh và gói toàn chuỗi",
+   "who": "AT",
+   "side": "frontend",
+   "type": "feature",
+   "start": 7,
+   "due": 8,
+   "dueText": null,
+   "waits": [
+    "S3-30",
+    "S3-27b"
+   ],
+   "rev": [
+    "GB"
+   ],
+   "extraRev": "Lê Phước Minh Quân (T046, T056 sửa trang của Quân); Hoàng Kim Tiến (F18)",
+   "screens": "M-18a, M-18b",
+   "f": [
+    "F18"
+   ],
+   "us": [
+    "US-F18.1.1",
+    "US-F18.2.1",
+    "US-F18.3.1",
+    "US-F18.4.1",
+    "US-F18.6.1",
+    "US-F18.7.2",
+    "US-F18.8.1"
+   ],
+   "num": 384
+  }
+ ]
+}

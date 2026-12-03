@@ -1,0 +1,22 @@
+name: Kích hoạt trang tiến độ
+
+# Sau mỗi lượt CI (PR mở, có commit mới, PR gộp vào main): gọi workflow "Trang tiến độ" chạy trên main
+# để dựng lại trang. Tách riêng vì lượt chạy do sự kiện PR không được đăng thẳng lên môi trường
+# github-pages; pull_request_target cũng bị GitHub từ chối lúc khởi động ở repo này.
+# Không checkout mã của PR.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  goi:
+    name: Gọi dựng lại trên main
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run tien-do.yml --repo "$GITHUB_REPOSITORY" --ref main

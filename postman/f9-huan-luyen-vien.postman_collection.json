@@ -1579,6 +1579,236 @@
           ]
         }
       ]
+    },
+    {
+      "name": "S3-44a – API phụ trợ giao diện (huấn luyện viên, buổi PT, buổi quá hạn)",
+      "item": [
+        {
+          "name": "AC-F9.2.1-13 200 – Hội viên xem danh sách huấn luyện viên đang hoạt động",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/trainers",
+            "description": "Trả các huấn luyện viên ACTIVE (id, staffCode, fullName, specialties, branchId) mặc định theo chi nhánh gốc hội viên; hỗ trợ ?branchId=.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{memberToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('mảng huấn luyện viên có mã và họ tên', () => {",
+                  "  const list = pm.response.json();",
+                  "  pm.expect(list).to.be.an('array');",
+                  "  if (list.length > 0) {",
+                  "    pm.expect(list[0]).to.have.keys('id', 'staffCode', 'fullName', 'specialties', 'branchId');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F9.2.1-13 200 – Quản lý chi nhánh xem danh sách huấn luyện viên chi nhánh mình",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/trainers",
+            "description": "Quản lý chi nhánh luôn nhận huấn luyện viên ACTIVE của chi nhánh mình (bỏ qua branchId gửi lên).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('trả mảng', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F9.2.1-14 403 – Lễ tân không được gọi danh sách huấn luyện viên",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/trainers",
+            "description": "Chỉ mở cho MEMBER, BRANCH_MANAGER, SUPER_ADMIN.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F9.7.1-12 200 – Hội viên xem buổi PT của chính mình theo khoảng ngày",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/members/me/pt-sessions?from=2026-11-01&to=2026-12-31",
+            "description": "Mã hội viên lấy từ token; from, to theo ngày Việt Nam (tùy chọn).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{memberToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('trả mảng buổi PT', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F9.7.1-13 200 – Lễ tân xem buổi PT của một hội viên trong chi nhánh",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/members/{{studentId}}/pt-sessions",
+            "description": "Lễ tân hoặc quản lý chi nhánh xem buổi PT của hội viên thuộc chi nhánh mình.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('trả mảng buổi PT', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F9.3.1-11 200 – Quản lý chi nhánh xem buổi PT quá hạn chưa xác nhận",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pt-sessions/overdue",
+            "description": "Các buổi BOOKED của chi nhánh quản lý có ngày tập giờ Việt Nam đã qua 23:59 (BR-F9.19).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('mọi phần tử đều BOOKED', () => {",
+                  "  const list = pm.response.json();",
+                  "  pm.expect(list).to.be.an('array');",
+                  "  list.forEach(s => pm.expect(s.status).to.eql('BOOKED'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F9.3.1-12 403 – Lễ tân không được xem buổi PT quá hạn chưa xác nhận",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pt-sessions/overdue",
+            "description": "Chỉ mở cho BRANCH_MANAGER (BR-F9.19).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

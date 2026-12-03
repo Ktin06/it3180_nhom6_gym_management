@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.dao.PessimisticLockingFailureException;
@@ -35,6 +36,7 @@ import vn.edu.hust.nhom6.gym.feature.checkin.dto.ClassArrivalDto;
 import vn.edu.hust.nhom6.gym.feature.checkin.dto.MemberSearchDto;
 import vn.edu.hust.nhom6.gym.feature.checkin.entity.Checkin;
 import vn.edu.hust.nhom6.gym.feature.checkin.entity.CheckinMethod;
+import vn.edu.hust.nhom6.gym.feature.checkin.event.CheckinRecordedEvent;
 import vn.edu.hust.nhom6.gym.feature.checkin.repository.CheckinLookupRepository;
 import vn.edu.hust.nhom6.gym.feature.checkin.repository.CheckinLookupRepository.FreezeRow;
 import vn.edu.hust.nhom6.gym.feature.checkin.repository.CheckinLookupRepository.HistoryRow;
@@ -104,6 +106,7 @@ public class CheckinService {
     private final StaffService staff;
     private final BranchLookupService branches;
     private final VnTime time;
+    private final ApplicationEventPublisher events;
 
     // ---------------------------------------------------------------------------------------------
     // UC-F4.1: tra cứu
@@ -192,6 +195,8 @@ public class CheckinService {
                 : choice.membership();
             Checkin saved = checkins.saveAndFlush(Checkin.manual(memberId, applied.getId(), branchId, me.userId(), today,
                 choice.deduct(), now));
+            events.publishEvent(new CheckinRecordedEvent(saved.getId(), saved.getMemberId(), saved.getBranchId(),
+                saved.getCheckinDate(), saved.getCheckedInAt()));
 
             List<Long> marked = classBookings.markArrived(memberId, branchId,
                 now.minusMinutes(ARRIVAL_LATE_MINUTES), now.plusMinutes(ARRIVAL_EARLY_MINUTES), now);
