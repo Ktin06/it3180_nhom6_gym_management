@@ -8,6 +8,7 @@ import {
   ShopOutlined,
   ShoppingCartOutlined,
   TeamOutlined,
+  TrophyOutlined,
 } from '@ant-design/icons'
 import type { ReactNode } from 'react'
 import { HOME_PATH_BY_ROLE, STAFF_ROLES, type Role } from '../auth/roles'
@@ -70,7 +71,10 @@ const groups: MenuGroup[] = [
   },
   {
     label: 'Chuỗi',
-    items: [item('/branches', 'Chi nhánh (F18)', <ShopOutlined />)],
+    items: [
+      item('/branches', 'Chi nhánh (F18)', <ShopOutlined />),
+      item('/huy-hieu', 'Huy hiệu', <TrophyOutlined />),
+    ],
   },
 ]
 

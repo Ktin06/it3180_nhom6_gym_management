@@ -62,7 +62,7 @@ describe('ROUTE_ACCESS', () => {
     ['/thiet-bi', ['BRANCH_MANAGER', 'SUPER_ADMIN', 'RECEPTIONIST', 'TRAINER']],
     ['/kho', ['BRANCH_MANAGER', 'SUPER_ADMIN']],
     ['/ban-hang', ['RECEPTIONIST', 'BRANCH_MANAGER']],
-    ['/nhan-su/ca-lam', ['BRANCH_MANAGER']],
+    ['/nhan-su/ca-lam', ['BRANCH_MANAGER', 'SUPER_ADMIN']],
     ['/nhan-su/luong', ['BRANCH_MANAGER', 'SUPER_ADMIN']],
     ['/ca-cua-toi', ['RECEPTIONIST', 'TRAINER', 'BRANCH_MANAGER']],
     ['/khuyen-mai', ['BRANCH_MANAGER', 'SUPER_ADMIN']],
@@ -70,6 +70,7 @@ describe('ROUTE_ACCESS', () => {
     ['/bao-cao', ['BRANCH_MANAGER', 'SUPER_ADMIN']],
     ['/nhat-ky', ['SUPER_ADMIN', 'BRANCH_MANAGER']],
     ['/branches', ['SUPER_ADMIN']],
+    ['/huy-hieu', ['SUPER_ADMIN']],
     ['/member/thanh-tich', ['MEMBER']],
   ])('quyền Sprint 3 cho %s', (path, allowed) => {
     for (const role of ROLES) expect(canOpen(role, path)).toBe(allowed.includes(role))

@@ -16,6 +16,7 @@ import { ReportsPage } from '../features/reports/pages/ReportsPage'
 import { AuditLogPage } from '../features/audit-logs/pages/AuditLogPage'
 import { BranchesPage } from '../features/branches/pages/BranchesPage'
 import { AchievementsPage } from '../features/gamification/pages/AchievementsPage'
+import { BadgeCatalogPage } from '../features/gamification/pages/BadgeCatalogPage'
 import type { ReactNode } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router-dom'
 import { HOME_PATH_BY_ROLE, STAFF_ROLES } from '../auth/roles'
@@ -118,6 +119,7 @@ export const routes: RouteObject[] = [
       guarded('/bao-cao', <ReportsPage />),
       guarded('/nhat-ky', <AuditLogPage />),
       guarded('/branches', <BranchesPage />),
+      guarded('/huy-hieu', <BadgeCatalogPage />),
       // Trang mới của nhân viên: thêm một dòng guarded(...) ở đây.
     ],
   },

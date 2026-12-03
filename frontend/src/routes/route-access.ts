@@ -52,7 +52,7 @@ export const ROUTE_ACCESS = {
   '/thiet-bi': { roles: ['BRANCH_MANAGER', 'SUPER_ADMIN', 'RECEPTIONIST', 'TRAINER'] },
   '/kho': { roles: ['BRANCH_MANAGER', 'SUPER_ADMIN'] },
   '/ban-hang': { roles: ['RECEPTIONIST', 'BRANCH_MANAGER'] },
-  '/nhan-su/ca-lam': { roles: ['BRANCH_MANAGER'] },
+  '/nhan-su/ca-lam': { roles: ['BRANCH_MANAGER', 'SUPER_ADMIN'] },
   '/nhan-su/luong': { roles: ['BRANCH_MANAGER', 'SUPER_ADMIN'] },
   '/ca-cua-toi': { roles: ['RECEPTIONIST', 'TRAINER', 'BRANCH_MANAGER'] },
   '/khuyen-mai': { roles: ['BRANCH_MANAGER', 'SUPER_ADMIN'] },
@@ -60,6 +60,7 @@ export const ROUTE_ACCESS = {
   '/bao-cao': { roles: ['BRANCH_MANAGER', 'SUPER_ADMIN'] },
   '/nhat-ky': { roles: ['SUPER_ADMIN', 'BRANCH_MANAGER'] },
   '/branches': { roles: ['SUPER_ADMIN'] },
+  '/huy-hieu': { roles: ['SUPER_ADMIN'] },
   '/member/thanh-tich': { roles: ['MEMBER'] },
 } satisfies RouteAccessTable
 
