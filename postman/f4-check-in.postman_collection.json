@@ -1,13 +1,13 @@
 {
   "info": {
     "name": "F4 – Check-in tại quầy: tra cứu, check-in, check-out, lịch sử",
-    "description": "API của thẻ S2-11.1 và S2-11.2 (UC-F4.1 → UC-F4.5). baseUrl gồm /api/v1. Chạy tuần tự, trong giờ mở cửa CN01 (05:30 – 22:00 theo dữ liệu mẫu). Nhập token tại máy, không lưu lên Git. receptionistToken: lễ tân CN01; ownerToken: chủ chuỗi. Thư mục Tra cứu lưu memberId vào biến cho thư mục Check-in; Check-in lưu lastCheckinId cho thư mục Check-out. Check-in ghi dữ liệu thật (trừ buổi của HV999005): chạy lại cùng ngày thì KB2 trả sessionDeducted = false. Ghi arrived_at (UC-F4.3): xem classArrivals trong kết quả khi hội viên có chỗ BOOKED ở buổi CN01 bắt đầu trong [now − 15 phút, now + 60 phút].",
+    "description": "API của thẻ S2-11.1 và S2-11.2 (UC-F4.1 → UC-F4.5). baseUrl là địa chỉ máy chủ. Chạy tuần tự, trong giờ mở cửa CN01 (05:30 – 22:00 theo dữ liệu mẫu). Nhập token tại máy, không lưu lên Git. receptionistToken: lễ tân CN01; ownerToken: chủ chuỗi. Thư mục Tra cứu lưu memberId vào biến cho thư mục Check-in; Check-in lưu lastCheckinId cho thư mục Check-out. Check-in ghi dữ liệu thật (trừ buổi của HV999005): chạy lại cùng ngày thì KB2 trả sessionDeducted = false. Ghi arrived_at (UC-F4.3): xem classArrivals trong kết quả khi hội viên có chỗ BOOKED ở buổi CN01 bắt đầu trong [now − 15 phút, now + 60 phút].",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080/api/v1"
+      "value": "http://localhost:8080"
     },
     {
       "key": "receptionistToken",
@@ -50,7 +50,7 @@
           "name": "US-F4.1.1 KB 200 – Tra cứu theo mã HV999004",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/checkins/search-member?keyword=HV999004",
+            "url": "{{baseUrl}}/api/v1/checkins/search-member?keyword=HV999004",
             "description": "Hồ sơ, mọi gói ở mọi trạng thái, hasAvatar, isCurrentlyCheckedIn. Lưu memberId.",
             "auth": {
               "type": "bearer",
@@ -81,7 +81,7 @@
           "name": "US-F4.1.1 KB 200 – Tra cứu theo SĐT có khoảng trắng",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/checkins/search-member?keyword=0905%20555%20555",
+            "url": "{{baseUrl}}/api/v1/checkins/search-member?keyword=0905%20555%20555",
             "description": "SĐT được chuẩn hóa về 10 chữ số. Lưu memberId của HV999005 (SESSION còn 1 buổi).",
             "auth": {
               "type": "bearer",
@@ -112,7 +112,7 @@
           "name": "US-F4.1.1 E1 400 – Từ khóa sai định dạng",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/checkins/search-member?keyword=abc",
+            "url": "{{baseUrl}}/api/v1/checkins/search-member?keyword=abc",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -142,7 +142,7 @@
           "name": "US-F4.1.1 E2 404 – Hội viên CN02 (HV999012)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/checkins/search-member?keyword=HV999012",
+            "url": "{{baseUrl}}/api/v1/checkins/search-member?keyword=HV999012",
             "description": "Hội viên chi nhánh khác xử lý như không tìm thấy (S3).",
             "auth": {
               "type": "bearer",
@@ -172,7 +172,7 @@
           "name": "US-F4.1.1 E3 200 – Hồ sơ INACTIVE (HV999009) vẫn trả kèm status",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/checkins/search-member?keyword=HV999009",
+            "url": "{{baseUrl}}/api/v1/checkins/search-member?keyword=HV999009",
             "description": "Lưu memberId để thử E7.",
             "auth": {
               "type": "bearer",
@@ -203,7 +203,7 @@
           "name": "US-F4.1.1 HV999006 – Lấy memberId hội viên chỉ có gói PT",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/checkins/search-member?keyword=HV999006",
+            "url": "{{baseUrl}}/api/v1/checkins/search-member?keyword=HV999006",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -234,7 +234,7 @@
           "name": "US-F4.1.1 HV999010 – Lấy memberId hội viên chưa có gói",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/checkins/search-member?keyword=HV999010",
+            "url": "{{baseUrl}}/api/v1/checkins/search-member?keyword=HV999010",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -265,7 +265,7 @@
           "name": "US-F4.1.1 S3 403 – Chủ chuỗi không tra cứu tại quầy",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/checkins/search-member?keyword=HV999004",
+            "url": "{{baseUrl}}/api/v1/checkins/search-member?keyword=HV999004",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -300,7 +300,7 @@
           "name": "US-F4.2.1 KB5 201 – Có TIME và SESSION thì dùng TIME (HV999004)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/checkins",
+            "url": "{{baseUrl}}/api/v1/checkins",
             "description": "Chạy trong giờ mở cửa CN01. sessionDeducted = false.",
             "auth": {
               "type": "bearer",
@@ -340,7 +340,7 @@
           "name": "US-F4.2.1 KB2/KB6 201 – SESSION còn 1 buổi: lần đầu trừ về 0 (HV999005)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/checkins",
+            "url": "{{baseUrl}}/api/v1/checkins",
             "description": "Nếu hôm nay đã chạy trước đó thì lần này sessionDeducted = false (KB6).",
             "auth": {
               "type": "bearer",
@@ -380,7 +380,7 @@
           "name": "US-F4.2.1 KB6 201 – Quay lại cùng ngày không trừ, không bị E4 (HV999005)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/checkins",
+            "url": "{{baseUrl}}/api/v1/checkins",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -420,7 +420,7 @@
           "name": "US-F4.2.1 KB4 422 – Chỉ có gói PT, hôm nay không có buổi PT (HV999006)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/checkins",
+            "url": "{{baseUrl}}/api/v1/checkins",
             "description": "Nếu hôm nay HV999006 có buổi PT BOOKED ở CN01 thì sẽ 201 (KB4b, BR-F4.8).",
             "auth": {
               "type": "bearer",
@@ -459,7 +459,7 @@
           "name": "US-F4.2.1 E2 422 – Chưa có gói (HV999010)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/checkins",
+            "url": "{{baseUrl}}/api/v1/checkins",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -498,7 +498,7 @@
           "name": "US-F4.2.1 E7 422 – Hồ sơ INACTIVE (HV999009)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/checkins",
+            "url": "{{baseUrl}}/api/v1/checkins",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -537,7 +537,7 @@
           "name": "US-F4.2.1 E2 404 – memberId không tồn tại",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/checkins",
+            "url": "{{baseUrl}}/api/v1/checkins",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -576,7 +576,7 @@
           "name": "US-F4.2.1 S5 400 – Thiếu memberId",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/checkins",
+            "url": "{{baseUrl}}/api/v1/checkins",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -616,7 +616,7 @@
           "name": "US-F4.2.1 S3 403 – Chủ chuỗi không check-in",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/checkins",
+            "url": "{{baseUrl}}/api/v1/checkins",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -660,7 +660,7 @@
           "name": "US-F4.4.1 KB 200 – Check-out lượt vừa tạo",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/checkins/{{lastCheckinId}}/checkout",
+            "url": "{{baseUrl}}/api/v1/checkins/{{lastCheckinId}}/checkout",
             "description": "Ghi checked_out_at, trả durationMinutes và câu xác nhận SRS mục 6.3.",
             "auth": {
               "type": "bearer",
@@ -691,7 +691,7 @@
           "name": "US-F4.4.1 E1 404 – Check-out hai lần",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/checkins/{{lastCheckinId}}/checkout",
+            "url": "{{baseUrl}}/api/v1/checkins/{{lastCheckinId}}/checkout",
             "description": "Lượt đã check-out rồi trả 404 câu E1.",
             "auth": {
               "type": "bearer",
@@ -721,7 +721,7 @@
           "name": "US-F4.4.1 E1 404 – ID không tồn tại",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/checkins/999999/checkout",
+            "url": "{{baseUrl}}/api/v1/checkins/999999/checkout",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -751,7 +751,7 @@
           "name": "US-F4.4.1 S3 403 – Chủ chuỗi không check-out",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/checkins/{{lastCheckinId}}/checkout",
+            "url": "{{baseUrl}}/api/v1/checkins/{{lastCheckinId}}/checkout",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -786,7 +786,7 @@
           "name": "US-F4.5.1 KB 200 – Lịch sử hôm nay (mặc định ngày VN)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/checkins?page=0&size=20",
+            "url": "{{baseUrl}}/api/v1/checkins?page=0&size=20",
             "description": "Mới nhất trước, trả PageResponse; mỗi dòng có hasAvatar (không có avatarUrl).",
             "auth": {
               "type": "bearer",
@@ -817,7 +817,7 @@
           "name": "US-F4.5.1 KB 200 – Lọc đang tập (status=CHECKED_IN)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/checkins?status=CHECKED_IN&page=0&size=20",
+            "url": "{{baseUrl}}/api/v1/checkins?status=CHECKED_IN&page=0&size=20",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -847,7 +847,7 @@
           "name": "US-F4.5.1 KB 200 – Lọc đã về, phương thức MANUAL, mã HV999004",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/checkins?status=CHECKED_OUT&method=MANUAL&keyword=HV999004",
+            "url": "{{baseUrl}}/api/v1/checkins?status=CHECKED_OUT&method=MANUAL&keyword=HV999004",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -877,7 +877,7 @@
           "name": "US-F4.5.1 S3 403 – Chủ chuỗi không xem lịch sử quầy",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/checkins",
+            "url": "{{baseUrl}}/api/v1/checkins",
             "description": "",
             "auth": {
               "type": "bearer",

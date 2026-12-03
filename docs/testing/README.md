@@ -65,6 +65,14 @@ describe('TC-F1.2.1-01a: đăng nhập thành công', () => {
 
 Đặt mã ở đầu tên request, ví dụ `TC-F3.3.1-02a Sửa gói chi nhánh khác`.
 
+Trong environment, đặt `baseUrl` là địa chỉ máy chủ, ví dụ `http://localhost:8080`. Request nghiệp vụ chứa sẵn `/api/v1`. Endpoint kiểm tra sức khỏe là `/actuator/health`.
+
+Từ thư mục gốc, chạy collection bằng PowerShell và Newman. Script đọc `testTimeout` từ environment và áp dụng cho từng request (mặc định 30.000 ms trong environment local). Có thể dùng `-Environment` để chọn file khác hoặc `-Folder` để chạy riêng một thư mục.
+
+```powershell
+./scripts/test-postman.ps1 -Collection postman/f3-danh-muc-goi.postman_collection.json -Folder 'Bảng giá công khai – US-F3.1.2 (không cần token)'
+```
+
 ## 3. Ma trận truy vết
 
 ### Ma trận truy vết là gì
