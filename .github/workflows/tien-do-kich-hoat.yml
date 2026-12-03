@@ -1,0 +1,20 @@
+name: Kích hoạt trang tiến độ
+
+# Khi PR được mở, gộp hoặc đóng: gọi workflow "Trang tiến độ" chạy trên main để dựng lại trang.
+# Tách riêng vì lượt chạy do sự kiện PR không được đăng thẳng lên môi trường github-pages.
+# Không checkout mã của PR.
+on:
+  pull_request_target:
+    types: [opened, closed, reopened, ready_for_review]
+
+permissions:
+  actions: write
+
+jobs:
+  goi:
+    name: Gọi dựng lại trên main
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run tien-do.yml --repo "$GITHUB_REPOSITORY" --ref main

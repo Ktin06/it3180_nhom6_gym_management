@@ -2,16 +2,13 @@ name: Trang tiến độ
 
 # Dựng lại trang tiến độ Sprint 3 từ trạng thái issue, PR mới nhất và đăng lên GitHub Pages.
 # Chạy mỗi 30 phút (để bắt cả lượt review), ngay khi issue hoặc PR đổi trạng thái, và khi bấm chạy tay.
-# Môi trường github-pages chỉ cho đăng từ main, mà sự kiện PR bị xét theo nhánh của PR nên bị chặn.
-# Vì vậy khi PR đổi trạng thái, job "Kích hoạt" chỉ gọi lại workflow này trên main (workflow_dispatch);
-# không job nào checkout mã của PR.
+# Sự kiện PR do tien-do-kich-hoat.yml nhận rồi gọi lại file này trên main (workflow_dispatch),
+# vì môi trường github-pages chỉ cho đăng từ main.
 on:
   schedule:
     - cron: '*/30 * * * *'
   issues:
     types: [opened, closed, reopened, edited, assigned]
-  pull_request_target:
-    types: [opened, closed, reopened, edited, ready_for_review]
   push:
     branches: [main]
     paths: ['tools/tien-do/**', '.github/workflows/tien-do.yml']
@@ -25,20 +22,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  kich-hoat:
-    name: Kích hoạt dựng lại trên main
-    if: github.event_name == 'pull_request_target'
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run tien-do.yml --repo "$GITHUB_REPOSITORY" --ref main
-
   dung-va-dang:
     name: Dựng và đăng trang
-    if: github.event_name != 'pull_request_target'
     runs-on: ubuntu-latest
     permissions:
       contents: read
