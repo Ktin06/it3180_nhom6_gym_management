@@ -110,6 +110,70 @@
   margin-top: 4px;
 }
 
+.trainer-field-label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.trainer-slot-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.trainer-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.trainer-day-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.trainer-day-card--today {
+  border-color: #1677ff;
+}
+
+.trainer-slot-list,
+.trainer-agenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trainer-slot-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trainer-agenda-item {
+  border: 1px solid #e4e7ec;
+  border-left-width: 4px;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.trainer-agenda-item--pt {
+  border-left-color: #13a8a8;
+}
+
+.trainer-agenda-item--class {
+  border-left-color: #722ed1;
+}
+
 @media (max-width: 575px) {
   .trainer-chart-row {
     grid-template-columns: 76px 1fr 64px;
@@ -118,5 +182,17 @@
 
   .trainer-exercise-grid {
     grid-template-columns: 1fr;
+  }
+
+  .trainer-slot-form {
+    grid-template-columns: 1fr;
+  }
+
+  .trainer-day-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .trainer-form-actions > button {
+    flex: 1;
   }
 }
