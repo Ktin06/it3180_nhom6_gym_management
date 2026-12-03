@@ -54,6 +54,7 @@ export function ReceptionClassBookingPage({
 }: ReceptionClassBookingPageProps = {}) {
   const auth = useContext(AuthContext)
   const role = auth?.user?.role
+  const isReceptionist = role === 'RECEPTIONIST'
   const now = useClassClock()
 
   const loadBranches = useCallback(() => api.branches(), [api])
@@ -77,7 +78,7 @@ export function ReceptionClassBookingPage({
   const memberBookings = selectedMember ? (bookingsByMember[selectedMember.id] ?? {}) : {}
 
   async function handleBook(session: CalendarSession) {
-    if (!selectedMember || runningRef.current) return
+    if (!selectedMember || !isReceptionist || runningRef.current) return
     runningRef.current = true
     setPendingKey(`book-${session.id}`)
     setFeedback(undefined)
@@ -85,9 +86,9 @@ export function ReceptionClassBookingPage({
       const booking = await api.bookForMember(session.id, selectedMember.id)
       setBookingsByMember((prev) => ({
         ...prev,
-        [selectedMember.id]: {
-          ...(prev[selectedMember.id] ?? {}),
-          [session.id]: booking,
+        [booking.memberId]: {
+          ...(prev[booking.memberId] ?? {}),
+          [booking.classSessionId]: booking,
         },
       }))
       setFeedback({
@@ -102,22 +103,20 @@ export function ReceptionClassBookingPage({
     }
   }
 
-  async function handleCancel(bookingId: number, session?: CalendarSession) {
-    if (runningRef.current) return
+  async function handleCancel(bookingId: number) {
+    if (!isReceptionist || runningRef.current) return
     runningRef.current = true
     setPendingKey(`cancel-${bookingId}`)
     setFeedback(undefined)
     try {
       const cancelled = await api.cancelBooking(bookingId)
-      if (session && selectedMember) {
-        setBookingsByMember((prev) => ({
-          ...prev,
-          [selectedMember.id]: {
-            ...(prev[selectedMember.id] ?? {}),
-            [session.id]: cancelled,
-          },
-        }))
-      }
+      setBookingsByMember((prev) => ({
+        ...prev,
+        [cancelled.memberId]: {
+          ...(prev[cancelled.memberId] ?? {}),
+          [cancelled.classSessionId]: cancelled,
+        },
+      }))
       if (lookedUpBooking?.id === cancelled.id) {
         setLookedUpBooking(cancelled)
       }
@@ -155,12 +154,6 @@ export function ReceptionClassBookingPage({
       runningRef.current = false
       setPendingKey(undefined)
     }
-  }
-
-  async function handleCancelByLookup() {
-    const bookingId = parseBookingId()
-    if (!bookingId) return
-    await handleCancel(bookingId)
   }
 
   return (
@@ -240,6 +233,8 @@ export function ReceptionClassBookingPage({
             action={(session) => {
               const booked = memberBookings[session.id]
               const activeBooked = booked && booked.status === 'BOOKED' ? booked : undefined
+              const sameBranch =
+                !selectedMember || session.branchId === selectedMember.homeBranchId
               return (
                 <Space wrap>
                   {booked && (
@@ -249,6 +244,9 @@ export function ReceptionClassBookingPage({
                         : `Đã hủy (#${booked.id})`}
                     </Tag>
                   )}
+                  {selectedMember && !sameBranch && (
+                    <Tag color="warning">Khác chi nhánh hội viên</Tag>
+                  )}
                   {activeBooked ? (
                     <Popconfirm
                       title="Hủy chỗ đã đặt hộ?"
@@ -256,13 +254,13 @@ export function ReceptionClassBookingPage({
                       okText="Xác nhận hủy"
                       cancelText="Giữ lại"
                       okButtonProps={{ danger: true }}
-                      onConfirm={() => void handleCancel(activeBooked.id, session)}
+                      onConfirm={() => void handleCancel(activeBooked.id)}
                     >
                       <Button
                         danger
                         aria-label={`Hủy hộ ${session.className}`}
                         loading={pendingKey === `cancel-${activeBooked.id}`}
-                        disabled={pendingKey !== undefined}
+                        disabled={!isReceptionist || pendingKey !== undefined}
                       >
                         Hủy hộ
                       </Button>
@@ -271,7 +269,12 @@ export function ReceptionClassBookingPage({
                     <Button
                       type="primary"
                       aria-label={`Đặt hộ ${session.className}`}
-                      disabled={!selectedMember || pendingKey !== undefined}
+                      disabled={
+                        !isReceptionist ||
+                        !selectedMember ||
+                        !sameBranch ||
+                        pendingKey !== undefined
+                      }
                       loading={pendingKey === `book-${session.id}`}
                       onClick={() => void handleBook(session)}
                     >
@@ -303,24 +306,34 @@ export function ReceptionClassBookingPage({
               >
                 Tra cứu
               </Button>
-              <Button
-                danger
-                onClick={() => void handleCancelByLookup()}
-                loading={pendingKey === `cancel-${lookupInput.trim()}`}
-                disabled={pendingKey !== undefined}
-              >
-                Hủy theo mã
-              </Button>
             </div>
 
             {lookedUpBooking && (
-              <div style={{ marginTop: 8 }}>
+              <Space wrap style={{ marginTop: 8 }}>
                 <Typography.Text>
                   Chỗ đặt <strong>#{lookedUpBooking.id}</strong> · Buổi lớp #
                   {lookedUpBooking.classSessionId} · Hội viên #{lookedUpBooking.memberId} · Trạng
                   thái: <Tag>{lookedUpBooking.status}</Tag>
                 </Typography.Text>
-              </div>
+                {lookedUpBooking.status === 'BOOKED' && (
+                  <Popconfirm
+                    title={`Hủy chỗ đặt #${lookedUpBooking.id}?`}
+                    description="Kiểm tra đúng hội viên và buổi lớp trước khi hủy. Hủy sát giờ có thể bị tính vi phạm."
+                    okText="Xác nhận hủy"
+                    cancelText="Giữ lại"
+                    okButtonProps={{ danger: true }}
+                    onConfirm={() => void handleCancel(lookedUpBooking.id)}
+                  >
+                    <Button
+                      danger
+                      loading={pendingKey === `cancel-${lookedUpBooking.id}`}
+                      disabled={!isReceptionist || pendingKey !== undefined}
+                    >
+                      Hủy theo mã
+                    </Button>
+                  </Popconfirm>
+                )}
+              </Space>
             )}
           </Card>
         </section>

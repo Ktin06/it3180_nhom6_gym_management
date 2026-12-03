@@ -367,22 +367,36 @@ export function StaffPtSessionsPage({
                 </div>
 
                 <Space wrap>
-                  <Button
-                    type="primary"
-                    loading={pendingActionKey === `confirm-${item.id}`}
-                    disabled={pendingActionKey !== undefined}
-                    onClick={() => void handleOverdueOutcome(item, 'confirm')}
+                  <Popconfirm
+                    title="Xác nhận buổi PT đã diễn ra?"
+                    description="Gói của hội viên bị trừ 1 buổi."
+                    okText="Xác nhận"
+                    cancelText="Không"
+                    onConfirm={() => void handleOverdueOutcome(item, 'confirm')}
                   >
-                    Đã diễn ra
-                  </Button>
-                  <Button
-                    danger
-                    loading={pendingActionKey === `no-show-${item.id}`}
-                    disabled={pendingActionKey !== undefined}
-                    onClick={() => void handleOverdueOutcome(item, 'no-show')}
+                    <Button
+                      type="primary"
+                      loading={pendingActionKey === `confirm-${item.id}`}
+                      disabled={pendingActionKey !== undefined}
+                    >
+                      Đã diễn ra
+                    </Button>
+                  </Popconfirm>
+                  <Popconfirm
+                    title="Ghi hội viên vắng mặt?"
+                    description="Gói vẫn bị trừ 1 buổi, không tính hoa hồng."
+                    okText="Ghi vắng"
+                    cancelText="Không"
+                    onConfirm={() => void handleOverdueOutcome(item, 'no-show')}
                   >
-                    Hội viên vắng
-                  </Button>
+                    <Button
+                      danger
+                      loading={pendingActionKey === `no-show-${item.id}`}
+                      disabled={pendingActionKey !== undefined}
+                    >
+                      Hội viên vắng
+                    </Button>
+                  </Popconfirm>
                 </Space>
               </div>
             </Card>

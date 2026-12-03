@@ -1,5 +1,5 @@
 import { App } from 'antd'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -153,7 +153,7 @@ describe('đặt và hủy lớp hộ tại quầy M-05 (F8)', () => {
     expect(await screen.findByText(detail)).toBeInTheDocument()
   })
 
-  it('TC-F8.3.1-01b, TC-F8.3.1-02b, TC-F8.3.1-08b: hủy hộ từ danh sách hoặc mã chỗ đặt và cảnh báo khi hủy sát giờ', async () => {
+  it('TC-F8.3.1-01b, TC-F8.3.1-02b, TC-F8.3.1-08b: tra cứu trước rồi mới hủy theo mã với Popconfirm, cập nhật lại thẻ buổi lớp', async () => {
     const user = userEvent.setup()
     const api = makeGateway({
       cancelBooking: vi
@@ -174,17 +174,35 @@ describe('đặt và hủy lớp hộ tại quầy M-05 (F8)', () => {
     await user.click(await screen.findByRole('button', { name: 'Chọn Nguyễn Minh Anh' }))
     await user.click(screen.getByRole('button', { name: 'Đặt hộ Yoga Buổi Sáng' }))
 
-    await user.click(await screen.findByRole('button', { name: 'Hủy hộ Yoga Buổi Sáng' }))
+    expect(await screen.findByText('Đã đặt (#91)')).toBeInTheDocument()
+
+    const lookupSection = screen.getByRole('region', { name: 'Tra cứu và hủy theo mã chỗ đặt' })
+    expect(within(lookupSection).queryByRole('button', { name: 'Hủy theo mã' })).not.toBeInTheDocument()
+
+    await user.type(within(lookupSection).getByLabelText('Mã chỗ đặt'), '91')
+    await user.click(within(lookupSection).getByRole('button', { name: 'Tra cứu' }))
+    expect(api.bookingDetail).toHaveBeenCalledWith(91)
+
+    await user.click(await within(lookupSection).findByRole('button', { name: 'Hủy theo mã' }))
+    expect(api.cancelBooking).not.toHaveBeenCalled()
     await user.click(await screen.findByRole('button', { name: 'Xác nhận hủy' }))
 
     expect(api.cancelBooking).toHaveBeenCalledWith(91)
     expect(await screen.findByText(/hủy sát giờ/i)).toBeInTheDocument()
+    expect(await screen.findByText('Đã hủy (#91)')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Đặt hộ Yoga Buổi Sáng' })).toBeInTheDocument()
+  })
 
-    const lookupSection = screen.getByRole('region', { name: 'Tra cứu và hủy theo mã chỗ đặt' })
-    await user.type(within(lookupSection).getByLabelText('Mã chỗ đặt'), '105')
-    await user.click(within(lookupSection).getByRole('button', { name: 'Hủy theo mã' }))
+  it('TC-F8.1.1-09b: quản lý chi nhánh thấy nút Đặt hộ bị khóa cùng lưu ý quyền', async () => {
+    const user = userEvent.setup()
+    const api = makeGateway()
+    renderPage('BRANCH_MANAGER', api)
 
-    await waitFor(() => expect(api.cancelBooking).toHaveBeenCalledWith(105))
-    expect(await screen.findByText('Chỗ đặt đã kết thúc hoặc không thể hủy.')).toBeInTheDocument()
+    expect(await screen.findByText(/chỉ cho phép Lễ tân/)).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Tìm hội viên'), 'HV000047')
+    await user.click(screen.getByRole('button', { name: 'Tìm hội viên' }))
+    await user.click(await screen.findByRole('button', { name: 'Chọn Nguyễn Minh Anh' }))
+
+    expect(screen.getByRole('button', { name: 'Đặt hộ Yoga Buổi Sáng' })).toBeDisabled()
   })
 })
