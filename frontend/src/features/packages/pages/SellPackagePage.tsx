@@ -13,8 +13,11 @@ import {
   Typography,
 } from 'antd'
 import { useEffect, useRef, useState } from 'react'
+import { invoicesApi } from '../../invoices/api/invoices'
 import { membersApi } from '../../members/api/members'
 import type { MemberQuery, MembersGateway, MemberSummary } from '../../members/types/member'
+import { PromotionCodeInput } from '../../promotions/components/PromotionCodeInput'
+import type { InvoiceDiscountDto } from '../../promotions/types/promotion'
 import { errorMessage } from '../../../services/api-error'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { packagesApi } from '../api/packages'
@@ -79,6 +82,108 @@ export interface SellPackagePageProps {
   members?: Pick<MembersGateway, 'list'>
   packages?: Pick<PackagesGateway, 'list'>
   sales?: PackageSalesGateway
+}
+
+function CreatedPackageInvoiceCard({ initialInvoice }: { initialInvoice: PackageInvoice }) {
+  const [invoice, setInvoice] = useState(initialInvoice)
+  const [conflictMessage, setConflictMessage] = useState<string>()
+  const [refreshError, setRefreshError] = useState<string>()
+  const [refreshing, setRefreshing] = useState(false)
+
+  function updateInvoiceDiscount(totals: InvoiceDiscountDto) {
+    setInvoice((current) => ({
+      ...current,
+      promotionCode: totals.promotionCode,
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      total: totals.total,
+    }))
+    setConflictMessage(undefined)
+  }
+
+  async function reloadInvoice() {
+    setRefreshing(true)
+    setRefreshError(undefined)
+    try {
+      const latest = await invoicesApi.detail(invoice.invoiceId)
+      setInvoice((current) => ({
+        ...current,
+        promotionCode: latest.promotionCode,
+        subtotal: latest.subtotal,
+        discount: latest.discount,
+        total: latest.total,
+        status: latest.status,
+      }))
+    } catch (cause) {
+      setRefreshError(errorMessage(cause))
+    } finally {
+      setRefreshing(false)
+    }
+  }
+
+  function handlePromotionConflict(message: string) {
+    setConflictMessage(message)
+    return reloadInvoice()
+  }
+
+  return (
+    <Card title="Hóa đơn vừa tạo">
+      {conflictMessage && (
+        <Alert
+          type="warning"
+          showIcon
+          title={conflictMessage}
+          description={refreshing ? 'Đang tải lại hóa đơn…' : refreshError}
+          action={
+            refreshError && (
+              <Button size="small" onClick={() => void reloadInvoice()}>
+                Tải lại hóa đơn
+              </Button>
+            )
+          }
+          style={{ marginBottom: 12 }}
+        />
+      )}
+      <Descriptions column={1} bordered size="small">
+        <Descriptions.Item label="Mã hóa đơn">
+          <strong>{invoice.invoiceCode}</strong>
+        </Descriptions.Item>
+        <Descriptions.Item label="Trạng thái">
+          <Tag color={INVOICE_STATUS_LABELS[invoice.status].color}>
+            {INVOICE_STATUS_LABELS[invoice.status].label}
+          </Tag>
+        </Descriptions.Item>
+        <Descriptions.Item label="Gói tập">{invoice.packageName}</Descriptions.Item>
+        <Descriptions.Item label="Ngày bắt đầu dự kiến">
+          {formatVnDate(invoice.startDate)}
+        </Descriptions.Item>
+        <Descriptions.Item label="Ngày kết thúc dự kiến">
+          {formatVnDate(invoice.endDate)}
+        </Descriptions.Item>
+        <Descriptions.Item label="Tổng tiền">
+          <strong>{vndFormat.format(invoice.total)}</strong>
+        </Descriptions.Item>
+      </Descriptions>
+      {invoice.status === 'PENDING' && (
+        <>
+          <div style={{ marginTop: 12 }}>
+            <PromotionCodeInput
+              invoiceId={invoice.invoiceId}
+              appliedCode={invoice.promotionCode}
+              discount={invoice.discount}
+              disabled={refreshing || Boolean(refreshError)}
+              onChange={updateInvoiceDiscount}
+              onConflict={handlePromotionConflict}
+            />
+          </div>
+          <Typography.Paragraph type="secondary" style={{ margin: '12px 0 0' }}>
+            Vui lòng thu tiền tại quầy và xác nhận thanh toán ở màn hình Hóa đơn (F5) để kích hoạt
+            gói.
+          </Typography.Paragraph>
+        </>
+      )}
+    </Card>
+  )
 }
 
 /** Màn hình lễ tân bán mới hoặc gia hạn gói tại quầy (UC-F3.5, S2-08.1). */
@@ -482,32 +587,10 @@ export function SellPackagePage({
         </Card>
 
         {createdInvoice && (
-          <Card title="Hóa đơn vừa tạo">
-            <Descriptions column={1} bordered size="small">
-              <Descriptions.Item label="Mã hóa đơn">
-                <strong>{createdInvoice.invoiceCode}</strong>
-              </Descriptions.Item>
-              <Descriptions.Item label="Trạng thái">
-                <Tag color={INVOICE_STATUS_LABELS[createdInvoice.status].color}>
-                  {INVOICE_STATUS_LABELS[createdInvoice.status].label}
-                </Tag>
-              </Descriptions.Item>
-              <Descriptions.Item label="Gói tập">{createdInvoice.packageName}</Descriptions.Item>
-              <Descriptions.Item label="Tổng tiền">
-                <strong>{vndFormat.format(createdInvoice.total)}</strong>
-              </Descriptions.Item>
-              <Descriptions.Item label="Ngày bắt đầu dự kiến">
-                {formatVnDate(createdInvoice.startDate)}
-              </Descriptions.Item>
-              <Descriptions.Item label="Ngày kết thúc dự kiến">
-                {formatVnDate(createdInvoice.endDate)}
-              </Descriptions.Item>
-            </Descriptions>
-            <Typography.Paragraph type="secondary" style={{ margin: '12px 0 0' }}>
-              Vui lòng thu tiền tại quầy và xác nhận thanh toán ở màn hình Hóa đơn (F5) để kích hoạt
-              gói.
-            </Typography.Paragraph>
-          </Card>
+          <CreatedPackageInvoiceCard
+            key={createdInvoice.invoiceId}
+            initialInvoice={createdInvoice}
+          />
         )}
       </div>
     </section>

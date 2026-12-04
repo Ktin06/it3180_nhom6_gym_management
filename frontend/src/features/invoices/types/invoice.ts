@@ -61,6 +61,7 @@ export interface InvoiceDetail {
   source: InvoiceSource
   subtotal: number
   discount: number
+  promotionCode?: string | null
   total: number
   status: InvoiceStatus
   paidAt: string | null
