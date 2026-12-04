@@ -195,3 +195,46 @@ export interface TrainerScheduleGateway {
 export type TrainerGateway = TrainerStudentsGateway &
   TrainerAvailabilityGateway &
   TrainerScheduleGateway
+
+/** Một buổi PT trả về từ API tra cứu buổi của hội viên hoặc buổi quá hạn chưa xác nhận (M-06). */
+export interface PtSessionListItemDto {
+  id: number
+  trainerId: number
+  trainerCode: string
+  trainerName: string
+  memberId: number
+  memberCode: string
+  memberName: string
+  membershipId: number
+  branchId: number
+  startAt: string
+  endAt: string
+  status: PtSessionStatus
+  confirmedAt: string | null
+  cancelledAt: string | null
+  note: string | null
+}
+
+/** Kết quả xác nhận đã diễn ra hoặc ghi vắng buổi PT (PATCH confirm / no-show). */
+export interface PtSessionCompletionDto {
+  id: number
+  trainerId: number
+  memberId: number
+  membershipId: number
+  branchId: number
+  startAt: string
+  endAt: string
+  status: PtSessionStatus
+  confirmedAt: string | null
+  commissionAmount: number | null
+  remainingSessions: number
+  membershipStatus: string
+  activatedMembershipId: number | null
+  movedSessionIds: number[]
+  cancelledSessionIds: number[]
+}
+
+export interface MemberPtSessionsQuery {
+  from?: string
+  to?: string
+}
