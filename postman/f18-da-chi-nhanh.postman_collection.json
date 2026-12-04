@@ -1,0 +1,378 @@
+{
+  "info": {
+    "name": "F18 – Đa chi nhánh",
+    "description": "Collection Postman theo specs/018-f18-da-chi-nhanh/quickstart.md (T002, T012, T019, T025 – S3-30). baseUrl gồm /api/v1. Nhập token tại máy, không lưu lên Git.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "ownerToken",
+      "value": ""
+    },
+    {
+      "key": "managerCn01Token",
+      "value": ""
+    },
+    {
+      "key": "receptionistCn02Token",
+      "value": ""
+    },
+    {
+      "key": "memberToken",
+      "value": ""
+    },
+    {
+      "key": "cn01Id",
+      "value": "1"
+    },
+    {
+      "key": "newBranchId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Danh sách chi nhánh – US-F18.1.1 (T012)",
+      "item": [
+        {
+          "name": "AC-F18.1.1-01 200 – Chủ chuỗi xem mọi chi nhánh",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/branches",
+            "description": "Trả mọi chi nhánh sắp theo mã (gồm cả INACTIVE).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('có CN01 với isDefault=true', () => {",
+                  "  const list = pm.response.json();",
+                  "  pm.expect(list).to.be.an('array');",
+                  "  const cn01 = list.find(b => b.code === 'CN01');",
+                  "  pm.expect(cn01).to.not.be.undefined;",
+                  "  pm.expect(cn01.isDefault).to.eql(true);",
+                  "  pm.collectionVariables.set('cn01Id', cn01.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.1.1-02 200 – Lễ tân CN02 chỉ thấy đúng 1 phần tử CN02",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/branches?status=INACTIVE",
+            "description": "Nhân viên truyền status bị bỏ qua, luôn chỉ nhận chi nhánh mình.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{receptionistCn02Token}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('đúng 1 phần tử CN02', () => {",
+                  "  const list = pm.response.json();",
+                  "  pm.expect(list).to.have.lengthOf(1);",
+                  "  pm.expect(list[0].code).to.eql('CN02');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.1.1-04 403 – Hội viên không xem được danh sách chi nhánh",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/branches",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{memberToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Thêm, sửa chi nhánh – US-F18.2.1 (T019)",
+      "item": [
+        {
+          "name": "Bước 1 – AC-F18.2.1-01 201 – Chủ chuỗi thêm chi nhánh CN03",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CN03\",\n  \"name\": \"Chi nhánh Cầu Giấy\",\n  \"address\": \"12 Xuân Thủy, Cầu Giấy, Hà Nội\",\n  \"phone\": \"0912345678\",\n  \"openTime\": \"06:00\",\n  \"closeTime\": \"22:00\",\n  \"capacity\": 150\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.test('lưu newBranchId', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.status).to.eql('ACTIVE');",
+                  "  pm.collectionVariables.set('newBranchId', j.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 2 – AC-F18.2.1-02 409 – Chủ chuỗi thêm trùng mã CN03",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CN03\",\n  \"name\": \"Chi nhánh trùng\",\n  \"openTime\": \"06:00\",\n  \"closeTime\": \"22:00\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('409', () => pm.response.to.have.status(409));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 3 – AC-F18.2.1-06 403 – Quản lý CN01 không được thêm chi nhánh",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{managerCn01Token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CN04\",\n  \"name\": \"Chi nhánh 4\",\n  \"openTime\": \"06:00\",\n  \"closeTime\": \"22:00\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.2.1-04 200 – Chủ chuỗi sửa CN03 (bỏ qua code gửi kèm)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/branches/{{newBranchId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CN99\",\n  \"name\": \"Chi nhánh Cầu Giấy 2\",\n  \"address\": \"12 Xuân Thủy, Cầu Giấy, Hà Nội\",\n  \"phone\": \"0912345678\",\n  \"openTime\": \"06:00\",\n  \"closeTime\": \"23:00\",\n  \"capacity\": 180\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('giữ nguyên mã CN03', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.code).to.eql('CN03');",
+                  "  pm.expect(j.closeTime).to.eql('23:00');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ngừng, mở lại – US-F18.3.1 (T025)",
+      "item": [
+        {
+          "name": "Bước 5 – AC-F18.3.1-01 200 – Chủ chuỗi xem việc dở của CN03",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/branches/{{newBranchId}}/open-items",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('đủ 5 con số việc dở', () => {",
+                  "  pm.expect(pm.response.json()).to.have.keys('branchId', 'activeStaff', 'openMemberships', 'upcomingClassSessions', 'upcomingPtSessions', 'pendingInvoices');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 6 – AC-F18.3.1-03 422 – Không ngừng được chi nhánh mặc định CN01",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/branches/{{cn01Id}}/deactivate",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('422', () => pm.response.to.have.status(422));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 7a – AC-F18.3.1-02 200 – Chủ chuỗi ngừng CN03",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/branches/{{newBranchId}}/deactivate",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('status INACTIVE', () => pm.expect(pm.response.json().status).to.eql('INACTIVE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 7b – AC-F18.3.1-06 422 – Ngừng lại CN03 lần nữa bị 422",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/branches/{{newBranchId}}/deactivate",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('422', () => pm.response.to.have.status(422));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 8 – AC-F18.3.1-05 200 – Chủ chuỗi mở lại CN03",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/branches/{{newBranchId}}/activate",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('status ACTIVE', () => pm.expect(pm.response.json().status).to.eql('ACTIVE'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gói toàn chuỗi (S3-25 – bổ sung sau)",
+      "item": []
+    },
+    {
+      "name": "Hội viên chi nhánh khác (Issue F4, F8 – bổ sung sau)",
+      "item": []
+    },
+    {
+      "name": "Báo cáo toàn chuỗi (S3-28 – bổ sung sau)",
+      "item": []
+    }
+  ]
+}
