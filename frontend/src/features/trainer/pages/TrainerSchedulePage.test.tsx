@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { describe, expect, it, vi } from 'vitest'
@@ -240,5 +240,38 @@ describe('TrainerSchedulePage (Lịch dạy – M-02, UC-F9.1, UC-F9.3)', () => 
     expect(
       await screen.findByText('Bạn không có quyền thực hiện thao tác này.'),
     ).toBeInTheDocument()
+  })
+
+  it('TC-F9.3.1-03c: trang mở sẵn tự hiện nút khi tới giờ bắt đầu và tự ẩn khi qua 00:00 giờ Việt Nam', async () => {
+    // 11:59:55 giờ Việt Nam, buổi PT bắt đầu lúc 12:00.
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.setSystemTime(new Date('2026-12-03T04:59:55Z'))
+    try {
+      const api = makeGateway({
+        getSchedule: vi.fn(async () =>
+          schedule({
+            ptSessions: [pt({ startAt: '2026-12-03T05:00:00Z', endAt: '2026-12-03T06:00:00Z' })],
+            classSessions: [],
+          }),
+        ),
+      })
+      render(<TrainerSchedulePage api={api} />)
+      await day('03/12/2026')
+      expect(screen.queryByRole('button', { name: 'Đã diễn ra' })).not.toBeInTheDocument()
+
+      await act(() => vi.advanceTimersByTimeAsync(20_000))
+      expect(screen.getByRole('button', { name: 'Đã diễn ra' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Hội viên vắng' })).toBeInTheDocument()
+
+      vi.setSystemTime(new Date('2026-12-03T16:59:55Z'))
+      await act(() => vi.advanceTimersByTimeAsync(20_000))
+      expect(screen.queryByRole('button', { name: 'Đã diễn ra' })).not.toBeInTheDocument()
+      expect(
+        screen.getByText('Đã quá hạn xác nhận, liên hệ quản lý chi nhánh.'),
+      ).toBeInTheDocument()
+      expect(api.getSchedule).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

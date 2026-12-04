@@ -1,6 +1,6 @@
 import { CalendarOutlined, LeftOutlined, ReloadOutlined, RightOutlined } from '@ant-design/icons'
 import { Alert, Button, Card, Empty, Popconfirm, Skeleton, Space, Tag, Typography } from 'antd'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { trainerApi, trainerApiDetailMessage } from '../api/trainer-api'
 import {
@@ -62,7 +62,14 @@ export function TrainerSchedulePage({
   const load = useCallback((query: TrainerScheduleQuery) => api.getSchedule(query), [api])
   const scheduleQuery = useRemoteQuery(load, weekQuery(thisWeek))
   const weekStart = scheduleQuery.query.from ?? thisWeek
-  const today = vnDateIso(now())
+
+  // Nút xác nhận phụ thuộc giờ hiện tại: cập nhật định kỳ để trang đang mở không giữ trạng thái cũ.
+  const [currentTime, setCurrentTime] = useState(now)
+  useEffect(() => {
+    const timer = window.setInterval(() => setCurrentTime(now()), 15_000)
+    return () => window.clearInterval(timer)
+  }, [now])
+  const today = vnDateIso(currentTime)
 
   const [busyId, setBusyId] = useState<number | null>(null)
   const [actionError, setActionError] = useState<string>()
@@ -114,7 +121,7 @@ export function TrainerSchedulePage({
 
   function renderPtActions(session: PtSessionScheduleItem) {
     if (session.status !== 'BOOKED') return null
-    const state = ptSessionActionState(session.startAt, now())
+    const state = ptSessionActionState(session.startAt, currentTime)
     if (state === 'EXPIRED') {
       return (
         <Typography.Text type="warning" style={{ fontSize: 12 }}>
