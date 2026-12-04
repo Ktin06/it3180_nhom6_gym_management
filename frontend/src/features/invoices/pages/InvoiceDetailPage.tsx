@@ -205,6 +205,13 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
     if (!active.current) return
     mutationInFlight.current = pending
     setPromotionPending(pending)
+    if (pending) setActionError(undefined)
+  }
+
+  function handlePromotionConflict(message: string) {
+    if (!active.current) return
+    setActionError(message)
+    handleReloadInvoice()
   }
 
   function updateInvoiceDiscount(totals: InvoiceDiscountDto) {
@@ -628,6 +635,7 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
                     disabled={paying || cancelling || cancelModalOpen || loadingQr}
                     onChange={updateInvoiceDiscount}
                     onPendingChange={handlePromotionPending}
+                    onConflict={handlePromotionConflict}
                   />
                 )}
                 {canCollectPayment ? (

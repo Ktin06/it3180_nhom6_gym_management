@@ -1,4 +1,5 @@
 import { Alert, Button, Flex, Input, Typography } from 'antd'
+import { isAxiosError } from 'axios'
 import { useId, useRef, useState } from 'react'
 import { errorMessage } from '../../../services/api-error'
 import { vndFormat } from '../../invoices/invoice-format'
@@ -12,6 +13,7 @@ interface PromotionCodeInputProps {
   disabled?: boolean
   onChange: (totals: InvoiceDiscountDto) => void
   onPendingChange?: (pending: boolean) => void
+  onConflict?: (message: string) => void | Promise<void>
 }
 
 export function PromotionCodeInput({
@@ -21,6 +23,7 @@ export function PromotionCodeInput({
   disabled,
   onChange,
   onPendingChange,
+  onConflict,
 }: PromotionCodeInputProps) {
   const inputId = useId()
   const errorId = `${inputId}-error`
@@ -46,7 +49,12 @@ export function PromotionCodeInput({
       setCode('')
       onChange(totals)
     } catch (cause) {
-      setError(errorMessage(cause))
+      const message = errorMessage(cause)
+      if (onConflict && isAxiosError(cause) && cause.response?.status === 409) {
+        await onConflict(message)
+      } else {
+        setError(message)
+      }
     } finally {
       inFlight.current = false
       setPending(false)
