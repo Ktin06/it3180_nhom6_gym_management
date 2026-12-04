@@ -59,7 +59,7 @@ public class PackageCatalogService {
         }
         item.deactivate();
         packages.flush();
-        auditLogService.record("DEACTIVATE", "packages", item.getId(), branchId,
+        auditLogService.record(AuditLogService.DEACTIVATE, "packages", item.getId(), item.getBranchId(),
             Map.of("status", "ACTIVE"), Map.of("status", "INACTIVE"));
         return PackageMapper.deactivation(item);
     }
@@ -89,7 +89,7 @@ public class PackageCatalogService {
         // Hibernate dirty checking: body rỗng/giá trị như cũ không phát UPDATE hoặc đổi audit.
         packages.flush();
         if (!oldMap.isEmpty()) {
-            auditLogService.record(AuditLogService.UPDATE, "packages", item.getId(), branchId, oldMap, newMap);
+            auditLogService.record(AuditLogService.UPDATE, "packages", item.getId(), item.getBranchId(), oldMap, newMap);
         }
         return PackageMapper.detail(item);
     }

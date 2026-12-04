@@ -15,7 +15,6 @@ import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService;
-import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
 import vn.edu.hust.nhom6.gym.common.exception.ConflictException;
 import vn.edu.hust.nhom6.gym.common.exception.ForbiddenException;
@@ -80,7 +79,6 @@ public class RefundService {
      * </ol>
      *
      * @param request body; {@code null} khi không gửi body (coi như thiếu lý do)
-     * @param ip địa chỉ người gọi, ghi vào {@code audit_logs.ip} (S9)
      * @throws ForbiddenException (403, E3) không phải quản lý chi nhánh
      * @throws ConstraintViolationException (400, E1) thiếu, trắng, hoặc quá 500 ký tự lý do
      * @throws NotFoundException (404, E4) hóa đơn không có hoặc thuộc chi nhánh khác

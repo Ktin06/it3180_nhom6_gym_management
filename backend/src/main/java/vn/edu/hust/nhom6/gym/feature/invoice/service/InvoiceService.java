@@ -303,7 +303,7 @@ public class InvoiceService {
         invoice.getItems().stream()
             .filter(item -> item.getItemType() == InvoiceItemType.PACKAGE)
             .forEach(item -> memberships.cancelPending(item.getId()));
-        auditLogService.record("CANCEL", "invoices", invoice.getId(), invoice.getBranchId(),
+        auditLogService.record(AuditLogService.CANCEL, "invoices", invoice.getId(), invoice.getBranchId(),
             Map.of("status", InvoiceStatus.PENDING.name(), "total", invoice.getTotal()),
             Map.of("status", InvoiceStatus.CANCELLED.name()));
         return new CancelledInvoiceDto(invoice.getId(), invoice.getCode(), invoice.getStatus(),
