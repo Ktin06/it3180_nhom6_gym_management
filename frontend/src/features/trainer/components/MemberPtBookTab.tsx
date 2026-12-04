@@ -28,13 +28,15 @@ function BookingForm({ trainerId, onBooked }: { trainerId: number; onBooked: () 
     }
     if (running.current) return
     running.current = true
+    const submittedTime = time
     setPending(true)
     setFeedback(undefined)
     try {
       // Giờ nhập là giờ Việt Nam (UTC+7, không đổi mùa).
       await memberPtApi.book(trainerId, `${date}T${time}:00+07:00`)
       setFeedback({ type: 'success', text: 'Đã đặt buổi PT 60 phút.' })
-      setTime('')
+      // Giữ giờ người dùng vừa nhập lại trong lúc chờ.
+      setTime((current) => (current === submittedTime ? '' : current))
       onBooked()
     } catch (error) {
       setFeedback({ type: 'error', text: trainerApiDetailMessage(error) })
