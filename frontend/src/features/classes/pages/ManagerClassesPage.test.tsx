@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { MemoryRouter } from 'react-router-dom'
@@ -250,5 +250,30 @@ describe('quản lý lớp học M-04', () => {
     await user.click(within(confirm).getByRole('button', { name: 'Gỡ khóa' }))
 
     await waitFor(() => expect(unlock).toHaveBeenCalledWith(7))
+  })
+
+  it('TC-F8.7.1-07c: đổi khoảng ngày khi đang chờ lưu thì tải lại theo khoảng ngày mới', async () => {
+    let finish = () => {}
+    vi.spyOn(managerClassApi, 'changeCapacity').mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = () => resolve()
+        }),
+    )
+    const user = renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Sửa sức chứa' }))
+    await user.type(screen.getByLabelText('Sức chứa mới'), '18')
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    const from = screen.getByLabelText('Từ ngày')
+    await user.clear(from)
+    await user.type(from, '2026-12-01')
+    await user.click(screen.getByRole('button', { name: 'Xem lịch' }))
+    await act(async () => finish())
+
+    await waitFor(() => expect(classApi.publicCalendar).toHaveBeenCalledTimes(3))
+    expect(classApi.publicCalendar).toHaveBeenLastCalledWith(
+      expect.objectContaining({ from: '2026-12-01', branchId: 1 }),
+    )
   })
 })
