@@ -67,12 +67,12 @@ description: "Danh sách việc F11 – Thiết bị"
 
 ## Phase 4: Nền thiết bị và phiếu (thuộc PR S3-32b)
 
-- [ ] T010 Tạo nhánh `feature/F11-thiet-bi` từ `main` (sau khi S3-32a gộp)
-- [ ] T011 [P] Entity `Equipment` + enum `EquipmentStatus` trong `BE/facility/entity/` (kế thừa `BaseEntity`), ánh xạ data-model.md `equipment.*` (đặc biệt `equipment.status`, `equipment.code`, `equipment.room_id`, `equipment.purchased_at`); hàm `markBroken()`, `markMaintenance()`, `markGood()`, `retire()` theo data-model.md mục 2
-- [ ] T012 [P] Entity `MaintenanceLog` + enum `MaintenanceStatus` trong `BE/facility/entity/`, ánh xạ data-model.md `maintenance_logs.*` (đặc biệt `maintenance_logs.status`, `maintenance_logs.issue`, `maintenance_logs.scheduled_date`, `maintenance_logs.completed_date`, `maintenance_logs.cost`, `maintenance_logs.reported_by`); hàm chuyển trạng thái `schedule(date)`, `start()`, `complete(date, cost)`, `appendBreakdown(text)` ném `ConflictException` khi bước chuyển sai (BR-F11-08)
-- [ ] T013 [P] Kiểm thử đơn vị bước chuyển `BT/facility/MaintenanceLogTransitionTest.java`: mọi cặp trong BR-F11-08 (hợp lệ và `409`)
-- [ ] T014 `EquipmentRepository` (có `@Lock(PESSIMISTIC_WRITE) findLockedById`, `existsByCodeAndIdNot`) và `MaintenanceLogRepository` (`findOpenByEquipmentId`) trong `BE/facility/repository/` (research R2, R5)
-- [ ] T015 `./mvnw -B verify` để chắc `ddl-auto = validate` qua với hai entity mới
+- [x] T010 Tạo nhánh `feature/F11-thiet-bi` từ `main` (sau khi S3-32a gộp)
+- [x] T011 [P] Entity `Equipment` + enum `EquipmentStatus` trong `BE/facility/entity/` (kế thừa `BaseEntity`), ánh xạ data-model.md `equipment.*` (đặc biệt `equipment.status`, `equipment.code`, `equipment.room_id`, `equipment.purchased_at`); hàm `markBroken()`, `markMaintenance()`, `markGood()`, `retire()` theo data-model.md mục 2
+- [x] T012 [P] Entity `MaintenanceLog` + enum `MaintenanceStatus` trong `BE/facility/entity/`, ánh xạ data-model.md `maintenance_logs.*` (đặc biệt `maintenance_logs.status`, `maintenance_logs.issue`, `maintenance_logs.scheduled_date`, `maintenance_logs.completed_date`, `maintenance_logs.cost`, `maintenance_logs.reported_by`); hàm chuyển trạng thái `schedule(date)`, `start()`, `complete(date, cost)`, `appendBreakdown(text)` ném `ConflictException` khi bước chuyển sai (BR-F11-08)
+- [x] T013 [P] Kiểm thử đơn vị bước chuyển `BT/facility/MaintenanceLogTransitionTest.java`: mọi cặp trong BR-F11-08 (hợp lệ và `409`)
+- [x] T014 `EquipmentRepository` (có `@Lock(PESSIMISTIC_WRITE) findLockedById`, `existsByCodeAndIdNot`) và `MaintenanceLogRepository` (`findOpenByEquipmentId`) trong `BE/facility/repository/` (research R2, R5)
+- [x] T015 `./mvnw -B verify` để chắc `ddl-auto = validate` qua với hai entity mới
 
 ---
 
@@ -81,10 +81,10 @@ description: "Danh sách việc F11 – Thiết bị"
 **Goal**: danh sách phân trang theo chi nhánh, lọc phòng, trạng thái, từ khóa, kèm phiếu mở.
 **Independent Test**: `GET /api/v1/equipment` với dữ liệu mẫu (quickstart bước 15).
 
-- [ ] T016 [P] [US2] `BT/facility/EquipmentListIntegrationTest.java`: TC-F11.1.1-01a … TC-F11.1.1-04a (AC-F11.1.1-01 đến -04)
-- [ ] T017 [P] [US2] `EquipmentDto`, `OpenLogDto` trong `BE/facility/dto/` theo contracts/api.md mục 2
-- [ ] T018 [US2] `EquipmentQueryRepository.search(...)` (native, research R6) trong `BE/facility/repository/EquipmentQueryRepository.java`: ẩn `RETIRED` khi không lọc trạng thái (BR-F11-06); tìm có tham số, thoát `%`, `_`
-- [ ] T019 [US2] `EquipmentService.list(...)` trong `BE/facility/service/EquipmentService.java`; `EquipmentController` `GET /api/v1/equipment` trong `BE/facility/controller/EquipmentController.java` (bốn vai trò nhân viên)
+- [x] T016 [P] [US2] `BT/facility/EquipmentListIntegrationTest.java`: TC-F11.1.1-01a … TC-F11.1.1-04a (AC-F11.1.1-01 đến -04)
+- [x] T017 [P] [US2] `EquipmentDto`, `OpenLogDto` trong `BE/facility/dto/` theo contracts/api.md mục 2
+- [x] T018 [US2] `EquipmentQueryRepository.search(...)` (native, research R6) trong `BE/facility/repository/EquipmentQueryRepository.java`: ẩn `RETIRED` khi không lọc trạng thái (BR-F11-06); tìm có tham số, thoát `%`, `_`
+- [x] T019 [US2] `EquipmentService.list(...)` trong `BE/facility/service/EquipmentService.java`; `EquipmentController` `GET /api/v1/equipment` trong `BE/facility/controller/EquipmentController.java` (bốn vai trò nhân viên)
 
 ---
 
@@ -93,11 +93,11 @@ description: "Danh sách việc F11 – Thiết bị"
 **Goal**: quản lý khai báo thiết bị; thanh lý là `RETIRED`, có nhật ký.
 **Independent Test**: quickstart bước 1–3, 13–14.
 
-- [ ] T020 [P] [US3] `BT/facility/EquipmentManageIntegrationTest.java`: TC-F11.2.1-01a … TC-F11.2.1-11a (AC-F11.2.1-01 đến -11), gồm mã trùng với thiết bị `RETIRED`, ngày mua biên, gửi `status` khi sửa bị bỏ qua
-- [ ] T021 [P] [US3] `EquipmentRequest` (thêm) và `EquipmentUpdateRequest` (sửa, không có `status`, `branchId`) trong `BE/facility/dto/`, Bean Validation theo data-model.md `equipment.name`, `equipment.code`, `equipment.type`, `equipment.purchased_at` (mục 3); `branchId` chỉ ở `EquipmentRequest`
-- [ ] T022 [US3] `EquipmentService.create/update` (BR-F11-02, BR-F11-03, BR-F11-04): chuẩn hóa mã (R5), kiểm phòng cùng chi nhánh và `ACTIVE` chỉ khi thêm hoặc đổi phòng, chủ chuỗi bắt buộc `branchId` + `BranchLookupService.isActive`; bắt `DataIntegrityViolationException` của `uq_equipment_code` thành `409`
-- [ ] T023 [US3] `EquipmentService.retire` (BR-F11-06, BR-F11-12): khóa dòng, chặn khi còn phiếu mở (`422`), gọi `AuditLogService.record(...)` của N3 (research R9). Làm sau cùng nếu N3 chưa gộp
-- [ ] T024 [US3] `POST /api/v1/equipment`, `PUT /api/v1/equipment/{id}`, `POST /api/v1/equipment/{id}/retire` trong `EquipmentController`, `@PreAuthorize` QL, CC
+- [x] T020 [P] [US3] `BT/facility/EquipmentManageIntegrationTest.java`: TC-F11.2.1-01a … TC-F11.2.1-11a (AC-F11.2.1-01 đến -11), gồm mã trùng với thiết bị `RETIRED`, ngày mua biên, gửi `status` khi sửa bị bỏ qua
+- [x] T021 [P] [US3] `EquipmentRequest` (thêm) và `EquipmentUpdateRequest` (sửa, không có `status`, `branchId`) trong `BE/facility/dto/`, Bean Validation theo data-model.md `equipment.name`, `equipment.code`, `equipment.type`, `equipment.purchased_at` (mục 3); `branchId` chỉ ở `EquipmentRequest`
+- [x] T022 [US3] `EquipmentService.create/update` (BR-F11-02, BR-F11-03, BR-F11-04): chuẩn hóa mã (R5), kiểm phòng cùng chi nhánh và `ACTIVE` chỉ khi thêm hoặc đổi phòng, chủ chuỗi bắt buộc `branchId` + `BranchLookupService.isActive`; bắt `DataIntegrityViolationException` của `uq_equipment_code` thành `409`
+- [x] T023 [US3] `EquipmentService.retire` (BR-F11-06, BR-F11-12): khóa dòng, chặn khi còn phiếu mở (`422`), gọi `AuditLogService.record(...)` của N3 (research R9). Làm sau cùng nếu N3 chưa gộp
+- [x] T024 [US3] `POST /api/v1/equipment`, `PUT /api/v1/equipment/{id}`, `POST /api/v1/equipment/{id}/retire` trong `EquipmentController`, `@PreAuthorize` QL, CC
 
 ---
 
@@ -106,10 +106,10 @@ description: "Danh sách việc F11 – Thiết bị"
 **Goal**: mọi nhân viên báo hỏng; máy `BROKEN` ngay; gộp vào phiếu hẹn trước của máy tốt.
 **Independent Test**: quickstart bước 4–5; AC-F11.3.1-08.
 
-- [ ] T025 [P] [US4] `BT/facility/BreakdownIntegrationTest.java`: TC-F11.3.1-01a … TC-F11.3.1-09a (AC-F11.3.1-01 đến -09; -09 chạy thanh lý và báo hỏng song song); TC-F11.3.1-03a chạy hai luồng song song (`ExecutorService` + `CountDownLatch`) và kiểm chỉ một phiếu mở
-- [ ] T026 [P] [US4] `BreakdownRequest` trong `BE/facility/dto/` theo data-model.md `maintenance_logs.issue`; `MaintenanceLogDto` theo contracts/api.md mục 8 (tên người báo theo research R7)
-- [ ] T027 [US4] `MaintenanceService.reportBreakdown` trong `BE/facility/service/MaintenanceService.java`: khóa dòng thiết bị (R2); `RETIRED` → `422`; `BROKEN`/`MAINTENANCE` → `409`; `GOOD` có phiếu `SCHEDULED` → gộp (UC-F11.3 A1, trả `200`); không có phiếu → tạo `REPORTED` (`201`); `reported_by` = `users.id` người gọi
-- [ ] T028 [US4] `POST /api/v1/equipment/{id}/breakdowns` trong `EquipmentController`, `@PreAuthorize` bốn vai trò nhân viên; trả `201` hoặc `200` theo kết quả
+- [x] T025 [P] [US4] `BT/facility/BreakdownIntegrationTest.java`: TC-F11.3.1-01a … TC-F11.3.1-09a (AC-F11.3.1-01 đến -09; -09 chạy thanh lý và báo hỏng song song); TC-F11.3.1-03a chạy hai luồng song song (`ExecutorService` + `CountDownLatch`) và kiểm chỉ một phiếu mở
+- [x] T026 [P] [US4] `BreakdownRequest` trong `BE/facility/dto/` theo data-model.md `maintenance_logs.issue`; `MaintenanceLogDto` theo contracts/api.md mục 8 (tên người báo theo research R7)
+- [x] T027 [US4] `MaintenanceService.reportBreakdown` trong `BE/facility/service/MaintenanceService.java`: khóa dòng thiết bị (R2); `RETIRED` → `422`; `BROKEN`/`MAINTENANCE` → `409`; `GOOD` có phiếu `SCHEDULED` → gộp (UC-F11.3 A1, trả `200`); không có phiếu → tạo `REPORTED` (`201`); `reported_by` = `users.id` người gọi
+- [x] T028 [US4] `POST /api/v1/equipment/{id}/breakdowns` trong `EquipmentController`, `@PreAuthorize` bốn vai trò nhân viên; trả `201` hoặc `200` theo kết quả
 
 ---
 
@@ -118,10 +118,10 @@ description: "Danh sách việc F11 – Thiết bị"
 **Goal**: quản lý đưa phiếu đến `DONE`; thiết bị đổi theo.
 **Independent Test**: quickstart bước 6–9.
 
-- [ ] T029 [P] [US5] `BT/facility/MaintenanceUpdateIntegrationTest.java`: TC-F11.4.1-01a … TC-F11.4.1-10a (AC-F11.4.1-01 đến -10); ngày hoàn tất biên dùng `Clock` cố định và một phiếu có `created_at` lúc 23:30 UTC (06:30 giờ Việt Nam hôm sau) (research R8)
-- [ ] T030 [P] [US5] `ScheduleRequest`, `CompleteRequest` trong `BE/facility/dto/` theo data-model.md `maintenance_logs.scheduled_date`, `maintenance_logs.completed_date`, `maintenance_logs.cost`
-- [ ] T031 [US5] `MaintenanceService.schedule/start/complete` (BR-F11-05, BR-F11-08, BR-F11-09, BR-F11-11): khóa dòng thiết bị của phiếu, phiếu ngoài chi nhánh `404`
-- [ ] T032 [US5] `MaintenanceLogController` trong `BE/facility/controller/MaintenanceLogController.java`: `POST /api/v1/maintenance-logs/{id}/schedule|start|complete`, `@PreAuthorize` QL, CC
+- [x] T029 [P] [US5] `BT/facility/MaintenanceUpdateIntegrationTest.java`: TC-F11.4.1-01a … TC-F11.4.1-10a (AC-F11.4.1-01 đến -10); ngày hoàn tất biên dùng `Clock` cố định và một phiếu có `created_at` lúc 23:30 UTC (06:30 giờ Việt Nam hôm sau) (research R8)
+- [x] T030 [P] [US5] `ScheduleRequest`, `CompleteRequest` trong `BE/facility/dto/` theo data-model.md `maintenance_logs.scheduled_date`, `maintenance_logs.completed_date`, `maintenance_logs.cost`
+- [x] T031 [US5] `MaintenanceService.schedule/start/complete` (BR-F11-05, BR-F11-08, BR-F11-09, BR-F11-11): khóa dòng thiết bị của phiếu, phiếu ngoài chi nhánh `404`
+- [x] T032 [US5] `MaintenanceLogController` trong `BE/facility/controller/MaintenanceLogController.java`: `POST /api/v1/maintenance-logs/{id}/schedule|start|complete`, `@PreAuthorize` QL, CC
 
 ---
 
@@ -130,8 +130,8 @@ description: "Danh sách việc F11 – Thiết bị"
 **Goal**: quản lý hẹn bảo trì cho máy không có phiếu mở.
 **Independent Test**: quickstart bước 11.
 
-- [ ] T033 [P] [US6] `BT/facility/PlanMaintenanceIntegrationTest.java`: TC-F11.4.2-01a … TC-F11.4.2-05a (AC-F11.4.2-01 đến -05)
-- [ ] T034 [US6] `PlanMaintenanceRequest` theo data-model.md `maintenance_logs.issue`, `maintenance_logs.scheduled_date`; `MaintenanceService.plan` (BR-F11-14) và `POST /api/v1/equipment/{id}/maintenance-logs` trong `EquipmentController`
+- [x] T033 [P] [US6] `BT/facility/PlanMaintenanceIntegrationTest.java`: TC-F11.4.2-01a … TC-F11.4.2-05a (AC-F11.4.2-01 đến -05)
+- [x] T034 [US6] `PlanMaintenanceRequest` theo data-model.md `maintenance_logs.issue`, `maintenance_logs.scheduled_date`; `MaintenanceService.plan` (BR-F11-14) và `POST /api/v1/equipment/{id}/maintenance-logs` trong `EquipmentController`
 
 ---
 
@@ -140,10 +140,10 @@ description: "Danh sách việc F11 – Thiết bị"
 **Goal**: xem phiếu sắp sửa theo ngày hẹn và lịch sử từng máy; ẩn chi phí với LT, HLV.
 **Independent Test**: quickstart bước 10, 12.
 
-- [ ] T035 [P] [US7] `BT/facility/MaintenanceQueryIntegrationTest.java`: TC-F11.5.1-01a … TC-F11.5.1-04a (AC-F11.5.1-01 đến -04)
-- [ ] T036 [US7] `EquipmentQueryRepository.history(...)`, `schedule(...)` (sắp theo BR-F11-10, phiếu chưa hẹn cuối); ẩn `cost` cho `RECEPTIONIST`, `TRAINER` ở mapper (BR-F11-15) — áp cả cho phản hồi của T028
-- [ ] T037 [US7] `GET /api/v1/equipment/{id}/maintenance-logs` trong `EquipmentController`; `GET /api/v1/maintenance-logs` trong `MaintenanceLogController`
-- [ ] T038 [US7] Hoàn thiện Postman theo quickstart; `./mvnw -B verify`; mở PR S3-32b, nhờ Anh Tú duyệt
+- [x] T035 [P] [US7] `BT/facility/MaintenanceQueryIntegrationTest.java`: TC-F11.5.1-01a … TC-F11.5.1-04a (AC-F11.5.1-01 đến -04)
+- [x] T036 [US7] `EquipmentQueryRepository.history(...)`, `schedule(...)` (sắp theo BR-F11-10, phiếu chưa hẹn cuối); ẩn `cost` cho `RECEPTIONIST`, `TRAINER` ở mapper (BR-F11-15) — áp cả cho phản hồi của T028
+- [x] T037 [US7] `GET /api/v1/equipment/{id}/maintenance-logs` trong `EquipmentController`; `GET /api/v1/maintenance-logs` trong `MaintenanceLogController`
+- [x] T038 [US7] Hoàn thiện Postman theo quickstart; `./mvnw -B verify`; mở PR S3-32b, nhờ Anh Tú duyệt
 
 **Checkpoint**: API F11 đủ; giao diện gọi được.
 
