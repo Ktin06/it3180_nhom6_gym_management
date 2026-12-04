@@ -1,5 +1,9 @@
 package vn.edu.hust.nhom6.gym.feature.packagecatalog.service;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
 import jakarta.validation.Validator;
@@ -18,6 +22,7 @@ import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
 import vn.edu.hust.nhom6.gym.common.exception.ConflictException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
+import vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.PackageDeactivationDto;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.UpdatePackageRequest;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.CreatePackageRequest;
@@ -43,6 +48,7 @@ public class PackageCatalogService {
     private final PackageRepository packages;
     private final StaffService staff;
     private final Validator validator;
+    private final AuditLogService auditLogService;
 
     @Transactional
     public PackageDeactivationDto deactivate(CurrentUser me, @NotNull @Positive Long id) {
@@ -53,6 +59,8 @@ public class PackageCatalogService {
         }
         item.deactivate();
         packages.flush();
+        auditLogService.record(AuditLogService.DEACTIVATE, "packages", item.getId(), item.getBranchId(),
+            Map.of("status", "ACTIVE"), Map.of("status", "INACTIVE"));
         return PackageMapper.deactivation(item);
     }
 
@@ -68,10 +76,30 @@ public class PackageCatalogService {
             request.has("description") ? request.getDescription() : item.getDescription());
         var errors = validator.validate(merged);
         if (!errors.isEmpty()) { throw new ConstraintViolationException(errors); }
+
+        Map<String, Object> oldMap = new LinkedHashMap<>();
+        Map<String, Object> newMap = new LinkedHashMap<>();
+        recordDiff(oldMap, newMap, "name", item.getName(), merged.name());
+        recordDiff(oldMap, newMap, "durationDays", item.getDurationDays(), merged.durationDays());
+        recordDiff(oldMap, newMap, "sessionCount", item.getSessionCount(), merged.sessionCount());
+        recordDiff(oldMap, newMap, "price", item.getPrice(), merged.price());
+        recordDiff(oldMap, newMap, "description", item.getDescription(), merged.description());
+
         item.updateDetails(merged.name(), merged.durationDays(), merged.sessionCount(), merged.price(), merged.description());
         // Hibernate dirty checking: body rỗng/giá trị như cũ không phát UPDATE hoặc đổi audit.
         packages.flush();
+        if (!oldMap.isEmpty()) {
+            auditLogService.record(AuditLogService.UPDATE, "packages", item.getId(), item.getBranchId(), oldMap, newMap);
+        }
         return PackageMapper.detail(item);
+    }
+
+    private static void recordDiff(Map<String, Object> oldMap, Map<String, Object> newMap,
+            String field, Object oldVal, Object newVal) {
+        if (!Objects.equals(oldVal, newVal)) {
+            oldMap.put(field, oldVal);
+            newMap.put(field, newVal);
+        }
     }
 
     public PageResponse<PackageSummaryDto> list(CurrentUser me, PackageType type,
