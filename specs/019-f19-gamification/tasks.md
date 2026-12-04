@@ -30,21 +30,21 @@ Người làm: API (Phase 1–6) Phạm Gia Bảo, 06–07/12; giao diện (Phas
 
 ## Phase 1: Setup
 
-- [ ] T001 Giữ số migration `V9_xx` ở #110 (danh sách giữ số migration); tạo nhánh `feature/F19-gamification` từ `main`; tạo khung gói `BE/gamification/{controller,dto,entity,repository,service,listener}` và `BT/gamification/`
-- [ ] T002 [P] Tạo collection rỗng `postman/f19-gamification.postman_collection.json` với biến `memberToken`, `adminToken` (quickstart.md)
+- [x] T001 Giữ số migration `V9_xx` ở #110 (danh sách giữ số migration); tạo nhánh `feature/F19-gamification` từ `main`; tạo khung gói `BE/gamification/{controller,dto,entity,repository,service,listener}` và `BT/gamification/`
+- [x] T002 [P] Tạo collection rỗng `postman/f19-gamification.postman_collection.json` với biến `memberToken`, `adminToken` (quickstart.md)
 
 ---
 
 ## Phase 2: Foundational (chặn mọi user story)
 
-- [ ] T003 [P] Kiểm thử đơn vị trước: `BT/gamification/StreakCalculatorTest.java` – TC-F19.1.1-02a, -03a, -06a; TC-F19.2.1-01a, -02a (chuỗi nghỉ xen 1 ngày, đứt khi nghỉ 2 ngày, ngày bảo lưu không miễn, chuỗi dài nhất, chuỗi hiện tại còn sống khi ngày gần nhất là hôm kia, bằng 0 khi cách 3 ngày, danh sách rỗng). Lớp thuần, không cần Spring
-- [ ] T004 `BE/gamification/service/StreakCalculator.java` (research R4, BR-F19-02, BR-F19-03): nhận danh sách `LocalDate` tăng dần và `today`, trả `currentStreak`, `longestStreak`, `totalDays`, `lastCheckinDate`, `streakStatus` (`NONE`/`SAFE`/`AT_RISK`, contracts §1). Chạy T003 thấy xanh
-- [ ] T005 Migration `MIG/V9_xx__badges_status_va_danh_muc.sql` (research R1): thêm data-model.md `badges.status`; thêm `CHECK` cho data-model.md `badges.rule` (loại và mốc 1–365); nạp 7 huy hiệu data-model.md mục 3 bằng `ON CONFLICT (code) DO UPDATE`. Cùng PR: sửa `docs/design/erd/erd-v2.dbml` (thêm `badges.status`, ghi chú `icon_url` là khóa biểu tượng) và `docs/design/erd/thiet-ke-du-lieu.md` mục 8
-- [ ] T006 [P] Kiểm thử migration `BT/gamification/BadgeMigrationIntegrationTest.java` theo data-model.md mục 4: có đúng 7 huy hiệu `ACTIVE`; chèn `status = 'DELETED'`, `rule` loại `LEVEL` hoặc `days: 0` bị chặn
-- [ ] T007 [P] Entity `Badge`, `BadgeStatus`, `RuleType`, record `BadgeRule` (`@JdbcTypeCode(SqlTypes.JSON)`, research R2) và `MemberBadge` trong `BE/gamification/entity/`, ánh xạ data-model.md `badges.code`, `badges.name`, `badges.description`, `badges.icon_url`, `badges.rule`, `badges.status`, `member_badges.member_id`, `member_badges.badge_id`, `member_badges.earned_at`. Chạy `./mvnw -B verify` để chắc `ddl-auto = validate` qua
-- [ ] T008 [P] `BE/gamification/repository/BadgeRepository.java` (tìm theo `status`, theo mã, đếm `earnedCount` theo huy hiệu) và `MemberBadgeRepository.java` có `insertIgnore(memberId, badgeId, earnedAt)` dùng `ON CONFLICT (member_id, badge_id) DO NOTHING` (research R5; ràng buộc trên data-model.md `member_badges.member_id` + `member_badges.badge_id`)
-- [ ] T009 [P] `BE/gamification/repository/GamificationQueryRepository.java` chỉ đọc (research R4, R6, R7): ngày tập phân biệt của một hội viên (`checkins.checkin_date`); tìm hồ sơ theo `members.user_id`; truy vấn bảng xếp hạng có `RANK()`. **Không** thêm hàm vào `CheckinRepository` (của Minh Quân)
-- [ ] T010 [P] `BE/gamification/service/DisplayNames.java` + `BT/gamification/DisplayNamesTest.java` – TC-F19.3.1-06a: "Nguyễn Anh Tú" → "Tú N.A."; tên một từ; khoảng trắng thừa (BR-F19-09)
+- [x] T003 [P] Kiểm thử đơn vị trước: `BT/gamification/StreakCalculatorTest.java` – TC-F19.1.1-02a, -03a, -06a; TC-F19.2.1-01a, -02a (chuỗi nghỉ xen 1 ngày, đứt khi nghỉ 2 ngày, ngày bảo lưu không miễn, chuỗi dài nhất, chuỗi hiện tại còn sống khi ngày gần nhất là hôm kia, bằng 0 khi cách 3 ngày, danh sách rỗng). Lớp thuần, không cần Spring
+- [x] T004 `BE/gamification/service/StreakCalculator.java` (research R4, BR-F19-02, BR-F19-03): nhận danh sách `LocalDate` tăng dần và `today`, trả `currentStreak`, `longestStreak`, `totalDays`, `lastCheckinDate`, `streakStatus` (`NONE`/`SAFE`/`AT_RISK`, contracts §1). Chạy T003 thấy xanh
+- [x] T005 Migration `MIG/V9_xx__badges_status_va_danh_muc.sql` (research R1): thêm data-model.md `badges.status`; thêm `CHECK` cho data-model.md `badges.rule` (loại và mốc 1–365); nạp 7 huy hiệu data-model.md mục 3 bằng `ON CONFLICT (code) DO UPDATE`. Cùng PR: sửa `docs/design/erd/erd-v2.dbml` (thêm `badges.status`, ghi chú `icon_url` là khóa biểu tượng) và `docs/design/erd/thiet-ke-du-lieu.md` mục 8
+- [x] T006 [P] Kiểm thử migration `BT/gamification/BadgeMigrationIntegrationTest.java` theo data-model.md mục 4: có đúng 7 huy hiệu `ACTIVE`; chèn `status = 'DELETED'`, `rule` loại `LEVEL` hoặc `days: 0` bị chặn
+- [x] T007 [P] Entity `Badge`, `BadgeStatus`, `RuleType`, record `BadgeRule` (`@JdbcTypeCode(SqlTypes.JSON)`, research R2) và `MemberBadge` trong `BE/gamification/entity/`, ánh xạ data-model.md `badges.code`, `badges.name`, `badges.description`, `badges.icon_url`, `badges.rule`, `badges.status`, `member_badges.member_id`, `member_badges.badge_id`, `member_badges.earned_at`. Chạy `./mvnw -B verify` để chắc `ddl-auto = validate` qua
+- [x] T008 [P] `BE/gamification/repository/BadgeRepository.java` (tìm theo `status`, theo mã, đếm `earnedCount` theo huy hiệu) và `MemberBadgeRepository.java` có `insertIgnore(memberId, badgeId, earnedAt)` dùng `ON CONFLICT (member_id, badge_id) DO NOTHING` (research R5; ràng buộc trên data-model.md `member_badges.member_id` + `member_badges.badge_id`)
+- [x] T009 [P] `BE/gamification/repository/GamificationQueryRepository.java` chỉ đọc (research R4, R6, R7): ngày tập phân biệt của một hội viên (`checkins.checkin_date`); tìm hồ sơ theo `members.user_id`; truy vấn bảng xếp hạng có `RANK()`. **Không** thêm hàm vào `CheckinRepository` (của Minh Quân)
+- [x] T010 [P] `BE/gamification/service/DisplayNames.java` + `BT/gamification/DisplayNamesTest.java` – TC-F19.3.1-06a: "Nguyễn Anh Tú" → "Tú N.A."; tên một từ; khoảng trắng thừa (BR-F19-09)
 
 **Checkpoint**: tính chuỗi đúng mọi ví dụ trong spec; bảng có cột mới, danh mục đủ 7 huy hiệu.
 
@@ -57,13 +57,13 @@ Người làm: API (Phase 1–6) Phạm Gia Bảo, 06–07/12; giao diện (Phas
 
 ### Tests (viết trước)
 
-- [ ] T011 [P] [US1] `BT/gamification/BadgeAwardServiceIntegrationTest.java`: TC-F19.1.1-01a, -02a, -03a, -04a, -05a, -06a, -07a (AC-F19.1.1-01 đến -07), dựng `checkins` trực tiếp bằng SQL, gọi service với `VnTime` cố định
-- [ ] T012 [P] [US1] `BT/gamification/BadgeAwardListenerIntegrationTest.java`: TC-F19.1.1-08a (listener ném lỗi thì API check-in vẫn thành công, `checkins` còn), TC-F19.1.1-09a (check-in bị từ chối không có `member_badges` mới). Chạy qua `CheckinService.checkin(...)` thật; **cần N5 (#292) đã gộp**
+- [x] T011 [P] [US1] `BT/gamification/BadgeAwardServiceIntegrationTest.java`: TC-F19.1.1-01a, -02a, -03a, -04a, -05a, -06a, -07a (AC-F19.1.1-01 đến -07), dựng `checkins` trực tiếp bằng SQL, gọi service với `VnTime` cố định
+- [x] T012 [P] [US1] `BT/gamification/BadgeAwardListenerIntegrationTest.java`: TC-F19.1.1-08a (listener ném lỗi thì API check-in vẫn thành công, `checkins` còn), TC-F19.1.1-09a (check-in bị từ chối không có `member_badges` mới). Chạy qua `CheckinService.checkin(...)` thật; **cần N5 (#292) đã gộp**
 
 ### Implementation
 
-- [ ] T013 [US1] `BE/gamification/service/BadgeAwardService.java`: `awardAfterCheckin(memberId, checkedInAt)` so `STREAK` với chuỗi hiện tại, `CHECKIN_COUNT` với tổng số ngày tập; `awardCatchUp(memberId)` so `STREAK` với chuỗi dài nhất, `earned_at` = bây giờ (BR-F19-04, BR-F19-05, BR-F19-06). Chỉ xét data-model.md `badges.status` = `ACTIVE`; ghi `member_badges.earned_at` qua `insertIgnore`
-- [ ] T014 [US1] `BE/gamification/listener/BadgeAwardListener.java` (research R3): `@TransactionalEventListener(phase = AFTER_COMMIT)` + `@Transactional(propagation = REQUIRES_NEW)`, `try/catch` toàn bộ, log `WARN`. Dùng `memberId`, `checkedInAt` của `CheckinRecordedEvent` (contracts §7). Chạy T011, T012 thấy xanh
+- [x] T013 [US1] `BE/gamification/service/BadgeAwardService.java`: `awardAfterCheckin(memberId, checkedInAt)` so `STREAK` với chuỗi hiện tại, `CHECKIN_COUNT` với tổng số ngày tập; `awardCatchUp(memberId)` so `STREAK` với chuỗi dài nhất, `earned_at` = bây giờ (BR-F19-04, BR-F19-05, BR-F19-06). Chỉ xét data-model.md `badges.status` = `ACTIVE`; ghi `member_badges.earned_at` qua `insertIgnore`
+- [x] T014 [US1] `BE/gamification/listener/BadgeAwardListener.java` (research R3): `@TransactionalEventListener(phase = AFTER_COMMIT)` + `@Transactional(propagation = REQUIRES_NEW)`, `try/catch` toàn bộ, log `WARN`. Dùng `memberId`, `checkedInAt` của `CheckinRecordedEvent` (contracts §7). Chạy T011, T012 thấy xanh
 
 **Checkpoint**: check-in cấp huy hiệu đúng; lỗi F19 không ảnh hưởng F4.
 
@@ -76,14 +76,14 @@ Người làm: API (Phase 1–6) Phạm Gia Bảo, 06–07/12; giao diện (Phas
 
 ### Tests (viết trước)
 
-- [ ] T015 [P] [US2] `BT/gamification/AchievementApiIntegrationTest.java`: TC-F19.2.1-01a đến -07a (AC-F19.2.1-01 đến -07), gồm `403` cho lễ tân, huấn luyện viên, quản lý; `401` không token; không có dòng `notifications` mới (-07)
+- [x] T015 [P] [US2] `BT/gamification/AchievementApiIntegrationTest.java`: TC-F19.2.1-01a đến -07a (AC-F19.2.1-01 đến -07), gồm `403` cho lễ tân, huấn luyện viên, quản lý; `401` không token; không có dòng `notifications` mới (-07)
 
 ### Implementation
 
-- [ ] T016 [P] [US2] DTO `AchievementsDto`, `EarnedBadgeDto` (`isNew`), `BadgeProgressDto` trong `BE/gamification/dto/` theo contracts §1
-- [ ] T017 [US2] `BE/gamification/service/AchievementService.java`: tìm hồ sơ từ `CurrentUser` (research R7), gọi `awardCatchUp`, ghép số liệu `StreakCalculator`; nhãn "Mới" khi `earned_at` trong 7 ngày gần nhất theo `VnTime`; huy hiệu chưa đạt chỉ lấy data-model.md `badges.status` = `ACTIVE`, xếp theo phần trăm hoàn thành giảm dần (BR-F19-07)
-- [ ] T018 [US2] `BE/gamification/controller/GamificationController.java`: `GET /api/v1/me/achievements`, `@PreAuthorize("hasRole('MEMBER')")`, không nhận tham số (BR-F19-09)
-- [ ] T019 [P] [US2] Thêm request "Thành tích của tôi" vào `postman/f19-gamification.postman_collection.json`
+- [x] T016 [P] [US2] DTO `AchievementsDto`, `EarnedBadgeDto` (`isNew`), `BadgeProgressDto` trong `BE/gamification/dto/` theo contracts §1
+- [x] T017 [US2] `BE/gamification/service/AchievementService.java`: tìm hồ sơ từ `CurrentUser` (research R7), gọi `awardCatchUp`, ghép số liệu `StreakCalculator`; nhãn "Mới" khi `earned_at` trong 7 ngày gần nhất theo `VnTime`; huy hiệu chưa đạt chỉ lấy data-model.md `badges.status` = `ACTIVE`, xếp theo phần trăm hoàn thành giảm dần (BR-F19-07)
+- [x] T018 [US2] `BE/gamification/controller/GamificationController.java`: `GET /api/v1/me/achievements`, `@PreAuthorize("hasRole('MEMBER')")`, không nhận tham số (BR-F19-09)
+- [x] T019 [P] [US2] Thêm request "Thành tích của tôi" vào `postman/f19-gamification.postman_collection.json`
 
 ---
 
@@ -94,14 +94,14 @@ Người làm: API (Phase 1–6) Phạm Gia Bảo, 06–07/12; giao diện (Phas
 
 ### Tests (viết trước)
 
-- [ ] T020 [P] [US3] `BT/gamification/LeaderboardApiIntegrationTest.java`: TC-F19.3.1-01a đến -09a (AC-F19.3.1-01 đến -09). -04a dựng hai lượt 23:30 ngày 30/11 và 06:30 ngày 01/12 giờ Việt Nam; -06a kiểm JSON không có `memberId`, `memberCode`, `phone`, `email`, `fullName`
+- [x] T020 [P] [US3] `BT/gamification/LeaderboardApiIntegrationTest.java`: TC-F19.3.1-01a đến -09a (AC-F19.3.1-01 đến -09). -04a dựng hai lượt 23:30 ngày 30/11 và 06:30 ngày 01/12 giờ Việt Nam; -06a kiểm JSON không có `memberId`, `memberCode`, `phone`, `email`, `fullName`
 
 ### Implementation
 
-- [ ] T021 [P] [US3] DTO `LeaderboardDto`, `LeaderboardRowDto` trong `BE/gamification/dto/` theo contracts §2 (không có trường định danh người khác)
-- [ ] T022 [US3] `BE/gamification/service/LeaderboardService.java` (BR-F19-08): chi nhánh nhà lấy từ hồ sơ của người gọi; tháng hiện tại theo `VnTime`; cắt 10 dòng; tìm dòng của mình; rút gọn tên bằng `DisplayNames` trước khi trả
-- [ ] T023 [US3] Thêm `GET /api/v1/me/leaderboard` vào `GamificationController.java`
-- [ ] T024 [P] [US3] Thêm request "Bảng xếp hạng" vào collection Postman
+- [x] T021 [P] [US3] DTO `LeaderboardDto`, `LeaderboardRowDto` trong `BE/gamification/dto/` theo contracts §2 (không có trường định danh người khác)
+- [x] T022 [US3] `BE/gamification/service/LeaderboardService.java` (BR-F19-08): chi nhánh nhà lấy từ hồ sơ của người gọi; tháng hiện tại theo `VnTime`; cắt 10 dòng; tìm dòng của mình; rút gọn tên bằng `DisplayNames` trước khi trả
+- [x] T023 [US3] Thêm `GET /api/v1/me/leaderboard` vào `GamificationController.java`
+- [x] T024 [P] [US3] Thêm request "Bảng xếp hạng" vào collection Postman
 
 ---
 
@@ -112,14 +112,14 @@ Người làm: API (Phase 1–6) Phạm Gia Bảo, 06–07/12; giao diện (Phas
 
 ### Tests (viết trước)
 
-- [ ] T025 [P] [US4] `BT/gamification/BadgeCatalogApiIntegrationTest.java`: TC-F19.4.1-01a đến -08a (AC-F19.4.1-01 đến -08), gồm biên mốc 0/1/365/366 và dùng lại khi trùng điều kiện (contracts §6)
+- [x] T025 [P] [US4] `BT/gamification/BadgeCatalogApiIntegrationTest.java`: TC-F19.4.1-01a đến -08a (AC-F19.4.1-01 đến -08), gồm biên mốc 0/1/365/366 và dùng lại khi trùng điều kiện (contracts §6)
 
 ### Implementation
 
-- [ ] T026 [P] [US4] `BadgeRequest`, `BadgeUpdateRequest`, `BadgeDto` trong `BE/gamification/dto/`: Bean Validation cho data-model.md `badges.code`, `badges.name`, `badges.description`, `badges.icon_url`; danh sách khóa biểu tượng và mẫu mã theo contracts §4. `BadgeUpdateRequest` không có `code`
-- [ ] T027 [US4] `BE/gamification/service/BadgeCatalogService.java`: mã trùng → `ConflictException` (409); mốc ngoài 1–365, trùng điều kiện với huy hiệu `ACTIVE` khác, đổi loại hoặc mốc khi đã có `member_badges` → `BusinessRuleException` (422) (BR-F19-10, BR-F19-11); ngừng dùng, dùng lại đổi data-model.md `badges.status`, gọi lặp không lỗi (BR-F19-12). Thông báo lỗi đúng chữ trong spec §3.4 D
-- [ ] T028 [US4] `BE/gamification/controller/BadgeController.java`: 5 API contracts §3–§6, `@PreAuthorize("hasRole('SUPER_ADMIN')")`
-- [ ] T029 [P] [US4] Thêm 5 request danh mục vào collection Postman
+- [x] T026 [P] [US4] `BadgeRequest`, `BadgeUpdateRequest`, `BadgeDto` trong `BE/gamification/dto/`: Bean Validation cho data-model.md `badges.code`, `badges.name`, `badges.description`, `badges.icon_url`; danh sách khóa biểu tượng và mẫu mã theo contracts §4. `BadgeUpdateRequest` không có `code`
+- [x] T027 [US4] `BE/gamification/service/BadgeCatalogService.java`: mã trùng → `ConflictException` (409); mốc ngoài 1–365, trùng điều kiện với huy hiệu `ACTIVE` khác, đổi loại hoặc mốc khi đã có `member_badges` → `BusinessRuleException` (422) (BR-F19-10, BR-F19-11); ngừng dùng, dùng lại đổi data-model.md `badges.status`, gọi lặp không lỗi (BR-F19-12). Thông báo lỗi đúng chữ trong spec §3.4 D
+- [x] T028 [US4] `BE/gamification/controller/BadgeController.java`: 5 API contracts §3–§6, `@PreAuthorize("hasRole('SUPER_ADMIN')")`
+- [x] T029 [P] [US4] Thêm 5 request danh mục vào collection Postman
 
 ---
 

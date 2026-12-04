@@ -811,8 +811,9 @@ Table badges {
   code varchar(50) [unique, not null]
   name varchar(100) [not null]
   description text
-  icon_url varchar(500)
+  icon_url varchar(500) [note: 'khóa biểu tượng cố định trên giao diện (ví dụ rocket, fire); rỗng = mặc định']
   rule jsonb [not null, note: 'ví dụ {"type":"STREAK","days":7} hoặc {"type":"CHECKIN_COUNT","count":50}']
+  status varchar(20) [not null, default: 'ACTIVE', note: 'ACTIVE | INACTIVE']
   created_at timestamptz [not null]
   updated_at timestamptz [not null]
 }
