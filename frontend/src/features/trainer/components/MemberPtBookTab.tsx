@@ -11,7 +11,7 @@ const isoWeekday = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay() |
 const range = (slot: PtAvailability) =>
   `${formatClockTime(slot.startTime)}–${formatClockTime(slot.endTime)}`
 
-function BookingForm({ trainerId }: { trainerId: number }) {
+function BookingForm({ trainerId, onBooked }: { trainerId: number; onBooked: () => void }) {
   const slots = useRemoteQuery(memberPtApi.availabilities, trainerId)
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
@@ -35,6 +35,7 @@ function BookingForm({ trainerId }: { trainerId: number }) {
       await memberPtApi.book(trainerId, `${date}T${time}:00+07:00`)
       setFeedback({ type: 'success', text: 'Đã đặt buổi PT 60 phút.' })
       setTime('')
+      onBooked()
     } catch (error) {
       setFeedback({ type: 'error', text: trainerApiDetailMessage(error) })
     } finally {
@@ -100,7 +101,7 @@ function BookingForm({ trainerId }: { trainerId: number }) {
   )
 }
 
-export function MemberPtBookTab() {
+export function MemberPtBookTab({ onBooked }: { onBooked: () => void }) {
   const trainers = useRemoteQuery(memberPtApi.trainers, undefined)
   const [trainerId, setTrainerId] = useState<number>()
 
@@ -134,7 +135,9 @@ export function MemberPtBookTab() {
           }))}
         />
       </div>
-      {trainerId !== undefined && <BookingForm key={trainerId} trainerId={trainerId} />}
+      {trainerId !== undefined && (
+        <BookingForm key={trainerId} trainerId={trainerId} onBooked={onBooked} />
+      )}
     </Space>
   )
 }

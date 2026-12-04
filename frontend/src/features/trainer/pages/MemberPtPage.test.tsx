@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -70,6 +70,26 @@ describe('buổi PT của hội viên M-03', () => {
     await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
 
     expect(await screen.findByText(detail)).toBeVisible()
+  })
+
+  it('TC-F9.2.1-01f: đặt xong sau khi đã chuyển tab thì Buổi của tôi tải lại và hiện buổi mới', async () => {
+    let finish = () => {}
+    vi.spyOn(memberPtApi, 'book').mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = () => resolve()
+        }),
+    )
+    vi.mocked(memberPtApi.sessions).mockResolvedValueOnce([]).mockResolvedValue([booked])
+    const { user, form } = await chooseTrainer()
+
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    expect(await screen.findByText('Bạn chưa đặt buổi PT nào.')).toBeVisible()
+    await act(async () => finish())
+
+    expect(await screen.findByText('Lê Văn Huấn')).toBeVisible()
+    expect(screen.queryByText('Bạn chưa đặt buổi PT nào.')).not.toBeInTheDocument()
   })
 
   it('TC-F9.7.1-01b: hủy buổi phải xác nhận rồi tải lại danh sách', async () => {
