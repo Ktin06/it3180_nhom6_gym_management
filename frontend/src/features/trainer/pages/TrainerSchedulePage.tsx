@@ -1,6 +1,6 @@
 import { CalendarOutlined, LeftOutlined, ReloadOutlined, RightOutlined } from '@ant-design/icons'
 import { Alert, Button, Card, Empty, Popconfirm, Skeleton, Space, Tag, Typography } from 'antd'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { trainerApi, trainerApiDetailMessage } from '../api/trainer-api'
 import {
@@ -70,7 +70,9 @@ export function TrainerSchedulePage({
   const scheduleQuery = useRemoteQuery(load, weekQuery(thisWeek))
   const weekStart = scheduleQuery.query.from ?? thisWeek
 
-  const [busyId, setBusyId] = useState<number | null>(null)
+  // Khóa theo từng buổi: buổi khác xong trước không được mở khóa buổi đang chờ; ref chặn cả lần bấm liền.
+  const pendingIds = useRef(new Set<number>())
+  const [busyIds, setBusyIds] = useState<ReadonlySet<number>>(() => new Set())
   const [actionError, setActionError] = useState<string>()
   const [successText, setSuccessText] = useState<string>()
 
@@ -81,7 +83,9 @@ export function TrainerSchedulePage({
   }
 
   async function complete(session: PtSessionScheduleItem, outcome: 'DONE' | 'NO_SHOW') {
-    setBusyId(session.id)
+    if (pendingIds.current.has(session.id)) return
+    pendingIds.current.add(session.id)
+    setBusyIds(new Set(pendingIds.current))
     setActionError(undefined)
     setSuccessText(undefined)
     try {
@@ -95,7 +99,8 @@ export function TrainerSchedulePage({
     } catch (cause) {
       setActionError(trainerApiDetailMessage(cause))
     } finally {
-      setBusyId(null)
+      pendingIds.current.delete(session.id)
+      setBusyIds(new Set(pendingIds.current))
       scheduleQuery.reload()
     }
   }
@@ -129,6 +134,7 @@ export function TrainerSchedulePage({
       )
     }
     if (state !== 'ACTIONABLE') return null
+    const busy = busyIds.has(session.id)
     return (
       <Space size={4} wrap>
         <Popconfirm
@@ -137,8 +143,9 @@ export function TrainerSchedulePage({
           okText="Xác nhận"
           cancelText="Không"
           onConfirm={() => complete(session, 'DONE')}
+          disabled={busy}
         >
-          <Button size="small" type="primary" loading={busyId === session.id}>
+          <Button size="small" type="primary" loading={busy}>
             Đã diễn ra
           </Button>
         </Popconfirm>
@@ -148,8 +155,9 @@ export function TrainerSchedulePage({
           okText="Ghi vắng"
           cancelText="Không"
           onConfirm={() => complete(session, 'NO_SHOW')}
+          disabled={busy}
         >
-          <Button size="small" disabled={busyId === session.id}>
+          <Button size="small" disabled={busy}>
             Hội viên vắng
           </Button>
         </Popconfirm>

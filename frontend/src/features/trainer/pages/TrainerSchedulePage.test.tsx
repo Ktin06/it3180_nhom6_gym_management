@@ -298,6 +298,64 @@ describe('TrainerSchedulePage (Lịch dạy – M-02, UC-F9.1, UC-F9.3)', () => 
     expect(screen.getByText('Tuần 07/12/2026 – 13/12/2026')).toBeInTheDocument()
   })
 
+  it('TC-F9.3.1-01f: buổi A đang chờ xác nhận thì vẫn khóa dù buổi B xong trước, không gửi được kết quả thứ hai cho A', async () => {
+    const user = userEvent.setup()
+    const finish = new Map<number, () => void>()
+    const api = makeGateway({
+      getSchedule: vi.fn(async () =>
+        schedule({
+          ptSessions: [
+            pt(),
+            pt({
+              id: 2,
+              memberName: 'Trần Thị Bình',
+              memberCode: 'HV000006',
+              startAt: '2026-12-03T03:00:00Z',
+              endAt: '2026-12-03T04:00:00Z',
+            }),
+          ],
+        }),
+      ),
+      confirmPtSession: vi.fn<TrainerScheduleGateway['confirmPtSession']>(
+        (id) =>
+          new Promise((resolve) => {
+            finish.set(id, () => resolve({ id, memberId: 5, status: 'DONE', remainingSessions: 4 }))
+          }),
+      ),
+    })
+    render(<TrainerSchedulePage api={api} now={NOW} />)
+
+    const item = async (name: string) =>
+      (await screen.findByText(name)).closest('li') as HTMLElement
+    const sessionA = await item('Nguyễn Văn An (HV000005)')
+    const sessionB = await item('Trần Thị Bình (HV000006)')
+
+    await user.click(within(sessionA).getByRole('button', { name: 'Đã diễn ra' }))
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận' }))
+    await user.click(within(sessionB).getByRole('button', { name: 'Đã diễn ra' }))
+    const confirmButtons = await screen.findAllByRole('button', { name: 'Xác nhận' })
+    await user.click(confirmButtons[confirmButtons.length - 1])
+    expect(api.confirmPtSession).toHaveBeenCalledTimes(2)
+    await act(async () => finish.get(2)?.())
+
+    const noShowA = within(await item('Nguyễn Văn An (HV000005)')).getByRole('button', {
+      name: 'Hội viên vắng',
+    })
+    expect(noShowA).toBeDisabled()
+    await user.click(noShowA)
+    expect(screen.queryByRole('button', { name: 'Ghi vắng' })).not.toBeInTheDocument()
+    expect(api.markPtSessionNoShow).not.toHaveBeenCalled()
+
+    await act(async () => finish.get(1)?.())
+    await waitFor(async () =>
+      expect(
+        within(await item('Nguyễn Văn An (HV000005)')).getByRole('button', {
+          name: 'Hội viên vắng',
+        }),
+      ).not.toBeDisabled(),
+    )
+  })
+
   it('TC-F9.1.1-09c: trang mở sẵn qua 00:00 thứ Hai thì nút Tuần này đưa tới tuần mới', async () => {
     // 23:59:55 Chủ nhật 06/12/2026 giờ Việt Nam.
     vi.useFakeTimers({ shouldAdvanceTime: true })
