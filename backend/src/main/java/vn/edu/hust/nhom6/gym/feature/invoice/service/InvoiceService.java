@@ -26,6 +26,7 @@ import vn.edu.hust.nhom6.gym.common.exception.InvalidRequestException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
 import vn.edu.hust.nhom6.gym.common.time.VnTime;
+import vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.ActivatedMembershipDto;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.CancelledInvoiceDto;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.CreateInvoiceRequest;
@@ -79,6 +80,7 @@ public class InvoiceService {
     private final StaffService staff;
     private final VnTime time;
     private final SystemConfigService configs;
+    private final AuditLogService auditLogService;
 
     // ---------------------------------------------------------------------------------------------
     // S2-07.1: bán và gia hạn gói, tạo hóa đơn PENDING
@@ -301,6 +303,9 @@ public class InvoiceService {
         invoice.getItems().stream()
             .filter(item -> item.getItemType() == InvoiceItemType.PACKAGE)
             .forEach(item -> memberships.cancelPending(item.getId()));
+        auditLogService.record("CANCEL", "invoices", invoice.getId(), invoice.getBranchId(),
+            Map.of("status", InvoiceStatus.PENDING.name(), "total", invoice.getTotal()),
+            Map.of("status", InvoiceStatus.CANCELLED.name()));
         return new CancelledInvoiceDto(invoice.getId(), invoice.getCode(), invoice.getStatus(),
             invoice.getUpdatedAt());
     }

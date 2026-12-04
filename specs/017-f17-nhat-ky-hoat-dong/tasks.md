@@ -146,10 +146,10 @@ Theo hiến pháp: lỗi, thiếu sót ở mã của người khác thì mở is
 **Issue A – Thái Hùng Lân (F3, F5):**
 
 - [ ] T035 [US5] Mở issue cho Thái Hùng Lân gồm T036–T039 **Gom một PR (chốt 02/12):** Hùng Lân làm mọi móc nối vào `InvoiceService.pay()`/`cancel()` (F12 trừ kho, F14 trả lượt và hiện mã, F15 hoàn tất hoặc hủy chuyển nhượng, F17 ghi nhật ký hủy hóa đơn và hoàn tiền) trong **một PR**, ngay khi các hàm được gọi đã gộp (04–05/12), để không có nhiều PR cùng sửa `pay()`.
-- [ ] T036 [US5] `BE/packagecatalog/service/PackageCatalogService.java` `update`: chụp giá trị trước khi sửa, gọi `record(UPDATE, "packages", …)` chỉ với trường đã đổi; kiểm thử TC-F17.1.2-01a (đổi giá ghi; gửi lại cùng body không ghi)
-- [ ] T037 [US5] `PackageCatalogService.deactivate`: gọi `record(DEACTIVATE, "packages", …, {"status":"ACTIVE"}, {"status":"INACTIVE"})`; kiểm thử TC-F17.1.2-02a
-- [ ] T038 [US5] `BE/invoice/service/InvoiceService.java` `cancel`: gọi `record(CANCEL, "invoices", …)` với `status`, `total` (mọi đường do nhân viên kích hoạt, kể cả F15 hủy hóa đơn phí; không đụng `PortalInvoiceService.cancelExpired` của F7); kiểm thử TC-F17.1.2-03a
-- [ ] T039 [US5] `BE/invoice/service/RefundService.java`: thay `RefundAuditRepository.insertRefund` bằng `record("REFUND", "invoices", …)` giữ nguyên khóa JSON; bỏ tham số `ip` ở `RefundController`; xóa `RefundAuditRepository`; kiểm thử hoàn tiền cũ vẫn qua (TC-F17.1.2-04a). Ghi chú: `RefundService` do Nguyễn Phú Trọng viết; gói `invoice` do Hùng Lân giữ (kế hoạch Sprint 3 mục 4), cần thì hỏi Phú Trọng
+- [x] T036 [US5] `BE/packagecatalog/service/PackageCatalogService.java` `update`: chụp giá trị trước khi sửa, gọi `record(UPDATE, "packages", …)` chỉ với trường đã đổi; kiểm thử TC-F17.1.2-01a (đổi giá ghi; gửi lại cùng body không ghi)
+- [x] T037 [US5] `PackageCatalogService.deactivate`: gọi `record(DEACTIVATE, "packages", …, {"status":"ACTIVE"}, {"status":"INACTIVE"})`; kiểm thử TC-F17.1.2-02a
+- [x] T038 [US5] `BE/invoice/service/InvoiceService.java` `cancel`: gọi `record(CANCEL, "invoices", …)` với `status`, `total` (mọi đường do nhân viên kích hoạt, kể cả F15 hủy hóa đơn phí; không đụng `PortalInvoiceService.cancelExpired` của F7); kiểm thử TC-F17.1.2-03a
+- [x] T039 [US5] `BE/invoice/service/RefundService.java`: thay `RefundAuditRepository.insertRefund` bằng `record("REFUND", "invoices", …)` giữ nguyên khóa JSON; bỏ tham số `ip` ở `RefundController`; xóa `RefundAuditRepository`; kiểm thử hoàn tiền cũ vẫn qua (TC-F17.1.2-04a). Ghi chú: `RefundService` do Nguyễn Phú Trọng viết; gói `invoice` do Hùng Lân giữ (kế hoạch Sprint 3 mục 4), cần thì hỏi Phú Trọng
 
 **Issue B, Issue C – bỏ (chốt lại 02/12, BR-F17-09):** Phạm Gia Bảo (F8, `ClassRepository`) và Nguyễn Trọng Việt (F9, `TrainerAuditRepository`, `WorkoutLogAuditRepository`) **không** chuyển nơi ghi nhật ký trong Sprint 3. Giữ số T040–T043 để không lệch tham chiếu.
 
