@@ -276,4 +276,57 @@ describe('quản lý lớp học M-04', () => {
       expect.objectContaining({ from: '2026-12-01', branchId: 1 }),
     )
   })
+
+  it('TC-F8.7.1-10d: mở form đổi buổi khác khi đang chờ lưu thì lưu xong không đóng form vừa mở', async () => {
+    vi.spyOn(classApi, 'publicCalendar').mockResolvedValue([
+      session(),
+      session({ id: 31, startAt: '2026-12-06T11:00:00Z', endAt: '2026-12-06T12:00:00Z' }),
+    ])
+    let finish = () => {}
+    vi.spyOn(managerClassApi, 'changeCapacity').mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = () => resolve()
+        }),
+    )
+    const user = renderPage()
+
+    await user.click((await screen.findAllByRole('button', { name: 'Sửa sức chứa' }))[0])
+    await user.type(screen.getByLabelText('Sức chứa mới'), '18')
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    await user.click(screen.getByRole('button', { name: 'Đổi phòng' }))
+    await act(async () => finish())
+
+    expect(await screen.findByText('Đã sửa sức chứa.')).toBeVisible()
+    expect(screen.getByRole('form', { name: 'Đổi phòng' })).toBeVisible()
+  })
+
+  it('TC-F8.7.1-05e: mở sửa lịch lặp khác khi đang chờ lưu thì lưu xong không đóng form vừa mở', async () => {
+    vi.spyOn(managerClassApi, 'schedules').mockResolvedValue({
+      content: [schedule, { ...schedule, id: 5, dayOfWeek: 2, capacity: 12 }],
+      page: 0,
+      size: 20,
+      totalElements: 2,
+      totalPages: 1,
+    })
+    let finish = () => {}
+    vi.spyOn(managerClassApi, 'updateSchedule').mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = () => resolve()
+        }),
+    )
+    const user = renderPage()
+
+    await user.click(await screen.findByRole('tab', { name: 'Lịch lặp' }))
+    const [first, second] = await screen.findAllByRole('article')
+    await waitFor(() => expect(within(first).getByRole('button', { name: /Sửa/ })).toBeEnabled())
+    await user.click(within(first).getByRole('button', { name: /Sửa/ }))
+    await user.click(screen.getByRole('button', { name: 'Lưu lịch' }))
+    await user.click(within(second).getByRole('button', { name: /Sửa/ }))
+    await act(async () => finish())
+
+    expect(await screen.findByText('Đã lưu lịch lặp. Buổi đã sinh giữ nguyên.')).toBeVisible()
+    expect(screen.getByLabelText('Sức chứa')).toHaveValue(12)
+  })
 })

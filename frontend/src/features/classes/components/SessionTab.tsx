@@ -50,9 +50,13 @@ function BranchSessions({
           kind={editing.kind}
           rooms={rooms}
           pending={action.pending}
-          onSubmit={(run, success) =>
-            void action.run(run, success).then((saved) => saved && setEditing(undefined))
-          }
+          onSubmit={(run, success) => {
+            const saving = editing
+            // Chỉ đóng form vừa lưu; form khác mở trong lúc chờ vẫn giữ nguyên.
+            void action
+              .run(run, success)
+              .then((saved) => saved && setEditing((open) => (open === saving ? undefined : open)))
+          }}
           onCancel={() => setEditing(undefined)}
         />
       )

@@ -33,7 +33,8 @@ export function ScheduleTab() {
           : managerClassApi.createSchedule(input),
       target === 'new' ? 'Đã tạo lịch lặp.' : 'Đã lưu lịch lặp. Buổi đã sinh giữ nguyên.',
     )
-    if (saved) setEditing(null)
+    // Chỉ đóng form vừa lưu; lịch khác mở sửa trong lúc chờ vẫn giữ nguyên.
+    if (saved) setEditing((open) => (open === target ? null : open))
   }
 
   const names = options.data
