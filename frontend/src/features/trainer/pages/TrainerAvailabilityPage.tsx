@@ -298,6 +298,8 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
                           <Button
                             size="small"
                             aria-label={`Sửa khung ${day.label} ${range}`}
+                            // Lưu hoặc xóa xong sẽ đặt lại form: không cho mở sửa khung khác trong lúc chờ.
+                            disabled={saving || deletingId !== null}
                             onClick={() => startEdit(slot)}
                           >
                             Sửa

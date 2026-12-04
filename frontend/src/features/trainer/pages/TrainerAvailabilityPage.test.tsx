@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { describe, expect, it, vi } from 'vitest'
@@ -108,13 +108,11 @@ describe('TrainerAvailabilityPage (Lịch rảnh – M-01, UC-F9.1)', () => {
   it('TC-F9.1.1-02b: thiếu thứ hoặc giờ kết thúc không sau giờ bắt đầu thì báo dưới đúng ô, không gọi API; lỗi 400 của API hiện dưới đúng ô', async () => {
     const user = userEvent.setup()
     const api = makeGateway({
-      createAvailability: vi
-        .fn()
-        .mockRejectedValueOnce(
-          axiosProblem(400, 'Dữ liệu không hợp lệ.', {
-            dayOfWeek: 'Thứ phải từ 1 (thứ Hai) đến 7 (Chủ nhật).',
-          }),
-        ),
+      createAvailability: vi.fn().mockRejectedValueOnce(
+        axiosProblem(400, 'Dữ liệu không hợp lệ.', {
+          dayOfWeek: 'Thứ phải từ 1 (thứ Hai) đến 7 (Chủ nhật).',
+        }),
+      ),
     })
     render(<TrainerAvailabilityPage api={api} />)
     await screen.findByRole('list', { name: 'Khung rảnh Thứ Ba' })
@@ -242,5 +240,55 @@ describe('TrainerAvailabilityPage (Lịch rảnh – M-01, UC-F9.1)', () => {
       await screen.findByText('Bạn không có quyền thực hiện thao tác này.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
+  })
+
+  it('TC-F9.1.1-06d: đang lưu khung thì không mở sửa khung khác, để form không bị xóa khi lưu xong', async () => {
+    const user = userEvent.setup()
+    let finish = () => {}
+    const api = makeGateway({
+      getSchedule: vi.fn(async () => schedule([slot(), slot({ id: 12, dayOfWeek: 4 })])),
+      updateAvailability: vi.fn<TrainerAvailabilityGateway['updateAvailability']>(
+        (id, input) =>
+          new Promise((resolve) => {
+            finish = () => resolve(slot({ id, ...input }))
+          }),
+      ),
+    })
+    render(<TrainerAvailabilityPage api={api} />)
+
+    await user.click(await screen.findByRole('button', { name: 'Sửa khung Thứ Ba 08:00–12:00' }))
+    setTime('Giờ kết thúc', '13:00')
+    await user.click(screen.getByRole('button', { name: /Lưu thay đổi/ }))
+
+    expect(screen.getByRole('button', { name: 'Sửa khung Thứ Năm 08:00–12:00' })).toBeDisabled()
+    await act(async () => finish())
+    expect(await screen.findByText('Đã cập nhật khung giờ rảnh.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sửa khung Thứ Năm 08:00–12:00' })).toBeEnabled()
+  })
+
+  it('TC-F9.1.1-08c: đang xóa khung thì không mở sửa khung đó, để form không giữ khung đã xóa', async () => {
+    const user = userEvent.setup()
+    let finish = () => {}
+    const api = makeGateway({
+      getSchedule: vi
+        .fn()
+        .mockResolvedValueOnce(schedule([slot()]))
+        .mockResolvedValueOnce(schedule([])),
+      deleteAvailability: vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            finish = () => resolve()
+          }),
+      ),
+    })
+    render(<TrainerAvailabilityPage api={api} />)
+
+    await user.click(await screen.findByRole('button', { name: 'Xóa khung Thứ Ba 08:00–12:00' }))
+    await user.click(await screen.findByRole('button', { name: 'Đồng ý xóa' }))
+
+    expect(screen.getByRole('button', { name: 'Sửa khung Thứ Ba 08:00–12:00' })).toBeDisabled()
+    await act(async () => finish())
+    expect(await screen.findByText('Đã xóa khung giờ rảnh.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Thêm khung rảnh/ })).toBeInTheDocument()
   })
 })
