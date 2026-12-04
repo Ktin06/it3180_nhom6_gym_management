@@ -29,7 +29,7 @@ public class ClassCalendarRepository {
     private static final String DATE_RANGE = "s.start_at>=:start AND s.start_at<:end";
 
     private static final String PUBLIC_FILTERS = """
-        AND b.status='ACTIVE' AND s.status IN ('SCHEDULED','RESCHEDULED','CANCELLED')
+        AND b.status='ACTIVE' AND s.status IN ('SCHEDULED','RESCHEDULED','CANCELLED','COMPLETED')
         AND (:branch::bigint IS NULL OR s.branch_id=:branch)
         """;
 

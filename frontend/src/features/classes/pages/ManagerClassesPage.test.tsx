@@ -152,6 +152,24 @@ describe('quản lý lớp học M-04', () => {
     expect(screen.queryByRole('button', { name: 'Đổi giờ' })).not.toBeInTheDocument()
   })
 
+  it('TC-F8.6.1-06c: buổi COMPLETED đã qua ngày vẫn mở được màn sửa điểm danh', async () => {
+    vi.spyOn(classApi, 'publicCalendar').mockResolvedValue([
+      session({
+        id: 22,
+        status: 'COMPLETED',
+        startAt: '2026-12-03T11:00:00Z',
+        endAt: '2026-12-03T12:00:00Z',
+      }),
+    ])
+    renderPage()
+
+    expect(await screen.findByRole('link', { name: 'Sửa điểm danh' })).toHaveAttribute(
+      'href',
+      '/classes/22/diem-danh',
+    )
+    expect(screen.getByText('Đã hoàn thành')).toBeVisible()
+  })
+
   it('TC-F8.7.1-08d: chủ chuỗi chỉ có phần buổi học, không có lịch lặp hay gỡ khóa', async () => {
     renderPage('SUPER_ADMIN')
 

@@ -976,6 +976,18 @@ class ClassApiIntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-F8.6.1-06d: Lịch vẫn trả buổi đã hoàn thành để quản lý mở màn sửa điểm danh")
+    void publicCalendarKeepsCompletedSessions() throws Exception {
+        long id = session(NOW.minusDays(1), 2);
+        jdbc.update("UPDATE class_sessions SET status='COMPLETED' WHERE id=?", id);
+
+        mvc.perform(get("/api/v1/public/class-sessions").param("branchId", String.valueOf(branch))
+            .param("from", NOW.minusDays(1).toLocalDate().toString()).param("to", NOW.toLocalDate().toString()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(id))
+            .andExpect(jsonPath("$[0].status").value("COMPLETED"));
+    }
+
+    @Test
     @DisplayName("TC-F8.1.1-01c, TC-F8.1.1-03c: Lịch hội viên trả chỗ của chính mình và số suất còn lại")
     void memberCalendarReturnsOwnBookingAndAvailability() throws Exception {
         long id = session(NOW.plusHours(2), 2);
