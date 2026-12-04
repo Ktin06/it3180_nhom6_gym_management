@@ -14,7 +14,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
-import tools.jackson.databind.json.JsonMapper;
+import vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService;
 import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
 import vn.edu.hust.nhom6.gym.common.exception.ConflictException;
 import vn.edu.hust.nhom6.gym.common.exception.ForbiddenException;
@@ -30,7 +30,6 @@ import vn.edu.hust.nhom6.gym.feature.invoice.entity.Payment;
 import vn.edu.hust.nhom6.gym.feature.invoice.entity.PaymentStatus;
 import vn.edu.hust.nhom6.gym.feature.invoice.repository.InvoiceRepository;
 import vn.edu.hust.nhom6.gym.feature.invoice.repository.PaymentRepository;
-import vn.edu.hust.nhom6.gym.feature.invoice.repository.RefundAuditRepository;
 import vn.edu.hust.nhom6.gym.feature.invoice.repository.RefundLookupRepository;
 import vn.edu.hust.nhom6.gym.feature.invoice.repository.RefundLookupRepository.UsageRow;
 import vn.edu.hust.nhom6.gym.feature.member.service.MemberService;
@@ -58,12 +57,11 @@ public class RefundService {
     private final InvoiceRepository invoices;
     private final PaymentRepository payments;
     private final RefundLookupRepository lookup;
-    private final RefundAuditRepository audit;
+    private final AuditLogService auditLogService;
     private final MemberService members;
     private final MembershipService memberships;
     private final StaffService staff;
     private final Validator validator;
-    private final JsonMapper json;
     private final VnTime time;
 
     /**
@@ -81,7 +79,6 @@ public class RefundService {
      * </ol>
      *
      * @param request body; {@code null} khi không gửi body (coi như thiếu lý do)
-     * @param ip địa chỉ người gọi, ghi vào {@code audit_logs.ip} (S9)
      * @throws ForbiddenException (403, E3) không phải quản lý chi nhánh
      * @throws ConstraintViolationException (400, E1) thiếu, trắng, hoặc quá 500 ký tự lý do
      * @throws NotFoundException (404, E4) hóa đơn không có hoặc thuộc chi nhánh khác
@@ -89,7 +86,7 @@ public class RefundService {
      * @throws ConflictException (409, E5) thao tác khác vừa cập nhật hóa đơn
      */
     @Transactional
-    public RefundResultDto refund(CurrentUser me, Long invoiceId, RefundRequest request, String ip) {
+    public RefundResultDto refund(CurrentUser me, Long invoiceId, RefundRequest request) {
         if (me.role() != UserRole.BRANCH_MANAGER) {
             throw new ForbiddenException(FORBIDDEN);
         }
@@ -135,8 +132,8 @@ public class RefundService {
             throw new BusinessRuleException(MEMBERSHIP_USED);
         }
 
-        audit.insertRefund(me.userId(), invoice.getBranchId(), invoiceId, oldValue(invoice),
-            newValue(invoice, usage, paymentIds), ip, now);
+        auditLogService.record("REFUND", "invoices", invoiceId, invoice.getBranchId(),
+            oldValue(invoice), newValue(invoice, usage, paymentIds));
 
         return new RefundResultDto(invoice.getId(), invoice.getCode(), invoice.getStatus(), invoice.getRefundedAt(),
             invoice.getRefundedBy(), staff.findFullName(me.userId()).orElse(null), invoice.getRefundReason());
@@ -160,15 +157,15 @@ public class RefundService {
         return payments.saveAndFlush(payment).getId();
     }
 
-    private String oldValue(Invoice invoice) {
+    private Map<String, Object> oldValue(Invoice invoice) {
         Map<String, Object> value = new LinkedHashMap<>();
         value.put("status", InvoiceStatus.PAID.name());
         value.put("total", invoice.getTotal());
-        return json.writeValueAsString(value);
+        return value;
     }
 
     /** Người duyệt nằm ở cột {@code user_id}, thời gian ở {@code created_at}; đây là số tiền, lý do, phần bị hủy. */
-    private String newValue(Invoice invoice, List<UsageRow> usage, List<Long> paymentIds) {
+    private Map<String, Object> newValue(Invoice invoice, List<UsageRow> usage, List<Long> paymentIds) {
         Map<String, Object> value = new LinkedHashMap<>();
         value.put("status", invoice.getStatus().name());
         value.put("total", invoice.getTotal());
@@ -176,6 +173,6 @@ public class RefundService {
         value.put("refundedAt", invoice.getRefundedAt().toString());
         value.put("membershipIds", usage.stream().map(UsageRow::membershipId).toList());
         value.put("paymentIds", paymentIds);
-        return json.writeValueAsString(value);
+        return value;
     }
 }
