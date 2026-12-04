@@ -58,18 +58,17 @@ export function TrainerSchedulePage({
   api = trainerApi,
   now = systemNow,
 }: TrainerSchedulePageProps) {
-  const [thisWeek] = useState(() => startOfIsoWeek(vnDateIso(now())))
-  const load = useCallback((query: TrainerScheduleQuery) => api.getSchedule(query), [api])
-  const scheduleQuery = useRemoteQuery(load, weekQuery(thisWeek))
-  const weekStart = scheduleQuery.query.from ?? thisWeek
-
-  // Nút xác nhận phụ thuộc giờ hiện tại: cập nhật định kỳ để trang đang mở không giữ trạng thái cũ.
+  // Nút xác nhận và tuần hiện tại phụ thuộc đồng hồ: cập nhật định kỳ để trang đang mở không giữ trạng thái cũ.
   const [currentTime, setCurrentTime] = useState(now)
   useEffect(() => {
     const timer = window.setInterval(() => setCurrentTime(now()), 15_000)
     return () => window.clearInterval(timer)
   }, [now])
   const today = vnDateIso(currentTime)
+  const thisWeek = startOfIsoWeek(today)
+  const load = useCallback((query: TrainerScheduleQuery) => api.getSchedule(query), [api])
+  const scheduleQuery = useRemoteQuery(load, weekQuery(thisWeek))
+  const weekStart = scheduleQuery.query.from ?? thisWeek
 
   const [busyId, setBusyId] = useState<number | null>(null)
   const [actionError, setActionError] = useState<string>()

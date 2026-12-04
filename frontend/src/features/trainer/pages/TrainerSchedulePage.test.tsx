@@ -274,4 +274,50 @@ describe('TrainerSchedulePage (Lịch dạy – M-02, UC-F9.1, UC-F9.3)', () => 
       vi.useRealTimers()
     }
   })
+
+  it('TC-F9.3.1-01e: đổi tuần khi đang chờ xác nhận thì tải lại đúng tuần vừa chọn', async () => {
+    const user = userEvent.setup()
+    let finish = () => {}
+    const api = makeGateway({
+      confirmPtSession: vi.fn<TrainerScheduleGateway['confirmPtSession']>(
+        (id) =>
+          new Promise((resolve) => {
+            finish = () => resolve({ id, memberId: 5, status: 'DONE', remainingSessions: 4 })
+          }),
+      ),
+    })
+    render(<TrainerSchedulePage api={api} now={NOW} />)
+
+    await user.click(await screen.findByRole('button', { name: 'Đã diễn ra' }))
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận' }))
+    await user.click(screen.getByRole('button', { name: /Tuần sau/ }))
+    await act(async () => finish())
+
+    await waitFor(() => expect(api.getSchedule).toHaveBeenCalledTimes(3))
+    expect(api.getSchedule).toHaveBeenLastCalledWith({ from: '2026-12-07', to: '2026-12-13' })
+    expect(screen.getByText('Tuần 07/12/2026 – 13/12/2026')).toBeInTheDocument()
+  })
+
+  it('TC-F9.1.1-09c: trang mở sẵn qua 00:00 thứ Hai thì nút Tuần này đưa tới tuần mới', async () => {
+    // 23:59:55 Chủ nhật 06/12/2026 giờ Việt Nam.
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.setSystemTime(new Date('2026-12-06T16:59:55Z'))
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      const api = makeGateway()
+      render(<TrainerSchedulePage api={api} />)
+      await day('03/12/2026')
+      expect(screen.getByRole('button', { name: 'Tuần này' })).toBeDisabled()
+
+      await act(() => vi.advanceTimersByTimeAsync(20_000))
+      await user.click(screen.getByRole('button', { name: 'Tuần này' }))
+
+      await waitFor(() =>
+        expect(api.getSchedule).toHaveBeenLastCalledWith({ from: '2026-12-07', to: '2026-12-13' }),
+      )
+      expect(screen.getByText('Tuần 07/12/2026 – 13/12/2026')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
