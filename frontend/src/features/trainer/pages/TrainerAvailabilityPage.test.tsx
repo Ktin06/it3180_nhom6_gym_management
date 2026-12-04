@@ -291,4 +291,64 @@ describe('TrainerAvailabilityPage (Lịch rảnh – M-01, UC-F9.1)', () => {
     expect(await screen.findByText('Đã xóa khung giờ rảnh.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Thêm khung rảnh/ })).toBeInTheDocument()
   })
+
+  it('TC-F9.1.1-08d: đang xóa khung mà form sửa khung đó còn mở thì không gửi yêu cầu cập nhật', async () => {
+    const user = userEvent.setup()
+    let finish = () => {}
+    const api = makeGateway({
+      getSchedule: vi
+        .fn()
+        .mockResolvedValueOnce(schedule([slot()]))
+        .mockResolvedValueOnce(schedule([])),
+      deleteAvailability: vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            finish = () => resolve()
+          }),
+      ),
+    })
+    render(<TrainerAvailabilityPage api={api} />)
+
+    await user.click(await screen.findByRole('button', { name: 'Sửa khung Thứ Ba 08:00–12:00' }))
+    setTime('Giờ kết thúc', '13:00')
+    await user.click(screen.getByRole('button', { name: 'Xóa khung Thứ Ba 08:00–12:00' }))
+    await user.click(await screen.findByRole('button', { name: 'Đồng ý xóa' }))
+
+    const save = screen.getByRole('button', { name: /Lưu thay đổi/ })
+    expect(save).toBeDisabled()
+    fireEvent.submit(save.closest('form') as HTMLFormElement)
+    await act(async () => finish())
+
+    expect(await screen.findByText('Đã xóa khung giờ rảnh.')).toBeInTheDocument()
+    expect(api.updateAvailability).not.toHaveBeenCalled()
+    expect(api.deleteAvailability).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: /Thêm khung rảnh/ })).toBeInTheDocument()
+  })
+
+  it('TC-F9.1.1-06e: đang lưu khung thì không xóa được khung đó', async () => {
+    const user = userEvent.setup()
+    let finish = () => {}
+    const api = makeGateway({
+      updateAvailability: vi.fn<TrainerAvailabilityGateway['updateAvailability']>(
+        (id, input) =>
+          new Promise((resolve) => {
+            finish = () => resolve(slot({ id, ...input }))
+          }),
+      ),
+    })
+    render(<TrainerAvailabilityPage api={api} />)
+
+    await user.click(await screen.findByRole('button', { name: 'Sửa khung Thứ Ba 08:00–12:00' }))
+    setTime('Giờ kết thúc', '13:00')
+    await user.click(screen.getByRole('button', { name: /Lưu thay đổi/ }))
+
+    const remove = screen.getByRole('button', { name: 'Xóa khung Thứ Ba 08:00–12:00' })
+    expect(remove).toBeDisabled()
+    await user.click(remove)
+    expect(screen.queryByRole('button', { name: 'Đồng ý xóa' })).not.toBeInTheDocument()
+    await act(async () => finish())
+
+    expect(await screen.findByText('Đã cập nhật khung giờ rảnh.')).toBeInTheDocument()
+    expect(api.deleteAvailability).not.toHaveBeenCalled()
+  })
 })

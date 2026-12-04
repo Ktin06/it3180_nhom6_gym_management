@@ -11,7 +11,7 @@ import {
   Space,
   Typography,
 } from 'antd'
-import { type FormEvent, useCallback, useMemo, useState } from 'react'
+import { type FormEvent, useCallback, useMemo, useRef, useState } from 'react'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { trainerApi, trainerApiDetailMessage, trainerApiFieldErrors } from '../api/trainer-api'
 import { DAY_OF_WEEK_LABELS, DAY_OF_WEEK_OPTIONS, formatClockTime } from '../trainer-time'
@@ -69,6 +69,9 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
   const [listError, setListError] = useState<string>()
   const [successText, setSuccessText] = useState<string>()
   const [deletingId, setDeletingId] = useState<number | null>(null)
+  // Lưu và xóa không chạy chồng nhau: ref chặn cả lần bấm liền trước khi giao diện kịp khóa nút.
+  const mutating = useRef(false)
+  const busy = saving || deletingId !== null
 
   function resetForm() {
     setForm(EMPTY_FORM)
@@ -96,13 +99,14 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
     setListError(undefined)
     const errors = validate(form)
     setFieldErrors(errors)
-    if (Object.keys(errors).length > 0) return
+    if (Object.keys(errors).length > 0 || mutating.current) return
 
     const payload: TrainerAvailabilityInput = {
       dayOfWeek: form.dayOfWeek as number,
       startTime: form.startTime,
       endTime: form.endTime,
     }
+    mutating.current = true
     setSaving(true)
     try {
       if (editingId === null) {
@@ -122,11 +126,14 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
         setFormError(trainerApiDetailMessage(cause))
       }
     } finally {
+      mutating.current = false
       setSaving(false)
     }
   }
 
   async function handleDelete(slot: TrainerAvailability) {
+    if (mutating.current) return
+    mutating.current = true
     setDeletingId(slot.id)
     setListError(undefined)
     setSuccessText(undefined)
@@ -138,6 +145,7 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
     } catch (cause) {
       setListError(trainerApiDetailMessage(cause))
     } finally {
+      mutating.current = false
       setDeletingId(null)
     }
   }
@@ -189,7 +197,7 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
                     placeholder="Chọn thứ"
                     value={form.dayOfWeek}
                     options={DAY_OF_WEEK_OPTIONS}
-                    disabled={saving}
+                    disabled={busy}
                     status={fieldErrors.dayOfWeek ? 'error' : undefined}
                     onChange={(value: number) => setForm((prev) => ({ ...prev, dayOfWeek: value }))}
                   />
@@ -205,7 +213,7 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
                     id="slot-start"
                     type="time"
                     value={form.startTime}
-                    disabled={saving}
+                    disabled={busy}
                     status={fieldErrors.startTime ? 'error' : undefined}
                     onChange={(e) => setForm((prev) => ({ ...prev, startTime: e.target.value }))}
                   />
@@ -221,7 +229,7 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
                     id="slot-end"
                     type="time"
                     value={form.endTime}
-                    disabled={saving}
+                    disabled={busy}
                     status={fieldErrors.endTime ? 'error' : undefined}
                     onChange={(e) => setForm((prev) => ({ ...prev, endTime: e.target.value }))}
                   />
@@ -232,7 +240,7 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
               </div>
               <div className="trainer-form-actions">
                 {editingId !== null && (
-                  <Button onClick={resetForm} disabled={saving}>
+                  <Button onClick={resetForm} disabled={busy}>
                     Hủy sửa
                   </Button>
                 )}
@@ -240,6 +248,7 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
                   type="primary"
                   htmlType="submit"
                   loading={saving}
+                  disabled={deletingId !== null}
                   icon={editingId === null ? <PlusOutlined /> : undefined}
                 >
                   {editingId === null ? 'Thêm khung rảnh' : 'Lưu thay đổi'}
@@ -299,7 +308,7 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
                             size="small"
                             aria-label={`Sửa khung ${day.label} ${range}`}
                             // Lưu hoặc xóa xong sẽ đặt lại form: không cho mở sửa khung khác trong lúc chờ.
-                            disabled={saving || deletingId !== null}
+                            disabled={busy}
                             onClick={() => startEdit(slot)}
                           >
                             Sửa
@@ -309,11 +318,13 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
                             okText="Đồng ý xóa"
                             cancelText="Không"
                             onConfirm={() => handleDelete(slot)}
+                            disabled={busy}
                           >
                             <Button
                               size="small"
                               danger
                               loading={deletingId === slot.id}
+                              disabled={busy && deletingId !== slot.id}
                               aria-label={`Xóa khung ${day.label} ${range}`}
                             >
                               Xóa
