@@ -30,7 +30,8 @@ class PackageCatalogServiceTest {
     void setUp() {
         packages = mock(PackageRepository.class);
         staff = mock(StaffService.class);
-        service = new PackageCatalogService(packages, staff, mock(jakarta.validation.Validator.class));
+        service = new PackageCatalogService(packages, staff, mock(jakarta.validation.Validator.class),
+            mock(vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService.class));
     }
 
     @Test
