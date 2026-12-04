@@ -15,8 +15,9 @@ const ownProgress = {
 
 export function MemberPtPage() {
   const [tab, setTab] = useState('book')
-  // Yêu cầu đặt có thể xong sau khi đã chuyển tab: đổi key để danh sách buổi tải lại.
-  const [bookedCount, setBookedCount] = useState(0)
+  // Đặt hoặc hủy có thể xong sau khi đã chuyển tab: tăng số này để danh sách đang hiện tải lại tại chỗ.
+  const [sessionsVersion, setSessionsVersion] = useState(0)
+  const refreshSessions = () => setSessionsVersion((version) => version + 1)
 
   return (
     <section aria-labelledby="member-pt-heading">
@@ -32,12 +33,12 @@ export function MemberPtPage() {
           {
             key: 'book',
             label: 'Đặt buổi',
-            children: <MemberPtBookTab onBooked={() => setBookedCount((count) => count + 1)} />,
+            children: <MemberPtBookTab onBooked={refreshSessions} />,
           },
           {
             key: 'sessions',
             label: 'Buổi của tôi',
-            children: <MemberPtSessionsTab key={bookedCount} />,
+            children: <MemberPtSessionsTab version={sessionsVersion} onChanged={refreshSessions} />,
           },
           {
             key: 'progress',

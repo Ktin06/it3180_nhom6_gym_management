@@ -137,4 +137,71 @@ describe('buổi PT của hội viên M-03', () => {
     expect(await screen.findByText('Chưa có dữ liệu tiến độ')).toBeVisible()
     expect(progress).toHaveBeenCalledWith({})
   })
+
+  it('TC-F9.7.1-01c: đặt và hủy cùng đang chờ, đặt xong trước thì danh sách vẫn hiện đúng cả hai', async () => {
+    let finishBook = () => {}
+    let finishCancel = () => {}
+    vi.spyOn(memberPtApi, 'book').mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishBook = () => resolve()
+        }),
+    )
+    vi.spyOn(memberPtApi, 'cancel').mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishCancel = () => resolve()
+        }),
+    )
+    const added: MemberPtSession = {
+      ...booked,
+      id: 9,
+      trainerName: 'Trần Thị Mới',
+      startAt: '2099-01-12T03:00:00Z',
+      endAt: '2099-01-12T04:00:00Z',
+    }
+    vi.mocked(memberPtApi.sessions)
+      .mockResolvedValueOnce([booked])
+      .mockResolvedValueOnce([booked, added])
+      .mockResolvedValue([{ ...booked, status: 'CANCELLED' }, added])
+    const { user, form } = await chooseTrainer()
+
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await user.click(await screen.findByRole('button', { name: 'Hủy' }))
+    await user.click(await screen.findByRole('button', { name: 'Hủy buổi' }))
+    await act(async () => finishBook())
+    expect(await screen.findByText('Trần Thị Mới')).toBeVisible()
+    await act(async () => finishCancel())
+
+    expect(await screen.findByText('Đã hủy')).toBeVisible()
+    expect(screen.getByText('Trần Thị Mới')).toBeVisible()
+    expect(screen.getByText('Đã hủy buổi PT.')).toBeVisible()
+  })
+
+  it('TC-F9.7.1-01d: rời tab rồi quay lại khi đang chờ hủy thì danh sách vẫn cập nhật', async () => {
+    let finishCancel = () => {}
+    vi.spyOn(memberPtApi, 'cancel').mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishCancel = () => resolve()
+        }),
+    )
+    vi.mocked(memberPtApi.sessions)
+      .mockResolvedValueOnce([booked])
+      .mockResolvedValueOnce([booked])
+      .mockResolvedValue([{ ...booked, status: 'CANCELLED' }])
+    const user = userEvent.setup()
+    render(<MemberPtPage />)
+
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await user.click(await screen.findByRole('button', { name: 'Hủy' }))
+    await user.click(await screen.findByRole('button', { name: 'Hủy buổi' }))
+    await user.click(screen.getByRole('tab', { name: 'Đặt buổi' }))
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    expect(await screen.findByText('Đã đặt')).toBeVisible()
+    await act(async () => finishCancel())
+
+    expect(await screen.findByText('Đã hủy')).toBeVisible()
+  })
 })

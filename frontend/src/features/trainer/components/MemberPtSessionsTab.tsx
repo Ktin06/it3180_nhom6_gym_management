@@ -1,5 +1,5 @@
 import { Alert, Button, Card, Empty, Popconfirm, Skeleton, Space, Tag, Typography } from 'antd'
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { useClassClock } from '../../classes/class-time'
 import { memberPtApi, type MemberPtSession, type MemberPtStatus } from '../api/member-pt-api'
@@ -13,8 +13,19 @@ const statusLabels: Record<MemberPtStatus, { text: string; color?: string }> = {
   NO_SHOW: { text: 'Vắng mặt', color: 'red' },
 }
 
-export function MemberPtSessionsTab() {
-  const sessions = useRemoteQuery(memberPtApi.sessions, undefined)
+export function MemberPtSessionsTab({
+  version,
+  onChanged,
+}: {
+  version: number
+  onChanged: () => void
+}) {
+  // version đổi thì hàm tải đổi: tải lại nhưng vẫn giữ danh sách, thông báo và nút đang chạy.
+  const load = useCallback(() => {
+    void version
+    return memberPtApi.sessions()
+  }, [version])
+  const sessions = useRemoteQuery(load, undefined)
   const now = useClassClock()
   const [pending, setPending] = useState<number>()
   const running = useRef(false)
@@ -33,7 +44,7 @@ export function MemberPtSessionsTab() {
     } finally {
       running.current = false
       setPending(undefined)
-      sessions.reload()
+      onChanged()
     }
   }
 
