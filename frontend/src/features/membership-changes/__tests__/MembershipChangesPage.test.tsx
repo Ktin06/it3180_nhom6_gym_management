@@ -86,7 +86,9 @@ it.each([
   fireEvent.click(
     within(await screen.findByRole('dialog')).getByRole('button', { name: 'Xác nhận' }),
   )
-  await waitFor(() => expect(screen.getByText('Yêu cầu đã được xử lý.')).toBeVisible())
+  await waitFor(() =>
+    expect(within(screen.getByRole('dialog')).getByText('Yêu cầu đã được xử lý.')).toBeVisible(),
+  )
   expect(post).toHaveBeenCalledWith(`/membership-freezes/5/${action}`)
   await waitFor(() => expect(screen.getByRole('dialog')).toBeVisible())
 })

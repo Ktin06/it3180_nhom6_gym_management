@@ -133,7 +133,7 @@ export function MembershipChangesPage() {
           { key: 'transfers', label: 'Chuyển nhượng', disabled: pending },
         ]}
       />
-      {feedback && <Alert type={feedback.type} title={feedback.text} showIcon />}
+      {feedback && !decision && <Alert type={feedback.type} title={feedback.text} showIcon />}
       {counter && (
         <Card>
           {tab === 'freezes' ? (
@@ -212,7 +212,10 @@ export function MembershipChangesPage() {
           rows={freezes.data.content}
           manager={manager}
           pending={pending}
-          onDecide={setDecision}
+          onDecide={(next) => {
+            setFeedback(undefined)
+            setDecision(next)
+          }}
         />
       )}
       {tab === 'transfers' && transfers.data && (
@@ -256,6 +259,7 @@ export function MembershipChangesPage() {
           {decision?.row.memberName} · {decision?.row.packageName}
         </p>
         <p>Thao tác cập nhật thời hạn gói theo kết quả xử lý của hệ thống.</p>
+        {feedback?.type === 'error' && <Alert type="error" title={feedback.text} showIcon />}
       </Modal>
     </section>
   )
