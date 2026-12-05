@@ -129,13 +129,13 @@ description: "Danh sách việc F17 – Nhật ký hoạt động"
 
 ## Phase 7: Giao diện M-17 `/nhat-ky` (US2, US3, US4)
 
-- [ ] T028 [P] [US2] Kiểu dữ liệu `FE/audit-logs/types/audit-logs.ts` và hàm gọi API `FE/audit-logs/api/audit-logs-api.ts` (dùng `services/http.ts`) theo contracts/api.md
-- [ ] T029 [P] [US2] Bảng nhãn `FE/audit-logs/labels.ts` theo data-model.md mục 2 (research R10); mã chưa có nhãn trả nguyên mã; hàm định dạng tiền theo BR-F17-10
-- [ ] T030 [US2] `FE/audit-logs/components/AuditLogFilters.tsx`: khoảng ngày (mặc định 7 ngày, chặn quá 31 ngày ở giao diện kèm thông báo), ô chọn người từ `/actors`, ô chọn bảng, hành động; ô chọn chi nhánh chỉ hiện với chủ chuỗi
-- [ ] T031 [US2] `FE/audit-logs/components/AuditLogTable.tsx`: cột thời điểm (giờ Việt Nam `dd/MM/yyyy HH:mm:ss`), người ("Hệ thống" nếu rỗng), vai trò, chi nhánh, hành động, bảng, mã bản ghi, tóm tắt `changedFields`; trạng thái đang tải, trống (*"Không có nhật ký phù hợp với bộ lọc."*), lỗi; phân trang; dạng thẻ khi rộng dưới 640px
-- [ ] T032 [US4] `FE/audit-logs/components/AuditLogDetailDialog.tsx`: bảng ba cột tên trường – cũ – mới, tô nổi trường khác nhau, "—" khi thiếu (UC-F17.3 C bước 4, A1)
-- [ ] T033 [US2] Ghép vào `FE/audit-logs/pages/AuditLogPage.tsx` (thay trang tạm của N1)
-- [ ] T034 [P] [US2] Vitest `FE/audit-logs/__tests__/`: `it('TC-F17.2.1-06b: …')` nhãn và tên "Hệ thống"; `it('TC-F17.3.1-01b: …')` tô nổi `price`, tiền hiện `1.500.000`; `it('TC-F17.2.1-04b: …')` chặn khoảng 32 ngày
+- [x] T028 [P] [US2] Kiểu dữ liệu `FE/audit-logs/types/audit-logs.ts` và hàm gọi API `FE/audit-logs/api/audit-logs-api.ts` (dùng `services/http.ts`) theo contracts/api.md
+- [x] T029 [P] [US2] Bảng nhãn `FE/audit-logs/labels.ts` theo data-model.md mục 2 (research R10); mã chưa có nhãn trả nguyên mã; hàm định dạng tiền theo BR-F17-10
+- [x] T030 [US2] `FE/audit-logs/components/AuditLogFilters.tsx`: khoảng ngày (mặc định 7 ngày, chặn quá 31 ngày ở giao diện kèm thông báo), ô chọn người từ `/actors`, ô chọn bảng, hành động; ô chọn chi nhánh chỉ hiện với chủ chuỗi
+- [x] T031 [US2] `FE/audit-logs/components/AuditLogTable.tsx`: cột thời điểm (giờ Việt Nam `dd/MM/yyyy HH:mm:ss`), người ("Hệ thống" nếu rỗng), vai trò, chi nhánh, hành động, bảng, mã bản ghi, tóm tắt `changedFields`; trạng thái đang tải, trống (*"Không có nhật ký phù hợp với bộ lọc."*), lỗi; phân trang; dạng thẻ khi rộng dưới 640px
+- [x] T032 [US4] `FE/audit-logs/components/AuditLogDetailDialog.tsx`: bảng ba cột tên trường – cũ – mới, tô nổi trường khác nhau, "—" khi thiếu (UC-F17.3 C bước 4, A1)
+- [x] T033 [US2] Ghép vào `FE/audit-logs/pages/AuditLogPage.tsx` (thay trang tạm của N1)
+- [x] T034 [P] [US2] Vitest `FE/audit-logs/__tests__/`: `it('TC-F17.2.1-06b: …')` nhãn và tên "Hệ thống"; `it('TC-F17.3.1-01b: …')` tô nổi `price`, tiền hiện `1.500.000`; `it('TC-F17.2.1-04b: …')` chặn khoảng 32 ngày
 
 ---
 
@@ -210,3 +210,8 @@ Issue A  |  US2–US4
 3. **04/12 (S3-20 giao diện):** Phase 7. Mở PR giao diện, hạn gộp 04/12.
 4. **03–06/12:** Issue A cho Hùng Lân (Phase 8), trước code freeze 08/12; nên gom vào cùng một PR với các móc nối khác vào `InvoiceService` (F12 trừ kho, F14 trả lượt, F15 chuyển nhượng; trưởng nhóm chốt 02/12).
 5. Khớp lịch kế hoạch Sprint 3: S3-12 gộp 02/12; S3-20 làm 03–04/12, gộp 04/12.
+
+## Phase 10: Convergence
+
+- [x] T052 [US2] Giữ người thao tác đã chọn khi đổi khoảng ngày nếu người đó vẫn có trong kết quả /actors. Trong AuditLogFilters.tsx, chỉ bỏ lựa chọn sau khi xác nhận người đó không có trong danh sách của khoảng mới. Kiểm thử TC-F17.2.1-02c đến TC-F17.2.1-02e (T030, AC-F17.2.1-02, BR-F17-07, research R9).
+- [x] T053 [US2] Trong audit-dates.ts và AuditLogFilters.tsx, áp dụng mốc ngày mặc định theo giờ Việt Nam khi thiếu một hoặc cả hai mốc. Dùng cùng một khoảng đã suy ra cho danh sách người thao tác và nhật ký, giữ kiểm tra tối đa 31 ngày. Kiểm thử TC-F17.2.1-04c đến TC-F17.2.1-04f (T030, AC-F17.2.1-04, BR-F17-07).
