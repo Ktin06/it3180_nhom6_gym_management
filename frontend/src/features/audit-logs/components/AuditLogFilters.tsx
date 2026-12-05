@@ -1,5 +1,5 @@
 import { Alert, Button, Input } from 'antd'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { errorMessage } from '../../../services/api-error'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { invoicesApi } from '../../invoices/api/invoices'
@@ -7,6 +7,10 @@ import { auditLogsApi } from '../api/audit-logs-api'
 import { auditDateError, resolveAuditDates } from '../audit-dates'
 import { actionLabels, auditActorLabel, entityLabels } from '../labels'
 import type { AuditActor, AuditLogDates, AuditLogFilter } from '../types/audit-logs'
+
+function sameDates(first: AuditLogDates, second: AuditLogDates) {
+  return first.fromDate === second.fromDate && first.toDate === second.toDate
+}
 
 function AuditBranchFilter({
   value,
@@ -58,39 +62,62 @@ export function AuditLogFilters({
   const [dateError, setDateError] = useState<string>()
   const [validation, setValidation] = useState<string>()
   const [selectedActor, setSelectedActor] = useState<AuditActor>()
+  const pendingFilter = useRef<AuditLogFilter | undefined>(undefined)
   const actors = useRemoteQuery(auditLogsApi.actors, initial)
+  const { query: actorDates, data: actorList, loading: loadingActors } = actors
 
   // Chỉ bỏ lựa chọn sau khi đã tải thành công danh sách của khoảng đang chọn.
   if (
     !dateError &&
     selectedActor &&
-    actors.data?.every((actor) => actor.userId !== selectedActor.userId)
+    actorList?.every((actor) => actor.userId !== selectedActor.userId)
   ) {
     setSelectedActor(undefined)
   }
-  const actorOptions = actors.data ?? (selectedActor ? [selectedActor] : [])
-  const checkingActor = !dateError && selectedActor !== undefined && actors.loading
+  const actorOptions = actorList ?? (selectedActor ? [selectedActor] : [])
+  const checkingActor = !dateError && selectedActor !== undefined && loadingActors
+
+  // Khi khoảng ngày đổi lúc bấm lọc, chờ danh sách mới trước khi quyết định giữ người đã chọn.
+  useEffect(() => {
+    const filter = pendingFilter.current
+    if (!filter || loadingActors || !sameDates(filter, actorDates)) return
+
+    pendingFilter.current = undefined
+    const actorMissing = actorList?.every((actor) => actor.userId !== filter.userId)
+    onApply(actorMissing ? { ...filter, userId: undefined } : filter)
+  }, [actorDates, actorList, loadingActors, onApply])
 
   function changeDate(field: keyof AuditLogDates, value: string) {
+    pendingFilter.current = undefined
     const nextDraft = { ...draft, [field]: value }
     const dates = resolveAuditDates(nextDraft)
     const error = auditDateError(dates)
     setDraft(nextDraft)
     setDateError(error)
     setValidation(undefined)
-    if (
-      !error &&
-      (dates.fromDate !== actors.query.fromDate || dates.toDate !== actors.query.toDate)
-    ) {
+    if (!error && !sameDates(dates, actorDates)) {
       actors.changeQuery(dates)
     }
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setValidation(dateError)
-    if (!dateError && !checkingActor) {
-      onApply({ ...draft, ...actors.query, userId: selectedActor?.userId })
+    pendingFilter.current = undefined
+
+    // Ngày mặc định phải theo thời điểm bấm, kể cả khi màn đã mở qua nửa đêm.
+    const dates = resolveAuditDates(draft)
+    const error = auditDateError(dates)
+    setDateError(error)
+    setValidation(error)
+    if (error) return
+
+    const newActorRange = !sameDates(dates, actorDates)
+    const filter = { ...draft, ...dates, userId: selectedActor?.userId }
+    if (newActorRange) actors.changeQuery(dates)
+    if (selectedActor && (newActorRange || loadingActors)) {
+      pendingFilter.current = filter
+    } else {
+      onApply(filter)
     }
   }
 

@@ -293,6 +293,111 @@ describe('M-17 Nhật ký hoạt động', () => {
     expect(requests.mock.calls.filter(([url]) => url === '/audit-logs/actors')).toHaveLength(1)
   })
 
+  it('TC-F17.2.1-04g: hai đầu để trống dùng khoảng 7 ngày tại lúc áp dụng qua nửa đêm', async () => {
+    renderPage()
+    await screen.findByText('Hệ thống')
+    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '' } })
+    fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '' } })
+    vi.setSystemTime(new Date('2026-12-04T17:00:01Z'))
+    fireEvent.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }))
+
+    const dates = { fromDate: '2026-11-29', toDate: '2026-12-05' }
+    await waitFor(() => {
+      expect(requests).toHaveBeenCalledWith('/audit-logs/actors', { params: dates })
+      expect(requests).toHaveBeenCalledWith('/audit-logs', {
+        params: { ...dates, page: 0, size: 20 },
+      })
+    })
+  })
+
+  it('TC-F17.2.1-04h: kiểm tra lại giới hạn 31 ngày khi qua nửa đêm', async () => {
+    renderPage()
+    await screen.findByText('Hệ thống')
+    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: '2026-11-04' } })
+    fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '' } })
+    vi.setSystemTime(new Date('2026-12-04T17:00:01Z'))
+    fireEvent.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }))
+
+    expect(screen.getByText('Khoảng ngày tối đa 31 ngày.')).toBeVisible()
+    expect(requests.mock.calls.filter(([url]) => url === '/audit-logs')).toHaveLength(1)
+    expect(
+      requests.mock.calls.some(
+        ([, config]) => (config?.params as AuditLogDates | undefined)?.toDate === '2026-12-05',
+      ),
+    ).toBe(false)
+  })
+
+  it.each([true, false])(
+    'TC-F17.2.1-02f: áp dụng qua nửa đêm chỉ giữ người còn trong khoảng mới (%s)',
+    async (stillPresent) => {
+      let finish = () => {}
+      const dates = { fromDate: '2026-11-28', toDate: '2026-12-05' }
+      requests = mockRequests(({ toDate }) =>
+        toDate === dates.toDate
+          ? new Promise<AuditActor[]>((resolve) => {
+              finish = () => resolve(stillPresent ? [actor] : [])
+            })
+          : [actor],
+      )
+      renderPage()
+      await screen.findByRole('option', { name: 'Nguyễn Văn A – Quản lý chi nhánh' })
+      const picker = screen.getByLabelText('Người thao tác')
+      fireEvent.change(picker, { target: { value: '7' } })
+      fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '' } })
+      vi.setSystemTime(new Date('2026-12-04T17:00:01Z'))
+      fireEvent.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }))
+
+      await waitFor(() =>
+        expect(requests).toHaveBeenCalledWith('/audit-logs/actors', { params: dates }),
+      )
+      expect(requests.mock.calls.filter(([url]) => url === '/audit-logs')).toHaveLength(1)
+      expect(picker).toHaveValue('7')
+      await act(async () => finish())
+
+      expect(picker).toHaveValue(stillPresent ? '7' : '')
+      expect(requests).toHaveBeenCalledWith('/audit-logs', {
+        params: { ...dates, page: 0, size: 20, userId: stillPresent ? 7 : undefined },
+      })
+    },
+  )
+
+  it('TC-F17.2.1-02g: đổi ngày khi đang chờ người thao tác thì bỏ lần áp dụng cũ', async () => {
+    let finish = () => {}
+    const firstDates = { fromDate: '2026-11-28', toDate: '2026-12-05' }
+    const latestDates = { fromDate: '2026-12-01', toDate: '2026-12-05' }
+    requests = mockRequests(({ fromDate, toDate }) =>
+      fromDate === firstDates.fromDate && toDate === firstDates.toDate
+        ? new Promise<AuditActor[]>((resolve) => {
+            finish = () => resolve([])
+          })
+        : [actor],
+    )
+    renderPage()
+    await screen.findByRole('option', { name: 'Nguyễn Văn A – Quản lý chi nhánh' })
+    const picker = screen.getByLabelText('Người thao tác')
+    const apply = screen.getByRole('button', { name: 'Áp dụng bộ lọc' })
+    fireEvent.change(picker, { target: { value: '7' } })
+    fireEvent.change(screen.getByLabelText('Đến ngày'), { target: { value: '' } })
+    vi.setSystemTime(new Date('2026-12-04T17:00:01Z'))
+    fireEvent.click(apply)
+    await waitFor(() =>
+      expect(requests).toHaveBeenCalledWith('/audit-logs/actors', { params: firstDates }),
+    )
+
+    fireEvent.change(screen.getByLabelText('Từ ngày'), { target: { value: latestDates.fromDate } })
+    await waitFor(() => expect(picker).toBeEnabled())
+    await act(async () => finish())
+    expect(picker).toHaveValue('7')
+    expect(requests.mock.calls.filter(([url]) => url === '/audit-logs')).toHaveLength(1)
+
+    fireEvent.click(apply)
+    await waitFor(() =>
+      expect(requests).toHaveBeenCalledWith('/audit-logs', {
+        params: { ...latestDates, page: 0, size: 20, userId: 7 },
+      }),
+    )
+  })
+
   it('TC-F17.2.2-02b: quản lý chi nhánh không có ô lọc và không tải danh mục chi nhánh', async () => {
     renderPage('BRANCH_MANAGER')
     await screen.findByText('Hệ thống')
