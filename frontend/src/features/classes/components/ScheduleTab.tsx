@@ -3,9 +3,16 @@ import { useState } from 'react'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { formatVnDate } from '../../trainer/trainer-time'
 import { ClassQueryState } from '../ClassCalendar'
+import {
+  besideTrigger,
+  rowState,
+  useClassActions,
+  useStampedList,
+  type RowKey,
+} from '../class-actions'
 import { managerClassApi, type ClassSchedule, type ScheduleInput } from '../manager-class-api'
-import { useClassAction } from '../use-class-action'
 import { dayOptions } from '../schedule-days'
+import { ClassNotices } from './ClassNotices'
 import { ScheduleForm, type ScheduleOptions } from './ScheduleForm'
 
 async function loadOptions(): Promise<ScheduleOptions> {
@@ -18,23 +25,35 @@ async function loadOptions(): Promise<ScheduleOptions> {
 }
 
 export function ScheduleTab() {
-  const list = useRemoteQuery(managerClassApi.schedules, 0 as number)
+  const { actions, ledger, busy } = useClassActions('schedules')
+  const list = useStampedList(managerClassApi.schedules, 0 as number, ledger.revision)
   const options = useRemoteQuery(loadOptions, undefined)
-  const action = useClassAction(list.reload)
   // null: đóng form; 'new': tạo mới; còn lại: lịch đang sửa.
   const [editing, setEditing] = useState<ClassSchedule | 'new' | null>(null)
+  const page = list.shown?.data
+  // Chưa có danh sách nào thì không có gì để coi là cũ.
+  const state = (row: RowKey) => rowState(ledger, row, list.shown?.revision ?? ledger.revision)
+  const creating = state('new')
+  // Lịch đã ngừng (vừa ngừng xong, hoặc danh sách mới cho thấy đã ngừng) thì form sửa của nó đóng.
+  const stopped = (id: number) =>
+    state(id).becomes === 'INACTIVE' ||
+    page?.content.find((schedule) => schedule.id === id)?.status === 'INACTIVE'
+  const open = editing !== null && editing !== 'new' && stopped(editing.id) ? null : editing
 
   async function save(input: ScheduleInput) {
-    const target = editing
-    const saved = await action.run(
-      () =>
-        target && target !== 'new'
-          ? managerClassApi.updateSchedule(target.id, input)
-          : managerClassApi.createSchedule(input),
-      target === 'new' ? 'Đã tạo lịch lặp.' : 'Đã lưu lịch lặp. Buổi đã sinh giữ nguyên.',
-    )
+    const target = open
+    if (target === null) return
+    const saved = await actions.run({
+      row: target === 'new' ? 'new' : target.id,
+      what: 'save',
+      action: () =>
+        target === 'new'
+          ? managerClassApi.createSchedule(input)
+          : managerClassApi.updateSchedule(target.id, input),
+      success: target === 'new' ? 'Đã tạo lịch lặp.' : 'Đã lưu lịch lặp. Buổi đã sinh giữ nguyên.',
+    })
     // Chỉ đóng form vừa lưu; lịch khác mở sửa trong lúc chờ vẫn giữ nguyên.
-    if (saved) setEditing((open) => (open === target ? null : open))
+    if (saved) setEditing((shown) => (shown === target ? null : shown))
   }
 
   const names = options.data
@@ -44,12 +63,11 @@ export function ScheduleTab() {
     names?.rooms.find((room) => room.id === id)?.name ?? `Phòng #${id}`
   const trainerName = (id: number) =>
     names?.trainers.find((trainer) => trainer.id === id)?.fullName ?? `Huấn luyện viên #${id}`
+  const formRow = open === null ? undefined : state(open === 'new' ? 'new' : open.id)
 
   return (
     <div className="class-calendar-page">
-      {action.feedback && (
-        <Alert showIcon type={action.feedback.type} title={action.feedback.text} />
-      )}
+      <ClassNotices actions={actions} ledger={ledger} />
       {Boolean(options.error) && (
         <Alert
           type="warning"
@@ -57,12 +75,13 @@ export function ScheduleTab() {
           action={<Button onClick={options.reload}>Thử lại</Button>}
         />
       )}
-      {editing === null ? (
+      {open === null || !formRow ? (
         <div>
           <Button
             type="primary"
             size="large"
-            disabled={!options.data}
+            loading={creating.sending !== undefined}
+            disabled={!options.data || (creating.locked && creating.sending === undefined)}
             onClick={() => setEditing('new')}
           >
             Tạo lịch lặp
@@ -70,12 +89,13 @@ export function ScheduleTab() {
         </div>
       ) : (
         options.data && (
-          <Card title={editing === 'new' ? 'Tạo lịch lặp' : 'Sửa lịch lặp'}>
+          <Card title={open === 'new' ? 'Tạo lịch lặp' : 'Sửa lịch lặp'}>
             <ScheduleForm
-              key={editing === 'new' ? 'new' : editing.id}
-              schedule={editing === 'new' ? undefined : editing}
+              key={open === 'new' ? 'new' : open.id}
+              schedule={open === 'new' ? undefined : open}
               options={options.data}
-              pending={action.pending}
+              saving={formRow.sending === 'save'}
+              blocked={busy || formRow.locked}
               onSubmit={(input) => void save(input)}
               onCancel={() => setEditing(null)}
             />
@@ -84,17 +104,20 @@ export function ScheduleTab() {
       )}
       <ClassQueryState
         {...list}
-        empty={!list.data?.content.length}
+        empty={!page?.content.length}
         emptyLabel="Chi nhánh chưa có lịch lặp."
       />
       <div className="class-calendar-grid">
-        {list.data?.content.map((schedule) => {
+        {page?.content.map((schedule) => {
           const day = dayOptions.find((option) => option.value === schedule.dayOfWeek)?.label
           const name = `${typeName(schedule.classTypeId)} · ${day}`
+          const { sending, becomes, locked } = state(schedule.id)
+          // Lịch vừa ngừng xong hiện ngay Đã ngừng, không chờ danh sách mới.
+          const status = becomes === 'INACTIVE' ? 'INACTIVE' : schedule.status
           return (
             <Card key={schedule.id} size="small" role="article" aria-label={name}>
               <Typography.Title level={5}>{name}</Typography.Title>
-              {schedule.status === 'INACTIVE' && <Tag>Đã ngừng</Tag>}
+              {status === 'INACTIVE' && <Tag>Đã ngừng</Tag>}
               <div>
                 {schedule.startTime.slice(0, 5)}–{schedule.endTime.slice(0, 5)} ·{' '}
                 {roomName(schedule.roomId)} · {schedule.capacity} chỗ
@@ -104,9 +127,13 @@ export function ScheduleTab() {
                 Từ {formatVnDate(schedule.validFrom)}
                 {schedule.validTo ? ` đến ${formatVnDate(schedule.validTo)}` : ''}
               </Typography.Text>
-              {schedule.status === 'ACTIVE' && (
+              {status === 'ACTIVE' && (
                 <div className="class-calendar-actions">
-                  <Button disabled={!options.data} onClick={() => setEditing(schedule)}>
+                  <Button
+                    loading={sending === 'save'}
+                    disabled={!options.data || (locked && sending !== 'save')}
+                    onClick={() => setEditing(schedule)}
+                  >
                     Sửa
                   </Button>
                   <Popconfirm
@@ -114,14 +141,24 @@ export function ScheduleTab() {
                     description="Các buổi đã sinh vẫn giữ nguyên."
                     okText="Ngừng lịch"
                     cancelText="Không"
-                    onConfirm={() =>
-                      action.run(
-                        () => managerClassApi.deactivateSchedule(schedule.id),
-                        'Đã ngừng lịch lặp.',
-                      )
-                    }
+                    getPopupContainer={besideTrigger}
+                    disabled={busy || locked}
+                    onConfirm={() => {
+                      // Không trả promise: hộp thoại đóng ngay, nút Ngừng lịch quay cho tới khi có kết quả.
+                      void actions.run({
+                        row: schedule.id,
+                        what: 'deactivate',
+                        action: () => managerClassApi.deactivateSchedule(schedule.id),
+                        success: 'Đã ngừng lịch lặp.',
+                        becomes: 'INACTIVE',
+                      })
+                    }}
                   >
-                    <Button danger disabled={action.pending}>
+                    <Button
+                      danger
+                      loading={sending === 'deactivate'}
+                      disabled={(busy || locked) && sending !== 'deactivate'}
+                    >
                       Ngừng lịch
                     </Button>
                   </Popconfirm>
@@ -131,13 +168,13 @@ export function ScheduleTab() {
           )
         })}
       </div>
-      {list.data && list.data.totalPages > 1 && (
+      {page && page.totalPages > 1 && (
         <Pagination
           current={list.query + 1}
-          pageSize={list.data.size}
-          total={list.data.totalElements}
+          pageSize={page.size}
+          total={page.totalElements}
           showSizeChanger={false}
-          onChange={(page) => list.changeQuery(page - 1)}
+          onChange={(next) => list.changeQuery(next - 1)}
         />
       )}
     </div>

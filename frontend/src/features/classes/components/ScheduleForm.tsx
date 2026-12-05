@@ -17,14 +17,23 @@ export interface ScheduleOptions {
 
 type Draft = Partial<ScheduleInput>
 
-function toInput(draft: Draft): ScheduleInput | string {
-  const { classTypeId, trainerId, roomId, dayOfWeek, startTime, endTime, capacity, validFrom } =
-    draft
+/** Giờ hiện trên ô nhập: HH:mm. */
+const clock = (time: string) => time.slice(0, 5)
+/** Đưa về HH:mm:ss để so sánh hai giờ viết khác dạng. */
+const withSeconds = (time: string) => (time.length === 5 ? `${time}:00` : time)
+/** Ô giờ không sửa thì gửi lại đúng chuỗi API đã trả (giữ phần giây); ô đã sửa thì gửi giờ vừa nhập. */
+const sentTime = (typed: string | undefined, original: string | undefined) =>
+  typed !== undefined && original !== undefined && typed === clock(original) ? original : typed
+
+function toInput(draft: Draft, schedule: ClassSchedule | undefined): ScheduleInput | string {
+  const { classTypeId, trainerId, roomId, dayOfWeek, capacity, validFrom } = draft
+  const startTime = sentTime(draft.startTime, schedule?.startTime)
+  const endTime = sentTime(draft.endTime, schedule?.endTime)
   if (!classTypeId || !trainerId || !roomId || !dayOfWeek || !startTime || !endTime || !validFrom)
     return 'Vui lòng điền đủ loại lớp, thứ, giờ, phòng, huấn luyện viên và ngày hiệu lực.'
   if (!capacity || !Number.isInteger(capacity) || capacity < 1)
     return 'Sức chứa phải là số nguyên lớn hơn 0.'
-  if (endTime <= startTime) return 'Giờ kết thúc phải sau giờ bắt đầu.'
+  if (withSeconds(endTime) <= withSeconds(startTime)) return 'Giờ kết thúc phải sau giờ bắt đầu.'
   const validTo = draft.validTo || null
   if (validTo && validTo < validFrom) return 'Ngày kết thúc không được trước ngày hiệu lực.'
   return {
@@ -43,31 +52,35 @@ function toInput(draft: Draft): ScheduleInput | string {
 export function ScheduleForm({
   schedule,
   options,
-  pending,
+  saving,
+  blocked,
   onSubmit,
   onCancel,
 }: {
   schedule?: ClassSchedule
   options: ScheduleOptions
-  pending: boolean
+  /** Chính form này đang gửi: khóa ô nhập để nội dung gõ thêm không bị mất khi form đóng. */
+  saving: boolean
+  /** Chưa gửi được lúc này: thao tác khác đang chờ, hoặc lịch đang chờ danh sách mới. */
+  blocked: boolean
   onSubmit: (input: ScheduleInput) => void
   onCancel: () => void
 }) {
   const [draft, setDraft] = useState<Draft>(() =>
     schedule
-      ? {
-          ...schedule,
-          startTime: schedule.startTime.slice(0, 5),
-          endTime: schedule.endTime.slice(0, 5),
-        }
+      ? { ...schedule, startTime: clock(schedule.startTime), endTime: clock(schedule.endTime) }
       : {},
   )
   const [error, setError] = useState('')
-  const set = (change: Draft) => setDraft((current) => ({ ...current, ...change }))
+  // Đang gửi thì form giữ đúng nội dung đã gửi, kể cả khi một sự kiện nhập vẫn lọt tới ô đã khóa.
+  const set = (change: Draft) => {
+    if (!saving) setDraft((current) => ({ ...current, ...change }))
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    const input = toInput(draft)
+    if (saving || blocked) return
+    const input = toInput(draft, schedule)
     if (typeof input === 'string') {
       setError(input)
       return
@@ -112,6 +125,7 @@ export function ScheduleForm({
           <Select
             id={`schedule-${field.key}`}
             size="large"
+            disabled={saving}
             value={draft[field.key]}
             options={[...field.options]}
             onChange={(value: number) => set({ [field.key]: value })}
@@ -123,6 +137,7 @@ export function ScheduleForm({
         <Input
           type="time"
           size="large"
+          disabled={saving}
           value={draft.startTime ?? ''}
           onChange={(e) => set({ startTime: e.target.value })}
         />
@@ -132,6 +147,7 @@ export function ScheduleForm({
         <Input
           type="time"
           size="large"
+          disabled={saving}
           value={draft.endTime ?? ''}
           onChange={(e) => set({ endTime: e.target.value })}
         />
@@ -142,6 +158,7 @@ export function ScheduleForm({
           type="number"
           min={1}
           size="large"
+          disabled={saving}
           value={draft.capacity ?? ''}
           onChange={(e) =>
             set({ capacity: e.target.value === '' ? undefined : Number(e.target.value) })
@@ -153,6 +170,7 @@ export function ScheduleForm({
         <Input
           type="date"
           size="large"
+          disabled={saving}
           value={draft.validFrom ?? ''}
           onChange={(e) => set({ validFrom: e.target.value })}
         />
@@ -162,14 +180,21 @@ export function ScheduleForm({
         <Input
           type="date"
           size="large"
+          disabled={saving}
           value={draft.validTo ?? ''}
           onChange={(e) => set({ validTo: e.target.value })}
         />
       </label>
-      <Button type="primary" htmlType="submit" size="large" loading={pending}>
+      <Button
+        type="primary"
+        htmlType="submit"
+        size="large"
+        loading={saving}
+        disabled={blocked && !saving}
+      >
         Lưu lịch
       </Button>
-      <Button size="large" onClick={onCancel} disabled={pending}>
+      <Button size="large" onClick={onCancel} disabled={saving}>
         Đóng
       </Button>
       {error && <Alert className="class-calendar-filter-error" type="error" title={error} />}

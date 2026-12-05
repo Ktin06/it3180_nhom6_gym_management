@@ -1,9 +1,10 @@
-import { Alert, Button, Card, Input, Popconfirm, Typography } from 'antd'
+import { Button, Card, Input, Popconfirm, Typography } from 'antd'
 import { membersApi } from '../../members/api/members'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { ClassQueryState } from '../ClassCalendar'
+import { besideTrigger, useClassActions } from '../class-actions'
 import { managerClassApi } from '../manager-class-api'
-import { useClassAction } from '../use-class-action'
+import { ClassNotices } from './ClassNotices'
 
 async function findMembers(keyword: string) {
   if (!keyword) return []
@@ -12,7 +13,7 @@ async function findMembers(keyword: string) {
 
 export function BookingUnlockTab() {
   const members = useRemoteQuery(findMembers, '' as string)
-  const action = useClassAction()
+  const { actions, ledger, busy } = useClassActions('booking-locks')
 
   return (
     <div className="class-calendar-page">
@@ -23,9 +24,7 @@ export function BookingUnlockTab() {
         enterButton="Tìm"
         onSearch={(value) => members.changeQuery(value.trim())}
       />
-      {action.feedback && (
-        <Alert showIcon type={action.feedback.type} title={action.feedback.text} />
-      )}
+      <ClassNotices actions={actions} ledger={ledger} />
       {members.query ? (
         <ClassQueryState
           {...members}
@@ -49,14 +48,24 @@ export function BookingUnlockTab() {
               title={`Gỡ khóa đặt lớp của ${member.fullName}?`}
               okText="Gỡ khóa"
               cancelText="Không"
-              onConfirm={() =>
-                action.run(
-                  () => managerClassApi.unlockBooking(member.id),
-                  `${member.fullName} hiện không còn bị khóa đặt lớp.`,
-                )
-              }
+              getPopupContainer={besideTrigger}
+              disabled={busy}
+              onConfirm={() => {
+                // Không trả promise: hộp thoại đóng ngay, nút của dòng quay cho tới khi có kết quả.
+                void actions.run({
+                  row: member.id,
+                  what: 'unlock',
+                  action: () => managerClassApi.unlockBooking(member.id),
+                  success: `${member.fullName} hiện không còn bị khóa đặt lớp.`,
+                })
+              }}
             >
-              <Button disabled={action.pending}>Gỡ khóa đặt lớp</Button>
+              <Button
+                loading={ledger.pending?.row === member.id}
+                disabled={busy && ledger.pending?.row !== member.id}
+              >
+                Gỡ khóa đặt lớp
+              </Button>
             </Popconfirm>
           </div>
         </Card>

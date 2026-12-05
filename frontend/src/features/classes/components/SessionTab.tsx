@@ -2,11 +2,12 @@ import { Alert, Button, Popconfirm, Select } from 'antd'
 import { useState } from 'react'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { CalendarFilters, CalendarLink, ClassCalendar, ClassQueryState } from '../ClassCalendar'
+import { besideTrigger, rowState, useClassActions, useStampedList } from '../class-actions'
 import { classApi, type CalendarFilter, type CalendarSession } from '../class-api'
-import { classDateKey, useClassClock } from '../class-time'
+import { classDateKey, classNow, useClassClock } from '../class-time'
 import { managerClassApi, type RoomOption } from '../manager-class-api'
-import { useClassAction } from '../use-class-action'
 import { changeTitles, type SessionChange } from '../session-change'
+import { ClassNotices } from './ClassNotices'
 import { SessionChangeForm } from './SessionChangeForm'
 
 const changes: SessionChange[] = ['time', 'room', 'capacity']
@@ -27,23 +28,32 @@ function BranchSessions({
   canEditAttendance: boolean
 }) {
   const now = useClassClock()
+  const { actions, ledger, busy } = useClassActions('sessions')
   const [initial] = useState<CalendarFilter>(() => ({ ...defaultRange(now), branchId }))
-  const calendar = useRemoteQuery(classApi.publicCalendar, initial)
-  const action = useClassAction(calendar.reload)
+  const calendar = useStampedList(classApi.publicCalendar, initial, ledger.revision)
   const [editing, setEditing] = useState<{ id: number; kind: SessionChange }>()
-  // Tải lại cùng bộ lọc (sau một thao tác) thì giữ danh sách cũ tới khi có dữ liệu mới,
-  // để form đang mở ở buổi khác không bị gỡ khỏi màn hình và mất dữ liệu đang nhập.
-  const [shown, setShown] = useState<{ query: CalendarFilter; sessions: CalendarSession[] }>()
-  if (calendar.data && calendar.data !== shown?.sessions)
-    setShown({ query: calendar.query, sessions: calendar.data })
-  const sessions =
-    calendar.data ??
-    (calendar.loading && shown?.query === calendar.query ? shown.sessions : undefined)
+  // Giờ đọc lúc bấm, khi nó cho thấy một buổi đã bắt đầu mà nhịp 15 giây của đồng hồ trang chưa tới.
+  const [checkedAt, setCheckedAt] = useState(0)
+  const clock = Math.max(now.getTime(), checkedAt)
+  const loaded = calendar.shown
+  // Buổi vừa hủy xong hiện ngay Đã hủy, không chờ danh sách mới.
+  const sessions = loaded?.data.map((session): CalendarSession => {
+    const { becomes } = rowState(ledger, session.id, loaded.revision)
+    return becomes === 'CANCELLED' ? { ...session, status: 'CANCELLED' } : session
+  })
+
+  /** Hộp thoại hay form mở từ trước giờ bắt đầu mà bấm sau giờ bắt đầu thì không gửi. */
+  const refuseStarted = (session: CalendarSession) => () => {
+    const at = classNow().getTime()
+    if (Date.parse(session.startAt) > at) return undefined
+    setCheckedAt(at)
+    return 'Chỉ buổi chưa bắt đầu mới có thể thay đổi hoặc hủy.'
+  }
 
   function sessionActions(session: CalendarSession) {
-    if (session.status === 'CANCELLED') return null
-    const upcoming = Date.parse(session.startAt) > now.getTime()
-    const dayOver = classDateKey(now) > classDateKey(session.startAt)
+    if (session.status === 'CANCELLED' || !loaded) return null
+    const upcoming = Date.parse(session.startAt) > clock
+    const dayOver = classDateKey(new Date(clock)) > classDateKey(session.startAt)
     if (!upcoming)
       return (
         canEditAttendance &&
@@ -51,18 +61,26 @@ function BranchSessions({
           <CalendarLink to={`/classes/${session.id}/diem-danh`}>Sửa điểm danh</CalendarLink>
         )
       )
+    const { sending, locked } = rowState(ledger, session.id, loaded.revision)
     if (editing?.id === session.id)
       return (
         <SessionChangeForm
           session={session}
           kind={editing.kind}
           rooms={rooms}
-          pending={action.pending}
-          onSubmit={(run, success) => {
+          saving={sending === editing.kind}
+          blocked={busy || locked}
+          onSubmit={(action, success) => {
             const saving = editing
             // Chỉ đóng form vừa lưu; form khác mở trong lúc chờ vẫn giữ nguyên.
-            void action
-              .run(run, success)
+            void actions
+              .run({
+                row: session.id,
+                what: saving.kind,
+                action,
+                success,
+                refuse: refuseStarted(session),
+              })
               .then((saved) => saved && setEditing((open) => (open === saving ? undefined : open)))
           }}
           onCancel={() => setEditing(undefined)}
@@ -71,7 +89,12 @@ function BranchSessions({
     return (
       <>
         {changes.map((kind) => (
-          <Button key={kind} onClick={() => setEditing({ id: session.id, kind })}>
+          <Button
+            key={kind}
+            loading={sending === kind}
+            disabled={locked && sending !== kind}
+            onClick={() => setEditing({ id: session.id, kind })}
+          >
             {changeTitles[kind]}
           </Button>
         ))}
@@ -80,11 +103,25 @@ function BranchSessions({
           description="Các chỗ đã đặt bị hủy, không tính vi phạm."
           okText="Hủy buổi"
           cancelText="Không"
-          onConfirm={() =>
-            action.run(() => managerClassApi.cancelSession(session.id), 'Đã hủy buổi học.')
-          }
+          getPopupContainer={besideTrigger}
+          disabled={busy || locked}
+          onConfirm={() => {
+            // Không trả promise: hộp thoại đóng ngay, nút Hủy buổi của dòng quay cho tới khi có kết quả.
+            void actions.run({
+              row: session.id,
+              what: 'cancel',
+              action: () => managerClassApi.cancelSession(session.id),
+              success: 'Đã hủy buổi học.',
+              becomes: 'CANCELLED',
+              refuse: refuseStarted(session),
+            })
+          }}
         >
-          <Button danger disabled={action.pending}>
+          <Button
+            danger
+            loading={sending === 'cancel'}
+            disabled={(busy || locked) && sending !== 'cancel'}
+          >
             Hủy buổi
           </Button>
         </Popconfirm>
@@ -96,14 +133,15 @@ function BranchSessions({
     <>
       <CalendarFilters
         initial={calendar.query}
-        onApply={(filter) => calendar.changeQuery({ ...filter, branchId })}
+        onApply={(filter) => {
+          // Xem lịch theo bộ lọc mới thì danh sách được thay hẳn, form đang mở đóng theo.
+          setEditing(undefined)
+          calendar.changeQuery({ ...filter, branchId })
+        }}
       />
-      {action.feedback && (
-        <Alert showIcon type={action.feedback.type} title={action.feedback.text} />
-      )}
+      <ClassNotices actions={actions} ledger={ledger} />
       <ClassQueryState
         {...calendar}
-        loading={calendar.loading && !sessions}
         empty={!sessions?.length}
         emptyLabel="Không có buổi học trong khoảng ngày đã chọn."
       />
