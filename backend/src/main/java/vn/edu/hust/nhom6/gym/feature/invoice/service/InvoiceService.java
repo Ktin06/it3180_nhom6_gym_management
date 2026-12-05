@@ -56,6 +56,8 @@ import vn.edu.hust.nhom6.gym.feature.membership.entity.Membership;
 import vn.edu.hust.nhom6.gym.feature.membership.service.MembershipService;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.SellablePackage;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.service.PackageCatalogService;
+import vn.edu.hust.nhom6.gym.feature.sales.service.InventoryService;
+import vn.edu.hust.nhom6.gym.feature.sales.service.InventoryService.StockLine;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigKeys;
 import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigService;
@@ -81,6 +83,7 @@ public class InvoiceService {
     private final VnTime time;
     private final SystemConfigService configs;
     private final AuditLogService auditLogService;
+    private final InventoryService inventoryService;
 
     // ---------------------------------------------------------------------------------------------
     // S2-07.1: bán và gia hạn gói, tạo hóa đơn PENDING
@@ -274,6 +277,14 @@ public class InvoiceService {
             .filter(item -> item.getItemType() == InvoiceItemType.PACKAGE)
             .map(item -> ActivatedMembershipDto.of(memberships.activateForPaidInvoice(item.getId())))
             .toList();
+
+        List<StockLine> productLines = invoice.getItems().stream()
+            .filter(item -> item.getItemType() == InvoiceItemType.PRODUCT)
+            .map(item -> new StockLine(item.getProductId(), item.getQuantity()))
+            .toList();
+        if (!productLines.isEmpty()) {
+            inventoryService.deductForPaidInvoice(invoice.getId(), invoice.getBranchId(), productLines, me.userId());
+        }
 
         // Hóa đơn 0 đồng (gói giá 0) cũng có phiếu thu 0 đồng, để biết ai xác nhận, lúc nào (V9_06).
         Payment payment = payments.saveAndFlush(Payment.confirmed(invoice, request.method(),
