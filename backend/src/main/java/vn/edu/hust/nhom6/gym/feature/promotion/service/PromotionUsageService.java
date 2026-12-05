@@ -25,12 +25,23 @@ public class PromotionUsageService {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void release(Long promotionId) {
+        releaseAndGetCode(promotionId);
+    }
+
+    /**
+     * Khóa dòng mã khuyến mãi đúng một lần, giảm {@code used_count} đi 1 (không xuống dưới 0) và trả mã để ghi nhật ký.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    String releaseAndGetCode(Long promotionId) {
         if (promotionId == null) {
-            return;
+            return null;
         }
-        promotions.findByIdForUpdate(promotionId).ifPresent(promo -> {
-            promo.decrementUsedCount();
-            promotions.saveAndFlush(promo);
-        });
+        return promotions.findByIdForUpdate(promotionId)
+            .map(promo -> {
+                promo.decrementUsedCount();
+                promotions.saveAndFlush(promo);
+                return promo.getCode();
+            })
+            .orElse(null);
     }
 }

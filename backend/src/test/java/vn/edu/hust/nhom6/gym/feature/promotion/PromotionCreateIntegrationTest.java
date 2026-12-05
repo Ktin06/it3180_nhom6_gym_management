@@ -249,6 +249,17 @@ class PromotionCreateIntegrationTest {
                     {"code":"BADBR","type":"FIXED","value":20000,"startAt":"2026-12-01T00:00:00+07:00","endAt":"2026-12-31T23:59:00+07:00","branchId":999999}"""))
             .andExpect(status().isUnprocessableContent())
             .andExpect(jsonPath("$.detail").value("Chi nhánh không tồn tại trên hệ thống."));
+
+        // Chi nhánh INACTIVE cũng bị từ chối 422 khi chủ chuỗi tạo mã
+        jdbc.update("UPDATE branches SET status = 'INACTIVE' WHERE id = ?", cn02);
+        mvc.perform(post("/api/v1/promotions")
+                .with(sale.bearer(owner, UserRole.SUPER_ADMIN))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"code":"INACTBR","type":"FIXED","value":20000,"startAt":"2026-12-01T00:00:00+07:00","endAt":"2026-12-31T23:59:00+07:00","branchId":%d}"""
+                    .formatted(cn02)))
+            .andExpect(status().isUnprocessableContent())
+            .andExpect(jsonPath("$.detail").value("Chi nhánh không tồn tại trên hệ thống."));
     }
 
     @Test

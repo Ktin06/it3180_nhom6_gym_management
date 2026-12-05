@@ -7,7 +7,6 @@ import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
 import vn.edu.hust.nhom6.gym.common.exception.ForbiddenException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
-import vn.edu.hust.nhom6.gym.feature.branch.repository.BranchLookupRepository.BranchOptionRow;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.promotion.entity.Promotion;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
@@ -28,7 +27,8 @@ public class PromotionScope {
     /**
      * Xác định {@code branch_id} khi tạo mã:
      * quản lý luôn lấy chi nhánh của mình (bỏ qua {@code requestedBranchId});
-     * chủ chuỗi chọn chi nhánh (phải tồn tại, nếu không trả {@code 422}) hoặc {@code null} (toàn chuỗi).
+     * chủ chuỗi chọn chi nhánh đang hoạt động (không tồn tại hoặc đã ngừng trả {@code 422}) hoặc {@code null}
+     * (toàn chuỗi).
      */
     public Long branchForCreate(CurrentUser me, Long requestedBranchId) {
         if (!me.isOwner()) {
@@ -37,10 +37,7 @@ public class PromotionScope {
         if (requestedBranchId == null) {
             return null;
         }
-        boolean exists = branchLookup.listAll().stream()
-            .map(BranchOptionRow::id)
-            .anyMatch(requestedBranchId::equals);
-        if (!exists) {
+        if (!branchLookup.isActive(requestedBranchId)) {
             throw new BusinessRuleException(BRANCH_NOT_FOUND);
         }
         return requestedBranchId;

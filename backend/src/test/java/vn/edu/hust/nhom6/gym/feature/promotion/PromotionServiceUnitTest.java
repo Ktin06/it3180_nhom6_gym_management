@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -166,10 +168,17 @@ class PromotionServiceUnitTest {
         assertThat(applied.total()).isEqualTo(1_850_000);
         assertThat(promo.getUsedCount()).isEqualTo(1);
 
+        org.mockito.Mockito.clearInvocations(invoiceService, promotions);
         InvoiceDiscountDto removed = invoicePromotionService.remove(receptionist, 88L);
         assertThat(removed.discount()).isZero();
         assertThat(removed.total()).isEqualTo(2_000_000);
         assertThat(promo.getUsedCount()).isZero();
+
+        // Kiểm tra thứ tự khóa invoices -> promotions và chỉ khóa promotions đúng 1 lần trong remove()
+        var order = inOrder(invoiceService, promotions);
+        order.verify(invoiceService).saveDiscount(invoice);
+        order.verify(promotions, times(1)).findByIdForUpdate(7L);
+        order.verify(promotions, times(1)).saveAndFlush(promo);
 
         // release lần nữa không giảm xuống số âm
         usageService.release(7L);
@@ -203,5 +212,19 @@ class PromotionServiceUnitTest {
         assertThatThrownBy(() -> invoicePromotionService.apply(receptionist, 89L, "MIN500"))
             .isInstanceOf(BusinessRuleException.class)
             .hasMessage("Hóa đơn chưa đạt giá trị tối thiểu 500.000 đ để dùng mã này.");
+    }
+
+    @Test
+    @DisplayName("PromotionScope: chủ chuỗi tạo mã trên chi nhánh INACTIVE hoặc không tồn tại đều bị chặn 422")
+    void ownerCannotCreatePromotionOnInactiveBranch() {
+        CurrentUser owner = new CurrentUser(1L, UserRole.SUPER_ADMIN);
+        when(branchLookup.isActive(1L)).thenReturn(true);
+        when(branchLookup.isActive(2L)).thenReturn(false);
+
+        assertThat(scope.branchForCreate(owner, 1L)).isEqualTo(1L);
+        assertThat(scope.branchForCreate(owner, null)).isNull();
+        assertThatThrownBy(() -> scope.branchForCreate(owner, 2L))
+            .isInstanceOf(BusinessRuleException.class)
+            .hasMessage("Chi nhánh không tồn tại trên hệ thống.");
     }
 }

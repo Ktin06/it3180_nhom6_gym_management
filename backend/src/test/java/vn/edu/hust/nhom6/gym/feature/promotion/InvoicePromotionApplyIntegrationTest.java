@@ -431,4 +431,22 @@ class InvoicePromotionApplyIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.amount").value(950_000));
     }
+
+    @Test
+    @DisplayName("Áp mã lên hóa đơn subtotal = 0 (số tiền giảm bằng 0) → 422 và không tăng used_count")
+    void applyPromotionToZeroSubtotalInvoiceReturns422() throws Exception {
+        Long promoId = promo(cn01, "ZERO50K", "FIXED", 50_000, null, null,
+            "2026-12-01T00:00:00+07:00", "2026-12-31T23:59:00+07:00", 10, 0, "ACTIVE");
+        Invoice zeroInv = counterProductInvoice(cn01, 0);
+
+        mvc.perform(post("/api/v1/invoices/{id}/promotion", zeroInv.getId())
+                .with(sale.bearer(receptionist, UserRole.RECEPTIONIST))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                    {"code":"ZERO50K"}"""))
+            .andExpect(status().isUnprocessableContent())
+            .andExpect(jsonPath("$.detail").value("Hóa đơn không có số tiền để giảm."));
+
+        assertThat(jdbc.queryForObject("SELECT used_count FROM promotions WHERE id = ?", Integer.class, promoId))
+            .isZero();
+    }
 }

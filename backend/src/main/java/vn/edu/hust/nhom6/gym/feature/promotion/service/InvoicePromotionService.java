@@ -130,13 +130,11 @@ public class InvoicePromotionService {
 
         Long promotionId = invoice.getPromotionId();
         int oldDiscount = invoice.getDiscount();
-        String promotionCode = promotions.findByIdForUpdate(promotionId)
-            .map(Promotion::getCode)
-            .orElse(null);
 
+        // Khóa/cập nhật invoices trước rồi mới khóa promotions một lần để cùng thứ tự khóa với InvoiceService.cancel().
         invoice.clearDiscount();
         Invoice savedInvoice = invoiceService.saveDiscount(invoice);
-        usageService.release(promotionId);
+        String promotionCode = usageService.releaseAndGetCode(promotionId);
 
         Map<String, Object> auditOld = new LinkedHashMap<>();
         auditOld.put("promotionCode", promotionCode);
