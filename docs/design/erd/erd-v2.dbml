@@ -765,6 +765,7 @@ Table shifts {
   start_at timestamptz [not null]
   end_at timestamptz [not null, note: 'CHECK end_at > start_at']
   created_by bigint [ref: > users.id]
+  deleted_at timestamptz [note: 'xóa mềm: ca đã bỏ (F13 BR-F13-04); chỉ bỏ được ca chưa bắt đầu']
   created_at timestamptz [not null]
   updated_at timestamptz [not null]
   indexes {
