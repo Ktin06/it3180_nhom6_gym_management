@@ -27,6 +27,7 @@ export function useRemoteQuery<Q, T>(load: (query: Q) => Promise<T>, initialQuer
     error: current?.error,
     loading: !current,
     changeQuery: (query: Q) => setRequest({ query }),
-    reload: () => setRequest({ query: request.query }),
+    // reload có thể được gọi sau một thao tác chậm: lấy bộ lọc mới nhất, không lấy bộ lọc lúc bắt đầu.
+    reload: () => setRequest((current) => ({ query: current.query })),
   }
 }
