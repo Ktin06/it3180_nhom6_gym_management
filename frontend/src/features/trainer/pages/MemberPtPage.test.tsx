@@ -224,4 +224,25 @@ describe('buổi PT của hội viên M-03', () => {
     expect(await screen.findByText('Đã đặt buổi PT 60 phút.')).toBeVisible()
     expect(time).toHaveValue('11:00')
   })
+
+  it('TC-F9.2.1-01h: đổi ngày khi đang chờ đặt thì đặt xong vẫn giữ giờ đang nhập', async () => {
+    let finish = () => {}
+    vi.spyOn(memberPtApi, 'book').mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = () => resolve()
+        }),
+    )
+    const { user, form } = await chooseTrainer()
+
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+    const date = within(form).getByLabelText('Ngày tập')
+    await user.clear(date)
+    await user.type(date, '2099-01-12')
+    await act(async () => finish())
+
+    expect(await screen.findByText('Đã đặt buổi PT 60 phút.')).toBeVisible()
+    expect(date).toHaveValue('2099-01-12')
+    expect(within(form).getByLabelText('Giờ bắt đầu')).toHaveValue('10:00')
+  })
 })

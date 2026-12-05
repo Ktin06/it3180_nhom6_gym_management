@@ -17,6 +17,8 @@ function BookingForm({ trainerId, onBooked }: { trainerId: number; onBooked: () 
   const [time, setTime] = useState('')
   const [pending, setPending] = useState(false)
   const running = useRef(false)
+  // Người dùng sửa ngày hoặc giờ trong lúc chờ thì đặt xong không xóa giá trị đang nhập.
+  const editedWhilePending = useRef(false)
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string }>()
   const daySlots = date ? slots.data?.filter((slot) => slot.dayOfWeek === isoWeekday(date)) : []
 
@@ -28,15 +30,14 @@ function BookingForm({ trainerId, onBooked }: { trainerId: number; onBooked: () 
     }
     if (running.current) return
     running.current = true
-    const submittedTime = time
+    editedWhilePending.current = false
     setPending(true)
     setFeedback(undefined)
     try {
       // Giờ nhập là giờ Việt Nam (UTC+7, không đổi mùa).
       await memberPtApi.book(trainerId, `${date}T${time}:00+07:00`)
       setFeedback({ type: 'success', text: 'Đã đặt buổi PT 60 phút.' })
-      // Giữ giờ người dùng vừa nhập lại trong lúc chờ.
-      setTime((current) => (current === submittedTime ? '' : current))
+      if (!editedWhilePending.current) setTime('')
       onBooked()
     } catch (error) {
       setFeedback({ type: 'error', text: trainerApiDetailMessage(error) })
@@ -80,12 +81,23 @@ function BookingForm({ trainerId, onBooked }: { trainerId: number; onBooked: () 
             size="large"
             min={vnDateIso()}
             value={date}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(e) => {
+              editedWhilePending.current = true
+              setDate(e.target.value)
+            }}
           />
         </label>
         <label className="feature-filter">
           Giờ bắt đầu
-          <Input type="time" size="large" value={time} onChange={(e) => setTime(e.target.value)} />
+          <Input
+            type="time"
+            size="large"
+            value={time}
+            onChange={(e) => {
+              editedWhilePending.current = true
+              setTime(e.target.value)
+            }}
+          />
         </label>
         <Button type="primary" htmlType="submit" size="large" loading={pending}>
           Đặt buổi
