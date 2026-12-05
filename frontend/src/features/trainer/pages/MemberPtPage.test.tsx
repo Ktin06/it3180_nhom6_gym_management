@@ -1,7 +1,9 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beginSession } from '../../../auth/session-store'
 import { memberPtApi, type MemberPtSession } from '../api/member-pt-api'
 import { MemberPtPage } from './MemberPtPage'
 
@@ -25,6 +27,71 @@ const booked: MemberPtSession = {
   status: 'BOOKED',
 }
 
+const other: MemberPtSession = {
+  id: 9,
+  trainerName: 'Trần Thị Mới',
+  startAt: '2099-01-12T03:00:00Z',
+  endAt: '2099-01-12T04:00:00Z',
+  status: 'BOOKED',
+}
+
+const cancelled = (session: MemberPtSession): MemberPtSession => ({
+  ...session,
+  status: 'CANCELLED',
+})
+
+/** Lời gọi API bị giữ ở trạng thái chờ cho tới khi ca kiểm thử cho trả về. */
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (reason: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
+/** Trang PT của hội viên cạnh một trang khác dưới cùng router, để thử ca rời trang rồi quay lại. */
+function renderInApp() {
+  render(
+    <MemoryRouter initialEntries={['/pt']}>
+      <nav>
+        <Link to="/pt">Tập với PT</Link>
+        <Link to="/khac">Trang khác</Link>
+      </nav>
+      <Routes>
+        <Route path="/pt" element={<MemberPtPage />} />
+        <Route path="/khac" element={<p>Nội dung trang khác</p>} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+async function leavePageAndReturn(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('link', { name: 'Trang khác' }))
+  expect(await screen.findByText('Nội dung trang khác')).toBeVisible()
+  await user.click(screen.getByRole('link', { name: 'Tập với PT' }))
+}
+
+const sessionRow = (startDate: string) =>
+  screen.findByRole('article', { name: new RegExp(startDate) })
+const rowOfBooked = () => sessionRow('05/01/2099')
+const rowOfOther = () => sessionRow('12/01/2099')
+// Nút đang gửi có thêm biểu tượng trong tên, nên tìm theo phần cuối tên; "Hủy buổi" của hộp thoại không khớp.
+const cancelButton = (row: HTMLElement) => within(row).getByRole('button', { name: /Hủy$/ })
+
+async function requestCancel(user: ReturnType<typeof userEvent.setup>, row: HTMLElement) {
+  await user.click(cancelButton(row))
+  await user.click(await within(row).findByRole('button', { name: 'Hủy buổi' }))
+}
+
+async function fillBooking(user: ReturnType<typeof userEvent.setup>, date: string, time: string) {
+  const form = await screen.findByRole('form', { name: 'Đặt buổi PT' })
+  await user.type(within(form).getByLabelText('Ngày tập'), date)
+  await user.type(within(form).getByLabelText('Giờ bắt đầu'), time)
+  return form
+}
+
 async function chooseTrainer() {
   const user = userEvent.setup()
   render(<MemberPtPage />)
@@ -38,6 +105,8 @@ async function chooseTrainer() {
 }
 
 beforeEach(() => {
+  // Mỗi ca là một phiên đăng nhập mới: khóa, form và thông báo của ca trước không theo sang.
+  beginSession()
   vi.spyOn(memberPtApi, 'trainers').mockResolvedValue([
     { id: 3, fullName: 'Lê Văn Huấn', specialties: 'Giảm cân' },
   ])
@@ -244,5 +313,394 @@ describe('buổi PT của hội viên M-03', () => {
     expect(await screen.findByText('Đã đặt buổi PT 60 phút.')).toBeVisible()
     expect(date).toHaveValue('2099-01-12')
     expect(within(form).getByLabelText('Giờ bắt đầu')).toHaveValue('10:00')
+  })
+
+  it('TC-F9.7.1-11b: đang chờ hủy mà chuyển tab rồi quay lại thì buổi vẫn khóa, chỉ một yêu cầu hủy được gửi, hủy xong thì hiện Đã hủy', async () => {
+    const pending = deferred<void>()
+    const cancel = vi.spyOn(memberPtApi, 'cancel').mockReturnValue(pending.promise)
+    vi.mocked(memberPtApi.sessions)
+      .mockResolvedValueOnce([booked])
+      .mockResolvedValueOnce([booked])
+      .mockResolvedValue([cancelled(booked)])
+    const user = userEvent.setup()
+    render(<MemberPtPage />)
+
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await requestCancel(user, await rowOfBooked())
+    await user.click(screen.getByRole('tab', { name: 'Đặt buổi' }))
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+
+    const row = await rowOfBooked()
+    await user.click(cancelButton(row))
+    expect(screen.queryByRole('button', { name: 'Hủy buổi' })).not.toBeInTheDocument()
+    expect(cancel).toHaveBeenCalledTimes(1)
+
+    await act(async () => pending.resolve())
+
+    expect(await screen.findByText('Đã hủy buổi PT.')).toBeVisible()
+    expect(await within(await rowOfBooked()).findByText('Đã hủy')).toBeVisible()
+    expect(cancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('TC-F9.7.1-11c: đang chờ hủy mà rời trang rồi quay lại thì buổi vẫn khóa, chỉ một yêu cầu hủy được gửi, có kết quả thì trang vừa mở hiện đúng', async () => {
+    const pending = deferred<void>()
+    const cancel = vi.spyOn(memberPtApi, 'cancel').mockReturnValue(pending.promise)
+    vi.mocked(memberPtApi.sessions)
+      .mockResolvedValueOnce([booked])
+      .mockResolvedValueOnce([booked])
+      .mockResolvedValue([cancelled(booked)])
+    const user = userEvent.setup()
+    renderInApp()
+
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await requestCancel(user, await rowOfBooked())
+    await leavePageAndReturn(user)
+    await user.click(await screen.findByRole('tab', { name: 'Buổi của tôi' }))
+
+    const row = await rowOfBooked()
+    await user.click(cancelButton(row))
+    expect(screen.queryByRole('button', { name: 'Hủy buổi' })).not.toBeInTheDocument()
+
+    await act(async () => pending.reject(problem(422, 'Đã quá hạn hủy buổi tập.')))
+
+    expect(await screen.findByText('Đã quá hạn hủy buổi tập.')).toBeVisible()
+    expect(cancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('TC-F9.7.1-08b: hủy xong mà danh sách mới chưa về thì buổi đã hiện Đã hủy và không còn nút Hủy để gửi lần hai', async () => {
+    const reload = deferred<MemberPtSession[]>()
+    const cancel = vi.spyOn(memberPtApi, 'cancel').mockResolvedValue()
+    vi.mocked(memberPtApi.sessions)
+      .mockResolvedValueOnce([booked])
+      .mockReturnValueOnce(reload.promise)
+    const user = userEvent.setup()
+    render(<MemberPtPage />)
+
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await requestCancel(user, await rowOfBooked())
+
+    expect(await screen.findByText('Đã hủy buổi PT.')).toBeVisible()
+    const row = await rowOfBooked()
+    expect(within(row).getByText('Đã hủy')).toBeVisible()
+    expect(within(row).queryByText('Đã đặt')).not.toBeInTheDocument()
+    expect(within(row).queryByRole('button', { name: /Hủy$/ })).not.toBeInTheDocument()
+    expect(memberPtApi.sessions).toHaveBeenCalledTimes(2)
+
+    await act(async () => reload.resolve([cancelled(booked)]))
+    expect(within(await rowOfBooked()).getByText('Đã hủy')).toBeVisible()
+    expect(cancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('TC-F9.7.1-11d: hủy bị từ chối (409) mà danh sách mới chưa về thì buổi vẫn khóa, có danh sách mới thì thao tác lại được', async () => {
+    const reload = deferred<MemberPtSession[]>()
+    const cancel = vi
+      .spyOn(memberPtApi, 'cancel')
+      .mockRejectedValue(problem(409, 'Buổi PT vừa được một thao tác khác cập nhật.'))
+    vi.mocked(memberPtApi.sessions)
+      .mockResolvedValueOnce([booked])
+      .mockReturnValueOnce(reload.promise)
+    const user = userEvent.setup()
+    render(<MemberPtPage />)
+
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await requestCancel(user, await rowOfBooked())
+
+    expect(await screen.findByText('Buổi PT vừa được một thao tác khác cập nhật.')).toBeVisible()
+    const row = await rowOfBooked()
+    await waitFor(() => expect(cancelButton(row)).toBeDisabled())
+    await user.click(cancelButton(row))
+    // Hộp thoại vừa xác nhận đóng lại và bấm vào nút đang khóa không mở hộp thoại mới.
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Hủy buổi' })).not.toBeInTheDocument(),
+    )
+
+    await act(async () => reload.resolve([booked]))
+
+    await waitFor(() => expect(cancelButton(row)).toBeEnabled())
+    expect(cancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('TC-F9.7.1-01e: buổi A hủy xong trong lúc hộp thoại hủy của buổi B đang mở thì danh sách tải lại không đóng hộp thoại của B', async () => {
+    const first = deferred<void>()
+    const reload = deferred<MemberPtSession[]>()
+    const cancel = vi
+      .spyOn(memberPtApi, 'cancel')
+      .mockImplementation((id) => (id === booked.id ? first.promise : Promise.resolve()))
+    vi.mocked(memberPtApi.sessions)
+      .mockResolvedValueOnce([booked, other])
+      .mockReturnValueOnce(reload.promise)
+      .mockResolvedValue([cancelled(booked), cancelled(other)])
+    const user = userEvent.setup()
+    render(<MemberPtPage />)
+
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await requestCancel(user, await rowOfBooked())
+    const rowB = await rowOfOther()
+    await user.click(cancelButton(rowB))
+    const confirmB = await within(rowB).findByRole('button', { name: 'Hủy buổi' })
+
+    await act(async () => first.resolve())
+    expect(await within(await rowOfBooked()).findByText('Đã hủy')).toBeVisible()
+    expect(memberPtApi.sessions).toHaveBeenCalledTimes(2)
+    // Vẫn là đúng nút của hộp thoại đã mở từ trước: danh sách tải lại không gỡ dòng của B.
+    expect(confirmB).toBeInTheDocument()
+
+    await act(async () => reload.resolve([cancelled(booked), other]))
+    expect(confirmB).toBeInTheDocument()
+    await user.click(confirmB)
+
+    await waitFor(() => expect(cancel).toHaveBeenLastCalledWith(other.id))
+    expect(cancel).toHaveBeenCalledTimes(2)
+    expect(await within(await rowOfOther()).findByText('Đã hủy')).toBeVisible()
+  })
+
+  it('TC-F9.7.1-12d: tải lại danh sách lỗi sau khi hủy thì vẫn giữ danh sách đang xem và hộp thoại đang mở, bấm Thử lại tải được danh sách mới', async () => {
+    const first = deferred<void>()
+    const cancel = vi.spyOn(memberPtApi, 'cancel').mockReturnValue(first.promise)
+    vi.mocked(memberPtApi.sessions)
+      .mockResolvedValueOnce([booked, other])
+      .mockRejectedValueOnce(problem(503, 'Hệ thống đang bận, vui lòng thử lại.'))
+      .mockResolvedValue([cancelled(booked), other])
+    const user = userEvent.setup()
+    render(<MemberPtPage />)
+
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await requestCancel(user, await rowOfBooked())
+    const rowB = await rowOfOther()
+    await user.click(cancelButton(rowB))
+    const confirmB = await within(rowB).findByRole('button', { name: 'Hủy buổi' })
+
+    await act(async () => first.resolve())
+
+    expect(await screen.findByText('Hệ thống đang bận, vui lòng thử lại.')).toBeVisible()
+    expect(within(await rowOfBooked()).getByText('Đã hủy')).toBeVisible()
+    // Vẫn là đúng nút của hộp thoại đã mở từ trước: lần tải lại lỗi không gỡ dòng của B.
+    expect(confirmB).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }))
+
+    await waitFor(() =>
+      expect(screen.queryByText('Hệ thống đang bận, vui lòng thử lại.')).not.toBeInTheDocument(),
+    )
+    expect(memberPtApi.sessions).toHaveBeenCalledTimes(3)
+    expect(within(await rowOfBooked()).getByText('Đã hủy')).toBeVisible()
+    expect(within(await rowOfOther()).getByText('Đã đặt')).toBeVisible()
+    // Bấm Thử lại là bấm ra ngoài hộp thoại nên hộp thoại tự đóng; dòng của B thì vẫn thao tác được như thường.
+    await requestCancel(user, await rowOfOther())
+    await waitFor(() => expect(cancel).toHaveBeenLastCalledWith(other.id))
+  })
+
+  it('TC-F9.7.1-01f: hai buổi cùng đang chờ hủy thì mỗi buổi khóa riêng và hiện đủ kết quả của cả hai', async () => {
+    const first = deferred<void>()
+    const second = deferred<void>()
+    const cancel = vi
+      .spyOn(memberPtApi, 'cancel')
+      .mockImplementation((id) => (id === booked.id ? first.promise : second.promise))
+    vi.mocked(memberPtApi.sessions).mockResolvedValue([booked, other])
+    const user = userEvent.setup()
+    render(<MemberPtPage />)
+
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await requestCancel(user, await rowOfBooked())
+    await requestCancel(user, await rowOfOther())
+    expect(cancel).toHaveBeenCalledTimes(2)
+
+    await act(async () => first.resolve())
+    await act(async () => second.reject(problem(422, 'Đã quá hạn hủy buổi tập.')))
+
+    expect(await screen.findByText('Đã quá hạn hủy buổi tập.')).toBeVisible()
+    expect(screen.getByText('Đã hủy buổi PT.')).toBeVisible()
+  })
+
+  it('TC-F9.2.1-10h: đang chờ đặt mà chuyển tab rồi quay lại thì form còn đúng huấn luyện viên, ngày, giờ đã gửi và không gửi được yêu cầu đặt thứ hai', async () => {
+    const pending = deferred<void>()
+    const book = vi.spyOn(memberPtApi, 'book').mockReturnValue(pending.promise)
+    const { user, form } = await chooseTrainer()
+
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await user.click(screen.getByRole('tab', { name: 'Đặt buổi' }))
+
+    const reopened = await screen.findByRole('form', { name: 'Đặt buổi PT' })
+    expect(screen.getByTitle('Lê Văn Huấn · Giảm cân')).toBeVisible()
+    expect(within(reopened).getByLabelText('Ngày tập')).toHaveValue('2099-01-05')
+    expect(within(reopened).getByLabelText('Giờ bắt đầu')).toHaveValue('10:00')
+    await user.click(within(reopened).getByRole('button', { name: /Đặt buổi$/ }))
+    fireEvent.submit(reopened)
+    expect(book).toHaveBeenCalledTimes(1)
+
+    await act(async () => pending.resolve())
+
+    expect(await screen.findByText('Đã đặt buổi PT 60 phút.')).toBeVisible()
+    expect(within(reopened).getByLabelText('Giờ bắt đầu')).toHaveValue('')
+    expect(book).toHaveBeenCalledTimes(1)
+  })
+
+  it('TC-F9.2.1-10i: đặt bị từ chối (409) lúc đang ở tab khác thì tab đang xem hiện đúng câu của API, quay lại Đặt buổi vẫn thấy câu đó cùng dữ liệu đã nhập', async () => {
+    const pending = deferred<void>()
+    const detail = 'Khung giờ này vừa có người khác đặt.'
+    vi.spyOn(memberPtApi, 'book').mockReturnValue(pending.promise)
+    const { user, form } = await chooseTrainer()
+
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await rowOfBooked()
+    await act(async () => pending.reject(problem(409, detail)))
+
+    expect(await screen.findByText(detail)).toBeVisible()
+
+    await user.click(screen.getByRole('tab', { name: 'Đặt buổi' }))
+
+    expect(screen.getByText(detail)).toBeVisible()
+    const reopened = await screen.findByRole('form', { name: 'Đặt buổi PT' })
+    expect(within(reopened).getByLabelText('Ngày tập')).toHaveValue('2099-01-05')
+    expect(within(reopened).getByLabelText('Giờ bắt đầu')).toHaveValue('10:00')
+    expect(within(reopened).getByRole('button', { name: 'Đặt buổi' })).toBeEnabled()
+  })
+
+  it('TC-F9.2.1-10j: đang chờ đặt mà rời trang rồi quay lại thì form vẫn khóa, chỉ một yêu cầu đặt được gửi, đặt xong thì trang vừa mở báo kết quả', async () => {
+    const pending = deferred<void>()
+    const book = vi.spyOn(memberPtApi, 'book').mockReturnValue(pending.promise)
+    const user = userEvent.setup()
+    renderInApp()
+    await user.click(await screen.findByRole('combobox', { name: 'Huấn luyện viên' }))
+    await user.click(await screen.findByTitle('Lê Văn Huấn · Giảm cân'))
+    const form = await fillBooking(user, '2099-01-05', '10:00')
+
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+    await leavePageAndReturn(user)
+
+    const reopened = await screen.findByRole('form', { name: 'Đặt buổi PT' })
+    expect(within(reopened).getByLabelText('Giờ bắt đầu')).toHaveValue('10:00')
+    await user.click(within(reopened).getByRole('button', { name: /Đặt buổi$/ }))
+    fireEvent.submit(reopened)
+    expect(book).toHaveBeenCalledTimes(1)
+
+    await act(async () => pending.resolve())
+
+    expect(await screen.findByText('Đã đặt buổi PT 60 phút.')).toBeVisible()
+    expect(book).toHaveBeenCalledTimes(1)
+  })
+
+  it('TC-F9.2.1-10k: đang chờ đặt mà đổi sang huấn luyện viên khác rồi chọn lại thì vẫn không gửi được yêu cầu đặt thứ hai', async () => {
+    vi.mocked(memberPtApi.trainers).mockResolvedValue([
+      { id: 3, fullName: 'Lê Văn Huấn', specialties: 'Giảm cân' },
+      { id: 4, fullName: 'Trần Thị Mới', specialties: null },
+    ])
+    const pending = deferred<void>()
+    const book = vi.spyOn(memberPtApi, 'book').mockReturnValue(pending.promise)
+    const { user, form } = await chooseTrainer()
+
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+    await user.click(screen.getByRole('combobox', { name: 'Huấn luyện viên' }))
+    await user.click(await screen.findByTitle('Trần Thị Mới'))
+    await user.click(screen.getByRole('combobox', { name: 'Huấn luyện viên' }))
+    await user.click(await screen.findByTitle('Lê Văn Huấn · Giảm cân'))
+    const again = await fillBooking(user, '2099-01-05', '10:00')
+    await user.click(within(again).getByRole('button', { name: /Đặt buổi$/ }))
+    fireEvent.submit(again)
+
+    expect(book).toHaveBeenCalledTimes(1)
+    await act(async () => pending.resolve())
+    expect(await screen.findByText('Đã đặt buổi PT 60 phút.')).toBeVisible()
+    expect(book).toHaveBeenCalledTimes(1)
+  })
+
+  it('TC-F9.7.1-02e: hủy buổi A bị từ chối rồi gửi hủy buổi B thì câu từ chối của A vẫn còn; hủy lại A thì câu cũ của A được thay', async () => {
+    const second = deferred<void>()
+    const cancel = vi
+      .spyOn(memberPtApi, 'cancel')
+      .mockRejectedValueOnce(problem(422, 'Đã quá hạn hủy buổi tập.'))
+      .mockReturnValueOnce(second.promise)
+      .mockRejectedValueOnce(problem(422, 'Buổi PT đã bắt đầu, không hủy được.'))
+    vi.mocked(memberPtApi.sessions).mockResolvedValue([booked, other])
+    const user = userEvent.setup()
+    render(<MemberPtPage />)
+
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await requestCancel(user, await rowOfBooked())
+    expect(await screen.findByText('Đã quá hạn hủy buổi tập.')).toBeVisible()
+
+    await requestCancel(user, await rowOfOther())
+    await waitFor(() => expect(cancel).toHaveBeenLastCalledWith(other.id))
+    expect(screen.getByText('Đã quá hạn hủy buổi tập.')).toBeVisible()
+
+    const rowA = await rowOfBooked()
+    await waitFor(() => expect(cancelButton(rowA)).toBeEnabled())
+    await requestCancel(user, rowA)
+
+    expect(await screen.findByText('Buổi PT đã bắt đầu, không hủy được.')).toBeVisible()
+    expect(screen.queryByText('Đã quá hạn hủy buổi tập.')).not.toBeInTheDocument()
+    expect(cancel).toHaveBeenCalledTimes(3)
+  })
+
+  it('TC-F9.2.1-01i: đặt xong lúc đang xem tab Tiến độ thì tab đó báo kết quả; bấm đóng thì thông báo không hiện lại ở tab khác', async () => {
+    const pending = deferred<void>()
+    vi.spyOn(memberPtApi, 'book').mockReturnValue(pending.promise)
+    vi.spyOn(memberPtApi, 'progress').mockResolvedValue({
+      memberId: 5,
+      memberCode: 'HV000005',
+      fullName: 'Nguyễn Văn An',
+      from: '2026-09-05',
+      to: '2026-12-03',
+      bodyMetrics: [],
+      workoutLogs: [],
+    })
+    const { user, form } = await chooseTrainer()
+
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+    await user.click(screen.getByRole('tab', { name: 'Tiến độ' }))
+    expect(await screen.findByText('Chưa có dữ liệu tiến độ')).toBeVisible()
+    await act(async () => pending.resolve())
+
+    const notice = (await screen.findByText('Đã đặt buổi PT 60 phút.')).closest('[role="alert"]')
+    expect(notice).toBeVisible()
+    await user.click(within(notice as HTMLElement).getByRole('button', { name: /close|đóng/i }))
+
+    await waitFor(() =>
+      expect(screen.queryByText('Đã đặt buổi PT 60 phút.')).not.toBeInTheDocument(),
+    )
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await rowOfBooked()
+    expect(screen.queryByText('Đã đặt buổi PT 60 phút.')).not.toBeInTheDocument()
+  })
+
+  it('TC-F9.2.1-11d: bấm Đặt buổi khi chưa nhập giờ thì nhắc nhập, không gửi, và không còn kèm kết quả của lượt đặt trước', async () => {
+    const book = vi
+      .spyOn(memberPtApi, 'book')
+      .mockRejectedValue(problem(409, 'Khung giờ này vừa có người khác đặt.'))
+    const { user, form } = await chooseTrainer()
+
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+    expect(await screen.findByText('Khung giờ này vừa có người khác đặt.')).toBeVisible()
+
+    await user.clear(within(form).getByLabelText('Giờ bắt đầu'))
+    // Nút vừa gửi xong còn biểu tượng đang quay trong tên một lúc, nên tìm theo phần cuối tên.
+    await user.click(within(form).getByRole('button', { name: /Đặt buổi$/ }))
+
+    expect(await screen.findByText('Chọn ngày và giờ bắt đầu.')).toBeVisible()
+    expect(screen.queryByText('Khung giờ này vừa có người khác đặt.')).not.toBeInTheDocument()
+    expect(book).toHaveBeenCalledTimes(1)
+  })
+
+  it('TC-F9.2.1-10l: đang chờ đặt mà rời trang, quay lại thì danh sách huấn luyện viên tải lỗi: kết quả đặt vẫn hiện trên trang vừa mở', async () => {
+    const pending = deferred<void>()
+    const book = vi.spyOn(memberPtApi, 'book').mockReturnValue(pending.promise)
+    const user = userEvent.setup()
+    renderInApp()
+    await user.click(await screen.findByRole('combobox', { name: 'Huấn luyện viên' }))
+    await user.click(await screen.findByTitle('Lê Văn Huấn · Giảm cân'))
+    const form = await fillBooking(user, '2099-01-05', '10:00')
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+
+    vi.mocked(memberPtApi.trainers).mockRejectedValue(
+      problem(503, 'Hệ thống đang bận, vui lòng thử lại.'),
+    )
+    await leavePageAndReturn(user)
+    expect(await screen.findByText('Hệ thống đang bận, vui lòng thử lại.')).toBeVisible()
+    await act(async () => pending.reject(problem(422, 'Bạn không có gói PT đang hiệu lực.')))
+
+    expect(await screen.findByText('Bạn không có gói PT đang hiệu lực.')).toBeVisible()
+    expect(book).toHaveBeenCalledTimes(1)
   })
 })

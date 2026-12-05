@@ -1,10 +1,12 @@
-import { Tabs, Typography } from 'antd'
+import { Space, Tabs, Typography } from 'antd'
 import { useState } from 'react'
 import '../../../components/feature-pages.css'
 import { memberPtApi } from '../api/member-pt-api'
 import { MemberPtBookTab } from '../components/MemberPtBookTab'
+import { MemberPtNotices } from '../components/MemberPtNotices'
 import { MemberPtSessionsTab } from '../components/MemberPtSessionsTab'
 import { ProgressTab } from '../components/ProgressTab'
+import { useMemberPtActions } from '../member-pt-actions'
 import '../trainer.css'
 
 // ProgressTab dùng chung với huấn luyện viên; hội viên đọc của chính mình theo token (AC-F9.6.1-01).
@@ -15,9 +17,7 @@ const ownProgress = {
 
 export function MemberPtPage() {
   const [tab, setTab] = useState('book')
-  // Đặt hoặc hủy có thể xong sau khi đã chuyển tab: tăng số này để danh sách đang hiện tải lại tại chỗ.
-  const [sessionsVersion, setSessionsVersion] = useState(0)
-  const refreshSessions = () => setSessionsVersion((version) => version + 1)
+  const { ledger } = useMemberPtActions()
 
   return (
     <section aria-labelledby="member-pt-heading">
@@ -30,20 +30,17 @@ export function MemberPtPage() {
         onChange={setTab}
         destroyOnHidden
         items={[
-          {
-            key: 'book',
-            label: 'Đặt buổi',
-            children: <MemberPtBookTab onBooked={refreshSessions} />,
-          },
-          {
-            key: 'sessions',
-            label: 'Buổi của tôi',
-            children: <MemberPtSessionsTab version={sessionsVersion} onChanged={refreshSessions} />,
-          },
+          { key: 'book', label: 'Đặt buổi', children: <MemberPtBookTab /> },
+          { key: 'sessions', label: 'Buổi của tôi', children: <MemberPtSessionsTab /> },
           {
             key: 'progress',
             label: 'Tiến độ',
-            children: <ProgressTab memberId={0} api={ownProgress} />,
+            children: (
+              <Space orientation="vertical" size={12} style={{ width: '100%' }}>
+                {ledger.notices.length > 0 && <MemberPtNotices />}
+                <ProgressTab memberId={0} api={ownProgress} />
+              </Space>
+            ),
           },
         ]}
       />
