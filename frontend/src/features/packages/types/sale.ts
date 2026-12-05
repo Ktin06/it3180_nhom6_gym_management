@@ -34,6 +34,7 @@ export interface PackageInvoice {
   packageName: string
   subtotal: number
   discount: number
+  promotionCode?: string | null
   total: number
   status: InvoiceStatus
   membershipStatus: MembershipStatus
