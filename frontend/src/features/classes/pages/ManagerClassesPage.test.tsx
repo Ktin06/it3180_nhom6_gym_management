@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -618,6 +618,9 @@ describe('quản lý lớp học M-04', () => {
     await waitFor(() => expect(input).toBeDisabled())
     await user.type(input, '0')
     expect(input).toHaveValue(18)
+    // Sự kiện nhập gửi thẳng tới ô đã khóa cũng không đổi nội dung đã gửi.
+    fireEvent.change(input, { target: { value: '30' } })
+    expect(input).toHaveValue(18)
     expect(screen.getByRole('button', { name: 'Đóng' })).toBeDisabled()
 
     await act(async () => saving.resolve())
@@ -836,6 +839,9 @@ describe('quản lý lớp học M-04', () => {
     await waitFor(() => expect(capacity).toBeDisabled())
     await user.type(capacity, '8')
     expect(capacity).toHaveValue(16)
+    // Sự kiện nhập gửi thẳng tới ô đã khóa cũng không đổi nội dung đã gửi.
+    fireEvent.change(capacity, { target: { value: '18' } })
+    expect(capacity).toHaveValue(16)
     for (const label of ['Giờ bắt đầu', 'Giờ kết thúc', 'Hiệu lực từ', 'Tên lớp', 'Phòng'])
       expect(within(form).getByLabelText(label)).toBeDisabled()
     expect(within(form).getByRole('button', { name: 'Đóng' })).toBeDisabled()
@@ -870,17 +876,17 @@ describe('quản lý lớp học M-04', () => {
     )
   })
 
-  it('TC-F8.7.1-02c: giờ bắt đầu không sửa là 18:00:30, sửa giờ kết thúc thành 18:00 thì báo giờ kết thúc phải sau giờ bắt đầu', async () => {
+  it('TC-F8.7.1-02c: giờ kết thúc không sửa là 18:00:00, sửa giờ bắt đầu thành 18:00 thì báo giờ kết thúc phải sau giờ bắt đầu và không gửi', async () => {
     vi.spyOn(managerClassApi, 'schedules').mockResolvedValue(
-      page([{ ...schedule, startTime: '18:00:30', endTime: '19:00:45' }]),
+      page([{ ...schedule, startTime: '17:00:00', endTime: '18:00:00' }]),
     )
     const update = vi.spyOn(managerClassApi, 'updateSchedule').mockResolvedValue()
     const user = renderPage()
 
     await user.click(button(await openSchedules(user), 'Sửa'))
-    const end = screen.getByLabelText('Giờ kết thúc')
-    await user.clear(end)
-    await user.type(end, '18:00')
+    const start = screen.getByLabelText('Giờ bắt đầu')
+    await user.clear(start)
+    await user.type(start, '18:00')
     await user.click(screen.getByRole('button', { name: 'Lưu lịch' }))
 
     expect(await screen.findByText('Giờ kết thúc phải sau giờ bắt đầu.')).toBeVisible()
