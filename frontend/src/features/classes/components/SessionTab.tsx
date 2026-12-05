@@ -31,6 +31,14 @@ function BranchSessions({
   const calendar = useRemoteQuery(classApi.publicCalendar, initial)
   const action = useClassAction(calendar.reload)
   const [editing, setEditing] = useState<{ id: number; kind: SessionChange }>()
+  // Tải lại cùng bộ lọc (sau một thao tác) thì giữ danh sách cũ tới khi có dữ liệu mới,
+  // để form đang mở ở buổi khác không bị gỡ khỏi màn hình và mất dữ liệu đang nhập.
+  const [shown, setShown] = useState<{ query: CalendarFilter; sessions: CalendarSession[] }>()
+  if (calendar.data && calendar.data !== shown?.sessions)
+    setShown({ query: calendar.query, sessions: calendar.data })
+  const sessions =
+    calendar.data ??
+    (calendar.loading && shown?.query === calendar.query ? shown.sessions : undefined)
 
   function sessionActions(session: CalendarSession) {
     if (session.status === 'CANCELLED') return null
@@ -95,10 +103,11 @@ function BranchSessions({
       )}
       <ClassQueryState
         {...calendar}
-        empty={!calendar.data?.length}
+        loading={calendar.loading && !sessions}
+        empty={!sessions?.length}
         emptyLabel="Không có buổi học trong khoảng ngày đã chọn."
       />
-      <ClassCalendar sessions={calendar.data ?? []} action={sessionActions} />
+      <ClassCalendar sessions={sessions ?? []} action={sessionActions} />
     </>
   )
 }

@@ -277,11 +277,13 @@ describe('quản lý lớp học M-04', () => {
     )
   })
 
-  it('TC-F8.7.1-10d: mở form đổi buổi khác khi đang chờ lưu thì lưu xong không đóng form vừa mở', async () => {
-    vi.spyOn(classApi, 'publicCalendar').mockResolvedValue([
-      session(),
-      session({ id: 31, startAt: '2026-12-06T11:00:00Z', endAt: '2026-12-06T12:00:00Z' }),
-    ])
+  it('TC-F8.7.1-10d: mở form đổi buổi khác khi đang chờ lưu thì lưu xong vẫn giữ form và giờ vừa nhập', async () => {
+    const calendar = vi
+      .spyOn(classApi, 'publicCalendar')
+      .mockResolvedValue([
+        session(),
+        session({ id: 31, startAt: '2026-12-06T11:00:00Z', endAt: '2026-12-06T12:00:00Z' }),
+      ])
     let finish = () => {}
     vi.spyOn(managerClassApi, 'changeCapacity').mockImplementation(
       () =>
@@ -294,11 +296,16 @@ describe('quản lý lớp học M-04', () => {
     await user.click((await screen.findAllByRole('button', { name: 'Sửa sức chứa' }))[0])
     await user.type(screen.getByLabelText('Sức chứa mới'), '18')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
-    await user.click(screen.getByRole('button', { name: 'Đổi phòng' }))
+    await user.click(screen.getByRole('button', { name: 'Đổi giờ' }))
+    const start = within(screen.getByRole('form', { name: 'Đổi giờ' })).getByLabelText('Bắt đầu')
+    await user.clear(start)
+    await user.type(start, '17:30')
     await act(async () => finish())
 
     expect(await screen.findByText('Đã sửa sức chứa.')).toBeVisible()
-    expect(screen.getByRole('form', { name: 'Đổi phòng' })).toBeVisible()
+    await waitFor(() => expect(calendar).toHaveBeenCalledTimes(2))
+    const form = screen.getByRole('form', { name: 'Đổi giờ' })
+    expect(within(form).getByLabelText('Bắt đầu')).toHaveValue('17:30')
   })
 
   it('TC-F8.7.1-05e: mở sửa lịch lặp khác khi đang chờ lưu thì lưu xong không đóng form vừa mở', async () => {
