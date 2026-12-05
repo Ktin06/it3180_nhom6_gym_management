@@ -1,4 +1,4 @@
----
+﻿---
 description: "Danh sách việc F16 – Báo cáo nâng cao"
 ---
 
@@ -32,16 +32,16 @@ description: "Danh sách việc F16 – Báo cáo nâng cao"
 
 ## Phase 1: Setup
 
-- [ ] T001 Tạo nhánh `feature/F16-bao-cao-api` từ `main` sau khi N1 (S3-10) gộp; tạo khung gói `BE/report/{controller,dto,repository,service}` và `BT/report/`
-- [ ] T002 [P] Tạo collection rỗng `postman/f16-bao-cao-nang-cao.postman_collection.json` theo khung `quickstart.md`, biến `from`, `to`, `branchId`, token quản lý, chủ chuỗi, lễ tân
+- [x] T001 Tạo nhánh `feature/F16-bao-cao-api` từ `main` sau khi N1 (S3-10) gộp; tạo khung gói `BE/report/{controller,dto,repository,service}` và `BT/report/`
+- [x] T002 [P] Tạo collection rỗng `postman/f16-bao-cao-nang-cao.postman_collection.json` theo khung `quickstart.md`, biến `from`, `to`, `branchId`, token quản lý, chủ chuỗi, lễ tân
 
 ---
 
 ## Phase 2: Foundational (chặn mọi user story)
 
-- [ ] T003 [P] DTO chung trong `BE/report/dto/`: `ReportBranchDto` (`id`, `code`, `name`), `ReportHeader` (`branch`, `from`, `to`, `generatedAt`) theo contracts/api.md "Phần đầu chung"
-- [ ] T004 [P] Lớp tiện ích `BE/report/service/ReportRates.java`: `percent(long part, long whole)` trả `BigDecimal` 1 chữ số, `HALF_UP`, mẫu số 0 trả `null` (research R5); kiểm thử đơn vị `BT/report/ReportRatesTest.java` (0/0, 60/80 = 75.0, 2/3 = 66.7, 1/8 = 12.5)
-- [ ] T005 Khung `BE/report/repository/ReportQueryRepository.java` (`EntityManager`, SQL native, tham số đặt tên, research R2), chưa có truy vấn; chép cách đọc `NativeQuery` của `dashboard/repository/DashboardQueryRepository.java`, **không** sửa file đó
+- [x] T003 [P] DTO chung trong `BE/report/dto/`: `ReportBranchDto` (`id`, `code`, `name`), `ReportHeader` (`branch`, `from`, `to`, `generatedAt`) theo contracts/api.md "Phần đầu chung"
+- [x] T004 [P] Lớp tiện ích `BE/report/service/ReportRates.java`: `percent(long part, long whole)` trả `BigDecimal` 1 chữ số, `HALF_UP`, mẫu số 0 trả `null` (research R5); kiểm thử đơn vị `BT/report/ReportRatesTest.java` (0/0, 60/80 = 75.0, 2/3 = 66.7, 1/8 = 12.5)
+- [x] T005 Khung `BE/report/repository/ReportQueryRepository.java` (`EntityManager`, SQL native, tham số đặt tên, research R2), chưa có truy vấn; chép cách đọc `NativeQuery` của `dashboard/repository/DashboardQueryRepository.java`, **không** sửa file đó
 
 **Checkpoint**: DTO chung, hàm tỷ lệ, khung truy vấn sẵn sàng.
 
@@ -54,13 +54,13 @@ description: "Danh sách việc F16 – Báo cáo nâng cao"
 
 ### Tests (viết trước)
 
-- [ ] T006 [P] [US1] `BT/report/ReportScopeResolverTest.java` (đơn vị, `VnTime` giả 02/12/2026): TC-F16.1.2-04a (biên `from = to`, 02/12/2025–02/12/2026 = 366 ngày đạt; 01/12/2025–02/12/2026 = 367 ngày, `from > to`, `to` ngày mai bị `422` đúng chữ ở spec §2 E5); TC-F16.1.2-04c (kỳ vi phạm nhiều điều kiện trả thông báo theo thứ tự kiểm ở BR-F16-02)
-- [ ] T007 [US1] `BT/report/ReportAccessIntegrationTest.java`: TC-F16.1.2-01a (chủ chuỗi `branchId = 2`), TC-F16.1.2-02a (thiếu `branchId` → `400`, `branchId = 999` → `404` "Không tìm thấy chi nhánh."), TC-F16.1.2-03a (lễ tân, huấn luyện viên, hội viên `403`; không token `401`), TC-F16.1.2-05a (thiếu `from`, `to = 30/11/2026` → `400`), TC-F16.1.1-05a (quản lý gửi `branchId` khác bị bỏ qua). Viết dạng kiểm thử có tham số chạy trên cả 4 đường dẫn xem và đường dẫn xuất (spec §3.1, US-F16.1.2)
+- [x] T006 [P] [US1] `BT/report/ReportScopeResolverTest.java` (đơn vị, `VnTime` giả 02/12/2026): TC-F16.1.2-04a (biên `from = to`, 02/12/2025–02/12/2026 = 366 ngày đạt; 01/12/2025–02/12/2026 = 367 ngày, `from > to`, `to` ngày mai bị `422` đúng chữ ở spec §2 E5); TC-F16.1.2-04c (kỳ vi phạm nhiều điều kiện trả thông báo theo thứ tự kiểm ở BR-F16-02)
+- [x] T007 [US1] `BT/report/ReportAccessIntegrationTest.java`: TC-F16.1.2-01a (chủ chuỗi `branchId = 2`), TC-F16.1.2-02a (thiếu `branchId` → `400`, `branchId = 999` → `404` "Không tìm thấy chi nhánh."), TC-F16.1.2-03a (lễ tân, huấn luyện viên, hội viên `403`; không token `401`), TC-F16.1.2-05a (thiếu `from`, `to = 30/11/2026` → `400`), TC-F16.1.1-05a (quản lý gửi `branchId` khác bị bỏ qua). Viết dạng kiểm thử có tham số chạy trên cả 4 đường dẫn xem và đường dẫn xuất (spec §3.1, US-F16.1.2)
 
 ### Implementation
 
-- [ ] T008 [US1] `BE/report/service/ReportScopeResolver.java`: `resolve(CurrentUser, Long branchId, LocalDate from, LocalDate to)` trả `ReportScope` (chi nhánh, `from`, `to`, `fromInstant = VnTime.dayStart(from)`, `toInstantExclusive = VnTime.dayStart(to + 1)`, `now`). Quản lý dùng `StaffService.requireBranchId`; chủ chuỗi bắt buộc `branchId`, tìm trong `BranchLookupService.listAll()` (gồm `INACTIVE`), không có thì `NotFoundException("Không tìm thấy chi nhánh.")` (BR-F16-01, BR-F16-02, research R3, R6). Hằng số `MAX_PERIOD_DAYS = 366`
-- [ ] T009 [US1] `BE/report/controller/ReportController.java`: `@RequestMapping("/api/v1/reports")`, `@PreAuthorize("hasAnyRole('BRANCH_MANAGER','SUPER_ADMIN')")`, `@Validated`; tham số `from`, `to` (`@DateTimeFormat(iso = DATE)`, bắt buộc), `branchId` (`@Positive`); khai báo `@Operation`, `@ApiResponse` tiếng Việt như `DashboardController`
+- [x] T008 [US1] `BE/report/service/ReportScopeResolver.java`: `resolve(CurrentUser, Long branchId, LocalDate from, LocalDate to)` trả `ReportScope` (chi nhánh, `from`, `to`, `fromInstant = VnTime.dayStart(from)`, `toInstantExclusive = VnTime.dayStart(to + 1)`, `now`). Quản lý dùng `StaffService.requireBranchId`; chủ chuỗi bắt buộc `branchId`, tìm trong `BranchLookupService.listAll()` (gồm `INACTIVE`), không có thì `NotFoundException("Không tìm thấy chi nhánh.")` (BR-F16-01, BR-F16-02, research R3, R6). Hằng số `MAX_PERIOD_DAYS = 366`
+- [x] T009 [US1] `BE/report/controller/ReportController.java`: `@RequestMapping("/api/v1/reports")`, `@PreAuthorize("hasAnyRole('BRANCH_MANAGER','SUPER_ADMIN')")`, `@Validated`; tham số `from`, `to` (`@DateTimeFormat(iso = DATE)`, bắt buộc), `branchId` (`@Positive`); khai báo `@Operation`, `@ApiResponse` tiếng Việt như `DashboardController`
 
 **Checkpoint**: T006–T007 xanh với một API tạm trả phần đầu chung.
 
@@ -73,16 +73,16 @@ description: "Danh sách việc F16 – Báo cáo nâng cao"
 
 ### Tests (viết trước)
 
-- [ ] T010 [P] [US2] `BT/report/PackageReportIntegrationTest.java`: TC-F16.1.1-01a (gộp, trừ giảm giá, thứ tự), TC-F16.1.1-02a (bỏ `PENDING`, `CANCELLED`, `REFUNDED`), TC-F16.1.1-03a (mốc nửa đêm giờ Việt Nam theo `paid_at`), TC-F16.1.1-04a (ba dòng tổng, khách lẻ `member_id` rỗng, "Tổng cộng" = tổng `invoices.total`), TC-F16.1.1-06a (gói `INACTIVE`, hóa đơn 0 đồng), TC-F16.1.1-07a (kỳ rỗng)
+- [x] T010 [P] [US2] `BT/report/PackageReportIntegrationTest.java`: TC-F16.1.1-01a (gộp, trừ giảm giá, thứ tự), TC-F16.1.1-02a (bỏ `PENDING`, `CANCELLED`, `REFUNDED`), TC-F16.1.1-03a (mốc nửa đêm giờ Việt Nam theo `paid_at`), TC-F16.1.1-04a (ba dòng tổng, khách lẻ `member_id` rỗng, "Tổng cộng" = tổng `invoices.total`), TC-F16.1.1-06a (gói `INACTIVE`, hóa đơn 0 đồng), TC-F16.1.1-07a (kỳ rỗng)
 
 ### Implementation
 
-- [ ] T011 [P] [US2] DTO `PackageReportRow`, `RevenueTotals`, `PackageReportDto` trong `BE/report/dto/` theo data-model.md §2 "Dòng báo cáo theo gói" (tổng tiền kiểu `long`, research R4)
-- [ ] T012 [US2] `ReportQueryRepository.findPackageRevenue(branchId, fromInstant, toInstantExclusive)`: lọc data-model.md `invoices.status` = `PAID`, `invoices.branch_id`, `invoices.paid_at` trong khoảng nửa mở; `LEFT JOIN members`; chỉ data-model.md `invoice_items.item_type` = `PACKAGE`; cộng data-model.md `invoice_items.quantity`, `invoice_items.amount`, `invoice_items.discount_amount`; nối `packages` lấy tên hiện tại (giả định 1)
-- [ ] T013 [US2] `ReportQueryRepository.sumRevenueByItemType(...)`: cùng điều kiện T012, gộp theo data-model.md `invoice_items.item_type` (BR-F16-05)
-- [ ] T014 [US2] `BE/report/service/ReportService.packages(CurrentUser, …)`: gọi `ReportScopeResolver`, T012, T013; sắp xếp doanh thu giảm dần rồi mã gói (BR-F16-04); loại thiếu trong T013 trả 0; `@Transactional(readOnly = true)`
-- [ ] T015 [US2] `GET /api/v1/reports/packages` trong `ReportController` (contracts/api.md §1)
-- [ ] T016 [P] [US2] Postman: request theo gói (quản lý, chủ chuỗi, lễ tân `403`, kỳ 367 ngày `422`)
+- [x] T011 [P] [US2] DTO `PackageReportRow`, `RevenueTotals`, `PackageReportDto` trong `BE/report/dto/` theo data-model.md §2 "Dòng báo cáo theo gói" (tổng tiền kiểu `long`, research R4)
+- [x] T012 [US2] `ReportQueryRepository.findPackageRevenue(branchId, fromInstant, toInstantExclusive)`: lọc data-model.md `invoices.status` = `PAID`, `invoices.branch_id`, `invoices.paid_at` trong khoảng nửa mở; `LEFT JOIN members`; chỉ data-model.md `invoice_items.item_type` = `PACKAGE`; cộng data-model.md `invoice_items.quantity`, `invoice_items.amount`, `invoice_items.discount_amount`; nối `packages` lấy tên hiện tại (giả định 1)
+- [x] T013 [US2] `ReportQueryRepository.sumRevenueByItemType(...)`: cùng điều kiện T012, gộp theo data-model.md `invoice_items.item_type` (BR-F16-05)
+- [x] T014 [US2] `BE/report/service/ReportService.packages(CurrentUser, …)`: gọi `ReportScopeResolver`, T012, T013; sắp xếp doanh thu giảm dần rồi mã gói (BR-F16-04); loại thiếu trong T013 trả 0; `@Transactional(readOnly = true)`
+- [x] T015 [US2] `GET /api/v1/reports/packages` trong `ReportController` (contracts/api.md §1)
+- [x] T016 [P] [US2] Postman: request theo gói (quản lý, chủ chuỗi, lễ tân `403`, kỳ 367 ngày `422`)
 
 **Checkpoint**: US1 + US2 xanh; có thể mở PR nháp S3-26.
 
@@ -95,16 +95,16 @@ description: "Danh sách việc F16 – Báo cáo nâng cao"
 
 ### Tests (viết trước)
 
-- [ ] T017 [P] [US3] `BT/report/TrainerReportIntegrationTest.java`: TC-F16.2.1-01a (đếm `DONE`, `NO_SHOW`, `BOOKED` quá giờ; bỏ `CANCELLED`; cộng hoa hồng), TC-F16.2.1-02a (đổi `staff.commission_rate` sau xác nhận không đổi số), TC-F16.2.1-03a (buổi lớp đã kết thúc, lượt `ATTENDED`, bỏ buổi hủy), TC-F16.2.1-04a (huấn luyện viên `ACTIVE` không hoạt động có dòng toàn 0), TC-F16.2.1-05a (buổi ở chi nhánh khác không tính), TC-F16.2.1-06a (mốc nửa đêm theo `start_at`), TC-F16.2.1-07a (xác nhận muộn sang ngày sau vẫn thuộc kỳ ngày tập)
+- [x] T017 [P] [US3] `BT/report/TrainerReportIntegrationTest.java`: TC-F16.2.1-01a (đếm `DONE`, `NO_SHOW`, `BOOKED` quá giờ; bỏ `CANCELLED`; cộng hoa hồng), TC-F16.2.1-02a (đổi `staff.commission_rate` sau xác nhận không đổi số), TC-F16.2.1-03a (buổi lớp đã kết thúc, lượt `ATTENDED`, bỏ buổi hủy), TC-F16.2.1-04a (huấn luyện viên `ACTIVE` không hoạt động có dòng toàn 0), TC-F16.2.1-05a (buổi ở chi nhánh khác không tính), TC-F16.2.1-06a (mốc nửa đêm theo `start_at`), TC-F16.2.1-07a (xác nhận muộn sang ngày sau vẫn thuộc kỳ ngày tập)
 
 ### Implementation
 
-- [ ] T018 [P] [US3] DTO `TrainerReportRow`, `TrainerReportDto` trong `BE/report/dto/` theo data-model.md §2 "Dòng báo cáo theo huấn luyện viên"
-- [ ] T019 [US3] `ReportQueryRepository.findTrainerPtStats(...)`: data-model.md `pt_sessions.branch_id`, `pt_sessions.start_at` trong kỳ (không dùng `confirmed_at`, BR-F16-06); đếm theo data-model.md `pt_sessions.status`; "chưa xác nhận" dùng `pt_sessions.end_at < :now`; cộng data-model.md `pt_sessions.commission_amount` của buổi `DONE` (BR-F16-07, không tính lại)
-- [ ] T020 [US3] `ReportQueryRepository.findTrainerClassStats(...)`: data-model.md `class_sessions.trainer_id`, `class_sessions.status` khác `CANCELLED`, `class_sessions.end_at < :now` (research R10); đếm data-model.md `class_bookings.status` = `ATTENDED`
-- [ ] T021 [US3] `ReportQueryRepository.findBranchTrainers(branchId)`: data-model.md `staff.branch_id`, `staff.status` = `ACTIVE`, `users.role` = `TRAINER`; thêm `findStaffByIds(ids)` cho huấn luyện viên có buổi nhưng không thuộc danh sách (BR-F16-06)
-- [ ] T022 [US3] `ReportService.trainers(...)`: ghép T019–T021, cột thiếu trả 0, sắp xếp "PT đã dạy" giảm dần rồi họ tên
-- [ ] T023 [US3] `GET /api/v1/reports/trainers` trong `ReportController` (contracts/api.md §2); Postman
+- [x] T018 [P] [US3] DTO `TrainerReportRow`, `TrainerReportDto` trong `BE/report/dto/` theo data-model.md §2 "Dòng báo cáo theo huấn luyện viên"
+- [x] T019 [US3] `ReportQueryRepository.findTrainerPtStats(...)`: data-model.md `pt_sessions.branch_id`, `pt_sessions.start_at` trong kỳ (không dùng `confirmed_at`, BR-F16-06); đếm theo data-model.md `pt_sessions.status`; "chưa xác nhận" dùng `pt_sessions.end_at < :now`; cộng data-model.md `pt_sessions.commission_amount` của buổi `DONE` (BR-F16-07, không tính lại)
+- [x] T020 [US3] `ReportQueryRepository.findTrainerClassStats(...)`: data-model.md `class_sessions.trainer_id`, `class_sessions.status` khác `CANCELLED`, `class_sessions.end_at < :now` (research R10); đếm data-model.md `class_bookings.status` = `ATTENDED`
+- [x] T021 [US3] `ReportQueryRepository.findBranchTrainers(branchId)`: data-model.md `staff.branch_id`, `staff.status` = `ACTIVE`, `users.role` = `TRAINER`; thêm `findStaffByIds(ids)` cho huấn luyện viên có buổi nhưng không thuộc danh sách (BR-F16-06)
+- [x] T022 [US3] `ReportService.trainers(...)`: ghép T019–T021, cột thiếu trả 0, sắp xếp "PT đã dạy" giảm dần rồi họ tên
+- [x] T023 [US3] `GET /api/v1/reports/trainers` trong `ReportController` (contracts/api.md §2); Postman
 
 ---
 
@@ -115,14 +115,14 @@ description: "Danh sách việc F16 – Báo cáo nâng cao"
 
 ### Tests (viết trước)
 
-- [ ] T024 [P] [US4] `BT/report/ClassReportIntegrationTest.java`: TC-F16.3.1-01a (số buổi, tổng chỗ, lượt đặt, tỷ lệ 75,0% và 90,0%), TC-F16.3.1-02a (buổi hủy đếm riêng, chỗ đã hủy không tính; loại lớp chỉ có buổi hủy vẫn có dòng, tỷ lệ `null`, xếp cuối), TC-F16.3.1-03a (buổi chưa kết thúc không tính), TC-F16.3.1-04a (không có lượt đặt: lấp đầy 0,0%, có mặt `null`), TC-F16.3.1-05a (buổi đổi giờ sang kỳ sau)
+- [x] T024 [P] [US4] `BT/report/ClassReportIntegrationTest.java`: TC-F16.3.1-01a (số buổi, tổng chỗ, lượt đặt, tỷ lệ 75,0% và 90,0%), TC-F16.3.1-02a (buổi hủy đếm riêng, chỗ đã hủy không tính; loại lớp chỉ có buổi hủy vẫn có dòng, tỷ lệ `null`, xếp cuối), TC-F16.3.1-03a (buổi chưa kết thúc không tính), TC-F16.3.1-04a (không có lượt đặt: lấp đầy 0,0%, có mặt `null`), TC-F16.3.1-05a (buổi đổi giờ sang kỳ sau)
 
 ### Implementation
 
-- [ ] T025 [P] [US4] DTO `ClassReportRow`, `ClassReportDto` trong `BE/report/dto/` theo data-model.md §2 "Dòng báo cáo theo lớp"
-- [ ] T026 [US4] `ReportQueryRepository.findClassStats(...)`: gộp theo data-model.md `class_sessions.class_type_id`; điều kiện data-model.md `class_sessions.status`, `class_sessions.start_at`, `class_sessions.end_at`, `class_sessions.capacity`; đếm data-model.md `class_bookings.status` (`<> CANCELLED`, `ATTENDED`, `NO_SHOW`); buổi `CANCELLED` đếm riêng
-- [ ] T027 [US4] `ReportService.classes(...)`: tính `fillRate`, `attendanceRate` bằng `ReportRates` (T004); sắp xếp lấp đầy giảm dần, `null` xếp cuối, rồi tên loại lớp
-- [ ] T028 [US4] `GET /api/v1/reports/classes` trong `ReportController` (contracts/api.md §3); Postman
+- [x] T025 [P] [US4] DTO `ClassReportRow`, `ClassReportDto` trong `BE/report/dto/` theo data-model.md §2 "Dòng báo cáo theo lớp"
+- [x] T026 [US4] `ReportQueryRepository.findClassStats(...)`: gộp theo data-model.md `class_sessions.class_type_id`; điều kiện data-model.md `class_sessions.status`, `class_sessions.start_at`, `class_sessions.end_at`, `class_sessions.capacity`; đếm data-model.md `class_bookings.status` (`<> CANCELLED`, `ATTENDED`, `NO_SHOW`); buổi `CANCELLED` đếm riêng
+- [x] T027 [US4] `ReportService.classes(...)`: tính `fillRate`, `attendanceRate` bằng `ReportRates` (T004); sắp xếp lấp đầy giảm dần, `null` xếp cuối, rồi tên loại lớp
+- [x] T028 [US4] `GET /api/v1/reports/classes` trong `ReportController` (contracts/api.md §3); Postman
 
 ---
 
@@ -133,20 +133,20 @@ description: "Danh sách việc F16 – Báo cáo nâng cao"
 
 ### Tests (viết trước)
 
-- [ ] T029 [P] [US5] `BT/report/RetentionReportIntegrationTest.java`: TC-F16.4.1-01a (75,0%), TC-F16.4.1-02a (biên 30/31 ngày), TC-F16.4.1-03a (gói nối tiếp mua trước khi hết hạn), TC-F16.4.1-04a (khác loại không tính), TC-F16.4.1-05a (`PENDING`, `CANCELLED`, nhận chuyển nhượng không tính), TC-F16.4.1-06a (`TRANSFERRED`, `CANCELLED` không vào mẫu số), TC-F16.4.1-07a (bán ở chi nhánh khác), TC-F16.4.1-08a (không có gói: đủ 3 dòng, tỷ lệ `null`), TC-F16.4.1-09a (`pendingWindow` đúng hai phía mốc `to + 30 > hôm nay`)
+- [x] T029 [P] [US5] `BT/report/RetentionReportIntegrationTest.java`: TC-F16.4.1-01a (75,0%), TC-F16.4.1-02a (biên 30/31 ngày), TC-F16.4.1-03a (gói nối tiếp mua trước khi hết hạn), TC-F16.4.1-04a (khác loại không tính), TC-F16.4.1-05a (`PENDING`, `CANCELLED`, nhận chuyển nhượng không tính), TC-F16.4.1-06a (`TRANSFERRED`, `CANCELLED` không vào mẫu số), TC-F16.4.1-07a (bán ở chi nhánh khác), TC-F16.4.1-08a (không có gói: đủ 3 dòng, tỷ lệ `null`), TC-F16.4.1-09a (`pendingWindow` đúng hai phía mốc `to + 30 > hôm nay`)
 
 ### Implementation
 
-- [ ] T030 [P] [US5] DTO `RetentionRow`, `RetentionReportDto` (`renewalWindowDays`, `pendingWindow`, `rows`, `total`) trong `BE/report/dto/` theo data-model.md §2 "Dòng tỷ lệ giữ chân"
-- [ ] T031 [US5] `ReportQueryRepository.findRetentionStats(branchId, from, to, renewalDays)` theo phác thảo SQL ở data-model.md §2: data-model.md `memberships.sold_branch_id`, `memberships.end_date`, `memberships.status` (mẫu số và tử số khác nhau, BR-F16-09), `memberships.package_type`, `memberships.invoice_item_id` có giá trị, `memberships.start_date`
-- [ ] T032 [US5] `ReportService.retention(...)`: hằng số `RENEWAL_WINDOW_DAYS = 30` (research R1); luôn trả đủ `TIME`, `SESSION`, `PT` theo thứ tự; dòng tổng; `pendingWindow = to.plusDays(30).isAfter(today)`
-- [ ] T033 [US5] `GET /api/v1/reports/retention` trong `ReportController` (contracts/api.md §4); Postman
+- [x] T030 [P] [US5] DTO `RetentionRow`, `RetentionReportDto` (`renewalWindowDays`, `pendingWindow`, `rows`, `total`) trong `BE/report/dto/` theo data-model.md §2 "Dòng tỷ lệ giữ chân"
+- [x] T031 [US5] `ReportQueryRepository.findRetentionStats(branchId, from, to, renewalDays)` theo phác thảo SQL ở data-model.md §2: data-model.md `memberships.sold_branch_id`, `memberships.end_date`, `memberships.status` (mẫu số và tử số khác nhau, BR-F16-09), `memberships.package_type`, `memberships.invoice_item_id` có giá trị, `memberships.start_date`
+- [x] T032 [US5] `ReportService.retention(...)`: hằng số `RENEWAL_WINDOW_DAYS = 30` (research R1); luôn trả đủ `TIME`, `SESSION`, `PT` theo thứ tự; dòng tổng; `pendingWindow = to.plusDays(30).isAfter(today)`
+- [x] T033 [US5] `GET /api/v1/reports/retention` trong `ReportController` (contracts/api.md §4); Postman
 
 ---
 
 ## Phase 8: Hoàn tất S3-26
 
-- [ ] T034 `BT/report/ReportReadOnlyIntegrationTest.java`: TC-F16.1.2-06a (đếm dòng các bảng nghiệp vụ và `audit_logs` trước, sau 4 API xem không đổi); đo thời gian 4 API với kỳ 31 ngày trên dữ liệu mẫu, ghi vào mô tả PR (NF1, research R12); `./mvnw -B verify`; mở PR S3-26, người duyệt Nguyễn Trọng Việt
+- [x] T034 `BT/report/ReportReadOnlyIntegrationTest.java`: TC-F16.1.2-06a (đếm dòng các bảng nghiệp vụ và `audit_logs` trước, sau 4 API xem không đổi); đo thời gian 4 API với kỳ 31 ngày trên dữ liệu mẫu, ghi vào mô tả PR (NF1, research R12); `./mvnw -B verify`; mở PR S3-26, người duyệt Nguyễn Trọng Việt
 
 ---
 
@@ -177,16 +177,16 @@ description: "Danh sách việc F16 – Báo cáo nâng cao"
 **Goal**: trang `/bao-cao` 4 tab, bộ lọc, biểu đồ tab theo gói, nút xuất file; rộng từ 360px.
 **Independent Test**: Vitest với API giả; chạy tay theo quickstart.md "Kịch bản xuất file" bước 4.
 
-- [ ] T042 [P] [US6] `FE/reports/types/reports.ts`: kiểu theo contracts/api.md §1–§4
-- [ ] T043 [P] [US6] `FE/reports/api/reports-api.ts`: 4 hàm xem; `exportReport(type, format, params)` dùng `http.get(…, { responseType: 'blob' })`, đọc tên file từ `Content-Disposition`, lỗi blob đọc như `invoices/invoice-errors.ts` (research R8); kiểm thử `reports-api.test.ts` (TC-F16.5.1-01b: gọi đúng URL và `responseType`)
-- [ ] T044 [P] [US1] `FE/reports/components/ReportFilter.tsx`: hai ô ngày (mặc định ngày 1 tháng này đến hôm nay, BR-F16-02), ô chọn chi nhánh chỉ cho chủ chuỗi dùng `GET /api/v1/dashboard/branches`; chặn chọn ngày sau hôm nay; kiểm thử TC-F16.1.2-04b
-- [ ] T045 [P] [US2] `FE/reports/components/PackageRevenueChart.tsx`: cột ngang vẽ bằng thẻ và CSS như `dashboard/components/HourlyCheckinChart.tsx` (BR-F16-12), không thêm thư viện; kiểm thử TC-F16.1.1-08a (thứ tự, nhãn `3.000.000 đ`, trạng thái rỗng)
-- [ ] T046 [P] [US2] `FE/reports/components/PackageReportTable.tsx` (bảng + ba dòng tổng + "Tổng cộng")
-- [ ] T047 [P] [US3] `FE/reports/components/TrainerReportTable.tsx`
-- [ ] T048 [P] [US4] `FE/reports/components/ClassReportTable.tsx` (tỷ lệ `null` hiện "—")
-- [ ] T049 [P] [US5] `FE/reports/components/RetentionReportTable.tsx` (ghi chú khi `pendingWindow`, kiểm thử TC-F16.4.1-09b)
-- [ ] T050 [P] [US6] `FE/reports/components/ExportButtons.tsx`: "Xuất Excel", "Xuất PDF" cho tab đang xem, khóa nút khi đang tải, báo lỗi tiếng Việt
-- [ ] T051 [US6] `FE/reports/pages/ReportsPage.tsx`: thay trang tạm của N1; 4 tab; trạng thái đang tải, rỗng ("Không có số liệu trong kỳ đã chọn."), lỗi; bảng cuộn ngang ở 360px; kiểm thử `ReportsPage.test.tsx`
+- [x] T042 [P] [US6] `FE/reports/types/reports.ts`: kiểu theo contracts/api.md §1–§4
+- [x] T043 [P] [US6] `FE/reports/api/reports-api.ts`: 4 hàm xem; `exportReport(type, format, params)` dùng `http.get(…, { responseType: 'blob' })`, đọc tên file từ `Content-Disposition`, lỗi blob đọc như `invoices/invoice-errors.ts` (research R8); kiểm thử `reports-api.test.ts` (TC-F16.5.1-01b: gọi đúng URL và `responseType`)
+- [x] T044 [P] [US1] `FE/reports/components/ReportFilter.tsx`: hai ô ngày (mặc định ngày 1 tháng này đến hôm nay, BR-F16-02), ô chọn chi nhánh chỉ cho chủ chuỗi dùng `GET /api/v1/dashboard/branches`; chặn chọn ngày sau hôm nay; kiểm thử TC-F16.1.2-04b
+- [x] T045 [P] [US2] `FE/reports/components/PackageRevenueChart.tsx`: cột ngang vẽ bằng thẻ và CSS như `dashboard/components/HourlyCheckinChart.tsx` (BR-F16-12), không thêm thư viện; kiểm thử TC-F16.1.1-08a (thứ tự, nhãn `3.000.000 đ`, trạng thái rỗng)
+- [x] T046 [P] [US2] `FE/reports/components/PackageReportTable.tsx` (bảng + ba dòng tổng + "Tổng cộng")
+- [x] T047 [P] [US3] `FE/reports/components/TrainerReportTable.tsx`
+- [x] T048 [P] [US4] `FE/reports/components/ClassReportTable.tsx` (tỷ lệ `null` hiện "—")
+- [x] T049 [P] [US5] `FE/reports/components/RetentionReportTable.tsx` (ghi chú khi `pendingWindow`, kiểm thử TC-F16.4.1-09b)
+- [x] T050 [P] [US6] `FE/reports/components/ExportButtons.tsx`: "Xuất Excel", "Xuất PDF" cho tab đang xem, khóa nút khi đang tải, báo lỗi tiếng Việt
+- [x] T051 [US6] `FE/reports/pages/ReportsPage.tsx`: thay trang tạm của N1; 4 tab; trạng thái đang tải, rỗng ("Không có số liệu trong kỳ đã chọn."), lỗi; bảng cuộn ngang ở 360px; kiểm thử `ReportsPage.test.tsx`
 
 ---
 

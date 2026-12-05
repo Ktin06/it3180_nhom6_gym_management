@@ -51,6 +51,18 @@ export function addIsoDays(isoDate: string, days: number): string {
   return `${year}-${month}-${day}`
 }
 
+/** Thứ trong tuần theo ISO (1 = thứ Hai … 7 = Chủ nhật) của chuỗi YYYY-MM-DD. */
+export function isoDayOfWeek(isoDate: string): number {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  const day = new Date(Date.UTC(y, m - 1, d)).getUTCDay()
+  return day === 0 ? 7 : day
+}
+
+/** Ngày thứ Hai của tuần chứa `isoDate` (YYYY-MM-DD). */
+export function startOfIsoWeek(isoDate: string): string {
+  return addIsoDays(isoDate, 1 - isoDayOfWeek(isoDate))
+}
+
 /** Khoảng 7 ngày từ hôm nay (giờ Việt Nam): khớp mặc định của GET /api/v1/pt/schedule. */
 export function defaultSevenDayRange(now: Date = new Date()): { from: string; to: string } {
   const from = vnDateIso(now)
