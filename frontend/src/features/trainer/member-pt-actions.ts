@@ -13,7 +13,7 @@ export interface MemberPtNotice {
   key: number
   kind: 'success' | 'error'
   text: string
-  /** Kết quả này của lượt đặt hay của buổi nào (theo id). Gửi lại đúng việc đó thì kết quả cũ của nó được bỏ. */
+  /** Kết quả này của lượt đặt hay của buổi nào (theo id). */
   about: 'booking' | number
 }
 
@@ -36,7 +36,10 @@ export interface MemberPtActionsSnapshot {
   cancelling: ReadonlySet<number>
   /** Kết quả hủy gần nhất của từng buổi kèm mốc `revision` lúc có kết quả; yêu cầu lỗi thì không có `status`. */
   settled: ReadonlyMap<number, { revision: number; status?: 'CANCELLED' }>
-  /** Kết quả đặt và hủy, tab nào của trang cũng hiện; còn đó cho tới khi người dùng đóng hoặc gửi lại đúng việc đó. */
+  /**
+   * Kết quả đặt và hủy, tab nào của trang cũng hiện. Câu báo lỗi còn đó tới khi người dùng đóng hoặc gửi lại đúng
+   * việc đó; câu báo thành công còn tới khi đóng hoặc có thao tác mới.
+   */
   notices: readonly MemberPtNotice[]
 }
 
@@ -77,9 +80,12 @@ function createMemberPtActions(): MemberPtActions {
     text: string,
   ): MemberPtNotice => ({ key: ++lastNoticeKey, kind, text, about })
 
-  /** Kết quả của việc khác thì giữ: người dùng có thể chưa kịp đọc. */
-  const except = (about: MemberPtNotice['about'], notices: readonly MemberPtNotice[]) =>
-    notices.filter((item) => item.about !== about)
+  /**
+   * Thông báo còn lại khi một việc mới bắt đầu. Câu báo thành công cũ đã xong vai trò (danh sách đã phản ánh nó);
+   * câu báo lỗi của việc khác thì giữ, vì người dùng có thể chưa kịp đọc.
+   */
+  const carriedOver = (about: MemberPtNotice['about'], notices: readonly MemberPtNotice[]) =>
+    notices.filter((item) => item.kind === 'error' && item.about !== about)
 
   return {
     subscribe(listener) {
@@ -106,7 +112,7 @@ function createMemberPtActions(): MemberPtActions {
       update((current) => ({
         ...current,
         booking: sent,
-        notices: except('booking', current.notices),
+        notices: carriedOver('booking', current.notices),
       }))
 
       let result: MemberPtNotice
@@ -138,7 +144,7 @@ function createMemberPtActions(): MemberPtActions {
       update((current) => ({
         ...current,
         cancelling: new Set(current.cancelling).add(session.id),
-        notices: except(session.id, current.notices),
+        notices: carriedOver(session.id, current.notices),
       }))
 
       let status: 'CANCELLED' | undefined
@@ -167,7 +173,10 @@ function createMemberPtActions(): MemberPtActions {
 
     forgetBookingResult() {
       if (state.notices.some((item) => item.about === 'booking'))
-        update((current) => ({ ...current, notices: except('booking', current.notices) }))
+        update((current) => ({
+          ...current,
+          notices: current.notices.filter((item) => item.about !== 'booking'),
+        }))
     },
 
     dismissNotice(key) {

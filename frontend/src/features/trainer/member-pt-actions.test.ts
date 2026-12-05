@@ -155,7 +155,7 @@ describe('sổ thao tác buổi PT của hội viên', () => {
     })
   })
 
-  it('gửi lại đúng việc nào thì kết quả cũ của việc đó được bỏ; kết quả của việc khác giữ cho tới khi người dùng đóng', async () => {
+  it('việc mới bắt đầu thì bỏ câu báo thành công cũ và câu báo lỗi cũ của chính việc đó; câu báo lỗi của việc khác giữ tới khi người dùng đóng', async () => {
     vi.spyOn(memberPtApi, 'book').mockRejectedValue(
       axiosProblem(409, 'Khung giờ này vừa có người khác đặt.'),
     )
@@ -173,18 +173,31 @@ describe('sổ thao tác buổi PT của hội viên', () => {
       'Đã hủy buổi PT.',
     ])
 
+    // Hủy lại A: câu lỗi cũ của A và câu thành công của B được bỏ, câu lỗi của lượt đặt vẫn còn.
     await actions.cancel(SESSION_A)
-    expect(texts()).toEqual([
-      'Khung giờ này vừa có người khác đặt.',
-      'Đã hủy buổi PT.',
-      'Đã hủy buổi PT.',
-    ])
+    expect(texts()).toEqual(['Khung giờ này vừa có người khác đặt.', 'Đã hủy buổi PT.'])
 
     actions.forgetBookingResult()
-    expect(texts()).toEqual(['Đã hủy buổi PT.', 'Đã hủy buổi PT.'])
+    expect(texts()).toEqual(['Đã hủy buổi PT.'])
 
     actions.dismissNotice(actions.getSnapshot().notices[0].key)
-    expect(texts()).toEqual(['Đã hủy buổi PT.'])
+    expect(texts()).toEqual([])
+  })
+
+  it('hai việc cùng đang chờ thì kết quả của cả hai đều hiện, việc xong sau không xóa kết quả của việc xong trước', async () => {
+    const first = deferred<void>()
+    const second = deferred<void>()
+    vi.spyOn(memberPtApi, 'cancel').mockImplementation((id) =>
+      id === SESSION_A.id ? first.promise : second.promise,
+    )
+    const actions = memberPtActions()
+    const pending = [actions.cancel(SESSION_A), actions.cancel(SESSION_B)]
+
+    first.resolve()
+    second.reject(axiosProblem(422, 'Đã quá hạn hủy buổi tập.'))
+    await Promise.all(pending)
+
+    expect(texts()).toEqual(['Đã hủy buổi PT.', 'Đã quá hạn hủy buổi tập.'])
   })
 
   it('trong một phiên đăng nhập thì dùng chung một sổ; đăng nhập lại thì bắt đầu sổ mới, không còn form, khóa hay thông báo cũ', async () => {
