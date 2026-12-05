@@ -1,8 +1,12 @@
 import { CalendarOutlined, LeftOutlined, ReloadOutlined, RightOutlined } from '@ant-design/icons'
 import { Alert, Button, Card, Empty, Popconfirm, Skeleton, Space, Tag, Typography } from 'antd'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { useRemoteQuery } from '../../../services/use-remote-query'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { trainerApi, trainerApiDetailMessage } from '../api/trainer-api'
+import {
+  ptSessionActionsFor,
+  type PtSessionOutcome,
+  type TrainerDataTopic,
+} from '../trainer-actions'
 import {
   DAY_OF_WEEK_LABELS,
   addIsoDays,
@@ -20,6 +24,7 @@ import type {
   TrainerScheduleGateway,
   TrainerScheduleQuery,
 } from '../types/trainer'
+import { useTrainerSchedule } from '../use-trainer-schedule'
 import '../../../components/feature-pages.css'
 import '../trainer.css'
 
@@ -30,6 +35,16 @@ export interface TrainerSchedulePageProps {
 
 // Hàm mặc định cố định để không tạo hàm mới mỗi lần render (xem TrainerStudentsPage).
 const systemNow = () => new Date()
+
+// Khung rảnh sửa ở màn Lịch rảnh cũng hiện trên lịch dạy, nên lịch tải lại khi một trong hai loại dữ liệu đổi.
+const RELOAD_ON: readonly TrainerDataTopic[] = ['pt-sessions', 'availabilities']
+
+/**
+ * Hộp thoại xác nhận nằm trong khối nút của chính buổi đó. Thông báo kết quả của buổi khác chèn phía trên làm lưới
+ * dịch xuống thì hộp thoại đang mở dịch theo dòng, không đứng lại ở chỗ cũ.
+ */
+const inAgendaActions = (trigger: HTMLElement) =>
+  trigger.closest<HTMLElement>('.trainer-agenda-actions') ?? document.body
 
 const PT_STATUS: Record<PtSessionStatus, { label: string; color: string }> = {
   BOOKED: { label: 'Đã đặt', color: 'blue' },
@@ -66,46 +81,50 @@ export function TrainerSchedulePage({
   }, [now])
   const today = vnDateIso(currentTime)
   const thisWeek = startOfIsoWeek(today)
-  const load = useCallback((query: TrainerScheduleQuery) => api.getSchedule(query), [api])
-  const scheduleQuery = useRemoteQuery(load, weekQuery(thisWeek))
-  const weekStart = scheduleQuery.query.from ?? thisWeek
 
-  // Khóa theo từng buổi: buổi khác xong trước không được mở khóa buổi đang chờ; ref chặn cả lần bấm liền.
-  const pendingIds = useRef(new Set<number>())
-  const [busyIds, setBusyIds] = useState<ReadonlySet<number>>(() => new Set())
-  const [actionError, setActionError] = useState<string>()
-  const [successText, setSuccessText] = useState<string>()
+  // Khóa và kết quả xác nhận nằm ngoài component: rời màn rồi quay lại khi yêu cầu còn chờ thì vẫn còn nguyên.
+  const actions = useMemo(() => ptSessionActionsFor(api), [api])
+  const ledger = useSyncExternalStore(actions.subscribe, actions.getSnapshot)
+  const scheduleQuery = useTrainerSchedule(api, weekQuery(thisWeek), actions, RELOAD_ON)
+  const weekStart = scheduleQuery.query.from ?? thisWeek
+  // Tải lại cùng tuần thì giữ lịch đang xem tới khi có lịch mới, để hộp thoại đang mở ở buổi khác không bị đóng.
+  const data = scheduleQuery.shown?.schedule
+  const dataRevision = scheduleQuery.shown?.revision ?? 0
+
+  const appliedRevision = scheduleQuery.current?.revision
+  useEffect(() => {
+    if (appliedRevision !== undefined) actions.forgetSettledUpTo(appliedRevision)
+  }, [actions, appliedRevision])
 
   function goToWeek(start: string) {
-    setActionError(undefined)
-    setSuccessText(undefined)
+    actions.clearNotices()
     scheduleQuery.changeQuery(weekQuery(start))
   }
 
-  async function complete(session: PtSessionScheduleItem, outcome: 'DONE' | 'NO_SHOW') {
-    if (pendingIds.current.has(session.id)) return
-    pendingIds.current.add(session.id)
-    setBusyIds(new Set(pendingIds.current))
-    setActionError(undefined)
-    setSuccessText(undefined)
-    try {
-      if (outcome === 'DONE') {
-        await api.confirmPtSession(session.id)
-        setSuccessText(`Đã xác nhận buổi PT với ${session.memberName} đã diễn ra.`)
-      } else {
-        await api.markPtSessionNoShow(session.id)
-        setSuccessText(`Đã ghi ${session.memberName} vắng mặt buổi PT.`)
-      }
-    } catch (cause) {
-      setActionError(trainerApiDetailMessage(cause))
-    } finally {
-      pendingIds.current.delete(session.id)
-      setBusyIds(new Set(pendingIds.current))
-      scheduleQuery.reload()
+  /**
+   * Trạng thái và khóa của một buổi, tính cả kết quả mà lịch đang hiện chưa kịp phản ánh: từ lúc gửi tới khi lịch
+   * tải sau đó lên màn, buổi không nhận thêm thao tác; xác nhận hoặc ghi vắng xong thì hiện ngay trạng thái mới.
+   */
+  function sessionView(session: PtSessionScheduleItem) {
+    const sending = ledger.pending.has(session.id)
+    const settled = ledger.settled.get(session.id)
+    const outdated = settled !== undefined && settled.revision > dataRevision
+    return {
+      status: (outdated && settled.status) || session.status,
+      sending,
+      locked: sending || outdated,
     }
   }
 
-  const data = scheduleQuery.data
+  function complete(session: PtSessionScheduleItem, outcome: PtSessionOutcome) {
+    // Hộp thoại có thể đã mở từ trước 00:00: xét hạn theo giờ lúc bấm, không theo nhịp đồng hồ gần nhất của trang.
+    const clickedAt = now()
+    setCurrentTime(clickedAt)
+    if (ptSessionActionState(session.startAt, clickedAt) !== 'ACTIONABLE') return
+    if (sessionView(session).locked) return
+    return actions.complete(session, outcome)
+  }
+
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = addIsoDays(weekStart, index)
     const dayOfWeek = index + 1
@@ -124,7 +143,8 @@ export function TrainerSchedulePage({
   })
 
   function renderPtActions(session: PtSessionScheduleItem) {
-    if (session.status !== 'BOOKED') return null
+    const { status, sending, locked } = sessionView(session)
+    if (status !== 'BOOKED') return null
     const state = ptSessionActionState(session.startAt, currentTime)
     if (state === 'EXPIRED') {
       return (
@@ -134,41 +154,44 @@ export function TrainerSchedulePage({
       )
     }
     if (state !== 'ACTIONABLE') return null
-    const busy = busyIds.has(session.id)
     return (
-      <Space size={4} wrap>
-        <Popconfirm
-          title="Xác nhận buổi PT đã diễn ra?"
-          description="Gói của hội viên bị trừ 1 buổi."
-          okText="Xác nhận"
-          cancelText="Không"
-          onConfirm={() => complete(session, 'DONE')}
-          disabled={busy}
-        >
-          <Button size="small" type="primary" loading={busy}>
-            Đã diễn ra
-          </Button>
-        </Popconfirm>
-        <Popconfirm
-          title="Ghi hội viên vắng mặt?"
-          description="Gói vẫn bị trừ 1 buổi, không tính hoa hồng."
-          okText="Ghi vắng"
-          cancelText="Không"
-          onConfirm={() => complete(session, 'NO_SHOW')}
-          disabled={busy}
-        >
-          <Button size="small" disabled={busy}>
-            Hội viên vắng
-          </Button>
-        </Popconfirm>
-      </Space>
+      <div className="trainer-agenda-actions">
+        <Space size={4} wrap>
+          <Popconfirm
+            title="Xác nhận buổi PT đã diễn ra?"
+            description="Gói của hội viên bị trừ 1 buổi."
+            okText="Xác nhận"
+            cancelText="Không"
+            onConfirm={() => complete(session, 'DONE')}
+            getPopupContainer={inAgendaActions}
+            disabled={locked}
+          >
+            <Button size="small" type="primary" loading={sending} disabled={locked && !sending}>
+              Đã diễn ra
+            </Button>
+          </Popconfirm>
+          <Popconfirm
+            title="Ghi hội viên vắng mặt?"
+            description="Gói vẫn bị trừ 1 buổi, không tính hoa hồng."
+            okText="Ghi vắng"
+            cancelText="Không"
+            onConfirm={() => complete(session, 'NO_SHOW')}
+            getPopupContainer={inAgendaActions}
+            disabled={locked}
+          >
+            <Button size="small" disabled={locked}>
+              Hội viên vắng
+            </Button>
+          </Popconfirm>
+        </Space>
+      </div>
     )
   }
 
   function renderItem(item: AgendaItem) {
     if (item.kind === 'pt') {
       const s = item.session
-      const status = PT_STATUS[s.status]
+      const status = PT_STATUS[sessionView(s).status]
       return (
         <li key={`pt-${s.id}`} className="trainer-agenda-item trainer-agenda-item--pt">
           <Space size={6} wrap>
@@ -209,7 +232,12 @@ export function TrainerSchedulePage({
             Khung rảnh, buổi PT 1-1 và buổi lớp nhóm được phân công trong tuần.
           </Typography.Text>
         </div>
-        <Button icon={<ReloadOutlined />} onClick={scheduleQuery.reload}>
+        {/* Lịch cũ vẫn hiện trong lúc tải lại, nên nút này là chỗ duy nhất cho thấy đang tải. */}
+        <Button
+          icon={<ReloadOutlined />}
+          loading={scheduleQuery.loading}
+          onClick={scheduleQuery.reload}
+        >
           Tải lại
         </Button>
       </div>
@@ -234,26 +262,23 @@ export function TrainerSchedulePage({
           </div>
         </Card>
 
-        {successText && (
-          <Alert
-            type="success"
-            showIcon
-            closable
-            onClose={() => setSuccessText(undefined)}
-            title={successText}
-          />
-        )}
-        {actionError && (
-          <Alert
-            type="error"
-            showIcon
-            closable
-            onClose={() => setActionError(undefined)}
-            title={actionError}
-          />
+        {/* Một khối duy nhất: Space đánh khóa phần tử con theo vị trí, số thông báo đổi không được làm lưới lịch bị gỡ. */}
+        {ledger.notices.length > 0 && (
+          <Space orientation="vertical" size={8} style={{ width: '100%' }}>
+            {ledger.notices.map((notice) => (
+              <Alert
+                key={notice.key}
+                type={notice.kind}
+                showIcon
+                closable
+                onClose={() => actions.dismissNotice(notice.key)}
+                title={notice.text}
+              />
+            ))}
+          </Space>
         )}
 
-        {scheduleQuery.loading && (
+        {scheduleQuery.loading && !data && (
           <Card>
             <Skeleton active />
           </Card>
@@ -272,7 +297,7 @@ export function TrainerSchedulePage({
           />
         )}
 
-        {!scheduleQuery.loading && !scheduleQuery.error && (
+        {data && (
           <div className="trainer-day-grid">
             {days.map((day) => (
               <Card

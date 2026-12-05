@@ -170,6 +170,11 @@
   border-left-color: #13a8a8;
 }
 
+/* Mốc định vị của hộp thoại xác nhận buổi PT: hộp thoại nằm trong khối này nên đi theo dòng khi lưới dịch chuyển. */
+.trainer-agenda-actions {
+  position: relative;
+}
+
 .trainer-agenda-item--class {
   border-left-color: #722ed1;
 }

@@ -11,15 +11,17 @@ import {
   Space,
   Typography,
 } from 'antd'
-import { type FormEvent, useCallback, useMemo, useRef, useState } from 'react'
-import { useRemoteQuery } from '../../../services/use-remote-query'
-import { trainerApi, trainerApiDetailMessage, trainerApiFieldErrors } from '../api/trainer-api'
+import { type FormEvent, useMemo, useState, useSyncExternalStore } from 'react'
+import { trainerApi, trainerApiDetailMessage } from '../api/trainer-api'
+import {
+  availabilityActionsFor,
+  availabilityBusy,
+  type AvailabilityDraft,
+  type TrainerDataTopic,
+} from '../trainer-actions'
 import { DAY_OF_WEEK_LABELS, DAY_OF_WEEK_OPTIONS, formatClockTime } from '../trainer-time'
-import type {
-  TrainerAvailability,
-  TrainerAvailabilityGateway,
-  TrainerAvailabilityInput,
-} from '../types/trainer'
+import type { TrainerAvailability, TrainerAvailabilityGateway } from '../types/trainer'
+import { useTrainerSchedule } from '../use-trainer-schedule'
 import '../../../components/feature-pages.css'
 import '../trainer.css'
 
@@ -27,20 +29,38 @@ export interface TrainerAvailabilityPageProps {
   api?: TrainerAvailabilityGateway
 }
 
-interface SlotForm {
-  dayOfWeek?: number
-  startTime: string
-  endTime: string
+const EMPTY_DRAFT: AvailabilityDraft = {
+  editing: null,
+  dayOfWeek: undefined,
+  startTime: '',
+  endTime: '',
 }
 
-const EMPTY_FORM: SlotForm = { dayOfWeek: undefined, startTime: '', endTime: '' }
+const RELOAD_ON: readonly TrainerDataTopic[] = ['availabilities']
 
-function validate(form: SlotForm): Record<string, string> {
+/**
+ * Giờ gửi lên API. Ô nhập chỉ hiện giờ và phút: ô nào người dùng không đổi thì gửi lại đúng chuỗi API đã trả,
+ * để phần giây của giờ đó không bị mất.
+ */
+function submittedTime(entered: string, original: string | undefined): string {
+  return original !== undefined && entered === formatClockTime(original) ? original : entered
+}
+
+/** Thêm phần giây còn thiếu để "HH:mm" và "HH:mm:ss" so sánh được với nhau. */
+function withSeconds(time: string): string {
+  return /^\d{2}:\d{2}$/.test(time) ? `${time}:00` : time
+}
+
+function validate(
+  dayOfWeek: number | undefined,
+  startTime: string,
+  endTime: string,
+): Record<string, string> {
   const errors: Record<string, string> = {}
-  if (form.dayOfWeek === undefined) errors.dayOfWeek = 'Vui lòng chọn thứ trong tuần.'
-  if (!form.startTime) errors.startTime = 'Vui lòng nhập giờ bắt đầu.'
-  if (!form.endTime) errors.endTime = 'Vui lòng nhập giờ kết thúc.'
-  if (form.startTime && form.endTime && form.endTime <= form.startTime) {
+  if (dayOfWeek === undefined) errors.dayOfWeek = 'Vui lòng chọn thứ trong tuần.'
+  if (!startTime) errors.startTime = 'Vui lòng nhập giờ bắt đầu.'
+  if (!endTime) errors.endTime = 'Vui lòng nhập giờ kết thúc.'
+  if (startTime && endTime && withSeconds(endTime) <= withSeconds(startTime)) {
     errors.endTime = 'Giờ kết thúc phải sau giờ bắt đầu.'
   }
   return errors
@@ -54,99 +74,81 @@ function sortSlots(slots: TrainerAvailability[]): TrainerAvailability[] {
 
 /** Trang Lịch rảnh (M-01): huấn luyện viên xem, thêm, sửa, xóa khung rảnh hằng tuần (UC-F9.1). */
 export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilityPageProps) {
-  const loadSchedule = useCallback(() => api.getSchedule(), [api])
-  const scheduleQuery = useRemoteQuery(loadSchedule, undefined)
-  const slots = useMemo(
-    () => sortSlots(scheduleQuery.data?.availabilities ?? []),
-    [scheduleQuery.data],
-  )
+  // Khóa và kết quả lưu, xóa nằm ngoài component: rời màn rồi quay lại khi yêu cầu còn chờ thì vẫn còn nguyên.
+  const actions = useMemo(() => availabilityActionsFor(api), [api])
+  const ledger = useSyncExternalStore(actions.subscribe, actions.getSnapshot)
+  const scheduleQuery = useTrainerSchedule(api, undefined, actions, RELOAD_ON)
+  // Danh sách tải trước một thao tác vừa xong là danh sách cũ: chờ danh sách mới, không cho thao tác trên dòng cũ.
+  const loaded = scheduleQuery.current
+  const schedule = loaded && loaded.revision >= ledger.revision ? loaded.schedule : undefined
+  const loading = scheduleQuery.loading || (loaded !== undefined && !schedule)
+  const slots = useMemo(() => sortSlots(schedule?.availabilities ?? []), [schedule])
 
-  const [form, setForm] = useState<SlotForm>(EMPTY_FORM)
-  const [editingId, setEditingId] = useState<number | null>(null)
-  const [saving, setSaving] = useState(false)
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const [formError, setFormError] = useState<string>()
-  const [listError, setListError] = useState<string>()
-  const [successText, setSuccessText] = useState<string>()
-  const [deletingId, setDeletingId] = useState<number | null>(null)
-  // Lưu và xóa không chạy chồng nhau: ref chặn cả lần bấm liền trước khi giao diện kịp khóa nút.
-  const mutating = useRef(false)
-  const busy = saving || deletingId !== null
+  // Bản nháp chưa gửi là của riêng màn đang mở. Bản đã gửi (đang chờ lưu, hoặc vừa bị từ chối) nằm ở sổ thao tác
+  // và thay cho bản nháp đó: rời màn rồi quay lại vẫn thấy đúng form đã gửi cùng kết quả của nó.
+  const [ownDraft, setOwnDraft] = useState<AvailabilityDraft>(EMPTY_DRAFT)
+  const [inputErrors, setInputErrors] = useState<Record<string, string>>({})
+  const submitted = ledger.submitted
+  const draft = submitted?.draft ?? ownDraft
+  const editing = draft.editing
+  const formError = submitted?.formError
+  const fieldErrors = { ...submitted?.fieldErrors, ...inputErrors }
+  const { success: successText, listError } = ledger
+  // Lưu và xóa không chạy chồng nhau: trong lúc một yêu cầu còn chờ thì cả form lẫn danh sách đều khóa.
+  const saving = submitted?.pending === true
+  const deletingId = ledger.deletingId ?? null
+  const busy = availabilityBusy(ledger)
+
+  function changeDraft(change: Partial<AvailabilityDraft>) {
+    const next = { ...draft, ...change }
+    if (submitted) actions.reviseSubmitted(next)
+    else setOwnDraft(next)
+  }
 
   function resetForm() {
-    setForm(EMPTY_FORM)
-    setEditingId(null)
-    setFieldErrors({})
-    setFormError(undefined)
+    actions.discardSubmitted()
+    setOwnDraft(EMPTY_DRAFT)
+    setInputErrors({})
   }
 
   function startEdit(slot: TrainerAvailability) {
-    setEditingId(slot.id)
-    setForm({
+    actions.discardSubmitted()
+    actions.dismiss('success')
+    setOwnDraft({
+      editing: slot,
       dayOfWeek: slot.dayOfWeek,
       startTime: formatClockTime(slot.startTime),
       endTime: formatClockTime(slot.endTime),
     })
-    setFieldErrors({})
-    setFormError(undefined)
-    setSuccessText(undefined)
+    setInputErrors({})
   }
 
-  async function handleSubmit(event: FormEvent) {
+  function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    setFormError(undefined)
-    setSuccessText(undefined)
-    setListError(undefined)
-    const errors = validate(form)
-    setFieldErrors(errors)
-    if (Object.keys(errors).length > 0 || mutating.current) return
-
-    const payload: TrainerAvailabilityInput = {
-      dayOfWeek: form.dayOfWeek as number,
-      startTime: form.startTime,
-      endTime: form.endTime,
+    // Xét theo sổ thao tác ngay lúc bấm, không theo lần render gần nhất: hai lần gửi liền nhau chỉ một lần đi.
+    if (availabilityBusy(actions.getSnapshot())) return
+    actions.dismiss('success', 'listError')
+    const startTime = submittedTime(draft.startTime, editing?.startTime)
+    const endTime = submittedTime(draft.endTime, editing?.endTime)
+    const errors = validate(draft.dayOfWeek, startTime, endTime)
+    setInputErrors(errors)
+    if (Object.keys(errors).length > 0) {
+      // Bản này không gửi đi. Nếu nó là bản vừa bị API từ chối thì trở lại làm bản nháp của màn, bỏ lỗi cũ của API.
+      actions.discardSubmitted()
+      setOwnDraft(draft)
+      return
     }
-    mutating.current = true
-    setSaving(true)
-    try {
-      if (editingId === null) {
-        await api.createAvailability(payload)
-        setSuccessText('Đã thêm khung giờ rảnh.')
-      } else {
-        await api.updateAvailability(editingId, payload)
-        setSuccessText('Đã cập nhật khung giờ rảnh.')
-      }
-      resetForm()
-      scheduleQuery.reload()
-    } catch (cause) {
-      const apiFieldErrors = trainerApiFieldErrors(cause)
-      if (Object.keys(apiFieldErrors).length > 0) {
-        setFieldErrors(apiFieldErrors)
-      } else {
-        setFormError(trainerApiDetailMessage(cause))
-      }
-    } finally {
-      mutating.current = false
-      setSaving(false)
-    }
+    // Từ đây sổ thao tác giữ bản nháp: lưu xong thì form trống, bị từ chối thì form còn nguyên kèm lỗi.
+    setOwnDraft(EMPTY_DRAFT)
+    void actions.save(draft, { dayOfWeek: draft.dayOfWeek as number, startTime, endTime })
   }
 
   async function handleDelete(slot: TrainerAvailability) {
-    if (mutating.current) return
-    mutating.current = true
-    setDeletingId(slot.id)
-    setListError(undefined)
-    setSuccessText(undefined)
-    try {
-      await api.deleteAvailability(slot.id)
-      if (editingId === slot.id) resetForm()
-      setSuccessText('Đã xóa khung giờ rảnh.')
-      scheduleQuery.reload()
-    } catch (cause) {
-      setListError(trainerApiDetailMessage(cause))
-    } finally {
-      mutating.current = false
-      setDeletingId(null)
+    const removed = await actions.remove(slot)
+    // Form khóa suốt lúc chờ xóa nên bản nháp lúc này vẫn là bản lúc bấm xóa: đang sửa khung vừa xóa thì bỏ form.
+    if (removed && ownDraft.editing?.id === slot.id) {
+      setOwnDraft(EMPTY_DRAFT)
+      setInputErrors({})
     }
   }
 
@@ -177,13 +179,13 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
             type="success"
             showIcon
             closable
-            onClose={() => setSuccessText(undefined)}
+            onClose={() => actions.dismiss('success')}
             title={successText}
           />
         )}
 
-        <Card size="small" title={editingId === null ? 'Thêm khung rảnh' : 'Sửa khung rảnh'}>
-          <form onSubmit={(e) => void handleSubmit(e)} noValidate aria-label="Khung giờ rảnh">
+        <Card size="small" title={editing === null ? 'Thêm khung rảnh' : 'Sửa khung rảnh'}>
+          <form onSubmit={handleSubmit} noValidate aria-label="Khung giờ rảnh">
             <Space orientation="vertical" size={12} style={{ width: '100%' }}>
               {formError && <Alert type="error" showIcon title={formError} />}
               <div className="trainer-slot-form">
@@ -195,11 +197,11 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
                     id="slot-day"
                     style={{ width: '100%' }}
                     placeholder="Chọn thứ"
-                    value={form.dayOfWeek}
+                    value={draft.dayOfWeek}
                     options={DAY_OF_WEEK_OPTIONS}
                     disabled={busy}
                     status={fieldErrors.dayOfWeek ? 'error' : undefined}
-                    onChange={(value: number) => setForm((prev) => ({ ...prev, dayOfWeek: value }))}
+                    onChange={(value: number) => changeDraft({ dayOfWeek: value })}
                   />
                   {fieldErrors.dayOfWeek && (
                     <div className="trainer-field-error">{fieldErrors.dayOfWeek}</div>
@@ -212,10 +214,10 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
                   <Input
                     id="slot-start"
                     type="time"
-                    value={form.startTime}
+                    value={draft.startTime}
                     disabled={busy}
                     status={fieldErrors.startTime ? 'error' : undefined}
-                    onChange={(e) => setForm((prev) => ({ ...prev, startTime: e.target.value }))}
+                    onChange={(e) => changeDraft({ startTime: e.target.value })}
                   />
                   {fieldErrors.startTime && (
                     <div className="trainer-field-error">{fieldErrors.startTime}</div>
@@ -228,10 +230,10 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
                   <Input
                     id="slot-end"
                     type="time"
-                    value={form.endTime}
+                    value={draft.endTime}
                     disabled={busy}
                     status={fieldErrors.endTime ? 'error' : undefined}
-                    onChange={(e) => setForm((prev) => ({ ...prev, endTime: e.target.value }))}
+                    onChange={(e) => changeDraft({ endTime: e.target.value })}
                   />
                   {fieldErrors.endTime && (
                     <div className="trainer-field-error">{fieldErrors.endTime}</div>
@@ -239,7 +241,7 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
                 </div>
               </div>
               <div className="trainer-form-actions">
-                {editingId !== null && (
+                {editing !== null && (
                   <Button onClick={resetForm} disabled={busy}>
                     Hủy sửa
                   </Button>
@@ -249,9 +251,9 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
                   htmlType="submit"
                   loading={saving}
                   disabled={deletingId !== null}
-                  icon={editingId === null ? <PlusOutlined /> : undefined}
+                  icon={editing === null ? <PlusOutlined /> : undefined}
                 >
-                  {editingId === null ? 'Thêm khung rảnh' : 'Lưu thay đổi'}
+                  {editing === null ? 'Thêm khung rảnh' : 'Lưu thay đổi'}
                 </Button>
               </div>
             </Space>
@@ -263,12 +265,12 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
             type="error"
             showIcon
             closable
-            onClose={() => setListError(undefined)}
+            onClose={() => actions.dismiss('listError')}
             title={listError}
           />
         )}
 
-        {scheduleQuery.loading && (
+        {loading && (
           <Card>
             <Skeleton active />
           </Card>
@@ -287,13 +289,13 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
           />
         )}
 
-        {!scheduleQuery.loading && !scheduleQuery.error && slots.length === 0 && (
+        {schedule && slots.length === 0 && (
           <Card>
             <Empty description="Chưa khai báo khung giờ rảnh nào" />
           </Card>
         )}
 
-        {!scheduleQuery.loading && !scheduleQuery.error && slots.length > 0 && (
+        {schedule && slots.length > 0 && (
           <div className="trainer-day-grid">
             {slotsByDay.map((day) => (
               <Card key={day.value} size="small" title={DAY_OF_WEEK_LABELS[day.value]}>
@@ -319,6 +321,8 @@ export function TrainerAvailabilityPage({ api = trainerApi }: TrainerAvailabilit
                             cancelText="Không"
                             onConfirm={() => handleDelete(slot)}
                             disabled={busy}
+                            // Hộp thoại mở sẵn từ trước khi một yêu cầu khác bắt đầu thì chờ yêu cầu đó xong mới xóa được.
+                            okButtonProps={{ disabled: busy && deletingId !== slot.id }}
                           >
                             <Button
                               size="small"

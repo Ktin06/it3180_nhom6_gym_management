@@ -1,13 +1,18 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import type {
   ClassSessionScheduleItem,
+  PtSessionCompletion,
   PtSessionScheduleItem,
+  PtSessionStatus,
+  TrainerAvailabilityGateway,
   TrainerScheduleGateway,
   TrainerScheduleResponse,
 } from '../types/trainer'
+import { TrainerAvailabilityPage } from './TrainerAvailabilityPage'
 import { TrainerSchedulePage } from './TrainerSchedulePage'
 
 // 12:00 thứ Năm 03/12/2026 giờ Việt Nam; tuần hiện tại là 30/11 – 06/12.
@@ -104,6 +109,99 @@ function makeGateway(overrides: Partial<TrainerScheduleGateway> = {}): TrainerSc
 }
 
 const day = (label: string) => screen.findByRole('region', { name: `Lịch ngày ${label}` })
+
+const sessionItem = async (name: string) =>
+  (await screen.findByText(name)).closest('li') as HTMLElement
+
+const SESSION_A = 'Nguyễn Văn An (HV000005)'
+const SESSION_B = 'Trần Thị Bình (HV000006)'
+const secondSession = () =>
+  pt({
+    id: 2,
+    memberName: 'Trần Thị Bình',
+    memberCode: 'HV000006',
+    startAt: '2026-12-03T03:00:00Z',
+    endAt: '2026-12-03T04:00:00Z',
+  })
+
+const CHANGED_ELSEWHERE =
+  'Buổi PT vừa được một thao tác khác cập nhật. Vui lòng tải lại danh sách buổi.'
+
+function done(id: number): PtSessionCompletion {
+  return { id, memberId: 5, status: 'DONE', remainingSessions: 4 }
+}
+
+/** Lời gọi API bị giữ ở trạng thái chờ cho tới khi ca kiểm thử cho trả về. */
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (reason: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
+/** Hai màn của huấn luyện viên dưới cùng một router như trong ứng dụng, để thử ca chuyển màn rồi quay lại. */
+function renderTrainerPages(api: TrainerScheduleGateway) {
+  const availabilityApi: TrainerAvailabilityGateway = {
+    getSchedule: vi.fn(async () => schedule()),
+    createAvailability: vi.fn(),
+    updateAvailability: vi.fn(),
+    deleteAvailability: vi.fn(),
+  }
+  render(
+    <MemoryRouter initialEntries={['/pt/lich-day']}>
+      <nav>
+        <Link to="/pt/lich-ranh">Lịch rảnh</Link>
+        <Link to="/pt/lich-day">Lịch dạy PT</Link>
+      </nav>
+      <Routes>
+        <Route path="/pt/lich-day" element={<TrainerSchedulePage api={api} now={NOW} />} />
+        <Route path="/pt/lich-ranh" element={<TrainerAvailabilityPage api={availabilityApi} />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+async function leaveAndReturn(
+  user: ReturnType<typeof userEvent.setup>,
+  whileAway?: () => Promise<void>,
+) {
+  await user.click(screen.getByRole('link', { name: 'Lịch rảnh' }))
+  await screen.findByRole('heading', { name: /Lịch rảnh/ })
+  await whileAway?.()
+  await user.click(screen.getByRole('link', { name: 'Lịch dạy PT' }))
+}
+
+/**
+ * Mở hộp thoại lúc 23:59:58 ngày 03/12 giờ Việt Nam rồi bấm lúc 00:00:01, khi đồng hồ 15 giây của trang chưa chạy
+ * nhịp nào: yêu cầu không được gửi và buổi chuyển sang báo quá hạn.
+ */
+async function confirmAfterDeadline(trigger: string, confirmLabel: string) {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  vi.setSystemTime(new Date('2026-12-03T16:59:58Z'))
+  try {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const api = makeGateway()
+    render(<TrainerSchedulePage api={api} />)
+
+    await user.click(await screen.findByRole('button', { name: trigger }))
+    const confirm = await screen.findByRole('button', { name: confirmLabel })
+    vi.setSystemTime(new Date('2026-12-03T17:00:01Z'))
+    await user.click(confirm)
+
+    expect(
+      await screen.findByText('Đã quá hạn xác nhận, liên hệ quản lý chi nhánh.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: trigger })).not.toBeInTheDocument()
+    expect(api.confirmPtSession).not.toHaveBeenCalled()
+    expect(api.markPtSessionNoShow).not.toHaveBeenCalled()
+    expect(api.getSchedule).toHaveBeenCalledTimes(1)
+  } finally {
+    vi.useRealTimers()
+  }
+}
 
 describe('TrainerSchedulePage (Lịch dạy – M-02, UC-F9.1, UC-F9.3)', () => {
   it('TC-F9.1.1-09b: xem tuần hiện tại gồm khung rảnh, buổi PT và buổi lớp nhóm; đổi tuần gọi đúng khoảng ngày thứ Hai – Chủ nhật', async () => {
@@ -377,5 +475,225 @@ describe('TrainerSchedulePage (Lịch dạy – M-02, UC-F9.1, UC-F9.3)', () => 
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('TC-F9.3.1-01g: chuyển màn rồi quay lại khi đang chờ xác nhận thì buổi vẫn khóa, chỉ một PATCH được gửi, xong thì trạng thái cập nhật', async () => {
+    const user = userEvent.setup()
+    const confirm = deferred<PtSessionCompletion>()
+    let status: PtSessionStatus = 'BOOKED'
+    const api = makeGateway({
+      getSchedule: vi.fn(async () => schedule({ ptSessions: [pt({ status })] })),
+      confirmPtSession: vi.fn(() => confirm.promise),
+    })
+    renderTrainerPages(api)
+
+    await user.click(await screen.findByRole('button', { name: 'Đã diễn ra' }))
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận' }))
+    await leaveAndReturn(user)
+
+    const reopened = await sessionItem(SESSION_A)
+    const noShow = within(reopened).getByRole('button', { name: 'Hội viên vắng' })
+    expect(noShow).toBeDisabled()
+    await user.click(noShow)
+    await user.click(within(reopened).getByRole('button', { name: /Đã diễn ra/ }))
+    expect(screen.queryByRole('button', { name: 'Ghi vắng' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Xác nhận' })).not.toBeInTheDocument()
+
+    status = 'DONE'
+    await act(async () => confirm.resolve(done(1)))
+
+    expect(
+      await screen.findByText('Đã xác nhận buổi PT với Nguyễn Văn An đã diễn ra.'),
+    ).toBeInTheDocument()
+    const confirmed = await sessionItem(SESSION_A)
+    expect(within(confirmed).getByText('Đã diễn ra')).toBeInTheDocument()
+    expect(within(confirmed).queryByRole('button')).not.toBeInTheDocument()
+    await waitFor(() => expect(api.getSchedule).toHaveBeenCalledTimes(3))
+    expect(within(await sessionItem(SESSION_A)).getByText('Đã diễn ra')).toBeInTheDocument()
+    expect(api.confirmPtSession).toHaveBeenCalledTimes(1)
+    expect(api.markPtSessionNoShow).not.toHaveBeenCalled()
+  })
+
+  it('TC-F9.3.1-05g: yêu cầu xác nhận bị từ chối (409) lúc đang ở màn khác thì quay lại vẫn thấy đúng câu API và lịch mới', async () => {
+    const user = userEvent.setup()
+    const confirm = deferred<PtSessionCompletion>()
+    const api = makeGateway({ confirmPtSession: vi.fn(() => confirm.promise) })
+    renderTrainerPages(api)
+
+    await user.click(await screen.findByRole('button', { name: 'Đã diễn ra' }))
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận' }))
+    await leaveAndReturn(user, () =>
+      act(async () => confirm.reject(axiosProblem(409, CHANGED_ELSEWHERE))),
+    )
+
+    expect(await screen.findByText(CHANGED_ELSEWHERE)).toBeInTheDocument()
+    expect(
+      within(await sessionItem(SESSION_A)).getByRole('button', { name: 'Đã diễn ra' }),
+    ).toBeEnabled()
+    expect(api.getSchedule).toHaveBeenCalledTimes(2)
+  })
+
+  it('TC-F9.3.1-09g: hộp thoại xác nhận mở trước 00:00 mà bấm sau 00:00 thì không gửi yêu cầu và báo quá hạn', () =>
+    confirmAfterDeadline('Đã diễn ra', 'Xác nhận'))
+
+  it('TC-F9.3.1-09h: hộp thoại ghi vắng mở trước 00:00 mà bấm sau 00:00 thì không gửi yêu cầu và báo quá hạn', () =>
+    confirmAfterDeadline('Hội viên vắng', 'Ghi vắng'))
+
+  it('TC-F9.3.1-08e: buổi A xong trong lúc hộp thoại ghi vắng của buổi B đang mở thì lịch tải lại không đóng hộp thoại của B', async () => {
+    const user = userEvent.setup()
+    const confirmA = deferred<PtSessionCompletion>()
+    const reload = deferred<TrainerScheduleResponse>()
+    const api = makeGateway({
+      getSchedule: vi
+        .fn()
+        .mockResolvedValueOnce(schedule({ ptSessions: [pt(), secondSession()] }))
+        .mockReturnValueOnce(reload.promise),
+      confirmPtSession: vi.fn(() => confirmA.promise),
+    })
+    render(<TrainerSchedulePage api={api} now={NOW} />)
+
+    await user.click(
+      within(await sessionItem(SESSION_A)).getByRole('button', { name: 'Đã diễn ra' }),
+    )
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận' }))
+    await user.click(
+      within(await sessionItem(SESSION_B)).getByRole('button', { name: 'Hội viên vắng' }),
+    )
+    expect(await screen.findByRole('button', { name: 'Ghi vắng' })).toBeInTheDocument()
+
+    await act(async () => confirmA.resolve(done(1)))
+    await waitFor(() => expect(api.getSchedule).toHaveBeenCalledTimes(2))
+    expect(screen.getByRole('button', { name: 'Ghi vắng' })).toBeInTheDocument()
+
+    await act(async () =>
+      reload.resolve(schedule({ ptSessions: [pt({ status: 'DONE' }), secondSession()] })),
+    )
+    await user.click(screen.getByRole('button', { name: 'Ghi vắng' }))
+    expect(api.markPtSessionNoShow).toHaveBeenCalledWith(2)
+    expect(api.confirmPtSession).toHaveBeenCalledTimes(1)
+  })
+
+  it('TC-F9.1.1-09d: tải lại lịch lỗi sau khi xác nhận thì vẫn giữ lịch đang xem và hộp thoại đang mở, bấm Thử lại tải được lịch mới', async () => {
+    const user = userEvent.setup()
+    const confirmA = deferred<PtSessionCompletion>()
+    const api = makeGateway({
+      getSchedule: vi
+        .fn()
+        .mockResolvedValueOnce(schedule({ ptSessions: [pt(), secondSession()] }))
+        .mockRejectedValueOnce(axiosProblem(503, 'Máy chủ đang bận. Vui lòng thử lại.'))
+        .mockResolvedValueOnce(schedule({ ptSessions: [pt({ status: 'DONE' }), secondSession()] })),
+      confirmPtSession: vi.fn(() => confirmA.promise),
+    })
+    render(<TrainerSchedulePage api={api} now={NOW} />)
+
+    await user.click(
+      within(await sessionItem(SESSION_A)).getByRole('button', { name: 'Đã diễn ra' }),
+    )
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận' }))
+    await user.click(
+      within(await sessionItem(SESSION_B)).getByRole('button', { name: 'Hội viên vắng' }),
+    )
+    await screen.findByRole('button', { name: 'Ghi vắng' })
+    await act(async () => confirmA.resolve(done(1)))
+
+    expect(await screen.findByText('Máy chủ đang bận. Vui lòng thử lại.')).toBeInTheDocument()
+    const confirmed = await sessionItem(SESSION_A)
+    expect(within(confirmed).getByText('Đã diễn ra')).toBeInTheDocument()
+    expect(within(confirmed).queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ghi vắng' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }))
+    await waitFor(() =>
+      expect(screen.queryByText('Máy chủ đang bận. Vui lòng thử lại.')).not.toBeInTheDocument(),
+    )
+    expect(api.getSchedule).toHaveBeenCalledTimes(3)
+    expect(within(await sessionItem(SESSION_A)).getByText('Đã diễn ra')).toBeInTheDocument()
+    expect(
+      within(await sessionItem(SESSION_B)).getByRole('button', { name: 'Hội viên vắng' }),
+    ).toBeEnabled()
+  })
+
+  it('TC-F9.3.1-04d: xác nhận xong mà lịch mới chưa về thì buổi đã hiện Đã diễn ra và không còn nút để gửi lần hai', async () => {
+    const user = userEvent.setup()
+    const reload = deferred<TrainerScheduleResponse>()
+    const api = makeGateway({
+      getSchedule: vi.fn().mockResolvedValueOnce(schedule()).mockReturnValueOnce(reload.promise),
+    })
+    render(<TrainerSchedulePage api={api} now={NOW} />)
+
+    await user.click(await screen.findByRole('button', { name: 'Đã diễn ra' }))
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận' }))
+
+    expect(
+      await screen.findByText('Đã xác nhận buổi PT với Nguyễn Văn An đã diễn ra.'),
+    ).toBeInTheDocument()
+    const confirmed = await sessionItem(SESSION_A)
+    expect(within(confirmed).getByText('Đã diễn ra')).toBeInTheDocument()
+    expect(within(confirmed).queryByRole('button')).not.toBeInTheDocument()
+    expect(api.getSchedule).toHaveBeenCalledTimes(2)
+
+    await act(async () => reload.resolve(schedule({ ptSessions: [pt({ status: 'DONE' })] })))
+    expect(within(await sessionItem(SESSION_A)).getByText('Đã diễn ra')).toBeInTheDocument()
+    expect(api.confirmPtSession).toHaveBeenCalledTimes(1)
+  })
+
+  it('TC-F9.3.1-05h: xác nhận bị từ chối mà lịch mới chưa về thì buổi vẫn khóa, có lịch mới thì thao tác lại được', async () => {
+    const user = userEvent.setup()
+    const reload = deferred<TrainerScheduleResponse>()
+    const api = makeGateway({
+      getSchedule: vi.fn().mockResolvedValueOnce(schedule()).mockReturnValueOnce(reload.promise),
+      confirmPtSession: vi.fn().mockRejectedValueOnce(axiosProblem(409, CHANGED_ELSEWHERE)),
+    })
+    render(<TrainerSchedulePage api={api} now={NOW} />)
+
+    await user.click(await screen.findByRole('button', { name: 'Đã diễn ra' }))
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận' }))
+
+    expect(await screen.findByText(CHANGED_ELSEWHERE)).toBeInTheDocument()
+    const locked = await sessionItem(SESSION_A)
+    // Biểu tượng đang gửi còn trong tên nút tới khi hiệu ứng ẩn chạy xong, nên tìm nút theo một phần tên.
+    expect(within(locked).getByRole('button', { name: /Đã diễn ra/ })).toBeDisabled()
+    const noShow = within(locked).getByRole('button', { name: 'Hội viên vắng' })
+    expect(noShow).toBeDisabled()
+    await user.click(noShow)
+    expect(screen.queryByRole('button', { name: 'Ghi vắng' })).not.toBeInTheDocument()
+
+    await act(async () => reload.resolve(schedule()))
+    expect(
+      within(await sessionItem(SESSION_A)).getByRole('button', { name: /Đã diễn ra/ }),
+    ).toBeEnabled()
+    expect(api.confirmPtSession).toHaveBeenCalledTimes(1)
+    expect(api.markPtSessionNoShow).not.toHaveBeenCalled()
+  })
+
+  it('TC-F9.3.1-05i: hai buổi cùng bị từ chối thì hiện đủ thông báo của cả hai buổi', async () => {
+    const user = userEvent.setup()
+    const confirm = new Map<number, ReturnType<typeof deferred<PtSessionCompletion>>>()
+    const api = makeGateway({
+      getSchedule: vi.fn(async () => schedule({ ptSessions: [pt(), secondSession()] })),
+      confirmPtSession: vi.fn((id: number) => {
+        const request = deferred<PtSessionCompletion>()
+        confirm.set(id, request)
+        return request.promise
+      }),
+    })
+    render(<TrainerSchedulePage api={api} now={NOW} />)
+
+    await user.click(
+      within(await sessionItem(SESSION_A)).getByRole('button', { name: 'Đã diễn ra' }),
+    )
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận' }))
+    await user.click(
+      within(await sessionItem(SESSION_B)).getByRole('button', { name: 'Đã diễn ra' }),
+    )
+    const confirmButtons = await screen.findAllByRole('button', { name: 'Xác nhận' })
+    await user.click(confirmButtons[confirmButtons.length - 1])
+    expect(api.confirmPtSession).toHaveBeenCalledTimes(2)
+
+    await act(async () => confirm.get(1)?.reject(axiosProblem(409, CHANGED_ELSEWHERE)))
+    await act(async () => confirm.get(2)?.reject(axiosProblem(422, 'Buổi PT đã bị hủy.')))
+
+    expect(await screen.findByText('Buổi PT đã bị hủy.')).toBeInTheDocument()
+    expect(screen.getByText(CHANGED_ELSEWHERE)).toBeInTheDocument()
   })
 })
