@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { getSessionEpoch } from '../../auth/session-store'
 import { memberPtApi, type MemberPtSession } from './api/member-pt-api'
 import { trainerApiDetailMessage } from './api/trainer-api'
+import { formatVnDate, formatVnDateFromUtc, formatVnTime } from './trainer-time'
 
 /**
  * Thao tác đặt và hủy buổi PT của hội viên được theo dõi ở đây, ngoài component. Các tab của trang bị gỡ khi chuyển
@@ -12,6 +13,11 @@ import { trainerApiDetailMessage } from './api/trainer-api'
 export interface MemberPtNotice {
   key: number
   kind: 'success' | 'error'
+  /**
+   * Yêu cầu nào: huấn luyện viên và giờ lúc gửi. Kết quả có thể hiện khi form đã chuyển sang huấn luyện viên khác,
+   * ở tab khác, hay cạnh kết quả của buổi khác, nên tự nó phải nói rõ.
+   */
+  title: string
   text: string
   /** Kết quả này của lượt đặt hay của buổi nào (theo id). */
   about: 'booking' | number
@@ -49,14 +55,20 @@ export interface MemberPtActions {
   /** Đổi huấn luyện viên thì bỏ ngày và giờ đang nhập. */
   selectTrainer(trainerId: number): void
   editDraft(change: Partial<Pick<MemberPtBookingDraft, 'date' | 'time'>>): void
-  /** Gửi lượt đặt theo form hiện tại. Form chưa đủ, hoặc đang có lượt đặt chờ, thì không gửi. */
-  book(): Promise<void>
+  /**
+   * Gửi lượt đặt theo form hiện tại; `trainerName` là tên của huấn luyện viên đang chọn. Form chưa đủ, hoặc đang có
+   * lượt đặt chờ, thì không gửi.
+   */
+  book(trainerName: string): Promise<void>
   /** Gửi yêu cầu hủy; buổi đang có yêu cầu hủy chờ thì bỏ qua, kể cả khi bấm liền hai lần. */
   cancel(session: MemberPtSession): Promise<void>
   /** Bỏ kết quả của lượt đặt trước, khi lượt bấm mới chưa gửi được vì form còn thiếu. */
   forgetBookingResult(): void
   dismissNotice(key: number): void
 }
+
+const requestTitle = (action: string, trainerName: string, time: string, date: string) =>
+  `Lượt ${action} với HLV ${trainerName} lúc ${time} ngày ${date}`
 
 function createMemberPtActions(): MemberPtActions {
   let state: MemberPtActionsSnapshot = {
@@ -76,9 +88,10 @@ function createMemberPtActions(): MemberPtActions {
 
   const notice = (
     about: MemberPtNotice['about'],
+    title: string,
     kind: MemberPtNotice['kind'],
     text: string,
-  ): MemberPtNotice => ({ key: ++lastNoticeKey, kind, text, about })
+  ): MemberPtNotice => ({ key: ++lastNoticeKey, kind, title, text, about })
 
   /**
    * Thông báo còn lại khi một việc mới bắt đầu. Câu báo thành công cũ đã xong vai trò (danh sách đã phản ánh nó);
@@ -105,7 +118,7 @@ function createMemberPtActions(): MemberPtActions {
       update((current) => ({ ...current, draft: { ...current.draft, ...change } }))
     },
 
-    async book() {
+    async book(trainerName) {
       const { trainerId, date, time } = state.draft
       if (state.booking || trainerId === undefined || !date || !time) return
       const sent: SentBooking = { trainerId, date, time }
@@ -115,13 +128,14 @@ function createMemberPtActions(): MemberPtActions {
         notices: carriedOver('booking', current.notices),
       }))
 
+      const title = requestTitle('đặt', trainerName, time, formatVnDate(date))
       let result: MemberPtNotice
       try {
         // Giờ nhập là giờ Việt Nam (UTC+7, không đổi mùa).
         await memberPtApi.book(trainerId, `${date}T${time}:00+07:00`)
-        result = notice('booking', 'success', 'Đã đặt buổi PT 60 phút.')
+        result = notice('booking', title, 'success', 'Đã đặt buổi PT 60 phút.')
       } catch (cause) {
-        result = notice('booking', 'error', trainerApiDetailMessage(cause))
+        result = notice('booking', title, 'error', trainerApiDetailMessage(cause))
       }
       update((current) => {
         const { draft } = current
@@ -147,14 +161,20 @@ function createMemberPtActions(): MemberPtActions {
         notices: carriedOver(session.id, current.notices),
       }))
 
+      const title = requestTitle(
+        'hủy buổi',
+        session.trainerName,
+        formatVnTime(session.startAt),
+        formatVnDateFromUtc(session.startAt),
+      )
       let status: 'CANCELLED' | undefined
       let result: MemberPtNotice
       try {
         await memberPtApi.cancel(session.id)
         status = 'CANCELLED'
-        result = notice(session.id, 'success', 'Đã hủy buổi PT.')
+        result = notice(session.id, title, 'success', 'Đã hủy buổi PT.')
       } catch (cause) {
-        result = notice(session.id, 'error', trainerApiDetailMessage(cause))
+        result = notice(session.id, title, 'error', trainerApiDetailMessage(cause))
       }
       update((current) => {
         // Thành công hay bị từ chối thì trạng thái buổi trên máy chủ đều có thể đã khác danh sách đang hiện.

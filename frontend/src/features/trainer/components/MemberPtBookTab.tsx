@@ -1,7 +1,7 @@
 import { Alert, Button, Card, Empty, Input, Select, Skeleton, Space, Typography } from 'antd'
 import { useState, type FormEvent } from 'react'
 import { useRemoteQuery } from '../../../services/use-remote-query'
-import { memberPtApi, type PtAvailability } from '../api/member-pt-api'
+import { memberPtApi, type PtAvailability, type PtTrainerOption } from '../api/member-pt-api'
 import { trainerApiDetailMessage } from '../api/trainer-api'
 import { useMemberPtActions } from '../member-pt-actions'
 import { MemberPtNotices } from './MemberPtNotices'
@@ -13,8 +13,8 @@ const isoWeekday = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay() |
 const range = (slot: PtAvailability) =>
   `${formatClockTime(slot.startTime)}–${formatClockTime(slot.endTime)}`
 
-function BookingForm({ trainerId }: { trainerId: number }) {
-  const slots = useRemoteQuery(memberPtApi.availabilities, trainerId)
+function BookingForm({ trainer }: { trainer: PtTrainerOption }) {
+  const slots = useRemoteQuery(memberPtApi.availabilities, trainer.id)
   // Ngày, giờ đang nhập và lượt đặt đang chờ nằm ở sổ thao tác: đổi tab hay rời trang rồi quay lại vẫn còn nguyên.
   const { actions, ledger } = useMemberPtActions()
   const { date, time } = ledger.draft
@@ -33,7 +33,7 @@ function BookingForm({ trainerId }: { trainerId: number }) {
       return
     }
     setInvalid(undefined)
-    void actions.book()
+    void actions.book(trainer.fullName)
   }
 
   function unavailable() {
@@ -112,9 +112,7 @@ export function MemberPtBookTab() {
   const trainers = useRemoteQuery(memberPtApi.trainers, undefined)
   const { actions, ledger } = useMemberPtActions()
   // Huấn luyện viên đã chọn từ trước mà không còn trong danh sách thì coi như chưa chọn.
-  const trainerId = trainers.data?.some((trainer) => trainer.id === ledger.draft.trainerId)
-    ? ledger.draft.trainerId
-    : undefined
+  const selected = trainers.data?.find((trainer) => trainer.id === ledger.draft.trainerId)
 
   function content() {
     if (trainers.loading) return <Skeleton active />
@@ -136,7 +134,7 @@ export function MemberPtBookTab() {
             id="pt-trainer"
             size="large"
             placeholder="Chọn huấn luyện viên"
-            value={trainerId}
+            value={selected?.id}
             onChange={actions.selectTrainer}
             options={trainers.data.map((trainer) => ({
               value: trainer.id,
@@ -146,7 +144,7 @@ export function MemberPtBookTab() {
             }))}
           />
         </div>
-        {trainerId !== undefined && <BookingForm key={trainerId} trainerId={trainerId} />}
+        {selected && <BookingForm key={selected.id} trainer={selected} />}
       </Space>
     )
   }
@@ -155,7 +153,7 @@ export function MemberPtBookTab() {
     <Space orientation="vertical" size={12} style={{ width: '100%' }}>
       {content()}
       {/* Chưa mở form của huấn luyện viên nào (kể cả khi danh sách tải lỗi) thì kết quả hiện ở đây. */}
-      {trainerId === undefined && ledger.notices.length > 0 && <MemberPtNotices />}
+      {!selected && ledger.notices.length > 0 && <MemberPtNotices />}
     </Space>
   )
 }

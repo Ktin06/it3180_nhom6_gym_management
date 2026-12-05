@@ -18,7 +18,8 @@ export function MemberPtNotices() {
           showIcon
           closable
           onClose={() => actions.dismissNotice(notice.key)}
-          title={notice.text}
+          title={notice.title}
+          description={notice.text}
         />
       ))}
     </Space>

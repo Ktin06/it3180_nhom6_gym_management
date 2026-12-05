@@ -61,14 +61,14 @@ describe('sổ thao tác buổi PT của hội viên', () => {
 
     actions.selectTrainer(3)
     actions.editDraft({ date: '2099-01-05' })
-    await actions.book()
+    await actions.book('Lê Văn Huấn')
     expect(book).not.toHaveBeenCalled()
 
     actions.editDraft({ time: '10:00' })
-    const first = actions.book()
-    const second = actions.book()
+    const first = actions.book('Lê Văn Huấn')
+    const second = actions.book('Lê Văn Huấn')
     fill(4, '2099-01-06', '09:00')
-    const third = actions.book()
+    const third = actions.book('Lê Văn Huấn')
 
     expect(actions.getSnapshot().booking).toEqual({
       trainerId: 3,
@@ -86,17 +86,17 @@ describe('sổ thao tác buổi PT của hội viên', () => {
     const book = vi.spyOn(memberPtApi, 'book').mockResolvedValue()
     const actions = fill(3, '2099-01-05', '10:00')
 
-    await actions.book()
+    await actions.book('Lê Văn Huấn')
     expect(actions.getSnapshot().draft).toEqual({ trainerId: 3, date: '2099-01-05', time: '' })
 
     actions.editDraft({ time: '10:00' })
-    const sending = actions.book()
+    const sending = actions.book('Lê Văn Huấn')
     actions.editDraft({ time: '11:00' })
     await sending
     expect(actions.getSnapshot().draft).toEqual({ trainerId: 3, date: '2099-01-05', time: '11:00' })
 
     book.mockRejectedValue(axiosProblem(409, 'Khung giờ này vừa có người khác đặt.'))
-    await actions.book()
+    await actions.book('Lê Văn Huấn')
     expect(actions.getSnapshot().draft).toEqual({ trainerId: 3, date: '2099-01-05', time: '11:00' })
     expect(texts()).toEqual(['Khung giờ này vừa có người khác đặt.'])
   })
@@ -138,7 +138,7 @@ describe('sổ thao tác buổi PT của hội viên', () => {
       .mockRejectedValueOnce(axiosProblem(409, 'Buổi PT vừa được một thao tác khác cập nhật.'))
     const actions = fill(3, '2099-01-05', '10:00')
 
-    await actions.book()
+    await actions.book('Lê Văn Huấn')
     expect(actions.getSnapshot().revision).toBe(1)
 
     await actions.cancel(SESSION_A)
@@ -164,7 +164,7 @@ describe('sổ thao tác buổi PT của hội viên', () => {
       .mockResolvedValue()
     const actions = fill(3, '2099-01-05', '10:00')
 
-    await actions.book()
+    await actions.book('Lê Văn Huấn')
     await actions.cancel(SESSION_A)
     await actions.cancel(SESSION_B)
     expect(texts()).toEqual([
@@ -224,7 +224,7 @@ describe('sổ thao tác buổi PT của hội viên', () => {
     vi.spyOn(memberPtApi, 'cancel').mockReturnValue(cancelling.promise)
     vi.spyOn(memberPtApi, 'book').mockReturnValue(booking.promise)
     const before = fill(3, '2099-01-05', '10:00')
-    const pending = [before.cancel(SESSION_A), before.book()]
+    const pending = [before.cancel(SESSION_A), before.book('Lê Văn Huấn')]
 
     beginSession()
     const afterLogin = memberPtActions()

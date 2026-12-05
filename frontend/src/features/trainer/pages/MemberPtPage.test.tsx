@@ -606,6 +606,63 @@ describe('buổi PT của hội viên M-03', () => {
     expect(book).toHaveBeenCalledTimes(1)
   })
 
+  it.each([
+    ['TC-F9.2.1-10m', false, 'Khung giờ này vừa được đặt. Vui lòng chọn giờ khác.'],
+    ['TC-F9.2.1-01j', true, 'Đã đặt buổi PT 60 phút.'],
+  ])(
+    '%s: đổi huấn luyện viên khi đang chờ đặt thì kết quả ghi rõ huấn luyện viên và giờ của lượt đã gửi',
+    async (_code, succeeds, text) => {
+      vi.mocked(memberPtApi.trainers).mockResolvedValue([
+        { id: 3, fullName: 'Lê Văn Huấn', specialties: 'Giảm cân' },
+        { id: 4, fullName: 'Trần Thị Mới', specialties: null },
+      ])
+      const pending = deferred<void>()
+      vi.spyOn(memberPtApi, 'book').mockReturnValue(pending.promise)
+      const { user, form } = await chooseTrainer()
+
+      await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+      await user.click(screen.getByRole('combobox', { name: 'Huấn luyện viên' }))
+      await user.click(await screen.findByTitle('Trần Thị Mới'))
+      await fillBooking(user, '2099-01-12', '09:00')
+      await act(async () => {
+        if (succeeds) pending.resolve()
+        else pending.reject(problem(409, text))
+      })
+
+      const notice = (await screen.findByText(text)).closest<HTMLElement>('[role="alert"]')!
+      expect(
+        within(notice).getByText('Lượt đặt với HLV Lê Văn Huấn lúc 10:00 ngày 05/01/2099'),
+      ).toBeVisible()
+    },
+  )
+
+  it('TC-F9.7.1-02f: kết quả hủy của nhiều buổi thì mỗi câu ghi rõ buổi của nó', async () => {
+    vi.spyOn(memberPtApi, 'cancel')
+      .mockRejectedValueOnce(problem(422, 'Đã quá hạn hủy buổi tập.'))
+      .mockResolvedValueOnce()
+    vi.mocked(memberPtApi.sessions).mockResolvedValue([booked, other])
+    const user = userEvent.setup()
+    render(<MemberPtPage />)
+
+    await user.click(screen.getByRole('tab', { name: 'Buổi của tôi' }))
+    await requestCancel(user, await rowOfBooked())
+    expect(await screen.findByText('Đã quá hạn hủy buổi tập.')).toBeVisible()
+    await requestCancel(user, await rowOfOther())
+
+    const noticeOf = async (text: string) =>
+      (await screen.findByText(text)).closest<HTMLElement>('[role="alert"]')!
+    expect(
+      within(await noticeOf('Đã quá hạn hủy buổi tập.')).getByText(
+        'Lượt hủy buổi với HLV Lê Văn Huấn lúc 10:00 ngày 05/01/2099',
+      ),
+    ).toBeVisible()
+    expect(
+      within(await noticeOf('Đã hủy buổi PT.')).getByText(
+        'Lượt hủy buổi với HLV Trần Thị Mới lúc 10:00 ngày 12/01/2099',
+      ),
+    ).toBeVisible()
+  })
+
   it('TC-F9.7.1-02e: hủy buổi A bị từ chối rồi gửi hủy buổi B thì câu từ chối của A vẫn còn; hủy lại A thì câu cũ của A được thay', async () => {
     const second = deferred<void>()
     const cancel = vi
