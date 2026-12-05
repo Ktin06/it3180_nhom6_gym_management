@@ -53,6 +53,8 @@
 }
 
 .class-calendar-actions {
+  /* Mốc định vị cho hộp thoại xác nhận của dòng. */
+  position: relative;
   margin-top: 0.75rem;
 }
 

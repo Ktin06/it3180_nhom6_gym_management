@@ -56,6 +56,17 @@ public class ClassCalendarService {
         return calendars.trainerSessions(actor.userId(), staff.requireBranchId(actor.userId()), range.start(), range.end());
     }
 
+    /** Chủ chuỗi lọc theo branchId hoặc xem mọi chi nhánh; branchId quản lý gửi lên bị bỏ qua (BR-F18-04). */
+    public List<CalendarSession> managementSessions(CurrentUser actor, Long branchId, LocalDate from, LocalDate to) {
+        if (!actor.isOwner() && !actor.is(UserRole.BRANCH_MANAGER)) {
+            throw new ForbiddenException("Chỉ quản lý chi nhánh hoặc chủ chuỗi được xem lịch quản lý.");
+        }
+        Range range = range(from, to);
+        Long scope = actor.isOwner() ? branchId : staff.requireBranchId(actor.userId());
+        requireActiveBranch(scope);
+        return calendars.managementSessions(scope, range.start(), range.end());
+    }
+
     private void requireActiveBranch(Long branchId) {
         if (branchId != null && !calendars.activeBranch(branchId)) {
             throw new NotFoundException("Không tìm thấy chi nhánh đang hoạt động.");

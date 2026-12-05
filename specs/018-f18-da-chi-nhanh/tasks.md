@@ -300,6 +300,8 @@ Viết tắt: CC, QL, LT, HLV, HV như contracts. "Chi nhánh NV" = `staff.branc
 | `GET /public/class-branches`, `/public/class-sessions` | Công khai | Chỉ chi nhánh `ACTIVE` | — | Chi nhánh `INACTIVE` không có | SRS F8, BR-F18-03 |
 | `GET /members/me/class-sessions` | HV | Của mình | — | — | SRS F8 |
 | `GET /trainers/me/class-sessions` | HLV | Chi nhánh NV, lớp mình dạy | — | — | SRS F8 |
+| `GET /class-sessions` | CC, QL | Chi nhánh NV; CC: `branchId` | **Toàn chuỗi** | `branchId` của QL bị bỏ qua; LT, HLV, HV `403` | SRS F8 |
+| `GET /class-types` | QL | Danh mục chung toàn chuỗi | — (CC `403`) | LT, HLV, HV `403` | SRS F8 |
 | `GET`, `POST /class-schedules`; `GET`, `PUT /class-schedules/{id}`; `PUT /class-schedules/{id}/deactivate` | QL | Chi nhánh NV | — (CC `403`) | `403`/`404` theo SRS F8 | SRS F8 |
 | `POST /class-sessions/{id}/bookings`, `GET /class-bookings/{id}`, `PUT /class-bookings/{id}/cancel` | HV, LT | `class_sessions.branch_id`; LT: hội viên gốc **hoặc** BR-F18-07 | — | LT: `403` | SRS F8, BR-F18-07 |
 | `PUT /class-sessions/{id}/time`, `/room`, `/capacity`, `/cancel` | CC, QL | `class_sessions.branch_id` | — | QL: `403` | SRS F8 |
