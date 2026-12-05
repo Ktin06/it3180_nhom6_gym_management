@@ -1,0 +1,157 @@
+.equipment-page,
+.equipment-filters label,
+.equipment-form label {
+  min-width: 0;
+}
+
+.equipment-filters,
+.equipment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: end;
+}
+
+.equipment-filters,
+.equipment-notice {
+  margin-bottom: 16px;
+}
+
+.equipment-actions {
+  max-width: 290px;
+}
+
+.equipment-filters label {
+  flex: 0 1 175px;
+}
+
+.equipment-branch,
+.equipment-filters label,
+.equipment-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.equipment-page select,
+.equipment-form select {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.equipment-page select:disabled,
+.equipment-form select:disabled {
+  background: #f5f5f5;
+}
+
+.equipment-form fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.equipment-form .ant-alert {
+  margin-top: 12px;
+}
+
+.equipment-table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+}
+
+.equipment-table th,
+.equipment-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #e8ecf2;
+  text-align: left;
+  vertical-align: top;
+}
+
+.equipment-table thead {
+  background: #f5f7fa;
+}
+
+.equipment-table .ant-tag {
+  white-space: normal;
+}
+
+.equipment-card-label {
+  display: none;
+}
+
+.equipment-issue {
+  white-space: pre-wrap;
+}
+
+.equipment-pagination {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+@media (width < 600px) {
+  .equipment-panel > .ant-card-body {
+    padding: 12px;
+  }
+
+  .equipment-filters label,
+  .equipment-branch {
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  .equipment-table {
+    display: block;
+  }
+
+  .equipment-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .equipment-table tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .equipment-table tr {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #e8ecf2;
+    border-radius: 8px;
+  }
+
+  .equipment-table td {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 8px;
+    padding: 0;
+    border: 0;
+  }
+
+  .equipment-card-label {
+    display: inline;
+    color: #475467;
+    font-weight: 500;
+  }
+
+  .equipment-table td:last-child:has(.equipment-actions) {
+    grid-template-columns: 1fr;
+  }
+}

@@ -151,16 +151,16 @@ description: "Danh sách việc F11 – Thiết bị"
 
 ## Phase 11: Giao diện M-11 (S3-38, Nguyễn Anh Tú)
 
-- [ ] T039 Tạo nhánh `feature/F11-giao-dien-thiet-bi` sau khi N1 (S3-10) gộp; sửa vai trò route `/thiet-bi` trong `route-access.ts` thành QL, LT, HLV, SA, bỏ chữ "chờ SRS" (Anh Tú giữ file này)
-- [ ] T040 [P] Kiểu dữ liệu `FE/equipment/types/equipment.ts` và hàm gọi API `FE/equipment/api/equipment-api.ts` theo contracts/api.md mục 1–12
-- [ ] T041 [P] `FE/equipment/components/EquipmentTable.tsx` (bộ lọc phòng, trạng thái, ô tìm; dưới 600px thành thẻ) + kiểm thử `it('TC-F11.1.1-01b: …')`
-- [ ] T042 [P] `EquipmentForm.tsx` (thêm, sửa; chọn phòng từ `GET /rooms`) và nút thanh lý có hỏi lại
-- [ ] T043 [P] `BreakdownDialog.tsx` (mọi nhân viên) + kiểm thử hiện thông báo `409`
-- [ ] T044 [P] `MaintenanceSchedule.tsx` (thẻ "Lịch bảo trì") và `MaintenanceActionDialog.tsx` (hẹn ngày, bắt đầu, hoàn tất; tạo lịch cho máy tốt)
-- [ ] T045 [P] `MaintenanceHistoryDrawer.tsx`; không hiện cột chi phí khi `cost` rỗng
-- [ ] T046 Ghép vào `FE/equipment/pages/EquipmentPage.tsx` (thay trang tạm); ẩn nút quản lý với LT, HLV (chỉ là trải nghiệm, backend đã chặn)
-- [ ] T047 Trạng thái rỗng (chưa có thiết bị, chưa có lịch sử), trạng thái đang tải và lỗi; thử 360px trên Chrome, Edge, Firefox (NF4)
-- [ ] T048 `npm run lint && npm test -- --run && npm run build`; mở PR S3-38, nhờ Gia Bảo duyệt
+- [x] T039 Tạo nhánh `feature/F11-giao-dien-thiet-bi` sau khi N1 (S3-10) gộp; sửa vai trò route `/thiet-bi` trong `route-access.ts` thành QL, LT, HLV, SA, bỏ chữ "chờ SRS" (Anh Tú giữ file này)
+- [x] T040 [P] Kiểu dữ liệu `FE/equipment/types/equipment.ts` và hàm gọi API `FE/equipment/api/equipment-api.ts` theo contracts/api.md mục 1–12
+- [x] T041 [P] `FE/equipment/components/EquipmentTable.tsx` (bộ lọc phòng, trạng thái, ô tìm; dưới 600px thành thẻ) + kiểm thử `it('TC-F11.1.1-01b: …')`
+- [x] T042 [P] `EquipmentForm.tsx` (thêm, sửa; chọn phòng từ `GET /rooms`) và nút thanh lý có hỏi lại
+- [x] T043 [P] `BreakdownDialog.tsx` (mọi nhân viên) + kiểm thử hiện thông báo `409`
+- [x] T044 [P] `MaintenanceSchedule.tsx` (thẻ "Lịch bảo trì") và `MaintenanceActionDialog.tsx` (hẹn ngày, bắt đầu, hoàn tất; tạo lịch cho máy tốt)
+- [x] T045 [P] `MaintenanceHistoryDrawer.tsx`; không hiện cột chi phí khi `cost` rỗng
+- [x] T046 Ghép vào `FE/equipment/pages/EquipmentPage.tsx` (thay trang tạm); ẩn nút quản lý với LT, HLV (chỉ là trải nghiệm, backend đã chặn)
+- [x] T047 Trạng thái rỗng (chưa có thiết bị, chưa có lịch sử), trạng thái đang tải và lỗi; thử 360px trên Chrome, Edge, Firefox (NF4)
+- [x] T048 `npm run lint && npm test -- --run && npm run build`; mở PR S3-38, nhờ Gia Bảo duyệt
 
 ---
 
@@ -204,3 +204,7 @@ T041 EquipmentTable  |  T042 EquipmentForm  |  T043 BreakdownDialog  |  T044 Sch
 2. **02–03/12:** Phase 4–10, mở PR S3-32b cuối 03/12.
 3. **03–04/12:** Phase 11 (Anh Tú), mở PR S3-38 cuối 04/12.
 4. Duyệt chéo: Anh Tú duyệt S3-32a, S3-32b; Gia Bảo duyệt S3-38.
+
+## Phase 13: Convergence
+
+- [ ] T053 Đối chiếu hợp đồng hoàn tất phiếu báo nhầm với người phụ trách API. Khi API cho phép ghi dấu “Báo nhầm” vào đầu nội dung phiếu, nối luồng hoàn tất với chi phí 0 trong `FE/equipment/components/MaintenanceActionDialog.tsx` và kiểm thử dấu này hiện trong lịch sử. API hiện chỉ nhận `completedDate` và `cost`. (T044, UC-F11.4, spec mục 6 giả định 5, contracts/api.md mục 12) (partial).
