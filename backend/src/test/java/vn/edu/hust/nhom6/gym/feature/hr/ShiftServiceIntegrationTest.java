@@ -82,7 +82,7 @@ class ShiftServiceIntegrationTest {
                 lt1.staffId());
         assertThat(((Number) row.get("branch_id")).longValue()).isEqualTo(fx.cn01);
         assertThat(((Number) row.get("created_by")).longValue()).isEqualTo(ql1.userId());
-        assertThat(((OffsetDateTime) row.get("start_at")).toInstant().toString()).isEqualTo("2026-12-05T23:00:00Z");
+        assertThat(((java.sql.Timestamp) row.get("start_at")).toInstant().toString()).isEqualTo("2026-12-05T23:00:00Z");
     }
 
     @Test

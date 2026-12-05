@@ -27,7 +27,8 @@ public final class HrFixtures {
 
     public void reset() {
         DatabaseCleaner.truncate(
-                jdbc, "users", "staff", "shifts", "attendances", "payrolls", "pt_sessions", "audit_logs");
+                jdbc, "users", "staff", "shifts", "attendances", "payrolls", "pt_sessions",
+                "members", "packages", "memberships", "audit_logs");
         jdbc.update("UPDATE branches SET status = 'ACTIVE' WHERE code = 'CN01'");
         jdbc.update("""
                 INSERT INTO branches (code, name, open_time, close_time)

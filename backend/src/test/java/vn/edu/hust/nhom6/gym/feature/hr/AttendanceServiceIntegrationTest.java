@@ -252,9 +252,9 @@ class AttendanceServiceIntegrationTest {
     @DisplayName("TC-F13.2.1-10a: Bảng lương tháng của nhân viên đã chốt trả 422, nhân viên khác vẫn chấm được")
     void confirmedPayrollBlocksOnlyThatStaff() throws Exception {
         jdbc.update("""
-                INSERT INTO payrolls (staff_id, branch_id, month, total_shifts, absent_shifts,
+                INSERT INTO payrolls (staff_id, branch_id, month,
                     base_amount, commission_amount, deduction, total, status)
-                VALUES (?, ?, '2026-12', 1, 0, 6000000, 0, 0, 6000000, 'CONFIRMED')""",
+                VALUES (?, ?, '2026-12', 6000000, 0, 0, 6000000, 'CONFIRMED')""",
                 lt1.staffId(), fx.cn01);
 
         mvc.perform(put("/api/v1/hr/shifts/{id}/attendance", shiftPast)

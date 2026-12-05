@@ -156,7 +156,7 @@ class StaffSalaryIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.baseSalary").value(14_000_000));
 
-        Long actorId = jdbc.queryForObject("SELECT actor_id FROM audit_logs", Long.class);
+        Long actorId = jdbc.queryForObject("SELECT user_id FROM audit_logs", Long.class);
         assertThat(actorId).isEqualTo(owner);
     }
 
@@ -177,7 +177,7 @@ class StaffSalaryIntegrationTest {
     void updatingCommissionRateDoesNotMutatePastPtSessions() throws Exception {
         Long memberId = jdbc.queryForObject("""
                 INSERT INTO members (home_branch_id, member_code, full_name, phone, status)
-                VALUES (?, 'HV999', 'Hội viên PT', '0909999999', 'ACTIVE') RETURNING id""",
+                VALUES (?, 'HV000999', 'Hội viên PT', '0909999999', 'ACTIVE') RETURNING id""",
                 Long.class, fx.cn01);
         Long pkgId = jdbc.queryForObject("""
                 INSERT INTO packages (branch_id, code, name, type, duration_days, session_count, price, status)
