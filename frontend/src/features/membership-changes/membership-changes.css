@@ -1,0 +1,34 @@
+.membership-change-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.membership-change-fields label {
+  display: grid;
+  gap: 6px;
+  min-width: 160px;
+  flex: 1;
+}
+.membership-change-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.membership-change-page {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .membership-change-fields {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .membership-change-grid {
+    grid-template-columns: 1fr;
+  }
+}
