@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import vn.edu.hust.nhom6.gym.feature.gamification.entity.RuleType;
 
 /**
@@ -32,4 +33,5 @@ public record BadgeRequest(
         RuleType ruleType,
 
         @NotNull(message = "Mốc huy hiệu không được để trống.")
+        @JsonDeserialize(using = StrictIntegerDeserializer.class)
         Integer threshold) { }

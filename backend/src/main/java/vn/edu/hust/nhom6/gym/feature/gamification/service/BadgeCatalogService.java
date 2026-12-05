@@ -75,24 +75,17 @@ public class BadgeCatalogService {
             normalizeOptional(request.description()),
             normalizeOptional(request.icon()),
             rule);
-        try {
-            Badge saved = badges.saveAndFlush(entity);
-            return toDto(saved, 0L);
-        } catch (DataIntegrityViolationException ex) {
-            if (String.valueOf(ex.getMostSpecificCause().getMessage()).contains("badges_code_key")) {
-                throw new ConflictException(DUPLICATE_CODE);
-            }
-            throw ex;
-        }
+        Badge saved = saveAndFlushHandlingConstraints(entity);
+        return toDto(saved, 0L);
     }
 
     /**
-     * Sửa huy hiệu (contracts §5). Không sửa được {@code code}; nếu đã có hội viên đạt ({@code earnedCount > 0})
-     * thì không được đổi {@code ruleType} hoặc {@code threshold} (BR-F19-11).
+     * Sửa huy hiệu (contracts §5). Không sửa được {@code code}; khóa dòng huy hiệu ({@code FOR UPDATE}) trước khi
+     * kiểm tra {@code earnedCount} để tránh race condition với luồng cấp huy hiệu (BR-F19-11).
      */
     @Transactional
     public BadgeDto update(Long id, BadgeUpdateRequest request) {
-        Badge badge = findOrThrow(id);
+        Badge badge = findOrThrowForUpdate(id);
         validateThreshold(request.threshold());
 
         BadgeRule currentRule = badge.parsedRule();
@@ -111,14 +104,14 @@ public class BadgeCatalogService {
             normalizeOptional(request.description()),
             normalizeOptional(request.icon()),
             newRule);
-        Badge saved = badges.saveAndFlush(badge);
+        Badge saved = saveAndFlushHandlingConstraints(badge);
         return toDto(saved, earnedCount);
     }
 
     /** Ngừng dùng huy hiệu (contracts §6, BR-F19-12). Gọi lặp khi đã {@code INACTIVE} vẫn trả 200. */
     @Transactional
     public BadgeDto deactivate(Long id) {
-        Badge badge = findOrThrow(id);
+        Badge badge = findOrThrowForUpdate(id);
         if (badge.getStatus() != BadgeStatus.INACTIVE) {
             badge.deactivate();
             badge = badges.saveAndFlush(badge);
@@ -132,17 +125,32 @@ public class BadgeCatalogService {
      */
     @Transactional
     public BadgeDto activate(Long id) {
-        Badge badge = findOrThrow(id);
+        Badge badge = findOrThrowForUpdate(id);
         if (badge.getStatus() != BadgeStatus.ACTIVE) {
             ensureNoDuplicateActiveRule(badge.parsedRule(), badge.getId());
             badge.activate();
-            badge = badges.saveAndFlush(badge);
+            badge = saveAndFlushHandlingConstraints(badge);
         }
         return toDto(badge, memberBadges.countByBadgeId(badge.getId()));
     }
 
-    private Badge findOrThrow(Long id) {
-        return badges.findById(id).orElseThrow(() -> new NotFoundException(NOT_FOUND));
+    private Badge findOrThrowForUpdate(Long id) {
+        return badges.findByIdForUpdate(id).orElseThrow(() -> new NotFoundException(NOT_FOUND));
+    }
+
+    private Badge saveAndFlushHandlingConstraints(Badge badge) {
+        try {
+            return badges.saveAndFlush(badge);
+        } catch (DataIntegrityViolationException ex) {
+            String message = String.valueOf(ex.getMostSpecificCause().getMessage());
+            if (message.contains("uq_badges_active_rule")) {
+                throw new BusinessRuleException(DUPLICATE_ACTIVE_RULE);
+            }
+            if (message.contains("badges_code_key")) {
+                throw new ConflictException(DUPLICATE_CODE);
+            }
+            throw ex;
+        }
     }
 
     private static void validateThreshold(int threshold) {

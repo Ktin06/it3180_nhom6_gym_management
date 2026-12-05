@@ -1,17 +1,23 @@
--- F19 Gamification: thêm cột trạng thái, ràng buộc điều kiện và nạp 7 huy hiệu ban đầu cho bảng badges
+-- F19 Gamification: thêm cột trạng thái, ràng buộc điều kiện, chỉ mục duy nhất điều kiện ACTIVE và nạp 7 huy hiệu ban đầu
 
 ALTER TABLE badges
     ADD COLUMN status varchar(20) NOT NULL DEFAULT 'ACTIVE',
     ADD CONSTRAINT ck_badges_status CHECK (status IN ('ACTIVE', 'INACTIVE')),
     ADD CONSTRAINT ck_badges_rule CHECK (
         (rule ->> 'type' = 'STREAK'
+            AND jsonb_typeof(rule -> 'days') = 'number'
             AND (rule ->> 'days') ~ '^[0-9]{1,4}$'
             AND (rule ->> 'days')::int BETWEEN 1 AND 365)
         OR
         (rule ->> 'type' = 'CHECKIN_COUNT'
+            AND jsonb_typeof(rule -> 'count') = 'number'
             AND (rule ->> 'count') ~ '^[0-9]{1,4}$'
             AND (rule ->> 'count')::int BETWEEN 1 AND 365)
     );
+
+CREATE UNIQUE INDEX uq_badges_active_rule
+    ON badges ((rule ->> 'type'), (coalesce(rule ->> 'days', rule ->> 'count')))
+    WHERE status = 'ACTIVE';
 
 INSERT INTO badges (code, name, description, icon_url, rule, status) VALUES
     ('BADGE_CHECKIN_FIRST', 'Lần đầu đi tập', 'Có ngày tập đầu tiên',

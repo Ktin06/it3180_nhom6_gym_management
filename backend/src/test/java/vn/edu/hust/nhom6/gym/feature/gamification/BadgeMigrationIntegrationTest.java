@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,11 @@ class BadgeMigrationIntegrationTest {
     @BeforeEach
     void setUp() {
         f = new GamificationFixtures(jdbc, tokens);
+        f.restoreDefaultBadges();
+    }
+
+    @AfterEach
+    void tearDown() {
         f.restoreDefaultBadges();
     }
 
@@ -78,5 +84,31 @@ class BadgeMigrationIntegrationTest {
             INSERT INTO badges (code, name, rule, status)
             VALUES ('TEST_OVER_COUNT', 'Mốc 366', '{"type":"CHECKIN_COUNT","count":366}'::jsonb, 'ACTIVE')"""))
             .isInstanceOf(DataIntegrityViolationException.class);
+
+        // Số viết dạng chuỗi phải bị ck_badges_rule chặn (jsonb_typeof = number)
+        assertThatThrownBy(() -> jdbc.update("""
+            INSERT INTO badges (code, name, rule, status)
+            VALUES ('TEST_STR_DAYS', 'Mốc chuỗi', '{"type":"STREAK","days":"7"}'::jsonb, 'ACTIVE')"""))
+            .isInstanceOf(DataIntegrityViolationException.class);
+
+        assertThatThrownBy(() -> jdbc.update("""
+            INSERT INTO badges (code, name, rule, status)
+            VALUES ('TEST_STR_COUNT', 'Mốc chuỗi', '{"type":"CHECKIN_COUNT","count":"10"}'::jsonb, 'ACTIVE')"""))
+            .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    @DisplayName("Chỉ mục duy nhất uq_badges_active_rule chặn hai huy hiệu ACTIVE cùng điều kiện nhưng cho phép INACTIVE")
+    void partialUniqueIndexRejectsDuplicateActiveRuleOnly() {
+        assertThatThrownBy(() -> jdbc.update("""
+            INSERT INTO badges (code, name, rule, status)
+            VALUES ('TEST_DUP_ACTIVE', 'Trùng điều kiện ACTIVE', '{"type":"STREAK","days":7}'::jsonb, 'ACTIVE')"""))
+            .isInstanceOf(DataIntegrityViolationException.class);
+
+        jdbc.update("""
+            INSERT INTO badges (code, name, rule, status)
+            VALUES ('TEST_DUP_INACTIVE', 'Trùng điều kiện INACTIVE', '{"type":"STREAK","days":7}'::jsonb, 'INACTIVE')""");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM badges WHERE code = 'TEST_DUP_INACTIVE'", Long.class))
+            .isEqualTo(1L);
     }
 }

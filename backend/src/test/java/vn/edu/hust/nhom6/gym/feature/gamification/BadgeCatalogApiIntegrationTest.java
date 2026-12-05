@@ -9,6 +9,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +27,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 
 import vn.edu.hust.nhom6.gym.TestcontainersConfiguration;
@@ -287,5 +295,68 @@ class BadgeCatalogApiIntegrationTest {
                     {"code":"BADGE_LEVEL","name":"Sai loại","ruleType":"LEVEL","threshold":5}"""))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors.ruleType").exists());
+
+        // Mốc số thực (7.9) bị từ chối 400 ở cả POST và PUT
+        mvc.perform(post("/api/v1/badges")
+                .with(f.bearer(f.superAdmin, UserRole.SUPER_ADMIN))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"code":"BADGE_FLOAT","name":"Số lẻ","ruleType":"STREAK","threshold":7.9}"""))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors.threshold").exists());
+
+        Long existingId = f.badgeId("BADGE_STREAK_07");
+        mvc.perform(put("/api/v1/badges/" + existingId)
+                .with(f.bearer(f.superAdmin, UserRole.SUPER_ADMIN))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name":"Số lẻ","ruleType":"STREAK","threshold":7.9}"""))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors.threshold").exists());
+    }
+
+    @Test
+    @DisplayName("TC-F19.4.1-04b: Hai yêu cầu tạo huy hiệu đồng thời cùng điều kiện ACTIVE: một 201, một 422 nhờ uq_badges_active_rule")
+    void concurrentCreateWithSameActiveRuleAllowsOnlyOne() throws Exception {
+        CyclicBarrier barrier = new CyclicBarrier(2);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Callable<MockHttpServletResponse> first = () -> {
+                barrier.await(10, TimeUnit.SECONDS);
+                return mvc.perform(post("/api/v1/badges")
+                        .with(f.bearer(f.superAdmin, UserRole.SUPER_ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {"code":"BADGE_CONC_A","name":"Đồng thời A","ruleType":"STREAK","threshold":14}"""))
+                    .andReturn().getResponse();
+            };
+            Callable<MockHttpServletResponse> second = () -> {
+                barrier.await(10, TimeUnit.SECONDS);
+                return mvc.perform(post("/api/v1/badges")
+                        .with(f.bearer(f.superAdmin, UserRole.SUPER_ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {"code":"BADGE_CONC_B","name":"Đồng thời B","ruleType":"STREAK","threshold":14}"""))
+                    .andReturn().getResponse();
+            };
+
+            Future<MockHttpServletResponse> f1 = pool.submit(first);
+            Future<MockHttpServletResponse> f2 = pool.submit(second);
+            List<MockHttpServletResponse> responses = List.of(
+                f1.get(20, TimeUnit.SECONDS), f2.get(20, TimeUnit.SECONDS));
+
+            assertThat(responses).extracting(MockHttpServletResponse::getStatus)
+                .containsExactlyInAnyOrder(201, 422);
+            MockHttpServletResponse rejected = responses.stream()
+                .filter(r -> r.getStatus() == 422).findFirst().orElseThrow();
+            assertThat(rejected.getContentAsString())
+                .contains("Đã có huy hiệu đang dùng với cùng điều kiện.");
+            assertThat(f.count("""
+                SELECT count(*) FROM badges
+                WHERE status = 'ACTIVE' AND rule ->> 'type' = 'STREAK' AND (rule ->> 'days')::int = 14"""))
+                .isEqualTo(1L);
+        } finally {
+            pool.shutdownNow();
+        }
     }
 }

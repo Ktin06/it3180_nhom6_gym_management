@@ -64,7 +64,8 @@ public class BadgeAwardService {
     }
 
     private void awardMatchingBadges(Long memberId, int streakValue, int totalDays, OffsetDateTime earnedAt) {
-        List<Badge> activeBadges = badges.findByStatusOrderByIdAsc(BadgeStatus.ACTIVE);
+        // Khóa chia sẻ (FOR SHARE) để không chạy chồng với luồng sửa điều kiện huy hiệu (FOR UPDATE, BR-F19-11).
+        List<Badge> activeBadges = badges.findByStatusOrderByIdAscForShare(BadgeStatus.ACTIVE);
         if (activeBadges.isEmpty()) {
             return;
         }

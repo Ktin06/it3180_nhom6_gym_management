@@ -22,9 +22,11 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 import vn.edu.hust.nhom6.gym.common.entity.BaseEntity;
 import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
@@ -129,7 +131,7 @@ class GamificationServiceUnitTest {
             LocalDate.of(2026, 11, 20), LocalDate.of(2026, 11, 21),
             LocalDate.of(2026, 11, 22), LocalDate.of(2026, 11, 23),
             LocalDate.of(2026, 12, 5), LocalDate.of(2026, 12, 7), LocalDate.of(2026, 12, 9)));
-        when(badgeRepo.findByStatusOrderByIdAsc(BadgeStatus.ACTIVE)).thenReturn(List.of(bFirst, bDays10, bStreak7));
+        when(badgeRepo.findByStatusOrderByIdAscForShare(BadgeStatus.ACTIVE)).thenReturn(List.of(bFirst, bDays10, bStreak7));
         when(badgeRepo.findAllByOrderByIdAsc()).thenReturn(List.of(bFirst, bDays10, bStreak7, bInactive));
         when(memberBadgeRepo.findBadgeIdsByMemberId(10L)).thenReturn(Set.of(1L));
 
@@ -208,7 +210,7 @@ class GamificationServiceUnitTest {
             .isInstanceOf(BusinessRuleException.class)
             .hasMessage("Đã có huy hiệu đang dùng với cùng điều kiện.");
 
-        when(badgeRepo.findById(5L)).thenReturn(Optional.of(existing));
+        when(badgeRepo.findByIdForUpdate(5L)).thenReturn(Optional.of(existing));
         when(memberBadgeRepo.countByBadgeId(5L)).thenReturn(3L);
         assertThatThrownBy(() -> service.update(5L, new BadgeUpdateRequest("Tuần vàng", null, "fire", RuleType.STREAK, 10)))
             .isInstanceOf(BusinessRuleException.class)
@@ -216,9 +218,52 @@ class GamificationServiceUnitTest {
 
         verify(badgeRepo, never()).saveAndFlush(any());
 
+        // Bắt lỗi vi phạm uq_badges_active_rule từ PostgreSQL -> chuyển thành 422
+        when(badgeRepo.existsByCode("BADGE_RACE")).thenReturn(false);
+        when(badgeRepo.findByStatusOrderByIdAsc(BadgeStatus.ACTIVE)).thenReturn(List.of());
+        when(badgeRepo.saveAndFlush(any(Badge.class)))
+            .thenThrow(new DataIntegrityViolationException("duplicate key violates unique constraint \"uq_badges_active_rule\""));
+        assertThatThrownBy(() -> service.create(new BadgeRequest("BADGE_RACE", "Trùng race", null, "fire", RuleType.STREAK, 14)))
+            .isInstanceOf(BusinessRuleException.class)
+            .hasMessage("Đã có huy hiệu đang dùng với cùng điều kiện.");
+
         // Bean validation checks
         assertThat(VALIDATOR.validate(new BadgeRequest("bad code", "", null, "invalid_icon", null, null)))
             .hasSizeGreaterThanOrEqualTo(5);
+    }
+
+    @Test
+    @DisplayName("BadgeRequest và BadgeUpdateRequest từ chối số thực (7.9) và chuỗi (\"7\") cho threshold")
+    void thresholdRejectsFloatAndString() {
+        assertThatThrownBy(() -> JSON.readValue(
+            """
+            {"code":"BADGE_FLOAT","name":"Số lẻ","ruleType":"STREAK","threshold":7.9}""",
+            BadgeRequest.class))
+            .isInstanceOf(JacksonException.class);
+
+        assertThatThrownBy(() -> JSON.readValue(
+            """
+            {"name":"Số lẻ","ruleType":"STREAK","threshold":7.9}""",
+            BadgeUpdateRequest.class))
+            .isInstanceOf(JacksonException.class);
+
+        assertThatThrownBy(() -> JSON.readValue(
+            """
+            {"code":"BADGE_STR","name":"Chuỗi","ruleType":"STREAK","threshold":"7"}""",
+            BadgeRequest.class))
+            .isInstanceOf(JacksonException.class);
+
+        BadgeRequest valid = JSON.readValue(
+            """
+            {"code":"BADGE_OK","name":"Hợp lệ","ruleType":"STREAK","threshold":7}""",
+            BadgeRequest.class);
+        assertThat(valid.threshold()).isEqualTo(7);
+
+        BadgeRequest nullThreshold = JSON.readValue(
+            """
+            {"code":"BADGE_NULL","name":"Thiếu mốc","ruleType":"STREAK","threshold":null}""",
+            BadgeRequest.class);
+        assertThat(nullThreshold.threshold()).isNull();
     }
 
     private static Badge badge(Long id, String code, String name, RuleType type, int threshold, BadgeStatus status)

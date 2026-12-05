@@ -1,11 +1,12 @@
 {
   "info": {
     "name": "F19 - Gamification (Chuỗi ngày tập, Huy hiệu, Bảng xếp hạng)",
-    "description": "Collection kiểm thử 7 API của F19 – Gamification (S3-34a). Biến: baseUrl, memberToken, adminToken, badgeId.",
+    "description": "Collection kiểm thử 7 API của F19 – Gamification (S3-34a). Biến: baseUrl, password, memberToken, adminToken, badgeId.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "password", "value": "" },
     { "key": "memberToken", "value": "" },
     { "key": "adminToken", "value": "" },
     { "key": "badgeId", "value": "" }
@@ -34,7 +35,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"an.f19@example.com\",\n  \"password\": \"Gym@123456\"\n}"
+              "raw": "{\n  \"email\": \"an.f19@example.com\",\n  \"password\": \"{{password}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
@@ -63,7 +64,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Gym@123456\"\n}"
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"{{password}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/auth/login",
