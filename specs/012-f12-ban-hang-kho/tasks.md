@@ -165,7 +165,7 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 ### Tests (viết trước)
 
 - [ ] T039 [P] [US7] `BT/sales/PosInvoiceIntegrationTest.java`: TC-F12.5.1-01a … TC-F12.5.1-08a, -10a (AC-F12.5.1-01 đến -08, -10): khách lẻ `member_id` rỗng, giá từ server (bỏ `unitPrice` của request), thiếu hàng, không giữ hàng, giỏ sai `400`, ngừng bán, phân quyền (CC `403`), danh sách hàng kèm tồn, hủy không đổi kho
-- [ ] T040 [P] [US7] `FE/sales/pages/PosPage.test.tsx`: món hết hàng hiện mờ, không thêm vào giỏ; tạm tính chỉ để xem; sau khi lập hóa đơn hiện ô M-14b và nút thu tiền
+- [x] T040 [P] [US7] `FE/sales/pages/PosPage.test.tsx`: món hết hàng hiện mờ, không thêm vào giỏ; tạm tính chỉ để xem; sau khi lập hóa đơn hiện ô M-14b và nút thu tiền
 
 ### Implementation (backend)
 
@@ -175,10 +175,10 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 
 ### Implementation (giao diện M-12b)
 
-- [ ] T044 [P] [US7] `FE/sales/api/pos-api.ts`; dùng lại `features/invoices/api` cho thu tiền, VietQR, hủy, PDF (research R7)
-- [ ] T045 [P] [US7] `FE/sales/components/PosProductGrid.tsx` (tìm, số tồn, món hết hàng mờ) và `PosCart.tsx` (số lượng 1–999, tối đa 30 dòng)
-- [ ] T046 [US7] `FE/sales/components/PosCheckoutPanel.tsx`: tóm tắt hóa đơn, `PromotionCodeInput` (M-14b, S3-39), chọn tiền mặt hoặc chuyển khoản (VietQR), "Thu tiền", "Hủy hóa đơn", "In hóa đơn"; thu xong làm mới danh sách hàng và xóa giỏ; lỗi `422` thiếu hàng hiện nguyên câu và gợi ý hủy
-- [ ] T047 [US7] `FE/sales/pages/PosPage.tsx` ghép T045–T046 (thay trang tạm N1); responsive từ 360px
+- [x] T044 [P] [US7] `FE/sales/api/pos-api.ts`; dùng lại `features/invoices/api` cho thu tiền, VietQR, hủy, PDF (research R7)
+- [x] T045 [P] [US7] `FE/sales/components/PosProductGrid.tsx` (tìm, số tồn, món hết hàng mờ) và `PosCart.tsx` (số lượng 1–999, tối đa 30 dòng)
+- [x] T046 [US7] `FE/sales/components/PosCheckoutPanel.tsx`: tóm tắt hóa đơn, `PromotionCodeInput` (M-14b, S3-39), chọn tiền mặt hoặc chuyển khoản (VietQR), "Thu tiền", "Hủy hóa đơn", "In hóa đơn"; thu xong làm mới danh sách hàng và xóa giỏ; lỗi `422` thiếu hàng hiện nguyên câu và gợi ý hủy
+- [x] T047 [US7] `FE/sales/pages/PosPage.tsx` ghép T045–T046 (thay trang tạm N1); responsive từ 360px
 - [ ] T048 [P] [US7] Request Postman mục "Bán hàng" (quickstart bán hàng bước 1–9)
 
 ### Kiểm thử đầu cuối qua F5 (cần T055)
