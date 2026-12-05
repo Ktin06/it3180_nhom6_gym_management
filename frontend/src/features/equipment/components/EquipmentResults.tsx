@@ -1,5 +1,5 @@
 import { Alert, Button, Empty, Pagination, Skeleton } from 'antd'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { errorMessage } from '../../../services/api-error'
 import type { PageResponse } from '../../../services/list-types'
 
@@ -21,7 +21,15 @@ export function EquipmentResults<T extends { id: number }>({
   query: { loading: boolean; error: unknown; data?: PageResponse<T>; reload: () => void }
   onPage: (page: number) => void
 }) {
-  if (query.loading)
+  const data = query.data
+  const fallbackPage =
+    data && data.totalPages > 0 && data.page >= data.totalPages ? data.totalPages - 1 : undefined
+
+  useEffect(() => {
+    if (fallbackPage !== undefined) onPage(fallbackPage)
+  }, [fallbackPage, onPage])
+
+  if (query.loading || fallbackPage !== undefined)
     return (
       <div role="status" aria-label={`Đang tải ${label.toLowerCase()}`}>
         <Skeleton active />
@@ -36,8 +44,8 @@ export function EquipmentResults<T extends { id: number }>({
         action={<Button onClick={query.reload}>Thử lại</Button>}
       />
     )
-  if (!query.data) return null
-  const { content, page, size, totalElements, totalPages } = query.data
+  if (!data) return null
+  const { content, page, size, totalElements, totalPages } = data
 
   return (
     <>

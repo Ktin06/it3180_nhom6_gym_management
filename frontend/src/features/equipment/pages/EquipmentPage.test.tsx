@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Role } from '../../../auth/roles'
 import { useAuth } from '../../../auth/useAuth'
 import { http } from '../../../services/http'
+import type { PageQuery } from '../../../services/list-types'
 import { EquipmentPage } from './EquipmentPage'
 
 vi.mock('../../../auth/useAuth')
@@ -73,6 +74,24 @@ function mockGet() {
   })
 }
 
+function mockPagedList<T>(path: string, rows: T[]) {
+  const get = vi.mocked(http.get)
+  const defaultGet = get.getMockImplementation()!
+  get.mockImplementation(async (url, config) => {
+    if (url !== path) return defaultGet(url, config)
+    const { page = 0, size = 20 } = (config?.params as Partial<PageQuery> | undefined) ?? {}
+    return {
+      data: {
+        content: rows.slice(page * size, (page + 1) * size),
+        page,
+        size,
+        totalPages: Math.ceil(rows.length / size),
+        totalElements: rows.length,
+      },
+    }
+  })
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-03T17:30:00Z'))
@@ -107,6 +126,40 @@ describe('M-11 Thiết bị và bảo trì', () => {
     )
   })
 
+  it.each([21, 41])(
+    'TC-F11.1.1-02c: giữ bộ lọc và về trang còn dữ liệu sau khi thanh lý thiết bị cuối trang (%i thiết bị)',
+    async (count) => {
+      const rows = Array.from({ length: count }, (_, index) => ({
+        ...machine,
+        id: index + 1,
+        name: `Máy tập ${index + 1}`,
+      }))
+      const lastPage = Math.floor((count - 1) / 20)
+      mockPagedList('/equipment', rows)
+      const post = vi.spyOn(http, 'post').mockImplementation(async () => ({
+        data: { ...rows.pop(), status: 'RETIRED' },
+      }))
+      renderPage()
+      await screen.findByRole('option', { name: 'Khu Gym' })
+      fireEvent.change(screen.getByLabelText('Tìm thiết bị'), { target: { value: 'Máy tập' } })
+      fireEvent.change(screen.getByLabelText('Phòng'), { target: { value: '2' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Lọc thiết bị' }))
+      fireEvent.click(await screen.findByTitle(String(lastPage + 1)))
+      const last = await screen.findByRole('row', { name: new RegExp(`Máy tập ${count}`) })
+      fireEvent.click(within(last).getByRole('button', { name: 'Thanh lý' }))
+      const dialog = within(await screen.findByRole('dialog'))
+      fireEvent.click(dialog.getByRole('button', { name: 'Xác nhận thanh lý' }))
+
+      expect(await screen.findByText(`Máy tập ${lastPage * 20}`)).toBeVisible()
+      expect(post).toHaveBeenCalledOnce()
+      expect(post).toHaveBeenCalledWith(`/equipment/${count}/retire`)
+      expect(http.get).toHaveBeenLastCalledWith('/equipment', {
+        params: { page: lastPage - 1, size: 20, q: 'Máy tập', roomId: 2 },
+      })
+      expect(screen.queryByText('Không có thiết bị phù hợp.')).not.toBeInTheDocument()
+    },
+  )
+
   it('TC-F11.3.1-02b: lễ tân báo hỏng và thấy nguyên thông báo 409, không có nút quản lý', async () => {
     const conflict = new AxiosError('Conflict')
     Object.assign(conflict, {
@@ -123,7 +176,9 @@ describe('M-11 Thiết bị và bảo trì', () => {
       target: { value: 'Băng chạy bị trượt' },
     })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi báo hỏng' }))
-    expect(await within(dialog).findByText('Thiết bị đã được báo hỏng.')).toBeVisible()
+    await waitFor(() =>
+      expect(within(dialog).getByText('Thiết bị đã được báo hỏng.')).toBeVisible(),
+    )
     expect(post).toHaveBeenCalledWith('/equipment/11/breakdowns', { issue: 'Băng chạy bị trượt' })
   })
 
@@ -160,6 +215,40 @@ describe('M-11 Thiết bị và bảo trì', () => {
         cost: 350000,
       }),
     )
+  })
+
+  it('TC-F11.5.1-01b: lịch bảo trì giữ bộ lọc khi hoàn tất phiếu cuối trang', async () => {
+    const rows = Array.from({ length: 21 }, (_, index) => ({
+      ...log,
+      id: index + 1,
+      equipmentName: `Máy tập ${index + 1}`,
+      status: 'SCHEDULED',
+      scheduledDate: '2026-12-05',
+    }))
+    mockPagedList('/maintenance-logs', rows)
+    const post = vi.spyOn(http, 'post').mockImplementation(async () => ({
+      data: { ...rows.pop(), status: 'DONE' },
+    }))
+    renderPage()
+    fireEvent.click(screen.getByRole('tab', { name: 'Lịch bảo trì' }))
+    fireEvent.change(screen.getByLabelText('Ngày hẹn từ'), { target: { value: '2026-12-04' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Lọc lịch bảo trì' }))
+    fireEvent.click(await screen.findByTitle('2'))
+    const last = await screen.findByRole('row', { name: /Máy tập 21/ })
+    fireEvent.click(within(last).getByRole('button', { name: 'Hoàn tất' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    fireEvent.click(dialog.getByRole('button', { name: 'Hoàn tất' }))
+
+    expect(await screen.findByText('Máy tập 20')).toBeVisible()
+    expect(post).toHaveBeenCalledOnce()
+    expect(post).toHaveBeenCalledWith('/maintenance-logs/21/complete', {
+      completedDate: '2026-12-04',
+      cost: null,
+    })
+    expect(http.get).toHaveBeenLastCalledWith('/maintenance-logs', {
+      params: { page: 0, size: 20, from: '2026-12-04' },
+    })
+    expect(screen.queryByText('Không có phiếu bảo trì phù hợp.')).not.toBeInTheDocument()
   })
 
   it('TC-F11.2.1-10b: chủ chuỗi chọn chi nhánh trước khi tạo và tải phòng cùng chi nhánh', async () => {
