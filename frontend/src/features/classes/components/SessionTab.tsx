@@ -30,7 +30,7 @@ function BranchSessions({
   const now = useClassClock()
   const { actions, ledger, busy } = useClassActions('sessions')
   const [initial] = useState<CalendarFilter>(() => ({ ...defaultRange(now), branchId }))
-  const calendar = useStampedList(classApi.publicCalendar, initial, ledger.revision)
+  const calendar = useStampedList(managerClassApi.sessions, initial, ledger.revision)
   const [editing, setEditing] = useState<{ id: number; kind: SessionChange }>()
   // Giờ đọc lúc bấm, khi nó cho thấy một buổi đã bắt đầu mà nhịp 15 giây của đồng hồ trang chưa tới.
   const [checkedAt, setCheckedAt] = useState(0)

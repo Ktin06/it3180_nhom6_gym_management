@@ -5,6 +5,7 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { beginSession } from '../../../auth/session-store'
 import * as auth from '../../../auth/useAuth'
+import { http } from '../../../services/http'
 import { membersApi } from '../../members/api/members'
 import { classApi, type CalendarSession } from '../class-api'
 import * as classTime from '../class-time'
@@ -133,7 +134,7 @@ beforeEach(() => {
   beginSession()
   vi.spyOn(classTime, 'useClassClock').mockReturnValue(NOW)
   vi.spyOn(classTime, 'classNow').mockReturnValue(NOW)
-  vi.spyOn(classApi, 'publicCalendar').mockResolvedValue([session()])
+  vi.spyOn(managerClassApi, 'sessions').mockResolvedValue([session()])
   vi.spyOn(classApi, 'branches').mockResolvedValue([{ id: 1, name: 'Chi nhánh 1' }])
   vi.spyOn(managerClassApi, 'rooms').mockResolvedValue([
     { id: 1, branchId: 1, name: 'Phòng A', capacity: 20, status: 'ACTIVE' },
@@ -175,7 +176,7 @@ describe('quản lý lớp học M-04', () => {
       ),
     )
     expect(await screen.findByText('Đã đổi giờ buổi học, chỗ đã đặt được giữ.')).toBeVisible()
-    expect(classApi.publicCalendar).toHaveBeenCalledTimes(2)
+    expect(managerClassApi.sessions).toHaveBeenCalledTimes(2)
   })
 
   it('TC-F8.7.1-07b: sức chứa bị từ chối thì hiện nguyên câu của API', async () => {
@@ -204,7 +205,7 @@ describe('quản lý lớp học M-04', () => {
   })
 
   it('TC-F8.6.1-06b: buổi đã qua ngày có liên kết sửa điểm danh, không có nút đổi buổi', async () => {
-    vi.spyOn(classApi, 'publicCalendar').mockResolvedValue([
+    vi.spyOn(managerClassApi, 'sessions').mockResolvedValue([
       session({ id: 21, startAt: '2026-12-03T11:00:00Z', endAt: '2026-12-03T12:00:00Z' }),
     ])
     renderPage()
@@ -217,7 +218,7 @@ describe('quản lý lớp học M-04', () => {
   })
 
   it('TC-F8.6.1-06c: buổi COMPLETED đã qua ngày vẫn mở được màn sửa điểm danh', async () => {
-    vi.spyOn(classApi, 'publicCalendar').mockResolvedValue([
+    vi.spyOn(managerClassApi, 'sessions').mockResolvedValue([
       session({
         id: 22,
         status: 'COMPLETED',
@@ -232,6 +233,20 @@ describe('quản lý lớp học M-04', () => {
       '/classes/22/diem-danh',
     )
     expect(screen.getByText('Đã hoàn thành')).toBeVisible()
+  })
+
+  it('TC-F8.6.1-06g: M-04 tải buổi học từ API quản lý có đăng nhập, không dùng lịch công khai', async () => {
+    vi.mocked(managerClassApi.sessions).mockRestore()
+    const get = vi.spyOn(http, 'get').mockResolvedValue({ data: [session()] })
+    const publicCalendar = vi.spyOn(classApi, 'publicCalendar')
+    renderPage()
+
+    expect(await screen.findByRole('button', { name: 'Đổi giờ' })).toBeVisible()
+    // Không kèm publicRequest: yêu cầu mang access token và được làm mới phiên khi gặp 401.
+    expect(get.mock.calls).toEqual([
+      ['/class-sessions', { params: { from: '2026-11-27', to: '2026-12-18', branchId: 1 } }],
+    ])
+    expect(publicCalendar).not.toHaveBeenCalled()
   })
 
   it('TC-F8.7.1-08d: chủ chuỗi chỉ có phần buổi học, không có lịch lặp hay gỡ khóa', async () => {
@@ -335,15 +350,15 @@ describe('quản lý lớp học M-04', () => {
     await user.click(screen.getByRole('button', { name: 'Xem lịch' }))
     await act(async () => finish())
 
-    await waitFor(() => expect(classApi.publicCalendar).toHaveBeenCalledTimes(3))
-    expect(classApi.publicCalendar).toHaveBeenLastCalledWith(
+    await waitFor(() => expect(managerClassApi.sessions).toHaveBeenCalledTimes(3))
+    expect(managerClassApi.sessions).toHaveBeenLastCalledWith(
       expect.objectContaining({ from: '2026-12-01', branchId: 1 }),
     )
   })
 
   it('TC-F8.7.1-10d: mở form đổi buổi khác khi đang chờ lưu thì lưu xong vẫn giữ form và giờ vừa nhập', async () => {
     const calendar = vi
-      .spyOn(classApi, 'publicCalendar')
+      .spyOn(managerClassApi, 'sessions')
       .mockResolvedValue([
         session(),
         session({ id: 31, startAt: '2026-12-06T11:00:00Z', endAt: '2026-12-06T12:00:00Z' }),
@@ -404,7 +419,7 @@ describe('quản lý lớp học M-04', () => {
   it('TC-F8.7.1-10e: tải lại lịch lỗi (503) rồi bấm Thử lại thì form đổi giờ đang mở của buổi khác vẫn giữ giờ vừa nhập', async () => {
     const saving = deferred<void>()
     const calendar = vi
-      .spyOn(classApi, 'publicCalendar')
+      .spyOn(managerClassApi, 'sessions')
       .mockResolvedValueOnce([session(), sessionB])
       .mockRejectedValueOnce(problem(503, 'Hệ thống đang bận, vui lòng thử lại.'))
       .mockResolvedValue([session(), sessionB])
@@ -436,7 +451,7 @@ describe('quản lý lớp học M-04', () => {
 
   it('TC-F8.7.1-11c: hủy buổi xong mà lịch mới chưa về thì buổi đã hiện Đã hủy và không còn nút sửa hay hủy', async () => {
     const reload = deferred<CalendarSession[]>()
-    vi.spyOn(classApi, 'publicCalendar')
+    vi.spyOn(managerClassApi, 'sessions')
       .mockResolvedValueOnce([session()])
       .mockReturnValueOnce(reload.promise)
     const cancel = vi.spyOn(managerClassApi, 'cancelSession').mockResolvedValue()
@@ -454,7 +469,7 @@ describe('quản lý lớp học M-04', () => {
     expect(within(day).getByText('Đã hủy')).toBeVisible()
     for (const name of ['Đổi giờ', 'Đổi phòng', 'Sửa sức chứa', 'Hủy buổi'])
       expect(within(day).queryByRole('button', { name })).not.toBeInTheDocument()
-    expect(classApi.publicCalendar).toHaveBeenCalledTimes(2)
+    expect(managerClassApi.sessions).toHaveBeenCalledTimes(2)
 
     await act(async () => reload.resolve([session({ status: 'CANCELLED' })]))
     expect(within(await dayA()).getByText('Đã hủy')).toBeVisible()
@@ -463,7 +478,7 @@ describe('quản lý lớp học M-04', () => {
   })
 
   it('TC-F8.7.1-10f: buổi qua nửa đêm (23:30 đến 00:30 hôm sau) đổi giờ bắt đầu thành 23:45 thì gửi được, ngày kết thúc vẫn là hôm sau', async () => {
-    vi.spyOn(classApi, 'publicCalendar').mockResolvedValue([
+    vi.spyOn(managerClassApi, 'sessions').mockResolvedValue([
       session({ startAt: '2026-12-05T16:30:00Z', endAt: '2026-12-05T17:30:00Z' }),
     ])
     const changeTime = vi.spyOn(managerClassApi, 'changeTime').mockResolvedValue()
@@ -490,7 +505,7 @@ describe('quản lý lớp học M-04', () => {
   })
 
   it('TC-F8.7.1-10g: buổi có giờ lẻ giây, chỉ sửa giờ kết thúc thì giờ bắt đầu gửi lại đúng mốc API đã trả', async () => {
-    vi.spyOn(classApi, 'publicCalendar').mockResolvedValue([
+    vi.spyOn(managerClassApi, 'sessions').mockResolvedValue([
       session({ startAt: '2026-12-05T11:00:30Z', endAt: '2026-12-05T12:00:45Z' }),
     ])
     const changeTime = vi.spyOn(managerClassApi, 'changeTime').mockResolvedValue()
@@ -513,7 +528,7 @@ describe('quản lý lớp học M-04', () => {
   })
 
   it('TC-F8.7.1-10h: chỉ đổi ngày của buổi qua nửa đêm thì ngày kết thúc đi theo và hai giờ giữ nguyên, kể cả giây', async () => {
-    vi.spyOn(classApi, 'publicCalendar').mockResolvedValue([
+    vi.spyOn(managerClassApi, 'sessions').mockResolvedValue([
       session({ startAt: '2026-12-05T16:30:30Z', endAt: '2026-12-05T17:30:45Z' }),
     ])
     const changeTime = vi.spyOn(managerClassApi, 'changeTime').mockResolvedValue()
@@ -631,7 +646,7 @@ describe('quản lý lớp học M-04', () => {
 
   it('TC-F8.7.1-07e: lưu sức chứa xong mà lịch mới chưa về thì các nút của buổi đó khóa, có lịch mới thì mở lại', async () => {
     const reload = deferred<CalendarSession[]>()
-    vi.spyOn(classApi, 'publicCalendar')
+    vi.spyOn(managerClassApi, 'sessions')
       .mockResolvedValueOnce([session(), sessionB])
       .mockReturnValueOnce(reload.promise)
     vi.spyOn(managerClassApi, 'changeCapacity').mockResolvedValue()
@@ -655,7 +670,7 @@ describe('quản lý lớp học M-04', () => {
 
   it('TC-F8.7.1-07f: sức chứa bị từ chối mà lịch mới chưa về thì form còn nguyên số vừa nhập, nút lưu khóa tới khi có lịch mới', async () => {
     const reload = deferred<CalendarSession[]>()
-    vi.spyOn(classApi, 'publicCalendar')
+    vi.spyOn(managerClassApi, 'sessions')
       .mockResolvedValueOnce([session()])
       .mockReturnValueOnce(reload.promise)
     const changeCapacity = vi
@@ -685,7 +700,7 @@ describe('quản lý lớp học M-04', () => {
       .spyOn(managerClassApi, 'changeCapacity')
       .mockReturnValue(saving.promise)
     const cancel = vi.spyOn(managerClassApi, 'cancelSession').mockResolvedValue()
-    vi.spyOn(classApi, 'publicCalendar').mockResolvedValue([session(), sessionB])
+    vi.spyOn(managerClassApi, 'sessions').mockResolvedValue([session(), sessionB])
     const user = renderInApp()
 
     await user.click(button(await dayA(), 'Sửa sức chứa'))
@@ -700,13 +715,13 @@ describe('quản lý lớp học M-04', () => {
     expect(screen.queryByRole('form', { name: 'Sửa sức chứa' })).not.toBeInTheDocument()
     // Mỗi lúc một thao tác ghi: buổi khác cũng chưa hủy được.
     expect(button(await dayB(), 'Hủy buổi')).toBeDisabled()
-    const calls = vi.mocked(classApi.publicCalendar).mock.calls.length
+    const calls = vi.mocked(managerClassApi.sessions).mock.calls.length
 
     await act(async () => saving.resolve())
 
     expect(await screen.findByText('Đã sửa sức chứa.')).toBeVisible()
     await waitFor(() =>
-      expect(vi.mocked(classApi.publicCalendar).mock.calls.length).toBe(calls + 1),
+      expect(vi.mocked(managerClassApi.sessions).mock.calls.length).toBe(calls + 1),
     )
     await waitFor(() => expect(button(day, 'Sửa sức chứa')).toBeEnabled())
     expect(changeCapacity).toHaveBeenCalledTimes(1)
@@ -743,7 +758,7 @@ describe('quản lý lớp học M-04', () => {
       { id: 1, name: 'Chi nhánh 1' },
       { id: 2, name: 'Chi nhánh 2' },
     ])
-    vi.spyOn(classApi, 'publicCalendar').mockImplementation(async (filter) =>
+    vi.spyOn(managerClassApi, 'sessions').mockImplementation(async (filter) =>
       filter.branchId === 1 ? [session()] : [],
     )
     const saving = deferred<void>()

@@ -126,6 +126,12 @@ class ClassApiIntegrationTest {
             """, Long.class, schedule, branch, trainer, room, start.toLocalDate(), start, start.plusHours(1), capacity);
     }
 
+    private long sessionWithStatus(OffsetDateTime start, String status) {
+        long id = session(start, 2);
+        jdbc.update("UPDATE class_sessions SET status=? WHERE id=?", status, id);
+        return id;
+    }
+
     private CurrentUser actor() { return new CurrentUser(user, UserRole.MEMBER); }
     private CurrentUser manager() { return new CurrentUser(manager, UserRole.BRANCH_MANAGER); }
     private String bearer(long id, String role) { return "Bearer " + tokens.generateAccessToken(id, "test@f8.example", UserRole.valueOf(role)); }
@@ -976,15 +982,74 @@ class ClassApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F8.6.1-06d: Lịch vẫn trả buổi đã hoàn thành để quản lý mở màn sửa điểm danh")
-    void publicCalendarKeepsCompletedSessions() throws Exception {
-        long id = session(NOW.minusDays(1), 2);
-        jdbc.update("UPDATE class_sessions SET status='COMPLETED' WHERE id=?", id);
+    @DisplayName("TC-F8.6.1-06d: Lịch quản lý trả đủ mọi trạng thái của chi nhánh mình, gồm buổi đã hoàn thành")
+    void managementCalendarReturnsCompletedSessionsOfOwnBranch() throws Exception {
+        long completed = sessionWithStatus(NOW.minusDays(1), "COMPLETED");
+        long cancelled = sessionWithStatus(NOW.minusHours(3), "CANCELLED");
+        long rescheduled = sessionWithStatus(NOW.plusHours(3), "RESCHEDULED");
+        long scheduled = sessionWithStatus(NOW.plusDays(1), "SCHEDULED");
+        long elsewhere = sessionWithStatus(NOW.plusDays(2), "COMPLETED");
+        jdbc.update("UPDATE class_sessions SET branch_id=? WHERE id=?", otherBranch, elsewhere);
+
+        // Không gửi branchId thì quản lý vẫn chỉ nhận chi nhánh của mình.
+        mvc.perform(get("/api/v1/class-sessions").header("Authorization", bearer(manager, "BRANCH_MANAGER"))
+            .param("from", NOW.minusDays(1).toLocalDate().toString()).param("to", NOW.plusDays(3).toLocalDate().toString()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(4))
+            .andExpect(jsonPath("$[0].id").value(completed)).andExpect(jsonPath("$[0].status").value("COMPLETED"))
+            .andExpect(jsonPath("$[1].id").value(cancelled)).andExpect(jsonPath("$[2].id").value(rescheduled))
+            .andExpect(jsonPath("$[3].id").value(scheduled)).andExpect(jsonPath("$[0].className").value("Yoga"))
+            .andExpect(jsonPath("$[0].bookingId").doesNotExist()).andExpect(jsonPath("$[0].remaining").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("TC-F8.6.1-06e: Lịch công khai và lịch hội viên không trả buổi đã hoàn thành")
+    void sharedCalendarsKeepHidingCompletedSessions() throws Exception {
+        long booked = session(NOW.plusHours(2), 2);
+        bookings.book(actor(), booked, member);
+        jdbc.update("UPDATE class_sessions SET status='COMPLETED' WHERE id=?", booked);
+        sessionWithStatus(NOW.plusHours(5), "COMPLETED");
+        String day = NOW.toLocalDate().toString();
 
         mvc.perform(get("/api/v1/public/class-sessions").param("branchId", String.valueOf(branch))
-            .param("from", NOW.minusDays(1).toLocalDate().toString()).param("to", NOW.toLocalDate().toString()))
-            .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(id))
-            .andExpect(jsonPath("$[0].status").value("COMPLETED"));
+            .param("from", day).param("to", day))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get("/api/v1/members/me/class-sessions").header("Authorization", bearer(user, "MEMBER"))
+            .param("branchId", String.valueOf(branch)).param("from", day).param("to", day))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.sessions.length()").value(0));
+    }
+
+    @Test
+    @DisplayName("TC-F8.7.1-08f: Lịch quản lý giữ quản lý trong chi nhánh mình, chủ chuỗi xem mọi chi nhánh")
+    void managementCalendarIsScopedByRoleAndBranch() throws Exception {
+        long here = sessionWithStatus(NOW.plusHours(2), "SCHEDULED");
+        long there = sessionWithStatus(NOW.plusHours(5), "COMPLETED");
+        jdbc.update("UPDATE class_sessions SET branch_id=? WHERE id=?", otherBranch, there);
+        String path = "/api/v1/class-sessions";
+        String own = bearer(manager, "BRANCH_MANAGER");
+        String owner = bearer(user("owner", "SUPER_ADMIN"), "SUPER_ADMIN");
+
+        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        for (var denied : List.of(bearer(receptionist, "RECEPTIONIST"), bearer(trainerUser, "TRAINER"),
+                bearer(user, "MEMBER"))) {
+            mvc.perform(get(path).header("Authorization", denied)).andExpect(status().isForbidden());
+        }
+        // branchId quản lý gửi lên, kể cả của chi nhánh khác, bị bỏ qua chứ không báo lỗi.
+        for (long asked : new long[] {branch, otherBranch, 999999}) {
+            mvc.perform(get(path).header("Authorization", own).param("branchId", String.valueOf(asked)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(here));
+        }
+        mvc.perform(get(path).header("Authorization", owner).param("branchId", String.valueOf(otherBranch)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].id").value(there));
+        mvc.perform(get(path).header("Authorization", owner))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2));
+        mvc.perform(get(path).header("Authorization", owner).param("branchId", "999999"))
+            .andExpect(status().isNotFound());
+        mvc.perform(get(path).header("Authorization", own).param("from", "2026-11-24").param("to", "2026-11-20"))
+            .andExpect(status().isBadRequest());
+        mvc.perform(get(path).header("Authorization", own).param("from", "2026-11-01").param("to", "2026-12-02"))
+            .andExpect(status().isBadRequest());
     }
 
     @Test

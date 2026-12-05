@@ -29,7 +29,7 @@ public class ClassCalendarRepository {
     private static final String DATE_RANGE = "s.start_at>=:start AND s.start_at<:end";
 
     private static final String PUBLIC_FILTERS = """
-        AND b.status='ACTIVE' AND s.status IN ('SCHEDULED','RESCHEDULED','CANCELLED','COMPLETED')
+        AND b.status='ACTIVE' AND s.status IN ('SCHEDULED','RESCHEDULED','CANCELLED')
         AND (:branch::bigint IS NULL OR s.branch_id=:branch)
         """;
 
@@ -52,6 +52,13 @@ public class ClassCalendarRepository {
     public List<CalendarSession> publicSessions(Long branch, OffsetDateTime start, OffsetDateTime end) {
         return classes.rows("SELECT " + SESSION_COLUMNS + SESSION_TABLES + " WHERE " + DATE_RANGE
             + " " + PUBLIC_FILTERS + ORDERED, dates(start, end).addValue("branch", branch).getValues(), CalendarSession.class);
+    }
+
+    /** Mọi trạng thái, gồm COMPLETED: màn quản lý cần mở điểm danh của buổi đã hoàn thành. */
+    public List<CalendarSession> managementSessions(Long branch, OffsetDateTime start, OffsetDateTime end) {
+        return classes.rows("SELECT " + SESSION_COLUMNS + SESSION_TABLES + " WHERE " + DATE_RANGE
+            + " AND b.status='ACTIVE' AND (:branch::bigint IS NULL OR s.branch_id=:branch)" + ORDERED,
+            dates(start, end).addValue("branch", branch).getValues(), CalendarSession.class);
     }
 
     public List<CalendarSession> trainerSessions(long actorId, long branch, OffsetDateTime start, OffsetDateTime end) {
