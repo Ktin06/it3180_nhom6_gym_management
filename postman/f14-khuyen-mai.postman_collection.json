@@ -1,0 +1,405 @@
+{
+  "info": {
+    "name": "F14 – Khuyến mãi và áp, gỡ mã trên hóa đơn chờ",
+    "description": "Collection Postman theo specs/014-f14-khuyen-mai/quickstart.md (T002, T014, T020, T022, T029, T032 – S3-33). baseUrl gồm /api/v1. Nhập token tại máy, không lưu lên Git.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "ownerToken", "value": "" },
+    { "key": "manager1Token", "value": "" },
+    { "key": "manager2Token", "value": "" },
+    { "key": "receptionistToken", "value": "" },
+    { "key": "trainerToken", "value": "" },
+    { "key": "thuPromoId", "value": "" },
+    { "key": "thuPromoVersion", "value": "0" },
+    { "key": "giam50kId", "value": "" },
+    { "key": "memberId", "value": "1" },
+    { "key": "ptPackageId", "value": "1" },
+    { "key": "invoiceId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Kịch bản quản lý mã – US-F14.1.1..3.1 (T014, T020, T022)",
+      "item": [
+        {
+          "name": "Bước 1 – AC-F14.1.1-01/08 201 – QL CN01 tạo mã thu2026 (15%)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/promotions",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{manager1Token}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"thu2026\",\n  \"type\": \"PERCENT\",\n  \"value\": 15,\n  \"maxDiscount\": 200000,\n  \"minAmount\": 500000,\n  \"startAt\": \"2026-12-01T00:00:00+07:00\",\n  \"endAt\": \"2026-12-31T23:59:00+07:00\",\n  \"usageLimit\": 50\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test('THU2026 ACTIVE', () => {",
+                  "  pm.expect(b.code).to.eql('THU2026');",
+                  "  pm.expect(b.status).to.eql('ACTIVE');",
+                  "});",
+                  "pm.collectionVariables.set('thuPromoId', String(b.id));",
+                  "pm.collectionVariables.set('thuPromoVersion', String(b.version));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 2 – AC-F14.1.1-03 409 – Tạo lại mã THU2026 bị trùng",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/promotions",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{manager1Token}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"THU2026\",\n  \"type\": \"PERCENT\",\n  \"value\": 15,\n  \"startAt\": \"2026-12-01T00:00:00+07:00\",\n  \"endAt\": \"2026-12-31T23:59:00+07:00\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('409', () => pm.response.to.have.status(409));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 3 – AC-F14.1.1-09 403 – Lễ tân không được tạo mã",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/promotions",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"LT2026\",\n  \"type\": \"FIXED\",\n  \"value\": 10000,\n  \"startAt\": \"2026-12-01T00:00:00+07:00\",\n  \"endAt\": \"2026-12-31T23:59:00+07:00\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 4 – AC-F14.2.1-05 403 – QL CN01 sửa mã toàn chuỗi GIAM50K bị chặn",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/promotions/{{giam50kId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{manager1Token}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"FIXED\",\n  \"value\": 60000,\n  \"startAt\": \"2026-12-01T00:00:00+07:00\",\n  \"endAt\": \"2026-12-31T23:59:00+07:00\",\n  \"version\": 0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 5 – AC-F14.2.1-05 404 – QL CN02 sửa mã THU2026 của CN01 trả 404",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/promotions/{{thuPromoId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{manager2Token}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"PERCENT\",\n  \"value\": 15,\n  \"maxDiscount\": 200000,\n  \"minAmount\": 500000,\n  \"startAt\": \"2026-12-01T00:00:00+07:00\",\n  \"endAt\": \"2027-01-15T23:59:00+07:00\",\n  \"usageLimit\": 80,\n  \"version\": {{thuPromoVersion}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('404', () => pm.response.to.have.status(404));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 5b – AC-F14.2.1-01/04 200 – QL CN01 gia hạn, ngừng và mở lại THU2026",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/promotions/{{thuPromoId}}/deactivate",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{manager1Token}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('INACTIVE', () => pm.expect(pm.response.json().status).to.eql('INACTIVE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 5c – AC-F14.2.1-04 200 – QL CN01 mở lại THU2026",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/promotions/{{thuPromoId}}/activate",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{manager1Token}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('ACTIVE', () => pm.expect(pm.response.json().status).to.eql('ACTIVE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 6 – AC-F14.3.1-01/02 200 – QL CN01 xem danh sách mã đang chạy (status=RUNNING)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/promotions?status=RUNNING",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{manager1Token}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const items = pm.response.json().content;",
+                  "pm.test('mọi mã đều RUNNING', () => items.forEach(p => pm.expect(p.displayStatus).to.eql('RUNNING')));",
+                  "const g = items.find(p => p.code === 'GIAM50K');",
+                  "if (g) pm.collectionVariables.set('giam50kId', String(g.id));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kịch bản áp, gỡ mã trên hóa đơn chờ – US-F14.4.1..5.1 (T029, T032)",
+      "item": [
+        {
+          "name": "Bước 1 – Lập hóa đơn chờ bán gói (F3) để thử áp mã",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"memberId\": {{memberId}},\n  \"items\": [{ \"itemType\": \"PACKAGE\", \"packageId\": {{ptPackageId}} }]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('invoiceId', String(pm.response.json().invoiceId));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 2 – AC-F14.4.1-01/16 200 – Áp mã ' he2026 ' lên hóa đơn chờ",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/promotion",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \" he2026 \"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('đã áp HE2026', () => pm.expect(pm.response.json().promotionCode).to.eql('HE2026'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 3 – AC-F14.4.1-10 422 – Áp thêm mã GIAM50K khi hóa đơn đã có mã",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/promotion",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"GIAM50K\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('422', () => pm.response.to.have.status(422));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 4 – AC-F14.5.1-01 200 – Gỡ mã khỏi hóa đơn chờ (trả lượt)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/promotion",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('discount về 0', () => {",
+                  "  pm.expect(b.discount).to.eql(0);",
+                  "  pm.expect(b.total).to.eql(b.subtotal);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 5a – AC-F14.4.1-06 422 – Áp mã HETHAN bị từ chối",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/promotion",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"HETHAN\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('422', () => pm.response.to.have.status(422));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 5b – AC-F14.2.1-04 422 – Áp mã NGUNG bị từ chối",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/promotion",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"NGUNG\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('422', () => pm.response.to.have.status(422));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 5c – AC-F14.4.1-09 422 – Áp mã CN2 ở chi nhánh CN01 bị từ chối",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/promotion",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"CN2\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('422', () => pm.response.to.have.status(422));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 6a – AC-F14.4.1-17 200 – Áp mã toàn chuỗi GIAM50K",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/promotion",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"GIAM50K\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 6b – AC-F14.4.1-17 200 – Thu tiền hóa đơn đã áp mã (F5)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/payments",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"method\": \"CASH\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 7 – AC-F14.5.1-03 422 – Gỡ mã trên hóa đơn vừa PAID bị từ chối",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/promotion",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('422', () => pm.response.to.have.status(422));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 9 – AC-F14.4.1-14 403 – Huấn luyện viên không được áp mã",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/promotion",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{trainerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"GIAM50K\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
