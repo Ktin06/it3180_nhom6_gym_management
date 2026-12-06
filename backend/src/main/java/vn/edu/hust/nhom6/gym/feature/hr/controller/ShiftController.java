@@ -53,6 +53,7 @@ public class ShiftController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('BRANCH_MANAGER')")
     public ShiftDto create(
             Authentication authentication,
             @RequestParam(required = false) Long branchId,
@@ -61,6 +62,7 @@ public class ShiftController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('BRANCH_MANAGER')")
     public ShiftDto update(
             Authentication authentication,
             @PathVariable Long id,
@@ -69,6 +71,7 @@ public class ShiftController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('BRANCH_MANAGER')")
     public DeletedShiftDto delete(
             Authentication authentication,
             @PathVariable Long id) {
@@ -76,6 +79,7 @@ public class ShiftController {
     }
 
     @PutMapping("/{id}/attendance")
+    @PreAuthorize("hasRole('BRANCH_MANAGER')")
     public ShiftDto recordAttendance(
             Authentication authentication,
             @PathVariable Long id,

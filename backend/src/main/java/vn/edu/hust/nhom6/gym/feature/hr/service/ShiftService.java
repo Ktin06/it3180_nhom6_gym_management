@@ -8,11 +8,13 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
+import vn.edu.hust.nhom6.gym.common.exception.ForbiddenException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
 import vn.edu.hust.nhom6.gym.common.time.VnTime;
@@ -107,6 +109,7 @@ public class ShiftService {
      */
     @Transactional
     public ShiftDto create(CurrentUser user, Long requestedBranchId, ShiftRequest request) {
+        requireBranchManager(user);
         BranchOptionRow branch = hrScope.resolveBranch(user, requestedBranchId);
         TimeWindow window = parseAndValidateFutureWindow(request.date(), request.startTime(), request.endTime());
 
@@ -125,14 +128,13 @@ public class ShiftService {
      */
     @Transactional
     public ShiftDto update(CurrentUser user, Long shiftId, ShiftRequest request) {
+        requireBranchManager(user);
         Shift shift = shiftRepository.findByIdForUpdate(shiftId)
                 .filter(s -> !s.isDeleted())
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy ca làm."));
 
-        if (!user.isOwner()) {
-            Long managerBranchId = staffService.requireBranchId(user.userId());
-            hrScope.requireSameBranch(managerBranchId, shift.getBranchId());
-        }
+        Long managerBranchId = staffService.requireBranchId(user.userId());
+        hrScope.requireSameBranch(managerBranchId, shift.getBranchId());
 
         OffsetDateTime now = vnTime.now();
         if (!shift.getStartAt().isAfter(now)) {
@@ -144,12 +146,12 @@ public class ShiftService {
         // Khóa theo thứ tự staffId tăng dần để tránh deadlock khi đổi nhân viên
         Long firstId = Math.min(shift.getStaffId(), request.staffId());
         Long secondId = Math.max(shift.getStaffId(), request.staffId());
-        hrStaffRepository.lockById(firstId);
-        if (!Objects.equals(firstId, secondId)) {
-            hrStaffRepository.lockById(secondId);
-        }
+        Optional<StaffRow> firstLocked = hrStaffRepository.lockById(firstId);
+        Optional<StaffRow> secondLocked = Objects.equals(firstId, secondId)
+                ? firstLocked
+                : hrStaffRepository.lockById(secondId);
 
-        StaffRow targetStaff = hrStaffRepository.findById(request.staffId())
+        StaffRow targetStaff = (Objects.equals(request.staffId(), firstId) ? firstLocked : secondLocked)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy nhân viên."));
         validateAssignableStaff(targetStaff, shift.getBranchId());
         ensureNoOverlap(targetStaff.id(), window.startAt(), window.endAt(), shift.getId());
@@ -164,14 +166,13 @@ public class ShiftService {
      */
     @Transactional
     public DeletedShiftDto delete(CurrentUser user, Long shiftId) {
+        requireBranchManager(user);
         Shift shift = shiftRepository.findByIdForUpdate(shiftId)
                 .filter(s -> !s.isDeleted())
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy ca làm."));
 
-        if (!user.isOwner()) {
-            Long managerBranchId = staffService.requireBranchId(user.userId());
-            hrScope.requireSameBranch(managerBranchId, shift.getBranchId());
-        }
+        Long managerBranchId = staffService.requireBranchId(user.userId());
+        hrScope.requireSameBranch(managerBranchId, shift.getBranchId());
 
         OffsetDateTime now = vnTime.now();
         if (!shift.getStartAt().isAfter(now)) {
@@ -249,6 +250,12 @@ public class ShiftService {
             throw new BusinessRuleException(String.format(
                     "Nhân viên đã có ca từ %s đến %s ngày %s.",
                     vnStart.format(TIME_FMT), vnEnd.format(TIME_FMT), vnStart.format(DATE_FMT)));
+        }
+    }
+
+    private void requireBranchManager(CurrentUser user) {
+        if (user.role() != UserRole.BRANCH_MANAGER) {
+            throw new ForbiddenException("Bạn không có quyền thực hiện thao tác này.");
         }
     }
 

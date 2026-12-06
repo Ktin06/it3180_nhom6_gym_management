@@ -7,9 +7,11 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
+import vn.edu.hust.nhom6.gym.common.exception.ForbiddenException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
 import vn.edu.hust.nhom6.gym.common.time.VnTime;
+import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 import vn.edu.hust.nhom6.gym.feature.hr.dto.AttendanceRequest;
 import vn.edu.hust.nhom6.gym.feature.hr.dto.ShiftDto;
 import vn.edu.hust.nhom6.gym.feature.hr.entity.Attendance;
@@ -63,14 +65,15 @@ public class AttendanceService {
      */
     @Transactional
     public ShiftDto record(CurrentUser user, Long shiftId, AttendanceRequest request) {
+        if (user.role() != UserRole.BRANCH_MANAGER) {
+            throw new ForbiddenException("Bạn không có quyền thực hiện thao tác này.");
+        }
         Shift shift = shiftRepository.findByIdForUpdate(shiftId)
                 .filter(s -> !s.isDeleted())
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy ca làm."));
 
-        if (!user.isOwner()) {
-            Long managerBranchId = staffService.requireBranchId(user.userId());
-            hrScope.requireSameBranch(managerBranchId, shift.getBranchId());
-        }
+        Long managerBranchId = staffService.requireBranchId(user.userId());
+        hrScope.requireSameBranch(managerBranchId, shift.getBranchId());
 
         OffsetDateTime now = vnTime.now();
         if (now.isBefore(shift.getStartAt())) {

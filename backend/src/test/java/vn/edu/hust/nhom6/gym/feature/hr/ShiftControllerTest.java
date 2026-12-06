@@ -5,8 +5,10 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -44,8 +46,8 @@ class ShiftControllerTest {
     AttendanceService attendanceService;
 
     @ParameterizedTest
-    @ValueSource(strings = {"RECEPTIONIST", "TRAINER", "MEMBER"})
-    @DisplayName("TC-F13.1.1-09a: Lễ tân, huấn luyện viên, hội viên gọi POST xếp ca bị 403")
+    @ValueSource(strings = {"RECEPTIONIST", "TRAINER", "MEMBER", "SUPER_ADMIN"})
+    @DisplayName("TC-F13.1.1-09a: Lễ tân, huấn luyện viên, hội viên, chủ chuỗi gọi POST xếp ca bị 403")
     void rejectsForbiddenRolesOnCreateShift(String role) throws Exception {
         mvc.perform(post("/api/v1/hr/shifts")
                         .with(jwt().jwt(j -> j.subject("10"))
@@ -56,6 +58,34 @@ class ShiftControllerTest {
                                 """))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(shiftService);
+    }
+
+    @Test
+    @DisplayName("Chủ chuỗi gọi PUT, DELETE ca và PUT chấm công bị 403")
+    void rejectsSuperAdminOnShiftWriteEndpoints() throws Exception {
+        var ownerJwt = jwt().jwt(j -> j.subject("1"))
+                .authorities(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN"));
+
+        mvc.perform(put("/api/v1/hr/shifts/1")
+                        .with(ownerJwt)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"staffId": 2, "date": "2026-12-06", "startTime": "08:00", "endTime": "12:00"}
+                                """))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(delete("/api/v1/hr/shifts/1").with(ownerJwt))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(put("/api/v1/hr/shifts/1/attendance")
+                        .with(ownerJwt)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"status": "ABSENT"}
+                                """))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(shiftService, attendanceService);
     }
 
     @Test
