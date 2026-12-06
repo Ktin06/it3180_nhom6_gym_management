@@ -18,6 +18,11 @@ export type RowKey = number | 'new'
 export interface ClassNotice {
   key: number
   type: 'success' | 'error'
+  /**
+   * Yêu cầu nào: việc gì, ở buổi, lịch hoặc hội viên nào. Kết quả có thể hiện khi người dùng đã chuyển chi nhánh, tab
+   * hay sang dòng khác, nên tự nó phải nói rõ nó là của yêu cầu nào.
+   */
+  title: string
   text: string
   row: RowKey
 }
@@ -40,6 +45,8 @@ export interface ClassJob {
   row: RowKey
   /** Tên việc, để dòng biết nút nào đang gửi. */
   what: string
+  /** Yêu cầu này là gì, viết cho người đọc; ghi vào mọi câu báo kết quả của nó, kể cả khi bị từ chối. */
+  title: string
   action: () => Promise<void>
   success: string
   /** Trạng thái của dòng sau khi thao tác thành công, dùng cho tới khi danh sách mới về. */
@@ -66,9 +73,15 @@ function createClassActions(): ClassActions {
     for (const listener of [...listeners]) listener()
   }
 
-  const notice = (row: RowKey, type: ClassNotice['type'], text: string): ClassNotice => ({
+  const notice = (
+    row: RowKey,
+    title: string,
+    type: ClassNotice['type'],
+    text: string,
+  ): ClassNotice => ({
     key: ++lastNoticeKey,
     type,
+    title,
     text,
     row,
   })
@@ -89,13 +102,13 @@ function createClassActions(): ClassActions {
     },
     getSnapshot: () => state,
 
-    async run({ row, what, action, success, becomes, refuse }) {
+    async run({ row, what, title, action, success, becomes, refuse }) {
       if (state.pending) return false
       const refusal = refuse?.()
       if (refusal !== undefined) {
         update((current) => ({
           ...current,
-          notices: [...carriedOver(row, current.notices), notice(row, 'error', refusal)],
+          notices: [...carriedOver(row, current.notices), notice(row, title, 'error', refusal)],
         }))
         return false
       }
@@ -109,10 +122,10 @@ function createClassActions(): ClassActions {
       let result: ClassNotice
       try {
         await action()
-        result = notice(row, 'success', success)
+        result = notice(row, title, 'success', success)
       } catch (cause) {
         saved = false
-        result = notice(row, 'error', trainerApiDetailMessage(cause))
+        result = notice(row, title, 'error', trainerApiDetailMessage(cause))
       }
       update((current) => {
         // Thành công hay bị từ chối thì dữ liệu trên máy chủ đều có thể đã khác danh sách đang hiện.

@@ -8,7 +8,7 @@ describe('mốc giờ gửi lên khi đổi giờ buổi học', () => {
       '2026-12-05T11:00:30.250Z',
       '2026-12-05T18:00:30+07:00',
     ])
-      expect(sessionInstant(original, '2026-12-05', '18:00')).toEqual({
+      expect(sessionInstant(original, '2026-12-05')).toEqual({
         at: Date.parse(original),
         text: original,
       })
@@ -21,11 +21,17 @@ describe('mốc giờ gửi lên khi đổi giờ buổi học', () => {
     })
   })
 
+  it('giờ đã nhập trùng giờ đang hiện của buổi có giây lẻ vẫn là giờ vừa nhập, giây về 0', () => {
+    expect(sessionInstant('2026-12-05T11:00:30Z', '2026-12-05', '18:00').text).toBe(
+      '2026-12-05T18:00:00+07:00',
+    )
+  })
+
   it('chỉ sửa ngày thì giữ nguyên giờ trong ngày, kể cả giây và phần nghìn giây', () => {
-    expect(sessionInstant('2026-12-05T11:00:30Z', '2026-12-07', '18:00').text).toBe(
+    expect(sessionInstant('2026-12-05T11:00:30Z', '2026-12-07').text).toBe(
       '2026-12-07T18:00:30+07:00',
     )
-    expect(sessionInstant('2026-12-05T11:00:30.250Z', '2026-12-07', '18:00').text).toBe(
+    expect(sessionInstant('2026-12-05T11:00:30.250Z', '2026-12-07').text).toBe(
       '2026-12-07T18:00:30.250+07:00',
     )
   })
@@ -33,8 +39,8 @@ describe('mốc giờ gửi lên khi đổi giờ buổi học', () => {
   it('giờ sau nửa đêm giờ Việt Nam vẫn rơi đúng ngày đã chọn', () => {
     // 00:30 ngày 06/12 giờ Việt Nam là 17:30 ngày 05/12 giờ UTC.
     const original = '2026-12-05T17:30:45Z'
-    expect(sessionInstant(original, '2026-12-06', '00:30').text).toBe(original)
-    expect(sessionInstant(original, '2026-12-08', '00:30').text).toBe('2026-12-08T00:30:45+07:00')
+    expect(sessionInstant(original, '2026-12-06').text).toBe(original)
+    expect(sessionInstant(original, '2026-12-08').text).toBe('2026-12-08T00:30:45+07:00')
     expect(sessionInstant(original, '2026-12-06', '00:45').text).toBe('2026-12-06T00:45:00+07:00')
   })
 

@@ -244,7 +244,7 @@ describe('quản lý lớp học M-04', () => {
     expect(await screen.findByRole('button', { name: 'Đổi giờ' })).toBeVisible()
     // Không kèm publicRequest: yêu cầu mang access token và được làm mới phiên khi gặp 401.
     expect(get.mock.calls).toEqual([
-      ['/class-sessions', { params: { from: '2026-11-27', to: '2026-12-18', branchId: 1 } }],
+      ['/class-sessions', { params: { from: '2026-11-27', to: '2026-12-18' } }],
     ])
     expect(publicCalendar).not.toHaveBeenCalled()
   })
@@ -352,7 +352,7 @@ describe('quản lý lớp học M-04', () => {
 
     await waitFor(() => expect(managerClassApi.sessions).toHaveBeenCalledTimes(3))
     expect(managerClassApi.sessions).toHaveBeenLastCalledWith(
-      expect.objectContaining({ from: '2026-12-01', branchId: 1 }),
+      expect.objectContaining({ from: '2026-12-01' }),
     )
   })
 
@@ -1055,5 +1055,276 @@ describe('quản lý lớp học M-04', () => {
 
     expect(await screen.findByText('Trần Thị Mai hiện không còn bị khóa đặt lớp.')).toBeVisible()
     expect(unlock).toHaveBeenCalledTimes(1)
+  })
+
+  it('TC-F8.6.1-06h: API phòng lỗi (503) thì quản lý vẫn thấy lịch buổi học và mở được Sửa điểm danh, đổi phòng dùng được sau khi Thử lại', async () => {
+    vi.spyOn(managerClassApi, 'rooms').mockRejectedValueOnce(
+      problem(503, 'Hệ thống đang bận, vui lòng thử lại.'),
+    )
+    vi.spyOn(managerClassApi, 'sessions').mockResolvedValue([
+      session({ id: 21, startAt: '2026-12-03T11:00:00Z', endAt: '2026-12-03T12:00:00Z' }),
+      session(),
+    ])
+    const changeRoom = vi.spyOn(managerClassApi, 'changeRoom').mockResolvedValue()
+    const user = renderPage()
+
+    expect(await screen.findByRole('link', { name: 'Sửa điểm danh' })).toHaveAttribute(
+      'href',
+      '/classes/21/diem-danh',
+    )
+    // Quản lý luôn nhận chi nhánh mình, nên lịch không cần biết chi nhánh từ danh sách phòng.
+    expect(managerClassApi.sessions).toHaveBeenCalledWith({ from: '2026-11-27', to: '2026-12-18' })
+    expect(await screen.findByText('Chưa tải được danh sách phòng.')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }))
+    await waitFor(() =>
+      expect(screen.queryByText('Chưa tải được danh sách phòng.')).not.toBeInTheDocument(),
+    )
+    await user.click(screen.getByRole('button', { name: 'Đổi phòng' }))
+    await user.click(screen.getByRole('combobox', { name: 'Phòng mới' }))
+    await user.click(await screen.findByTitle('Phòng B (25 chỗ)'))
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() => expect(changeRoom).toHaveBeenCalledWith(30, 2))
+  })
+
+  it('TC-F8.7.1-10k: lịch tải lại trong lúc form đổi giờ đang mở thì ô chưa sửa hiện và gửi giá trị mới của buổi, ô đã sửa giữ nguyên', async () => {
+    const saving = deferred<void>()
+    vi.spyOn(managerClassApi, 'sessions')
+      .mockResolvedValueOnce([session(), sessionB])
+      .mockResolvedValue([session(), { ...sessionB, endAt: '2026-12-06T12:30:00Z' }])
+    vi.spyOn(managerClassApi, 'changeCapacity').mockReturnValue(saving.promise)
+    const changeTime = vi.spyOn(managerClassApi, 'changeTime').mockResolvedValue()
+    const user = renderPage()
+
+    await user.click(button(await dayA(), 'Sửa sức chứa'))
+    await user.type(screen.getByLabelText('Sức chứa mới'), '18')
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    await user.click(button(await dayB(), 'Đổi giờ'))
+    const form = () => screen.getByRole('form', { name: 'Đổi giờ' })
+    const start = within(form()).getByLabelText('Bắt đầu')
+    await user.clear(start)
+    await user.type(start, '17:30')
+    expect(within(form()).getByLabelText('Kết thúc')).toHaveValue('19:00')
+    await act(async () => saving.resolve())
+
+    // Người khác đã đổi giờ kết thúc thành 19:30: ô này theo buổi mới, ô giờ bắt đầu vừa sửa vẫn là 17:30.
+    await waitFor(() => expect(within(form()).getByLabelText('Kết thúc')).toHaveValue('19:30'))
+    expect(within(form()).getByLabelText('Bắt đầu')).toHaveValue('17:30')
+    await user.click(within(form()).getByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() =>
+      expect(changeTime).toHaveBeenCalledWith(
+        31,
+        '2026-12-06T17:30:00+07:00',
+        '2026-12-06T12:30:00Z',
+      ),
+    )
+  })
+
+  it('TC-F8.7.1-05k: lịch tải lại trong lúc form sửa lịch lặp đang mở thì ô chưa sửa hiện và gửi giá trị mới của lịch, ô đã sửa giữ nguyên', async () => {
+    const other = { ...schedule, id: 5, dayOfWeek: 2 }
+    vi.spyOn(managerClassApi, 'schedules')
+      .mockResolvedValueOnce(page([schedule, other]))
+      .mockResolvedValue(page([{ ...schedule, endTime: '19:30:00', capacity: 12 }, other]))
+    vi.spyOn(managerClassApi, 'deactivateSchedule').mockResolvedValue()
+    const update = vi.spyOn(managerClassApi, 'updateSchedule').mockResolvedValue()
+    const user = renderPage()
+
+    await user.click(await screen.findByRole('tab', { name: 'Lịch lặp' }))
+    const [first, second] = await screen.findAllByRole('article')
+    await waitFor(() => expect(button(first, 'Sửa')).toBeEnabled())
+    await user.click(button(first, 'Sửa'))
+    const start = screen.getByLabelText('Giờ bắt đầu')
+    await user.clear(start)
+    await user.type(start, '17:30')
+    await user.click(button(second, 'Ngừng lịch'))
+    await user.click(
+      within(await screen.findByRole('tooltip')).getByRole('button', { name: 'Ngừng lịch' }),
+    )
+
+    // Lịch tải lại đã có giờ kết thúc 19:30 và sức chứa 12: hai ô chưa sửa theo lịch mới.
+    await waitFor(() => expect(screen.getByLabelText('Giờ kết thúc')).toHaveValue('19:30'))
+    expect(screen.getByLabelText('Sức chứa')).toHaveValue(12)
+    expect(screen.getByLabelText('Giờ bắt đầu')).toHaveValue('17:30')
+    await user.click(screen.getByRole('button', { name: 'Lưu lịch' }))
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith(
+        4,
+        expect.objectContaining({ startTime: '17:30', endTime: '19:30:00', capacity: 12 }),
+      ),
+    )
+  })
+
+  it('TC-F8.7.1-10l: sửa giờ bắt đầu rồi nhập lại đúng giờ đang hiện của buổi có giây lẻ thì gửi giờ vừa nhập, không gửi lại giây cũ', async () => {
+    vi.spyOn(managerClassApi, 'sessions').mockResolvedValue([
+      session({ startAt: '2026-12-05T11:00:30Z' }),
+    ])
+    const changeTime = vi.spyOn(managerClassApi, 'changeTime').mockResolvedValue()
+    const user = renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Đổi giờ' }))
+    const form = screen.getByRole('form', { name: 'Đổi giờ' })
+    const start = within(form).getByLabelText('Bắt đầu')
+    await user.clear(start)
+    await user.type(start, '18:01')
+    await user.clear(start)
+    await user.type(start, '18:00')
+    await user.click(within(form).getByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() =>
+      expect(changeTime).toHaveBeenCalledWith(
+        30,
+        '2026-12-05T18:00:00+07:00',
+        '2026-12-05T12:00:00Z',
+      ),
+    )
+  })
+
+  it('TC-F8.7.1-05l: sửa giờ bắt đầu rồi nhập lại đúng giờ đang hiện của lịch có giây lẻ thì gửi giờ vừa nhập, giờ không sửa vẫn gửi lại nguyên chuỗi API', async () => {
+    vi.spyOn(managerClassApi, 'schedules').mockResolvedValue(
+      page([{ ...schedule, startTime: '18:00:30', endTime: '19:00:45' }]),
+    )
+    const update = vi.spyOn(managerClassApi, 'updateSchedule').mockResolvedValue()
+    const user = renderPage()
+
+    await user.click(button(await openSchedules(user), 'Sửa'))
+    const start = screen.getByLabelText('Giờ bắt đầu')
+    await user.clear(start)
+    await user.type(start, '18:01')
+    await user.clear(start)
+    await user.type(start, '18:00')
+    await user.click(screen.getByRole('button', { name: 'Lưu lịch' }))
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith(
+        4,
+        expect.objectContaining({ startTime: '18:00', endTime: '19:00:45' }),
+      ),
+    )
+  })
+
+  it('TC-F8.7.1-10m: nhập năm 5 chữ số vào ngày của form đổi giờ thì báo ngày không hợp lệ, không ném lỗi và không gửi', async () => {
+    const changeTime = vi.spyOn(managerClassApi, 'changeTime').mockResolvedValue()
+    const user = renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Đổi giờ' }))
+    const form = screen.getByRole('form', { name: 'Đổi giờ' })
+    fireEvent.change(within(form).getByLabelText('Ngày mới'), { target: { value: '10000-12-05' } })
+    await user.click(within(form).getByRole('button', { name: 'Lưu thay đổi' }))
+    expect(await screen.findByText('Nhập ngày hợp lệ, năm gồm 4 chữ số.')).toBeVisible()
+
+    fireEvent.change(within(form).getByLabelText('Ngày mới'), { target: { value: '2026-12-05' } })
+    fireEvent.change(within(form).getByLabelText('Ngày kết thúc'), {
+      target: { value: '10000-12-05' },
+    })
+    await user.click(within(form).getByRole('button', { name: 'Lưu thay đổi' }))
+    expect(await screen.findByText('Nhập ngày hợp lệ, năm gồm 4 chữ số.')).toBeVisible()
+    expect(changeTime).not.toHaveBeenCalled()
+  })
+
+  it('TC-F8.7.1-02d: nhập năm 5 chữ số vào ngày của form lịch lặp thì báo ngày không hợp lệ và không gửi', async () => {
+    const update = vi.spyOn(managerClassApi, 'updateSchedule').mockResolvedValue()
+    const user = renderPage()
+
+    await user.click(button(await openSchedules(user), 'Sửa'))
+    fireEvent.change(screen.getByLabelText('Hiệu lực từ'), { target: { value: '10000-12-05' } })
+    await user.click(screen.getByRole('button', { name: 'Lưu lịch' }))
+    expect(await screen.findByText('Nhập ngày hợp lệ, năm gồm 4 chữ số.')).toBeVisible()
+
+    fireEvent.change(screen.getByLabelText('Hiệu lực từ'), { target: { value: '2026-12-01' } })
+    fireEvent.change(screen.getByLabelText('Đến ngày (có thể bỏ trống)'), {
+      target: { value: '10000-12-05' },
+    })
+    await user.click(screen.getByRole('button', { name: 'Lưu lịch' }))
+    expect(await screen.findByText('Nhập ngày hợp lệ, năm gồm 4 chữ số.')).toBeVisible()
+    expect(update).not.toHaveBeenCalled()
+  })
+
+  it('TC-F8.7.1-07i, TC-F8.7.1-11f: kết quả sửa sức chứa và hủy buổi, thành công hay bị từ chối, đều ghi rõ buổi nào của chi nhánh nào', async () => {
+    vi.spyOn(managerClassApi, 'changeCapacity').mockResolvedValue()
+    vi.spyOn(managerClassApi, 'cancelSession').mockRejectedValue(
+      problem(422, 'Buổi đã có người điểm danh.'),
+    )
+    const user = renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Sửa sức chứa' }))
+    await user.type(screen.getByLabelText('Sức chứa mới'), '18')
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    const saved = await screen.findByText('Đã sửa sức chứa.')
+    expect(saved.closest('.ant-alert')).toHaveTextContent(
+      'Lượt sửa sức chứa buổi Yoga (Chi nhánh 1) lúc 18:00–19:00 ngày 05/12/2026',
+    )
+
+    await user.click(await screen.findByRole('button', { name: 'Hủy buổi' }))
+    await user.click(
+      within(await screen.findByRole('tooltip')).getByRole('button', { name: 'Hủy buổi' }),
+    )
+    const refused = await screen.findByText('Buổi đã có người điểm danh.')
+    expect(refused.closest('.ant-alert')).toHaveTextContent(
+      'Lượt hủy buổi Yoga (Chi nhánh 1) lúc 18:00–19:00 ngày 05/12/2026',
+    )
+  })
+
+  it('TC-F8.7.1-05m, TC-F8.6.1-10d: kết quả lưu, ngừng lịch lặp và gỡ khóa đặt lớp đều ghi rõ lịch hoặc hội viên nào; lịch có giây lẻ hiện cả giây', async () => {
+    vi.spyOn(managerClassApi, 'schedules').mockResolvedValue(
+      page([{ ...schedule, startTime: '18:00:30', endTime: '19:00:45' }]),
+    )
+    vi.spyOn(managerClassApi, 'updateSchedule').mockResolvedValue()
+    vi.spyOn(managerClassApi, 'deactivateSchedule').mockRejectedValue(
+      problem(422, 'Lịch đã ngừng từ trước.'),
+    )
+    vi.spyOn(managerClassApi, 'unlockBooking').mockResolvedValue()
+    vi.spyOn(membersApi, 'list').mockResolvedValue({
+      content: [
+        {
+          id: 7,
+          memberCode: 'HV000007',
+          fullName: 'Trần Thị Mai',
+          phone: '0900000007',
+          email: null,
+          status: 'ACTIVE',
+          homeBranchId: 1,
+          hasAvatar: false,
+        },
+      ],
+      page: 0,
+      size: 10,
+      totalElements: 1,
+      totalPages: 1,
+    })
+    const user = renderPage()
+
+    const card = await openSchedules(user)
+    expect(card).toHaveTextContent('18:00:30–19:00:45')
+    await user.click(button(card, 'Sửa'))
+    await user.click(screen.getByRole('button', { name: 'Lưu lịch' }))
+    const saved = await screen.findByText('Đã lưu lịch lặp. Buổi đã sinh giữ nguyên.')
+    expect(saved.closest('.ant-alert')).toHaveTextContent(
+      'Lượt sửa lịch lặp Yoga · Thứ 7 18:00:30–19:00:45',
+    )
+
+    await user.click(
+      button(await screen.findByRole('article', { name: 'Yoga · Thứ 7' }), 'Ngừng lịch'),
+    )
+    await user.click(
+      within(await screen.findByRole('tooltip')).getByRole('button', { name: 'Ngừng lịch' }),
+    )
+    const refused = await screen.findByText('Lịch đã ngừng từ trước.')
+    expect(refused.closest('.ant-alert')).toHaveTextContent(
+      'Lượt ngừng lịch lặp Yoga · Thứ 7 18:00:30–19:00:45',
+    )
+
+    await user.click(screen.getByRole('tab', { name: 'Gỡ khóa đặt lớp' }))
+    await user.type(screen.getByRole('searchbox', { name: 'Tìm hội viên' }), 'Mai{Enter}')
+    await user.click(await screen.findByRole('button', { name: /Gỡ khóa đặt lớp$/ }))
+    await user.click(
+      within(await screen.findByRole('tooltip')).getByRole('button', { name: 'Gỡ khóa' }),
+    )
+    const unlocked = await screen.findByText('Trần Thị Mai hiện không còn bị khóa đặt lớp.')
+    expect(unlocked.closest('.ant-alert')).toHaveTextContent(
+      'Lượt gỡ khóa đặt lớp của Trần Thị Mai (HV000007)',
+    )
   })
 })

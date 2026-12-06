@@ -5,8 +5,8 @@ import { CalendarFilters, CalendarLink, ClassCalendar, ClassQueryState } from '.
 import { besideTrigger, rowState, useClassActions, useStampedList } from '../class-actions'
 import { classApi, type CalendarFilter, type CalendarSession } from '../class-api'
 import { classDateKey, classNow, useClassClock } from '../class-time'
-import { managerClassApi, type RoomOption } from '../manager-class-api'
-import { changeTitles, type SessionChange } from '../session-change'
+import { managerClassApi } from '../manager-class-api'
+import { changeTitles, sessionRequestTitle, type SessionChange } from '../session-change'
 import { ClassNotices } from './ClassNotices'
 import { SessionChangeForm } from './SessionChangeForm'
 
@@ -18,15 +18,18 @@ function defaultRange(now: Date) {
   return { from: day(-7), to: day(14) }
 }
 
+/**
+ * Buổi học của một chi nhánh. Quản lý không truyền `branchId`: API luôn trả chi nhánh của họ, nên lịch không phải chờ
+ * danh sách phòng. Phòng chỉ cần cho form đổi phòng; tải lỗi thì báo và cho thử lại, lịch vẫn dùng được.
+ */
 function BranchSessions({
   branchId,
-  rooms,
   canEditAttendance,
 }: {
-  branchId: number
-  rooms: RoomOption[]
+  branchId?: number
   canEditAttendance: boolean
 }) {
+  const rooms = useRemoteQuery(managerClassApi.rooms, branchId)
   const now = useClassClock()
   const { actions, ledger, busy } = useClassActions('sessions')
   const [initial] = useState<CalendarFilter>(() => ({ ...defaultRange(now), branchId }))
@@ -67,7 +70,7 @@ function BranchSessions({
         <SessionChangeForm
           session={session}
           kind={editing.kind}
-          rooms={rooms}
+          rooms={rooms.data ?? []}
           saving={sending === editing.kind}
           blocked={busy || locked}
           onSubmit={(action, success) => {
@@ -77,6 +80,7 @@ function BranchSessions({
               .run({
                 row: session.id,
                 what: saving.kind,
+                title: sessionRequestTitle(saving.kind, session),
                 action,
                 success,
                 refuse: refuseStarted(session),
@@ -110,6 +114,7 @@ function BranchSessions({
             void actions.run({
               row: session.id,
               what: 'cancel',
+              title: sessionRequestTitle('cancel', session),
               action: () => managerClassApi.cancelSession(session.id),
               success: 'Đã hủy buổi học.',
               becomes: 'CANCELLED',
@@ -131,6 +136,13 @@ function BranchSessions({
 
   return (
     <>
+      {Boolean(rooms.error) && (
+        <Alert
+          type="warning"
+          title="Chưa tải được danh sách phòng."
+          action={<Button onClick={rooms.reload}>Thử lại</Button>}
+        />
+      )}
       <CalendarFilters
         initial={calendar.query}
         onApply={(filter) => {
@@ -150,20 +162,11 @@ function BranchSessions({
   )
 }
 
-/** Quản lý chi nhánh: chi nhánh lấy theo danh sách phòng của chính mình. */
+/** Quản lý chi nhánh: API tự lấy chi nhánh của họ. */
 export function ManagerSessionTab() {
-  const rooms = useRemoteQuery(managerClassApi.rooms, undefined)
-  const branchId = rooms.data?.[0]?.branchId
   return (
     <div className="class-calendar-page">
-      <ClassQueryState
-        {...rooms}
-        empty={rooms.data?.length === 0}
-        emptyLabel="Chi nhánh chưa có phòng nên chưa có buổi học."
-      />
-      {rooms.data && branchId !== undefined && (
-        <BranchSessions branchId={branchId} rooms={rooms.data} canEditAttendance />
-      )}
+      <BranchSessions canEditAttendance />
     </div>
   )
 }
@@ -192,25 +195,9 @@ export function OwnerSessionTab() {
               options={branches.data.map(({ id, name }) => ({ value: id, label: name }))}
             />
           </div>
-          <OwnerBranchSessions key={branchId} branchId={branchId} />
+          <BranchSessions key={branchId} branchId={branchId} canEditAttendance={false} />
         </>
       )}
     </div>
-  )
-}
-
-function OwnerBranchSessions({ branchId }: { branchId: number }) {
-  const rooms = useRemoteQuery(managerClassApi.rooms, branchId)
-  return (
-    <>
-      {Boolean(rooms.error) && (
-        <Alert
-          type="warning"
-          title="Chưa tải được danh sách phòng."
-          action={<Button onClick={rooms.reload}>Thử lại</Button>}
-        />
-      )}
-      <BranchSessions branchId={branchId} rooms={rooms.data ?? []} canEditAttendance={false} />
-    </>
   )
 }

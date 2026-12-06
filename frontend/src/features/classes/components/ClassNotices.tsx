@@ -15,7 +15,8 @@ export function ClassNotices({
       showIcon
       closable
       type={notice.type}
-      title={notice.text}
+      title={notice.title}
+      description={notice.text}
       onClose={() => actions.dismissNotice(notice.key)}
     />
   ))

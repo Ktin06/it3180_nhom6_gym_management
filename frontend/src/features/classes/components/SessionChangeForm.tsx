@@ -2,6 +2,7 @@ import { Alert, Button, Input, Select } from 'antd'
 import { useState, type FormEvent } from 'react'
 import type { CalendarSession } from '../class-api'
 import { classClock, classDateKey } from '../class-time'
+import { INVALID_DATE_TEXT, isIsoDate } from '../../../services/time-text'
 import { managerClassApi, type RoomOption } from '../manager-class-api'
 import {
   changeTitles,
@@ -10,6 +11,14 @@ import {
   shiftDate,
   type SessionChange,
 } from '../session-change'
+
+/** Những ô giờ mà người dùng đã gõ. Ô không có ở đây thì theo buổi mới nhất; ô có ở đây thì giữ đúng điều đã gõ. */
+interface TimeEdits {
+  date?: string
+  start?: string
+  endDate?: string
+  end?: string
+}
 
 export function SessionChangeForm({
   session,
@@ -30,18 +39,20 @@ export function SessionChangeForm({
   onSubmit: (action: () => Promise<void>, success: string) => void
   onCancel: () => void
 }) {
-  // Form điền từ buổi lúc mở; danh sách tải lại sau đó không ghi đè những gì đang nhập.
-  const [original] = useState(session)
-  const [date, setDate] = useState(() => classDateKey(original.startAt))
-  const [start, setStart] = useState(() => classClock(original.startAt))
-  const [endDate, setEndDate] = useState(() => classDateKey(original.endAt))
-  const [end, setEnd] = useState(() => classClock(original.endAt))
-  // Số ngày từ ngày bắt đầu tới ngày kết thúc: 0 với buổi trong ngày, 1 với buổi qua nửa đêm. Chưa biết khi một
-  // trong hai ô ngày đang trống lúc ô kia được sửa.
-  const [dayGap, setDayGap] = useState<number | undefined>(() => dayDiff(date, endDate))
+  // Ô nào người dùng chưa gõ vào thì hiện và gửi giá trị mới nhất của buổi (danh sách tải lại sau khi form mở có thể đã
+  // đổi giờ buổi); ô đã gõ thì giữ đúng điều đã gõ. Điều người dùng thấy trên form luôn là điều sẽ được gửi.
+  const [edits, setEdits] = useState<TimeEdits>({})
   const [roomId, setRoomId] = useState<number>()
   const [capacity, setCapacity] = useState('')
   const [error, setError] = useState('')
+
+  const latestDay = classDateKey(session.startAt)
+  const date = edits.date ?? latestDay
+  const start = edits.start ?? classClock(session.startAt)
+  // Ngày kết thúc chưa gõ thì đi theo ngày bắt đầu, nên đổi ngày thì buổi qua nửa đêm vẫn kết thúc vào hôm sau.
+  const dayGap = dayDiff(latestDay, classDateKey(session.endAt))
+  const endDate = edits.endDate ?? shiftDate(isIsoDate(date) ? date : latestDay, dayGap)
+  const end = edits.end ?? classClock(session.endAt)
 
   /** Đang gửi thì form giữ đúng nội dung đã gửi, kể cả khi một sự kiện nhập vẫn lọt tới ô đã khóa. */
   const unlessSaving =
@@ -49,19 +60,8 @@ export function SessionChangeForm({
     (value: T) => {
       if (!saving) change(value)
     }
-
-  /** Ngày kết thúc đi theo ngày bắt đầu, nên đổi ngày thì buổi qua nửa đêm vẫn kết thúc vào hôm sau. */
-  function changeDate(next: string) {
-    setDate(next)
-    if (!next) return
-    if (dayGap !== undefined) setEndDate(shiftDate(next, dayGap))
-    else if (endDate) setDayGap(dayDiff(next, endDate))
-  }
-
-  function changeEndDate(next: string) {
-    setEndDate(next)
-    setDayGap(next && date ? dayDiff(date, next) : undefined)
-  }
+  const edit = (field: keyof TimeEdits) =>
+    unlessSaving((value: string) => setEdits((current) => ({ ...current, [field]: value })))
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -73,8 +73,12 @@ export function SessionChangeForm({
         setError(invalid)
         return
       }
-      const startAt = sessionInstant(original.startAt, date, start)
-      const endAt = sessionInstant(original.endAt, endDate, end)
+      if (!isIsoDate(date) || !isIsoDate(endDate)) {
+        setError(INVALID_DATE_TEXT)
+        return
+      }
+      const startAt = sessionInstant(session.startAt, date, edits.start)
+      const endAt = sessionInstant(session.endAt, endDate, edits.end)
       if (endAt.at <= startAt.at) {
         setError(invalid)
         return
@@ -117,7 +121,7 @@ export function SessionChangeForm({
               type="date"
               disabled={saving}
               value={date}
-              onChange={(e) => unlessSaving(changeDate)(e.target.value)}
+              onChange={(e) => edit('date')(e.target.value)}
             />
           </label>
           <label className="class-calendar-field">
@@ -126,7 +130,7 @@ export function SessionChangeForm({
               type="time"
               disabled={saving}
               value={start}
-              onChange={(e) => unlessSaving(setStart)(e.target.value)}
+              onChange={(e) => edit('start')(e.target.value)}
             />
           </label>
           <label className="class-calendar-field">
@@ -135,7 +139,7 @@ export function SessionChangeForm({
               type="date"
               disabled={saving}
               value={endDate}
-              onChange={(e) => unlessSaving(changeEndDate)(e.target.value)}
+              onChange={(e) => edit('endDate')(e.target.value)}
             />
           </label>
           <label className="class-calendar-field">
@@ -144,7 +148,7 @@ export function SessionChangeForm({
               type="time"
               disabled={saving}
               value={end}
-              onChange={(e) => unlessSaving(setEnd)(e.target.value)}
+              onChange={(e) => edit('end')(e.target.value)}
             />
           </label>
         </>

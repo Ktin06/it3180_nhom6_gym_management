@@ -8,6 +8,7 @@ import type {
   TrainerOption,
 } from '../manager-class-api'
 import { dayOptions } from '../schedule-days'
+import { INVALID_DATE_TEXT, isIsoDate } from '../../../services/time-text'
 
 export interface ScheduleOptions {
   classTypes: ClassTypeOption[]
@@ -15,26 +16,42 @@ export interface ScheduleOptions {
   trainers: TrainerOption[]
 }
 
-type Draft = Partial<ScheduleInput>
+/** Những ô mà người dùng đã gõ. Ô không có ở đây thì theo lịch mới nhất; ô có ở đây thì giữ đúng điều đã gõ. */
+type Edits = Partial<ScheduleInput>
 
 /** Giờ hiện trên ô nhập: HH:mm. */
 const clock = (time: string) => time.slice(0, 5)
 /** Đưa về HH:mm:ss để so sánh hai giờ viết khác dạng. */
 const withSeconds = (time: string) => (time.length === 5 ? `${time}:00` : time)
-/** Ô giờ không sửa thì gửi lại đúng chuỗi API đã trả (giữ phần giây); ô đã sửa thì gửi giờ vừa nhập. */
-const sentTime = (typed: string | undefined, original: string | undefined) =>
-  typed !== undefined && original !== undefined && typed === clock(original) ? original : typed
 
-function toInput(draft: Draft, schedule: ClassSchedule | undefined): ScheduleInput | string {
-  const { classTypeId, trainerId, roomId, dayOfWeek, capacity, validFrom } = draft
-  const startTime = sentTime(draft.startTime, schedule?.startTime)
-  const endTime = sentTime(draft.endTime, schedule?.endTime)
+/**
+ * Giá trị của một ô: điều người dùng đã gõ nếu họ đã sửa ô đó (kể cả khi họ xóa trắng), không thì giá trị mới nhất
+ * của lịch. Ô giờ chưa sửa là chuỗi API đã trả, giữ nguyên phần giây; ô giờ đã sửa là giờ vừa gõ.
+ */
+function current<K extends keyof ScheduleInput>(
+  key: K,
+  edits: Edits,
+  schedule: ClassSchedule | undefined,
+): ScheduleInput[K] | undefined {
+  return key in edits ? edits[key] : schedule?.[key]
+}
+
+function toInput(edits: Edits, schedule: ClassSchedule | undefined): ScheduleInput | string {
+  const classTypeId = current('classTypeId', edits, schedule)
+  const trainerId = current('trainerId', edits, schedule)
+  const roomId = current('roomId', edits, schedule)
+  const dayOfWeek = current('dayOfWeek', edits, schedule)
+  const startTime = current('startTime', edits, schedule)
+  const endTime = current('endTime', edits, schedule)
+  const capacity = current('capacity', edits, schedule)
+  const validFrom = current('validFrom', edits, schedule)
+  const validTo = current('validTo', edits, schedule) || null
   if (!classTypeId || !trainerId || !roomId || !dayOfWeek || !startTime || !endTime || !validFrom)
     return 'Vui lòng điền đủ loại lớp, thứ, giờ, phòng, huấn luyện viên và ngày hiệu lực.'
   if (!capacity || !Number.isInteger(capacity) || capacity < 1)
     return 'Sức chứa phải là số nguyên lớn hơn 0.'
+  if (!isIsoDate(validFrom) || (validTo && !isIsoDate(validTo))) return INVALID_DATE_TEXT
   if (withSeconds(endTime) <= withSeconds(startTime)) return 'Giờ kết thúc phải sau giờ bắt đầu.'
-  const validTo = draft.validTo || null
   if (validTo && validTo < validFrom) return 'Ngày kết thúc không được trước ngày hiệu lực.'
   return {
     classTypeId,
@@ -66,21 +83,21 @@ export function ScheduleForm({
   onSubmit: (input: ScheduleInput) => void
   onCancel: () => void
 }) {
-  const [draft, setDraft] = useState<Draft>(() =>
-    schedule
-      ? { ...schedule, startTime: clock(schedule.startTime), endTime: clock(schedule.endTime) }
-      : {},
-  )
+  const [edits, setEdits] = useState<Edits>({})
   const [error, setError] = useState('')
   // Đang gửi thì form giữ đúng nội dung đã gửi, kể cả khi một sự kiện nhập vẫn lọt tới ô đã khóa.
-  const set = (change: Draft) => {
-    if (!saving) setDraft((current) => ({ ...current, ...change }))
+  const set = (change: Edits) => {
+    if (!saving) setEdits((previous) => ({ ...previous, ...change }))
   }
+  const shown = <K extends keyof ScheduleInput>(key: K) => current(key, edits, schedule)
+  /** Ô giờ hiện HH:mm; giờ API trả có giây thì giây chỉ được gửi lại khi người dùng không sửa ô đó. */
+  const shownTime = (key: 'startTime' | 'endTime') =>
+    key in edits ? edits[key] : schedule && clock(schedule[key])
 
   function submit(event: FormEvent) {
     event.preventDefault()
     if (saving || blocked) return
-    const input = toInput(draft, schedule)
+    const input = toInput(edits, schedule)
     if (typeof input === 'string') {
       setError(input)
       return
@@ -126,7 +143,7 @@ export function ScheduleForm({
             id={`schedule-${field.key}`}
             size="large"
             disabled={saving}
-            value={draft[field.key]}
+            value={shown(field.key)}
             options={[...field.options]}
             onChange={(value: number) => set({ [field.key]: value })}
           />
@@ -138,7 +155,7 @@ export function ScheduleForm({
           type="time"
           size="large"
           disabled={saving}
-          value={draft.startTime ?? ''}
+          value={shownTime('startTime') ?? ''}
           onChange={(e) => set({ startTime: e.target.value })}
         />
       </label>
@@ -148,7 +165,7 @@ export function ScheduleForm({
           type="time"
           size="large"
           disabled={saving}
-          value={draft.endTime ?? ''}
+          value={shownTime('endTime') ?? ''}
           onChange={(e) => set({ endTime: e.target.value })}
         />
       </label>
@@ -159,7 +176,7 @@ export function ScheduleForm({
           min={1}
           size="large"
           disabled={saving}
-          value={draft.capacity ?? ''}
+          value={shown('capacity') ?? ''}
           onChange={(e) =>
             set({ capacity: e.target.value === '' ? undefined : Number(e.target.value) })
           }
@@ -171,7 +188,7 @@ export function ScheduleForm({
           type="date"
           size="large"
           disabled={saving}
-          value={draft.validFrom ?? ''}
+          value={shown('validFrom') ?? ''}
           onChange={(e) => set({ validFrom: e.target.value })}
         />
       </label>
@@ -181,7 +198,7 @@ export function ScheduleForm({
           type="date"
           size="large"
           disabled={saving}
-          value={draft.validTo ?? ''}
+          value={shown('validTo') ?? ''}
           onChange={(e) => set({ validTo: e.target.value })}
         />
       </label>

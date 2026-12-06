@@ -55,6 +55,7 @@ export function BookingUnlockTab() {
                 void actions.run({
                   row: member.id,
                   what: 'unlock',
+                  title: `Lượt gỡ khóa đặt lớp của ${member.fullName} (${member.memberCode})`,
                   action: () => managerClassApi.unlockBooking(member.id),
                   success: `${member.fullName} hiện không còn bị khóa đặt lớp.`,
                 })

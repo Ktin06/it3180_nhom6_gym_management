@@ -29,6 +29,7 @@ function deferred<T>() {
 const job = (row: ClassJob['row'], overrides: Partial<ClassJob> = {}): ClassJob => ({
   row,
   what: 'capacity',
+  title: `Lượt sửa sức chứa dòng ${row}`,
   action: async () => {},
   success: `Đã lưu dòng ${row}.`,
   ...overrides,
