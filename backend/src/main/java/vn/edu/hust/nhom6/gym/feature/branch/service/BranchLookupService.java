@@ -34,6 +34,10 @@ public class BranchLookupService {
         return branchId != null && branchId > 0 && branches.existsActiveById(branchId);
     }
 
+    public boolean exists(Long branchId) {
+        return branchId != null && branchId > 0 && branches.existsById(branchId);
+    }
+
     /**
      * Giờ mở cửa của chi nhánh (BR-F4.4). Mở cửa khi {@code open <= giờ hiện tại < close}; migration bảo đảm
      * {@code close > open} nên không có khung qua nửa đêm.

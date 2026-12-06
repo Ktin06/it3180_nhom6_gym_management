@@ -1,0 +1,311 @@
+{
+  "info": {
+    "name": "F12 - Ban hang tai quay (POS) va kho",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "staffToken", "value": "" },
+    { "key": "managerToken", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "branchId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "San pham",
+      "item": [
+        {
+          "name": "1. Tao san pham moi (CC - 201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('SKU chuan hoa in hoa', () => pm.expect(body.sku).to.eql('BINH-NUOC'));",
+                  "pm.collectionVariables.set('productId', body.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"binh-nuoc\",\n  \"name\": \"Bình nước thể thao\",\n  \"unit\": \"cái\",\n  \"price\": 80000\n}"
+            },
+            "url": "{{baseUrl}}/products"
+          }
+        },
+        {
+          "name": "2. Tao trung SKU khac hoa thuong (CC - 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"Binh-Nuoc\",\n  \"name\": \"Bình nước trùng\",\n  \"unit\": \"cái\",\n  \"price\": 80000\n}"
+            },
+            "url": "{{baseUrl}}/products"
+          }
+        },
+        {
+          "name": "3. Tao san pham khong du quyen (LT/QL - 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"SP-CAM\",\n  \"name\": \"Sản phẩm bị chặn\",\n  \"unit\": \"cái\",\n  \"price\": 10000\n}"
+            },
+            "url": "{{baseUrl}}/products"
+          }
+        },
+        {
+          "name": "9. Sua gia san pham (CC - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Gia moi 12000', () => pm.expect(pm.response.json().price).to.eql(12000));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nước suối 500ml\",\n  \"unit\": \"chai\",\n  \"price\": 12000\n}"
+            },
+            "url": "{{baseUrl}}/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Ngung ban san pham (CC - 200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/products/{{productId}}/deactivate"
+          }
+        },
+        {
+          "name": "Mo ban san pham (CC - 200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/products/{{productId}}/activate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kho",
+      "item": [
+        {
+          "name": "4. Xem bang ton kho (QL - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" }
+            ],
+            "url": "{{baseUrl}}/inventories?page=0&size=20"
+          }
+        },
+        {
+          "name": "Xem so san pham can nhap (QL - 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" }
+            ],
+            "url": "{{baseUrl}}/inventories/summary"
+          }
+        },
+        {
+          "name": "5. Nhap hang vao kho (QL - 201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Co quantityAfter', () => pm.expect(pm.response.json().quantityAfter).to.be.a('number'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": null,\n  \"productId\": {{productId}},\n  \"quantity\": 10,\n  \"unitCost\": 50000,\n  \"note\": \"Nhập lô đầu\"\n}"
+            },
+            "url": "{{baseUrl}}/inventories/imports"
+          }
+        },
+        {
+          "name": "6. Dieu chinh kho am qua ton (QL - 422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": null,\n  \"productId\": {{productId}},\n  \"change\": -999,\n  \"note\": \"Kiểm kê thiếu\"\n}"
+            },
+            "url": "{{baseUrl}}/inventories/adjustments"
+          }
+        },
+        {
+          "name": "7. Dieu chinh kho hop le (QL - 201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": null,\n  \"productId\": {{productId}},\n  \"change\": -2,\n  \"note\": \"Vỡ 2 chai\"\n}"
+            },
+            "url": "{{baseUrl}}/inventories/adjustments"
+          }
+        },
+        {
+          "name": "8. Dat muc canh bao min_quantity (QL - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branchId\": null,\n  \"productId\": {{productId}},\n  \"minQuantity\": 5\n}"
+            },
+            "url": "{{baseUrl}}/inventories/min-quantity"
+          }
+        },
+        {
+          "name": "10. Xem lich su kho san pham (QL - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" }
+            ],
+            "url": "{{baseUrl}}/inventories/movements?productId={{productId}}&page=0&size=20"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -104,7 +104,7 @@ Trạng thái gói (`memberships.status`): PENDING (đã có hóa đơn, chưa t
 
 | Bảng | Mục đích | Cột và khóa ngoại chính | Chức năng |
 | --- | --- | --- | --- |
-| `badges` | Danh mục huy hiệu và điều kiện đạt | `code`, `name`, `rule` (JSON) | F19 |
+| `badges` | Danh mục huy hiệu và điều kiện đạt | `code`, `name`, `icon_url` (khóa biểu tượng), `rule` (JSON), `status` (`ACTIVE`/`INACTIVE`) | F19 |
 | `member_badges` | Huy hiệu hội viên đã đạt | `member_id`, `badge_id` | F19 |
 
 Chuỗi ngày tập và bảng xếp hạng không có bảng riêng; được tính khi truy vấn từ `checkins`. Không dùng AI.
