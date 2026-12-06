@@ -171,5 +171,9 @@ public class MembershipTransferService {
                 fromMembership.getBranchId(), HELD_OR_WAITING).isEmpty()) {
             throw new BusinessRuleException("Người nhận đã có gói cùng loại.");
         }
+        if (transfers.existsPendingToMemberWithSameTypeAndScope(
+                toMember.getId(), fromMembership.getPackageType(), fromMembership.getBranchId())) {
+            throw new BusinessRuleException("Người nhận đang có yêu cầu chuyển nhượng chờ thanh toán cho gói cùng loại.");
+        }
     }
 }

@@ -15,7 +15,7 @@ import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigService;
 import static vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigKeys.*;
 import vn.edu.hust.nhom6.gym.feature.groupclass.dto.ClassDtos.*;
 import vn.edu.hust.nhom6.gym.feature.groupclass.repository.ClassRepository;
-import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipFreezeService;
+import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipFreezeQueryService;
 
 /**
  * Quản lý chỗ đặt lớp học nhóm (F8) và phục vụ check-in tại quầy (F4).
@@ -28,7 +28,7 @@ public class ClassBookingService {
     private final StaffService staff;
     private final VnTime time;
     private final SystemConfigService configs;
-    private final MembershipFreezeService freezeService;
+    private final MembershipFreezeQueryService freezeService;
     private static final Set<String> OPEN = Set.of("SCHEDULED", "RESCHEDULED");
 
     /**

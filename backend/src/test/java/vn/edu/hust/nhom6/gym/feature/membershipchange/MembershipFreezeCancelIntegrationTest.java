@@ -190,6 +190,17 @@ class MembershipFreezeCancelIntegrationTest {
             .andExpect(status().isConflict());
     }
 
+    @Test
+    @DisplayName("TC-F15.3.1-03b: Hủy bảo lưu APPROVED tương lai khi gói đã chuyển EXPIRED trả 409 có kiểm soát, không ném 500")
+    void cancelApprovedFreezeWhenMembershipExpiredReturns409() throws Exception {
+        Long mId = createMembership("EXPIRED", LocalDate.of(2026, 11, 1), LocalDate.of(2027, 1, 15), 1);
+        Long freezeId = createFreeze(mId, TODAY.plusDays(2), TODAY.plusDays(10), "APPROVED");
+
+        mvc.perform(post("/api/v1/membership-freezes/{id}/cancel", freezeId)
+                .header(HttpHeaders.AUTHORIZATION, JwtTestSupport.bearerToken(managerId, "ql.f15c@gym.vn", UserRole.BRANCH_MANAGER)))
+            .andExpect(status().isConflict());
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------------------------------

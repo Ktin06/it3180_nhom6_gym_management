@@ -11,10 +11,24 @@ import org.springframework.data.repository.query.Param;
 
 import vn.edu.hust.nhom6.gym.feature.membershipchange.entity.MembershipTransfer;
 import vn.edu.hust.nhom6.gym.feature.membershipchange.entity.TransferStatus;
+import vn.edu.hust.nhom6.gym.feature.packagecatalog.entity.PackageType;
 
 public interface MembershipTransferRepository extends JpaRepository<MembershipTransfer, Long> {
 
     boolean existsByFromMembershipIdAndStatus(Long fromMembershipId, TransferStatus status);
+
+    @Query("""
+        SELECT COUNT(t) > 0 FROM MembershipTransfer t
+        JOIN Membership m ON m.id = t.fromMembershipId
+        WHERE t.toMemberId = :toMemberId
+          AND t.status = 'PENDING'
+          AND m.packageType = :packageType
+          AND ((:branchId IS NULL AND m.branchId IS NULL) OR m.branchId = :branchId)
+        """)
+    boolean existsPendingToMemberWithSameTypeAndScope(
+        @Param("toMemberId") Long toMemberId,
+        @Param("packageType") PackageType packageType,
+        @Param("branchId") Long branchId);
 
     Optional<MembershipTransfer> findByInvoiceId(Long invoiceId);
 

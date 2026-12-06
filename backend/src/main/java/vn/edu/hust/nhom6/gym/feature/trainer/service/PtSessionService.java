@@ -27,7 +27,7 @@ import vn.edu.hust.nhom6.gym.feature.member.entity.MemberStatus;
 import vn.edu.hust.nhom6.gym.feature.member.service.MemberService;
 import vn.edu.hust.nhom6.gym.feature.membership.entity.Membership;
 import vn.edu.hust.nhom6.gym.feature.membership.service.MembershipService;
-import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipFreezeService;
+import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipFreezeQueryService;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.entity.PackageType;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigKeys;
@@ -69,7 +69,7 @@ public class PtSessionService {
     private final ClassScheduleService classSchedules;
     private final MemberService members;
     private final MembershipService memberships;
-    private final MembershipFreezeService freezeService;
+    private final MembershipFreezeQueryService freezeService;
     private final StaffService staffService;
     private final SystemConfigService configs;
     private final ApplicationEventPublisher events;

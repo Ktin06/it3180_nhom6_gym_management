@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipFreezeService;
+import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipFreezeQueryService;
 
 /**
  * Tác vụ nền hằng ngày của gói hội viên (S2-07.2, AC-F3.5.1-10, BR-F4.7, BR-F3-11). Lớp riêng theo G13; việc đổi trạng
@@ -21,7 +21,7 @@ import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipFreezeSe
 @RequiredArgsConstructor
 public class MembershipLifecycleService {
     private final MembershipService memberships;
-    private final MembershipFreezeService freezeService;
+    private final MembershipFreezeQueryService freezeService;
 
     /** Kết quả một lượt chạy, dùng cho log và kiểm thử. */
     public record DailyRun(LocalDate today, List<Long> expired, MembershipService.UpcomingActivation upcoming) { }

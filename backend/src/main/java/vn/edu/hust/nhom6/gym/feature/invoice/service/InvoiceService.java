@@ -272,7 +272,7 @@ public class InvoiceService {
         boolean hasTransferFee = invoice.getItems().stream()
             .anyMatch(item -> item.getItemType() == InvoiceItemType.TRANSFER_FEE);
         if (hasTransferFee) {
-            var unusableTransferId = transferCompletion.findUnusableTransferId(invoice.getId());
+            var unusableTransferId = transferCompletion.lockAndValidateBeforePay(invoice.getId());
             if (unusableTransferId.isPresent()) {
                 transferCompletion.abortUnusable(unusableTransferId.get());
                 throw new BusinessRuleException(

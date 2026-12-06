@@ -302,6 +302,29 @@ class MembershipTransferCreateIntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-F15.4.1-05b: Chặn tạo hai chuyển nhượng PENDING cùng loại trỏ tới cùng một người nhận (422)")
+    void rejectSecondPendingTransferToSameRecipient() throws Exception {
+        Long m1 = createMembership(fromMemberId, timePkgId, "TIME", cn01, "ACTIVE",
+            TODAY.minusDays(10), TODAY.plusDays(60), null);
+        Long otherFrom = createMember("HV015044", "0915000044", cn01, "Người chuyển 2", "ACTIVE");
+        Long m2 = createMembership(otherFrom, timePkgId, "TIME", cn01, "ACTIVE",
+            TODAY.minusDays(10), TODAY.plusDays(60), null);
+        String auth = JwtTestSupport.bearerToken(receptionistCn1Id, "lt1.f15t@gym.vn", UserRole.RECEPTIONIST);
+
+        mvc.perform(post("/api/v1/membership-transfers")
+                .header(HttpHeaders.AUTHORIZATION, auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("fromMembershipId", m1, "toMemberId", toMemberId))))
+            .andExpect(status().isCreated());
+
+        mvc.perform(post("/api/v1/membership-transfers")
+                .header(HttpHeaders.AUTHORIZATION, auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("fromMembershipId", m2, "toMemberId", toMemberId))))
+            .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
     @Transactional
     @DisplayName("TC-F15.4.1-08a: Hóa đơn phí chuyển nhượng không nhận giảm giá (Invoice.applyDiscount từ chối 422)")
     void transferFeeInvoiceRejectsDiscount() throws Exception {

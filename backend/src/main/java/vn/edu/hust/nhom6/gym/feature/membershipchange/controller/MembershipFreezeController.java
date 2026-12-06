@@ -23,6 +23,7 @@ import vn.edu.hust.nhom6.gym.feature.membershipchange.dto.FreezeCancelDto;
 import vn.edu.hust.nhom6.gym.feature.membershipchange.dto.FreezeDecisionDto;
 import vn.edu.hust.nhom6.gym.feature.membershipchange.dto.FreezeDto;
 import vn.edu.hust.nhom6.gym.feature.membershipchange.entity.FreezeStatus;
+import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipFreezeQueryService;
 import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipFreezeService;
 
 @RestController
@@ -31,6 +32,7 @@ import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipFreezeSe
 public class MembershipFreezeController {
 
     private final MembershipFreezeService freezeService;
+    private final MembershipFreezeQueryService freezeQueryService;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER','RECEPTIONIST')")
@@ -41,7 +43,7 @@ public class MembershipFreezeController {
             @RequestParam(required = false) Long branchId,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return freezeService.list(CurrentUser.from(auth), status, memberId, branchId, page, size);
+        return freezeQueryService.list(CurrentUser.from(auth), status, memberId, branchId, page, size);
     }
 
     @PostMapping

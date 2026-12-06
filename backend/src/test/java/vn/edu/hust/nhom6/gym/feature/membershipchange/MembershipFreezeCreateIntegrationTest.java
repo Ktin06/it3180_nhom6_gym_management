@@ -462,6 +462,27 @@ class MembershipFreezeCreateIntegrationTest {
             .andExpect(status().isCreated());
     }
 
+    @Test
+    @DisplayName("TC-F15.1.1-04b: Gói đang có chuyển nhượng PENDING bị từ chối tạo bảo lưu 422")
+    void rejectFreezeWhenPendingTransferExists() throws Exception {
+        Long membershipId = createMembership(memberCn1Id, timePkgId, "TIME", cn01, "ACTIVE",
+            TODAY.minusDays(5), TODAY.plusDays(60), null, 0);
+        jdbc.update("""
+            INSERT INTO membership_transfers (from_membership_id, from_member_id, to_member_id, fee, status, approved_by)
+            VALUES (?, ?, ?, 200000, 'PENDING', ?)
+            """, membershipId, memberCn1Id, memberCn2Id, receptionistCn1Id);
+
+        mvc.perform(post("/api/v1/membership-freezes")
+                .header(HttpHeaders.AUTHORIZATION, JwtTestSupport.bearerToken(receptionistCn1Id, "lt1.f15@gym.vn", UserRole.RECEPTIONIST))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of(
+                    "membershipId", membershipId,
+                    "fromDate", TODAY.toString(),
+                    "toDate", TODAY.plusDays(7).toString()
+                ))))
+            .andExpect(status().isUnprocessableEntity());
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------------------------------

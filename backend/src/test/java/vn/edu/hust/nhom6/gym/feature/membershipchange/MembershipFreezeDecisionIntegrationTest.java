@@ -207,7 +207,8 @@ class MembershipFreezeDecisionIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value(freezeId))
             .andExpect(jsonPath("$.status").value("REJECTED"))
-            .andExpect(jsonPath("$.approvedBy").value(managerCn1Id));
+            .andExpect(jsonPath("$.approvedBy").value(managerCn1Id))
+            .andExpect(jsonPath("$.membershipStatus").doesNotExist());
 
         Integer freezeCount = jdbc.queryForObject("SELECT freeze_count FROM memberships WHERE id = ?", Integer.class, mId);
         LocalDate afterEnd = jdbc.queryForObject("SELECT end_date FROM memberships WHERE id = ?", LocalDate.class, mId);

@@ -239,6 +239,56 @@ class MembershipTransferCompleteIntegrationTest {
         assertThat(mStatus).isEqualTo("ACTIVE");
     }
 
+    @Test
+    @DisplayName("TC-F15.5.1-06b: Người nhận có gói cùng loại trong lúc chờ thu phí -> trả 422, giữ hóa đơn để hủy")
+    void recipientAcquiredSameTypeBeforePayReturns422() throws Exception {
+        Long mId = createMembership(fromMemberId, sessionPkgId, "SESSION", cn01, "ACTIVE",
+            TODAY.minusDays(10), TODAY.plusDays(45), 5, 0);
+        Long transferId = createTransferViaApi(mId, toMemberId);
+        Long invoiceId = jdbc.queryForObject("SELECT invoice_id FROM membership_transfers WHERE id = ?", Long.class, transferId);
+
+        // Người nhận mua thêm gói SESSION ACTIVE trong lúc chờ thu phí
+        createMembership(toMemberId, sessionPkgId, "SESSION", cn01, "ACTIVE",
+            TODAY, TODAY.plusDays(30), 10, 0);
+
+        mvc.perform(post("/api/v1/invoices/{id}/payments", invoiceId)
+                .header(HttpHeaders.AUTHORIZATION, ltAuth())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"method": "CASH"}
+                    """))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.detail").value("Người nhận đã có gói cùng loại."));
+
+        String trStatus = jdbc.queryForObject("SELECT status FROM membership_transfers WHERE id = ?", String.class, transferId);
+        assertThat(trStatus).isEqualTo("PENDING");
+    }
+
+    @Test
+    @DisplayName("TC-F15.5.1-02b: Gói nguồn quá end_date trước khi tác vụ nền chạy EXPIRED -> thu phí 422 và hủy hóa đơn + chuyển nhượng")
+    void expiredSourceEndDateAbortsTransferOnPay() throws Exception {
+        Long mId = createMembership(fromMemberId, sessionPkgId, "SESSION", cn01, "ACTIVE",
+            TODAY.minusDays(10), TODAY.plusDays(30), 5, 0);
+        Long transferId = createTransferViaApi(mId, toMemberId);
+        Long invoiceId = jdbc.queryForObject("SELECT invoice_id FROM membership_transfers WHERE id = ?", Long.class, transferId);
+
+        // Đẩy thời gian vượt quá end_date của gói nguồn (mà job EXPIRED chưa chạy)
+        clock.setVn(NOW_VN.plusDays(31));
+
+        mvc.perform(post("/api/v1/invoices/{id}/payments", invoiceId)
+                .header(HttpHeaders.AUTHORIZATION, ltAuth())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"method": "CASH"}
+                    """))
+            .andExpect(status().isUnprocessableEntity());
+
+        String invStatus = jdbc.queryForObject("SELECT status FROM invoices WHERE id = ?", String.class, invoiceId);
+        String trStatus = jdbc.queryForObject("SELECT status FROM membership_transfers WHERE id = ?", String.class, transferId);
+        assertThat(invStatus).isEqualTo("CANCELLED");
+        assertThat(trStatus).isEqualTo("CANCELLED");
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------------------------------
