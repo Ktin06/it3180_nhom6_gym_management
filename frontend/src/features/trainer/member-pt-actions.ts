@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { getSessionEpoch } from '../../auth/session-store'
 import { memberPtApi, type MemberPtSession } from './api/member-pt-api'
+import { isIsoDate } from '../../services/time-text'
 import { trainerApiDetailMessage } from './api/trainer-api'
 import { formatVnDate, formatVnDateFromUtc, formatVnTime } from './trainer-time'
 
@@ -56,8 +57,8 @@ export interface MemberPtActions {
   selectTrainer(trainerId: number): void
   editDraft(change: Partial<Pick<MemberPtBookingDraft, 'date' | 'time'>>): void
   /**
-   * Gửi lượt đặt theo form hiện tại; `trainerName` là tên của huấn luyện viên đang chọn. Form chưa đủ, hoặc đang có
-   * lượt đặt chờ, thì không gửi.
+   * Gửi lượt đặt theo form hiện tại; `trainerName` là tên của huấn luyện viên đang chọn. Form chưa đủ hoặc ngày không
+   * hợp lệ, hoặc đang có lượt đặt chờ, thì không gửi.
    */
   book(trainerName: string): Promise<void>
   /** Gửi yêu cầu hủy; buổi đang có yêu cầu hủy chờ thì bỏ qua, kể cả khi bấm liền hai lần. */
@@ -120,7 +121,7 @@ function createMemberPtActions(): MemberPtActions {
 
     async book(trainerName) {
       const { trainerId, date, time } = state.draft
-      if (state.booking || trainerId === undefined || !date || !time) return
+      if (state.booking || trainerId === undefined || !isIsoDate(date) || !time) return
       const sent: SentBooking = { trainerId, date, time }
       update((current) => ({
         ...current,

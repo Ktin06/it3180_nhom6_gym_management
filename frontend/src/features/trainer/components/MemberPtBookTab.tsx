@@ -1,17 +1,19 @@
 import { Alert, Button, Card, Empty, Input, Select, Skeleton, Space, Typography } from 'antd'
 import { useState, type FormEvent } from 'react'
+import { displayClock, INVALID_DATE_TEXT, isIsoDate } from '../../../services/time-text'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { memberPtApi, type PtAvailability, type PtTrainerOption } from '../api/member-pt-api'
 import { trainerApiDetailMessage } from '../api/trainer-api'
 import { useMemberPtActions } from '../member-pt-actions'
 import { MemberPtNotices } from './MemberPtNotices'
-import { DAY_OF_WEEK_LABELS, formatClockTime, vnDateIso } from '../trainer-time'
+import { DAY_OF_WEEK_LABELS, vnDateIso } from '../trainer-time'
 
 /** Thứ ISO (1 = thứ Hai) của một ngày YYYY-MM-DD. */
 const isoWeekday = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay() || 7
 
+// Giờ rảnh có giây lẻ thì hiện cả giây: hiện 08:00 cho khung 08:00:30 thì người đọc đặt lúc 08:00 rồi bị từ chối.
 const range = (slot: PtAvailability) =>
-  `${formatClockTime(slot.startTime)}–${formatClockTime(slot.endTime)}`
+  `${displayClock(slot.startTime)}–${displayClock(slot.endTime)}`
 
 function BookingForm({ trainer }: { trainer: PtTrainerOption }) {
   const slots = useRemoteQuery(memberPtApi.availabilities, trainer.id)
@@ -30,6 +32,12 @@ function BookingForm({ trainer }: { trainer: PtTrainerOption }) {
       // Lượt bấm này thay cho lượt trước: chỉ còn lời nhắc nhập thiếu, không kèm kết quả cũ.
       actions.forgetBookingResult()
       setInvalid('Chọn ngày và giờ bắt đầu.')
+      return
+    }
+    if (!isIsoDate(date)) {
+      // Ô ngày của trình duyệt nhận cả năm 5 chữ số; thứ trong tuần và mốc giờ gửi lên không tính được từ ngày đó.
+      actions.forgetBookingResult()
+      setInvalid(INVALID_DATE_TEXT)
       return
     }
     setInvalid(undefined)
@@ -59,7 +67,8 @@ function BookingForm({ trainer }: { trainer: PtTrainerOption }) {
       </Space>
     )
 
-  const daySlots = date ? slots.data.filter((slot) => slot.dayOfWeek === isoWeekday(date)) : []
+  const validDate = isIsoDate(date)
+  const daySlots = validDate ? slots.data.filter((slot) => slot.dayOfWeek === isoWeekday(date)) : []
 
   return (
     <Space orientation="vertical" size={12} style={{ width: '100%' }}>
@@ -97,7 +106,7 @@ function BookingForm({ trainer }: { trainer: PtTrainerOption }) {
       {/* Lời nhắc và kết quả nằm ngay dưới nút vừa bấm, trên dòng gợi ý giờ rảnh. */}
       {invalid && <Alert showIcon type="error" title={invalid} />}
       {results}
-      {date && (
+      {validDate && (
         <Typography.Text type="secondary">
           {daySlots.length
             ? `Giờ rảnh ngày đã chọn: ${daySlots.map(range).join(', ')}.`

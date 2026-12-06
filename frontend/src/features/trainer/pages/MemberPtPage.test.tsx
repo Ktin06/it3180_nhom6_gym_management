@@ -760,4 +760,34 @@ describe('buổi PT của hội viên M-03', () => {
     expect(await screen.findByText('Bạn không có gói PT đang hiệu lực.')).toBeVisible()
     expect(book).toHaveBeenCalledTimes(1)
   })
+
+  it('TC-F9.2.1-02c: giờ rảnh có giây lẻ hiện cả giây, để giờ hiện không sớm hơn giờ máy chủ chấp nhận', async () => {
+    vi.spyOn(memberPtApi, 'availabilities').mockResolvedValue([
+      { id: 1, dayOfWeek: 1, startTime: '08:00:30', endTime: '12:00:00' },
+    ])
+    const { form } = await chooseTrainer()
+
+    expect(await screen.findByText('Thứ Hai: 08:00:30–12:00')).toBeVisible()
+    expect(within(form).getByLabelText('Ngày tập')).toHaveValue('2099-01-05')
+    expect(screen.getByText('Giờ rảnh ngày đã chọn: 08:00:30–12:00.')).toBeVisible()
+  })
+
+  it('TC-F9.2.1-11e: nhập năm 5 chữ số vào ngày tập thì báo ngày không hợp lệ, không đoán giờ rảnh theo thứ và không gửi yêu cầu', async () => {
+    const book = vi.spyOn(memberPtApi, 'book').mockResolvedValue()
+    const { user, form } = await chooseTrainer()
+
+    fireEvent.change(within(form).getByLabelText('Ngày tập'), { target: { value: '10000-01-05' } })
+    expect(screen.queryByText(/Giờ rảnh ngày đã chọn/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/không có giờ rảnh vào ngày đã chọn/)).not.toBeInTheDocument()
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+
+    expect(await screen.findByText('Nhập ngày hợp lệ, năm gồm 4 chữ số.')).toBeVisible()
+    expect(book).not.toHaveBeenCalled()
+
+    // Sửa lại thành ngày hợp lệ thì đặt được, lời nhắc cũ không còn.
+    fireEvent.change(within(form).getByLabelText('Ngày tập'), { target: { value: '2099-01-05' } })
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+    await waitFor(() => expect(book).toHaveBeenCalledWith(3, '2099-01-05T10:00:00+07:00'))
+    expect(screen.queryByText('Nhập ngày hợp lệ, năm gồm 4 chữ số.')).not.toBeInTheDocument()
+  })
 })
