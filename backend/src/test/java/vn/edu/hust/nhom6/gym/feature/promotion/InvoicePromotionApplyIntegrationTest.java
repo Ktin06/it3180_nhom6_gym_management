@@ -75,6 +75,9 @@ class InvoicePromotionApplyIntegrationTest {
         productId = jdbc.queryForObject(
             "INSERT INTO products (sku, name, price, unit, status) VALUES ('SP-F14', 'Sản phẩm mẫu', 100000, 'Hộp', 'ACTIVE') RETURNING id",
             Long.class);
+        jdbc.update(
+            "INSERT INTO inventories (branch_id, product_id, quantity) VALUES (?, ?, 100), (?, ?, 100)",
+            cn01, productId, cn02, productId);
     }
 
     private Long promo(Long branchId, String code, String type, int value, Integer maxDiscount,

@@ -68,6 +68,9 @@ class InvoicePromotionRemoveIntegrationTest {
         productId = jdbc.queryForObject(
             "INSERT INTO products (sku, name, price, unit, status) VALUES ('SP-REM', 'SP', 2000000, 'Hộp', 'ACTIVE') RETURNING id",
             Long.class);
+        jdbc.update(
+            "INSERT INTO inventories (branch_id, product_id, quantity) VALUES (?, ?, 100)",
+            cn01, productId);
     }
 
     private Long promo(String code, String type, int value, Integer maxDiscount, int usedCount) {
