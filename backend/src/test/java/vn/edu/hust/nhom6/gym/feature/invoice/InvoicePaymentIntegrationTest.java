@@ -473,6 +473,11 @@ class InvoicePaymentIntegrationTest {
             INSERT INTO products (sku, name, price) VALUES ('PAY_WALKIN', 'Nước', 10000)
             ON CONFLICT (sku) DO UPDATE SET price = EXCLUDED.price RETURNING id
             """, Long.class);
+        jdbc.update("""
+            INSERT INTO inventories (branch_id, product_id, quantity, min_quantity, version)
+            VALUES (?, ?, 10, 0, 0)
+            ON CONFLICT (branch_id, product_id) DO UPDATE SET quantity = 10
+            """, f.cn01, product);
         var invoice = invoiceService.createCounterInvoice(receptionist, f.cn01, null,
             List.of(InvoiceLineDraft.product(product, "Nước", 10_000, 2)));
         pay(receptionist, invoice.getId(), "{\"method\":\"CASH\"}")

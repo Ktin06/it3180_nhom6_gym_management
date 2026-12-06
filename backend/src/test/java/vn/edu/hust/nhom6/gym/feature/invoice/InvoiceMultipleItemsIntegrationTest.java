@@ -62,6 +62,8 @@ class InvoiceMultipleItemsIntegrationTest {
         clock.setVn(LocalDateTime.of(2026, 12, 2, 9, 0));
         f = new SaleFixtures(jdbc, tokens);
         f.reset();
+        jdbc.update("DELETE FROM stock_movements");
+        jdbc.update("DELETE FROM inventories");
         jdbc.update("DELETE FROM products");
         jdbc.update("DELETE FROM promotions");
         actor = f.staff("n2@example.com", UserRole.RECEPTIONIST, f.cn01);
@@ -70,6 +72,11 @@ class InvoiceMultipleItemsIntegrationTest {
         product = jdbc.queryForObject("""
             INSERT INTO products (sku, name, price) VALUES ('N2_WATER', 'Nước', 100000) RETURNING id
             """, Long.class);
+        jdbc.update("""
+            INSERT INTO inventories (branch_id, product_id, quantity, min_quantity, version)
+            VALUES (?, ?, 10, 0, 0)
+            ON CONFLICT (branch_id, product_id) DO UPDATE SET quantity = 10
+            """, f.cn01, product);
         promotion = jdbc.queryForObject("""
             INSERT INTO promotions (code, type, value, start_at, end_at)
             VALUES ('N2', 'FIXED', 100000, '2026-01-01T00:00:00Z', '2027-01-01T00:00:00Z') RETURNING id
