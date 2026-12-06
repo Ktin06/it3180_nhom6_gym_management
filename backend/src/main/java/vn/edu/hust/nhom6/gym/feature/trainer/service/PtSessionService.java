@@ -1,5 +1,6 @@
 package vn.edu.hust.nhom6.gym.feature.trainer.service;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
@@ -26,6 +27,7 @@ import vn.edu.hust.nhom6.gym.feature.member.entity.MemberStatus;
 import vn.edu.hust.nhom6.gym.feature.member.service.MemberService;
 import vn.edu.hust.nhom6.gym.feature.membership.entity.Membership;
 import vn.edu.hust.nhom6.gym.feature.membership.service.MembershipService;
+import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipFreezeService;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.entity.PackageType;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigKeys;
@@ -67,6 +69,7 @@ public class PtSessionService {
     private final ClassScheduleService classSchedules;
     private final MemberService members;
     private final MembershipService memberships;
+    private final MembershipFreezeService freezeService;
     private final StaffService staffService;
     private final SystemConfigService configs;
     private final ApplicationEventPublisher events;
@@ -186,12 +189,19 @@ public class PtSessionService {
      * {@code remaining_sessions}. Nhiều gói thì lấy gói hết hạn sớm nhất còn chỗ.
      */
     private Membership pickMembership(Long memberId, Long branchId, OffsetDateTime start) {
-        List<Membership> usable = memberships.findUsable(memberId, branchId, PackageType.PT, vnTime.toVnDate(start));
+        LocalDate day = vnTime.toVnDate(start);
+        List<Membership> usable = memberships.findUsable(memberId, branchId, PackageType.PT, day);
         if (usable.isEmpty()) {
             throw new BusinessRuleException("Bạn không có gói PT còn hiệu lực dùng được tại chi nhánh của huấn luyện "
                 + "viên vào ngày tập.");
         }
-        return usable.stream()
+        List<Membership> unfrozen = usable.stream()
+            .filter(m -> !freezeService.isFrozenOn(m.getId(), day))
+            .toList();
+        if (unfrozen.isEmpty()) {
+            throw new BusinessRuleException("Gói PT đang trong thời gian bảo lưu vào ngày tập.");
+        }
+        return unfrozen.stream()
             .filter(m -> m.getRemainingSessions() != null
                 && ptSessions.countBooked(m.getId()) < m.getRemainingSessions())
             .findFirst()

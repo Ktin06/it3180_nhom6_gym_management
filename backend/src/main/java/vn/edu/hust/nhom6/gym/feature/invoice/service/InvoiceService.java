@@ -54,6 +54,7 @@ import vn.edu.hust.nhom6.gym.feature.member.entity.MemberStatus;
 import vn.edu.hust.nhom6.gym.feature.member.service.MemberService;
 import vn.edu.hust.nhom6.gym.feature.membership.entity.Membership;
 import vn.edu.hust.nhom6.gym.feature.membership.service.MembershipService;
+import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipTransferCompletionService;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.SellablePackage;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.service.PackageCatalogService;
 import vn.edu.hust.nhom6.gym.feature.sales.service.InventoryService;
@@ -79,6 +80,7 @@ public class InvoiceService {
     private final MemberService members;
     private final PackageCatalogService packages;
     private final MembershipService memberships;
+    private final MembershipTransferCompletionService transferCompletion;
     private final StaffService staff;
     private final VnTime time;
     private final SystemConfigService configs;
@@ -266,6 +268,18 @@ public class InvoiceService {
         }
         requireWithinPaymentDeadline(invoice);
 
+        // Kiểm tra điều kiện gói nguồn chuyển nhượng trước khi ghi PAID (F15, research R4)
+        boolean hasTransferFee = invoice.getItems().stream()
+            .anyMatch(item -> item.getItemType() == InvoiceItemType.TRANSFER_FEE);
+        if (hasTransferFee) {
+            var unusableTransferId = transferCompletion.findUnusableTransferId(invoice.getId());
+            if (unusableTransferId.isPresent()) {
+                transferCompletion.abortUnusable(unusableTransferId.get());
+                throw new BusinessRuleException(
+                    "Gói tập đã hết buổi hoặc không còn sử dụng được. Yêu cầu chuyển nhượng và hóa đơn phí đã bị hủy.");
+            }
+        }
+
         invoice.markPaid(time.now());
         try {
             invoices.saveAndFlush(invoice);
@@ -277,6 +291,10 @@ public class InvoiceService {
             .filter(item -> item.getItemType() == InvoiceItemType.PACKAGE)
             .map(item -> ActivatedMembershipDto.of(memberships.activateForPaidInvoice(item.getId())))
             .toList();
+
+        PaymentConfirmationDto.CompletedTransferDto completedTransfer = hasTransferFee
+            ? transferCompletion.completeForPaidInvoice(invoice.getId())
+            : null;
 
         List<StockLine> productLines = invoice.getItems().stream()
             .filter(item -> item.getItemType() == InvoiceItemType.PRODUCT)
@@ -292,7 +310,7 @@ public class InvoiceService {
 
         return new PaymentConfirmationDto(payment.getId(), invoice.getId(), invoice.getCode(), payment.getMethod(),
             invoice.getTotal(), invoice.getStatus(), invoice.getPaidAt(), me.userId(),
-            staff.findFullName(me.userId()).orElse(null), activated);
+            staff.findFullName(me.userId()).orElse(null), activated, completedTransfer);
     }
 
     /**
@@ -314,6 +332,9 @@ public class InvoiceService {
         invoice.getItems().stream()
             .filter(item -> item.getItemType() == InvoiceItemType.PACKAGE)
             .forEach(item -> memberships.cancelPending(item.getId()));
+        if (invoice.getItems().stream().anyMatch(item -> item.getItemType() == InvoiceItemType.TRANSFER_FEE)) {
+            transferCompletion.cancelForCancelledInvoice(invoice.getId());
+        }
         auditLogService.record(AuditLogService.CANCEL, "invoices", invoice.getId(), invoice.getBranchId(),
             Map.of("status", InvoiceStatus.PENDING.name(), "total", invoice.getTotal()),
             Map.of("status", InvoiceStatus.CANCELLED.name()));
