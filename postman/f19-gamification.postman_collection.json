@@ -1,0 +1,285 @@
+{
+  "info": {
+    "name": "F19 - Gamification (Chuỗi ngày tập, Huy hiệu, Bảng xếp hạng)",
+    "description": "Collection kiểm thử 7 API của F19 – Gamification (S3-34a). Biến: baseUrl, password, memberToken, adminToken, badgeId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "password", "value": "" },
+    { "key": "memberToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "badgeId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Đăng nhập Hội viên (lưu memberToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) { pm.collectionVariables.set('memberToken', body.accessToken); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"an.f19@example.com\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập Chủ chuỗi (lưu adminToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) { pm.collectionVariables.set('adminToken', body.accessToken); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hội viên (US2 & US3)",
+      "item": [
+        {
+          "name": "Thành tích của tôi (GET /api/v1/me/achievements)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test('Đủ trường thành tích', () => {",
+                  "  pm.expect(data).to.have.property('currentStreak');",
+                  "  pm.expect(data).to.have.property('longestStreak');",
+                  "  pm.expect(data).to.have.property('totalDays');",
+                  "  pm.expect(data).to.have.property('streakStatus');",
+                  "  pm.expect(data.earned).to.be.an('array');",
+                  "  pm.expect(data.inProgress).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{memberToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/achievements",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "me", "achievements"]
+            }
+          }
+        },
+        {
+          "name": "Bảng xếp hạng (GET /api/v1/me/leaderboard)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const raw = pm.response.text();",
+                  "pm.test('Không lộ thông tin cá nhân', () => {",
+                  "  pm.expect(raw).to.not.include('memberId');",
+                  "  pm.expect(raw).to.not.include('memberCode');",
+                  "  pm.expect(raw).to.not.include('phone');",
+                  "  pm.expect(raw).to.not.include('email');",
+                  "  pm.expect(raw).to.not.include('fullName');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{memberToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/me/leaderboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "me", "leaderboard"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Danh mục huy hiệu – Chủ chuỗi (US4)",
+      "item": [
+        {
+          "name": "Danh sách huy hiệu (GET /api/v1/badges)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Trả mảng huy hiệu', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/badges?status=ACTIVE",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "badges"],
+              "query": [{ "key": "status", "value": "ACTIVE", "disabled": false }]
+            }
+          }
+        },
+        {
+          "name": "Thêm huy hiệu (POST /api/v1/badges)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "if (body.id) { pm.collectionVariables.set('badgeId', body.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"BADGE_STREAK_14\",\n  \"name\": \"Chuỗi 14 ngày tập\",\n  \"description\": \"Giữ chuỗi 14 ngày tập\",\n  \"icon\": \"fire\",\n  \"ruleType\": \"STREAK\",\n  \"threshold\": 14\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/badges",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "badges"]
+            }
+          }
+        },
+        {
+          "name": "Sửa huy hiệu (PUT /api/v1/badges/{id})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Chuỗi 14 ngày bền bỉ\",\n  \"description\": \"Giữ vững nhịp độ 14 ngày tập\",\n  \"icon\": \"trophy\",\n  \"ruleType\": \"STREAK\",\n  \"threshold\": 14\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/badges/{{badgeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "badges", "{{badgeId}}"]
+            }
+          }
+        },
+        {
+          "name": "Ngừng dùng huy hiệu (POST /api/v1/badges/{id}/deactivate)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái INACTIVE', () => pm.expect(pm.response.json().status).to.eql('INACTIVE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/badges/{{badgeId}}/deactivate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "badges", "{{badgeId}}", "deactivate"]
+            }
+          }
+        },
+        {
+          "name": "Dùng lại huy hiệu (POST /api/v1/badges/{id}/activate)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái ACTIVE', () => pm.expect(pm.response.json().status).to.eql('ACTIVE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/badges/{{badgeId}}/activate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "badges", "{{badgeId}}", "activate"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
