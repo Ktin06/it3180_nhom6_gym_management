@@ -183,6 +183,14 @@ class ProductIntegrationTest {
                                     """.formatted(Math.abs(badPrice), badPrice)))
                     .andExpect(status().isUnprocessableEntity());
         }
+
+        mvc.perform(post("/api/v1/products")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(ownerId, "owner.prd@gym.vn", UserRole.SUPER_ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "sku": "GIA-THAP-PHAN", "name": "Giá thập phân", "unit": "cái", "price": 10000.9 }
+                                """))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

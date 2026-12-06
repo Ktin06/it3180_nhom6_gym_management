@@ -191,6 +191,17 @@ class StockAdjustmentIntegrationTest {
                                     """.formatted(productId, badNote)))
                     .andExpect(status().isBadRequest());
         }
+
+        for (int outOfRange : List.of(-100_001, 100_001)) {
+            mvc.perform(post("/api/v1/inventories/adjustments")
+                            .header(HttpHeaders.AUTHORIZATION, bearer(manager1Id, "ql1.adj@gym.vn", UserRole.BRANCH_MANAGER))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    { "productId": %d, "change": %d, "note": "Vượt giới hạn" }
+                                    """.formatted(productId, outOfRange)))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.detail").value("Số lượng điều chỉnh vượt giới hạn cho phép."));
+        }
     }
 
     @Test

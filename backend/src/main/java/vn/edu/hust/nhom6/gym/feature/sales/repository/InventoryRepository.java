@@ -1,6 +1,7 @@
 package vn.edu.hust.nhom6.gym.feature.sales.repository;
 
 import jakarta.persistence.LockModeType;
+import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -27,11 +28,14 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
     @Query(
             value = """
                     INSERT INTO inventories (branch_id, product_id, quantity, min_quantity, version, created_at, updated_at)
-                    VALUES (:branchId, :productId, 0, 0, 0, NOW(), NOW())
+                    VALUES (:branchId, :productId, 0, 0, 0, :now, :now)
                     ON CONFLICT (branch_id, product_id) DO NOTHING
                     """,
             nativeQuery = true)
-    void insertIfMissing(@Param("branchId") Long branchId, @Param("productId") Long productId);
+    void insertIfMissing(
+            @Param("branchId") Long branchId,
+            @Param("productId") Long productId,
+            @Param("now") OffsetDateTime now);
 
     @Query(
             value = """
@@ -51,7 +55,7 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
                            END AS stockStatus
                     FROM products p
                     LEFT JOIN inventories i ON i.product_id = p.id AND i.branch_id = :branchId
-                    WHERE (:q IS NULL OR p.sku ILIKE CONCAT('%', :q, '%') OR p.name ILIKE CONCAT('%', :q, '%'))
+                    WHERE (:q IS NULL OR p.sku ILIKE CONCAT('%', :q, '%') ESCAPE '\\' OR p.name ILIKE CONCAT('%', :q, '%') ESCAPE '\\')
                       AND (:productStatus IS NULL OR p.status = :productStatus)
                       AND (:filterStockStatus = FALSE OR (
                           CASE
@@ -73,7 +77,7 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
                     SELECT COUNT(*)
                     FROM products p
                     LEFT JOIN inventories i ON i.product_id = p.id AND i.branch_id = :branchId
-                    WHERE (:q IS NULL OR p.sku ILIKE CONCAT('%', :q, '%') OR p.name ILIKE CONCAT('%', :q, '%'))
+                    WHERE (:q IS NULL OR p.sku ILIKE CONCAT('%', :q, '%') ESCAPE '\\' OR p.name ILIKE CONCAT('%', :q, '%') ESCAPE '\\')
                       AND (:productStatus IS NULL OR p.status = :productStatus)
                       AND (:filterStockStatus = FALSE OR (
                           CASE

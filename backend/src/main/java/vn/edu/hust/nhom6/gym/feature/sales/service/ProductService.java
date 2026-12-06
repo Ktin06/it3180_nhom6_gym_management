@@ -34,7 +34,7 @@ public class ProductService {
         String normalizedSku = ProductSkus.normalize(request.sku());
         validatePrice(request.price());
         if (productRepository.existsBySku(normalizedSku)) {
-            throw new ConflictException("Mã sản phẩm đã tồn tại: " + normalizedSku);
+            throw new ConflictException("Mã hàng đã tồn tại.");
         }
         Product product = new Product(
                 normalizedSku,
@@ -44,10 +44,13 @@ public class ProductService {
         try {
             product = productRepository.saveAndFlush(product);
         } catch (DataIntegrityViolationException ex) {
-            throw new ConflictException("Mã sản phẩm đã tồn tại: " + normalizedSku);
+            if (isSkuUniqueViolation(ex)) {
+                throw new ConflictException("Mã hàng đã tồn tại.");
+            }
+            throw ex;
         }
         auditLogService.record(
-                "CREATE",
+                AuditLogService.CREATE,
                 ENTITY_PRODUCTS,
                 product.getId(),
                 null,
@@ -90,14 +93,15 @@ public class ProductService {
         product = productRepository.save(product);
 
         if (!newValues.isEmpty()) {
-            auditLogService.record("UPDATE", ENTITY_PRODUCTS, product.getId(), null, oldValues, newValues);
+            auditLogService.record(
+                    AuditLogService.UPDATE, ENTITY_PRODUCTS, product.getId(), null, oldValues, newValues);
         }
         return ProductDto.from(product);
     }
 
     @Transactional
     public ProductDto deactivate(Long id) {
-        return changeStatus(id, ProductStatus.INACTIVE, "DEACTIVATE");
+        return changeStatus(id, ProductStatus.INACTIVE, AuditLogService.DEACTIVATE);
     }
 
     @Transactional
@@ -126,13 +130,25 @@ public class ProductService {
     private Product findOrThrow(Long id) {
         return productRepository
                 .findById(id)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm với id: " + id));
+                .orElseThrow(() -> new NotFoundException("Sản phẩm không tồn tại trên hệ thống."));
     }
 
     private static void validatePrice(Integer price) {
         if (price == null || price < 0 || price > MAX_PRICE) {
-            throw new BusinessRuleException("Giá bán phải từ 0 đến 100.000.000 VND.");
+            throw new BusinessRuleException("Giá bán phải từ 0 đến 100.000.000 đ.");
         }
+    }
+
+    private static boolean isSkuUniqueViolation(DataIntegrityViolationException ex) {
+        Throwable cur = ex;
+        while (cur != null) {
+            String msg = cur.getMessage();
+            if (msg != null && (msg.contains("products_sku_key") || msg.contains("uq_products_sku"))) {
+                return true;
+            }
+            cur = cur.getCause();
+        }
+        return false;
     }
 
     private static String normalizeUnit(String unit) {

@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
+import vn.edu.hust.nhom6.gym.common.time.VnTime;
 import vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService;
 import vn.edu.hust.nhom6.gym.feature.sales.dto.InventoryRowDto;
 import vn.edu.hust.nhom6.gym.feature.sales.dto.MinQuantityRequest;
@@ -34,7 +35,6 @@ public class InventoryService {
     private static final int MAX_IMPORT_QUANTITY = 100_000;
     private static final int MAX_ADJUST_ABS = 100_000;
     private static final int MAX_MIN_QUANTITY = 100_000;
-    private static final int MAX_UNIT_COST = 100_000_000;
     private static final String ENTITY_INVENTORIES = "inventories";
 
     private final InventoryRepository inventoryRepository;
@@ -43,6 +43,7 @@ public class InventoryService {
     private final SalesScope salesScope;
     private final StaffService staffService;
     private final AuditLogService auditLogService;
+    private final VnTime vnTime;
 
     @Transactional
     public StockMovementDto importStock(CurrentUser me, StockImportRequest request) {
@@ -50,8 +51,8 @@ public class InventoryService {
         if (request.quantity() == null || request.quantity() < 1 || request.quantity() > MAX_IMPORT_QUANTITY) {
             throw new BusinessRuleException("Số lượng nhập phải từ 1 đến 100.000.");
         }
-        if (request.unitCost() != null && (request.unitCost() < 0 || request.unitCost() > MAX_UNIT_COST)) {
-            throw new BusinessRuleException("Giá nhập phải từ 0 đến 100.000.000 đ.");
+        if (request.unitCost() != null && request.unitCost() < 0) {
+            throw new BusinessRuleException("Giá nhập không được âm.");
         }
 
         Product product = findProductOrThrow(request.productId());
@@ -164,7 +165,7 @@ public class InventoryService {
             int available = inv == null ? 0 : inv.getQuantity();
             Product product = productsById.get(productId);
             if (product == null) {
-                throw new NotFoundException("Không tìm thấy sản phẩm với id: " + productId);
+                throw new NotFoundException("Sản phẩm không tồn tại trên hệ thống.");
             }
             if (available < required) {
                 String unitPart = product.getUnit() == null || product.getUnit().isBlank()
@@ -185,7 +186,7 @@ public class InventoryService {
     public record StockLine(Long productId, int quantity) {}
 
     private Inventory insertAndLockSingle(Long branchId, Long productId) {
-        inventoryRepository.insertIfMissing(branchId, productId);
+        inventoryRepository.insertIfMissing(branchId, productId, vnTime.now());
         List<Inventory> locked = inventoryRepository.lockAllForUpdate(branchId, List.of(productId));
         if (locked.isEmpty()) {
             throw new IllegalStateException("Không thể khóa dòng tồn kho vừa tạo.");
@@ -196,7 +197,7 @@ public class InventoryService {
     private Product findProductOrThrow(Long productId) {
         return productRepository
                 .findById(productId)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm với id: " + productId));
+                .orElseThrow(() -> new NotFoundException("Sản phẩm không tồn tại trên hệ thống."));
     }
 
     private String resolveActorName(CurrentUser me) {

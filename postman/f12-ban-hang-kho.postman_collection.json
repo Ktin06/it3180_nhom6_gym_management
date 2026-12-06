@@ -6,6 +6,8 @@
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
     { "key": "token", "value": "" },
+    { "key": "staffToken", "value": "" },
+    { "key": "managerToken", "value": "" },
     { "key": "productId", "value": "" },
     { "key": "branchId", "value": "1" }
   ],

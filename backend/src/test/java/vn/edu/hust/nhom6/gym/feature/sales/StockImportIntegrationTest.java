@@ -201,6 +201,24 @@ class StockImportIntegrationTest {
                                 """.formatted(productId)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.quantityAfter").value(100006));
+
+        mvc.perform(post("/api/v1/inventories/imports")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(manager1Id, "ql1.imp@gym.vn", UserRole.BRANCH_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "productId": %d, "quantity": 1, "unitCost": -1 }
+                                """.formatted(productId)))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("Giá nhập không được âm."));
+
+        mvc.perform(post("/api/v1/inventories/imports")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(manager1Id, "ql1.imp@gym.vn", UserRole.BRANCH_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "productId": %d, "quantity": 1, "unitCost": 150000000 }
+                                """.formatted(productId)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.unitCost").value(150000000));
     }
 
     @Test

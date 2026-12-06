@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 /** Request điều chỉnh tồn kho sau kiểm kê ({@code POST /api/v1/inventories/adjustments}). */
 public record StockAdjustmentRequest(
@@ -14,6 +15,7 @@ public record StockAdjustmentRequest(
         Long productId,
 
         @NotNull(message = "Số lượng điều chỉnh không được để trống.")
+        @JsonDeserialize(using = SalesJsonValues.IntegerValue.class)
         Integer change,
 
         @NotBlank(message = "Lý do điều chỉnh không được để trống.")

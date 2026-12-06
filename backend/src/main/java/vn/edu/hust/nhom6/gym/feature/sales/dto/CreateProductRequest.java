@@ -3,6 +3,7 @@ package vn.edu.hust.nhom6.gym.feature.sales.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 /** Request tạo sản phẩm mới ({@code POST /api/v1/products}). */
 public record CreateProductRequest(
@@ -18,5 +19,6 @@ public record CreateProductRequest(
         String unit,
 
         @NotNull(message = "Giá bán không được để trống.")
+        @JsonDeserialize(using = SalesJsonValues.IntegerValue.class)
         Integer price
 ) {}

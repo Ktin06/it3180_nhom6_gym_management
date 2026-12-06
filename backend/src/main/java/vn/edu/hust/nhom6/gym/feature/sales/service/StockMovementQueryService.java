@@ -66,7 +66,7 @@ public class StockMovementQueryService {
             int size) {
         validatePageParams(page, size);
         Long scopedBranchId = salesScope.branchForStock(me, branchId);
-        String trimmedQ = trimToNull(q);
+        String trimmedQ = escapeLike(trimToNull(q));
         String statusStr = productStatus == null ? null : productStatus.name();
         boolean filterStockStatus = stockStatuses != null && !stockStatuses.isEmpty();
         Collection<String> statusNames = filterStockStatus
@@ -112,7 +112,7 @@ public class StockMovementQueryService {
         Long scopedBranchId = salesScope.branchForStock(me, branchId);
         Product product = productRepository
                 .findById(productId)
-                .orElseThrow(() -> new NotFoundException("Không tìm thấy sản phẩm với id: " + productId));
+                .orElseThrow(() -> new NotFoundException("Sản phẩm không tồn tại trên hệ thống."));
 
         OffsetDateTime fromTime = fromDate == null ? null : vnTime.dayStart(fromDate);
         OffsetDateTime toTime = toDate == null ? null : vnTime.dayEnd(toDate);
@@ -203,6 +203,13 @@ public class StockMovementQueryService {
         if (size < 1 || size > MAX_PAGE_SIZE) {
             throw new InvalidRequestException("Kích thước trang phải từ 1 đến 100.");
         }
+    }
+
+    private static String escapeLike(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        return raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     private static String trimToNull(String value) {

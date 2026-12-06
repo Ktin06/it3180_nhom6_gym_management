@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import vn.edu.hust.nhom6.gym.common.exception.InvalidRequestException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
-import vn.edu.hust.nhom6.gym.feature.branch.repository.BranchRepository;
+import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 
 /** Xác định chi nhánh làm việc cho các API kho và bán hàng (research R10, BR-F12-13). */
@@ -14,7 +14,7 @@ import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 public class SalesScope {
 
     private final StaffService staffService;
-    private final BranchRepository branchRepository;
+    private final BranchLookupService branchLookupService;
 
     /**
      * Chi nhánh cho API kho:
@@ -28,8 +28,8 @@ public class SalesScope {
         if (branchId == null || branchId <= 0) {
             throw new InvalidRequestException("Chủ chuỗi phải chọn chi nhánh (branchId).");
         }
-        if (!branchRepository.existsById(branchId)) {
-            throw new NotFoundException("Không tìm thấy chi nhánh với id: " + branchId);
+        if (!branchLookupService.exists(branchId)) {
+            throw new NotFoundException("Chi nhánh không tồn tại trên hệ thống.");
         }
         return branchId;
     }

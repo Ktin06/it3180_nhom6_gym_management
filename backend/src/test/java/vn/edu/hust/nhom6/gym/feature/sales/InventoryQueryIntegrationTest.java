@@ -176,6 +176,21 @@ class InventoryQueryIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(1)))
                 .andExpect(jsonPath("$.content[0].sku").value("GANG-TAY"));
+
+        chenSanPham("KHAN_50", "Khăn 50%", "cái", 50000, "ACTIVE");
+        mvc.perform(get("/api/v1/inventories")
+                        .param("q", "_")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(manager1Id, "ql1.qry@gym.vn", UserRole.BRANCH_MANAGER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].sku").value("KHAN_50"));
+
+        mvc.perform(get("/api/v1/inventories")
+                        .param("q", "%")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(manager1Id, "ql1.qry@gym.vn", UserRole.BRANCH_MANAGER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].sku").value("KHAN_50"));
     }
 
     @Test

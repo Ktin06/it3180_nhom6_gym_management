@@ -52,6 +52,7 @@ class MinQuantityIntegrationTest {
     private Long branch2Id;
     private Long ownerId;
     private Long manager1Id;
+    private Long receptionist1Id;
 
     @BeforeEach
     void chuanBiDuLieu() {
@@ -71,8 +72,10 @@ class MinQuantityIntegrationTest {
 
         ownerId = taoTaiKhoan("owner.min@gym.vn", UserRole.SUPER_ADMIN);
         manager1Id = taoTaiKhoan("ql1.min@gym.vn", UserRole.BRANCH_MANAGER);
+        receptionist1Id = taoTaiKhoan("lt1.min@gym.vn", UserRole.RECEPTIONIST);
 
         taoNhanVien(manager1Id, branch1Id, "Nguyễn Văn Quản");
+        taoNhanVien(receptionist1Id, branch1Id, "Lê Thị Tân");
     }
 
     @AfterEach
@@ -217,6 +220,17 @@ class MinQuantityIntegrationTest {
                 productId);
         assertThat(min1).isEqualTo(10);
         assertThat(min2).isEqualTo(30);
+
+        String body = """
+                { "productId": %d, "minQuantity": 5 }
+                """.formatted(productId);
+        mvc.perform(put("/api/v1/inventories/min-quantity").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(put("/api/v1/inventories/min-quantity")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(receptionist1Id, "lt1.min@gym.vn", UserRole.RECEPTIONIST))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isForbidden());
     }
 
     private Long taoHoacLayChiNhanh(String code, String name) {
