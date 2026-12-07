@@ -60,6 +60,11 @@ public class InvoicePdfRenderer {
 
     public byte[] render(Invoice invoice, BranchSnapshot branch, MemberSnapshot member,
             List<InvoicePaymentDto> payments) {
+        return render(invoice, branch, member, payments, null);
+    }
+
+    public byte[] render(Invoice invoice, BranchSnapshot branch, MemberSnapshot member,
+            List<InvoicePaymentDto> payments, String promotionCode) {
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             BaseFont regularBase = BaseFont.createFont(
                 "DejaVuSans.ttf", BaseFont.IDENTITY_H, BaseFont.EMBEDDED, false, regularFontBytes, null);
@@ -80,7 +85,7 @@ public class InvoicePdfRenderer {
             addTitle(doc, titleFont);
             addInvoiceAndCustomerInfo(doc, invoice, member, boldFont, regularFont);
             addItemsTable(doc, invoice.getItems(), boldFont, regularFont);
-            addTotalsBlock(doc, invoice, boldFont, regularFont);
+            addTotalsBlock(doc, invoice, promotionCode, boldFont, regularFont);
             addPaymentsSection(doc, payments, sectionFont, boldFont, regularFont);
             addFooter(doc, smallFont);
 
@@ -175,14 +180,17 @@ public class InvoicePdfRenderer {
         doc.add(table);
     }
 
-    private void addTotalsBlock(Document doc, Invoice invoice, Font boldFont, Font regularFont)
+    private void addTotalsBlock(Document doc, Invoice invoice, String promotionCode, Font boldFont, Font regularFont)
             throws DocumentException {
-        PdfPTable totals = new PdfPTable(new float[]{4.5f, 1.8f, 1.7f});
+        PdfPTable totals = new PdfPTable(new float[]{3.5f, 2.8f, 1.7f});
         totals.setWidthPercentage(100);
         totals.setSpacingAfter(14f);
 
+        String discountLabel = (promotionCode != null && !promotionCode.isBlank())
+            ? "Giảm giá (" + promotionCode + "):"
+            : "Giảm giá:";
         addTotalRow(totals, "Tạm tính:", formatVnd(invoice.getSubtotal()), regularFont);
-        addTotalRow(totals, "Giảm giá:", formatVnd(invoice.getDiscount()), regularFont);
+        addTotalRow(totals, discountLabel, formatVnd(invoice.getDiscount()), regularFont);
         addTotalRow(totals, "Tổng thanh toán:", formatVnd(invoice.getTotal()), boldFont);
 
         doc.add(totals);

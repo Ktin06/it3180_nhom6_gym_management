@@ -24,6 +24,7 @@ import vn.edu.hust.nhom6.gym.feature.member.entity.MemberStatus;
 import vn.edu.hust.nhom6.gym.feature.member.service.MemberService;
 import vn.edu.hust.nhom6.gym.feature.membership.service.MembershipService;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.service.PackageCatalogService;
+import vn.edu.hust.nhom6.gym.feature.promotion.service.PromotionUsageService;
 import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigKeys;
 import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigService;
 
@@ -46,6 +47,7 @@ public class PortalInvoiceService {
     private final SystemConfigService configs;
     private final TransactionTemplate transactions;
     private final VnTime time;
+    private final PromotionUsageService promotionUsageService;
 
     /**
      * Lập hóa đơn PENDING {@code MEMBER_PORTAL} và gói PENDING cho hội viên tự mua hoặc gia hạn (UC-F7.4, UC-F7.5
@@ -156,6 +158,9 @@ public class PortalInvoiceService {
         }
         invoice.cancel();
         invoices.saveAndFlush(invoice);
+        if (invoice.getPromotionId() != null) {
+            promotionUsageService.release(invoice.getPromotionId());
+        }
         invoice.getItems().stream()
             .filter(item -> item.getItemType() == InvoiceItemType.PACKAGE)
             .forEach(item -> memberships.cancelPending(item.getId()));

@@ -16,7 +16,9 @@
     { "key": "giam50kId", "value": "" },
     { "key": "memberId", "value": "1" },
     { "key": "ptPackageId", "value": "1" },
-    { "key": "invoiceId", "value": "" }
+    { "key": "invoiceId", "value": "" },
+    { "key": "cancelInvoiceId", "value": "" },
+    { "key": "reapplyInvoiceId", "value": "" }
   ],
   "item": [
     {
@@ -369,6 +371,52 @@
           ]
         },
         {
+          "name": "Bước 6c – AC-F14.4.1-19 200 – Chi tiết hóa đơn trả promotionCode GIAM50K",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Có promotionCode GIAM50K và discount 50000', () => {",
+                  "  pm.expect(b.promotionCode).to.eql('GIAM50K');",
+                  "  pm.expect(b.discount).to.eql(50000);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 6d – AC-F14.4.1-19 200 – Xuất PDF hóa đơn in Giảm giá (GIAM50K)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/pdf",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type PDF', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Bước 7 – AC-F14.5.1-03 422 – Gỡ mã trên hóa đơn vừa PAID bị từ chối",
           "request": {
             "method": "DELETE",
@@ -380,6 +428,140 @@
             {
               "listen": "test",
               "script": { "type": "text/javascript", "exec": ["pm.test('422', () => pm.response.to.have.status(422));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 8a – Lập hóa đơn chờ mới để thử hủy và trả lượt CUOIDONG",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"memberId\": {{memberId}},\n  \"items\": [{ \"packageId\": {{ptPackageId}} }]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('cancelInvoiceId', String(pm.response.json().invoiceId));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 8b – AC-F14.5.1-04 200 – Áp mã CUOIDONG lên hóa đơn chờ",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{cancelInvoiceId}}/promotion",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"CUOIDONG\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": { "type": "text/javascript", "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] }
+            }
+          ]
+        },
+        {
+          "name": "Bước 8c – AC-F14.5.1-04 200 – Hủy hóa đơn chờ (trả lượt dùng mã)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/invoices/{{cancelInvoiceId}}/cancel",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('CANCELLED', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 8d – AC-F14.4.1-19 200 – Hóa đơn đã hủy vẫn giữ promotionCode CUOIDONG",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/invoices/{{cancelInvoiceId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('CANCELLED vẫn giữ promotionCode CUOIDONG', () => {",
+                  "  pm.expect(b.status).to.eql('CANCELLED');",
+                  "  pm.expect(b.promotionCode).to.eql('CUOIDONG');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 8e – AC-F14.5.1-04 201 – Lập hóa đơn mới để áp lại CUOIDONG",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"memberId\": {{memberId}},\n  \"items\": [{ \"packageId\": {{ptPackageId}} }]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('reapplyInvoiceId', String(pm.response.json().invoiceId));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 8f – AC-F14.5.1-04 200 – Áp lại CUOIDONG thành công sau khi hủy hóa đơn trước",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{reapplyInvoiceId}}/promotion",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"CUOIDONG\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('Áp lại CUOIDONG thành công', () => pm.expect(pm.response.json().promotionCode).to.eql('CUOIDONG'));"
+                ]
+              }
             }
           ]
         },
