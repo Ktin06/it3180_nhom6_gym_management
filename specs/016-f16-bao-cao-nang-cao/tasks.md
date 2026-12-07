@@ -159,16 +159,16 @@ description: "Danh sách việc F16 – Báo cáo nâng cao"
 
 ### Tests (viết trước)
 
-- [ ] T035 [P] [US6] `BT/report/ReportTableFactoryTest.java` (đơn vị): bốn DTO → `ReportTable` đúng cột, thứ tự, dòng tổng, ghi chú `pendingWindow`
-- [ ] T036 [US6] `BT/report/ReportExportIntegrationTest.java`: TC-F16.5.1-01a (xlsx: tên file, phần đầu, ô tiền là số, khớp DTO), TC-F16.5.1-02a (pdf: trích chữ có "Báo cáo theo lớp", tên lớp có dấu), TC-F16.5.1-03a (8 tổ hợp loại × định dạng trả `200`, đúng `Content-Type`), TC-F16.5.1-04a (`format=csv`, `type=products` → `400` đúng chữ), TC-F16.5.1-05a (lễ tân `403`; kỳ 367 ngày `422`)
+- [x] T035 [P] [US6] `BT/report/ReportTableFactoryTest.java` (đơn vị): bốn DTO → `ReportTable` đúng cột, thứ tự, dòng tổng, ghi chú `pendingWindow`
+- [x] T036 [US6] `BT/report/ReportExportIntegrationTest.java`: TC-F16.5.1-01a (xlsx: tên file, phần đầu, ô tiền là số, khớp DTO), TC-F16.5.1-02a (pdf: trích chữ có "Báo cáo theo lớp", tên lớp có dấu), TC-F16.5.1-03a (8 tổ hợp loại × định dạng trả `200`, đúng `Content-Type`), TC-F16.5.1-04a (`format=csv`, `type=products` → `400` đúng chữ), TC-F16.5.1-05a (lễ tân `403`; kỳ 367 ngày `422`)
 
 ### Implementation
 
-- [ ] T037 [P] [US6] `BE/report/export/ReportTable.java` (tiêu đề, phần đầu, cột có kiểu TEXT/MONEY/NUMBER/PERCENT, dòng, dòng tổng, ghi chú) và `ReportTableFactory.java` (bốn hàm từ DTO, research R7); enum `ReportType` (`packages`, `trainers`, `classes`, `retention` kèm phần tên file `theo-goi`…), `ExportFormat` (`xlsx`, `pdf`) trong `BE/report/dto/`
-- [ ] T038 [P] [US6] `BE/report/export/ReportExcelWriter.java`: `XSSFWorkbook`, một sheet, ô MONEY/NUMBER kiểu số định dạng `#,##0`, PERCENT định dạng `0.0"%"`, ô rỗng cho `null` (BR-F16-11)
-- [ ] T039 [P] [US6] `BE/report/export/ReportPdfWriter.java`: OpenPDF, A4, font DejaVu Sans nạp từ `resources/fonts/` như `invoice/service/InvoicePdfRenderer.java` (không sửa file đó), bảng có dòng tiêu đề lặp lại khi sang trang
-- [ ] T040 [US6] `BE/report/export/ReportExportService.java`: gọi đúng hàm `ReportService` của loại báo cáo, dựng `ReportTable`, người xuất = `StaffService.findFullName` hoặc "Chủ chuỗi" (research R6), tên file theo BR-F16-11
-- [ ] T041 [US6] `GET /api/v1/reports/{type}/export` trong `ReportController` (contracts/api.md §5): `Content-Type`, `Content-Disposition: attachment; filename="…"`; loại, định dạng sai trả `400` đúng chữ; Postman
+- [x] T037 [P] [US6] `BE/report/export/ReportTable.java` (tiêu đề, phần đầu, cột có kiểu TEXT/MONEY/NUMBER/PERCENT, dòng, dòng tổng, ghi chú) và `ReportTableFactory.java` (bốn hàm từ DTO, research R7); enum `ReportType` (`packages`, `trainers`, `classes`, `retention` kèm phần tên file `theo-goi`…), `ExportFormat` (`xlsx`, `pdf`) trong `BE/report/dto/`
+- [x] T038 [P] [US6] `BE/report/export/ReportExcelWriter.java`: `XSSFWorkbook`, một sheet, ô MONEY/NUMBER kiểu số định dạng `#,##0`, PERCENT định dạng `0.0"%"`, ô rỗng cho `null` (BR-F16-11)
+- [x] T039 [P] [US6] `BE/report/export/ReportPdfWriter.java`: OpenPDF, A4, font DejaVu Sans nạp từ `resources/fonts/` như `invoice/service/InvoicePdfRenderer.java` (không sửa file đó), bảng có dòng tiêu đề lặp lại khi sang trang
+- [x] T040 [US6] `BE/report/export/ReportExportService.java`: gọi đúng hàm `ReportService` của loại báo cáo, dựng `ReportTable`, người xuất = `StaffService.findFullName` hoặc "Chủ chuỗi" (research R6), tên file theo BR-F16-11
+- [x] T041 [US6] `GET /api/v1/reports/{type}/export` trong `ReportController` (contracts/api.md §5): `Content-Type`, `Content-Disposition: attachment; filename="…"`; loại, định dạng sai trả `400` đúng chữ; Postman
 
 ---
 
