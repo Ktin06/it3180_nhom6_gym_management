@@ -43,13 +43,16 @@ public class MemberController {
         description = "Mã HV + 6 chữ số không phân biệt hoa/thường; điện thoại đầy đủ hoặc tiền tố đầu 0 (ví dụ 0912). "
             + "Dãy số không khớp (ngắn như 5678, 84912 hoặc dài nhưng không phải số điện thoại hợp lệ) thì trả trang rỗng. "
             + "Số đầy đủ hỗ trợ chuẩn hóa +84; page từ 0; size từ 1 đến 100, mặc định 20; "
-            + "sắp xếp id giảm dần. Loại hồ sơ đã xóa mềm.")
+            + "sắp xếp id giảm dần. Loại hồ sơ đã xóa mềm. "
+            + "Chủ chuỗi có thể lọc theo branchId (bỏ trống = mọi chi nhánh, chi nhánh không tồn tại trả 404); "
+            + "nhân viên gửi branchId bị bỏ qua.")
     public PageResponse<MemberSummaryResponse> search(Authentication auth,
             @RequestParam(required = false) String keyword, @RequestParam(required = false) MemberStatus status,
+            @RequestParam(required = false) @Positive(message = "ID chi nhánh phải lớn hơn 0.") Long branchId,
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "Trang phải từ 0") int page,
             @RequestParam(defaultValue = "20") @Min(value = 1, message = "Kích thước trang từ 1 đến 100")
             @Max(value = 100, message = "Kích thước trang từ 1 đến 100") int size) {
-        return members.search(CurrentUser.from(auth), keyword, status, page, size);
+        return members.search(CurrentUser.from(auth), keyword, status, branchId, page, size);
     }
 
     @GetMapping("/{id}")
@@ -71,7 +74,7 @@ public class MemberController {
 
     @GetMapping(value = "/{id}/avatar", produces = MediaType.IMAGE_JPEG_VALUE)
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER','RECEPTIONIST','MEMBER')")
-    @Operation(summary = "Xem ảnh đại diện hội viên (image/jpeg); cùng phạm vi quyền với xem hồ sơ, chưa có ảnh trả 404")
+    @Operation(summary = "Xem ảnh đại diện hội viên (image/jpeg); cho phép lễ tân/quản lý chi nhánh khác xem khi hội viên có gói toàn chuỗi (BR-F18-07), chưa có ảnh trả 404")
     public ResponseEntity<byte[]> getAvatar(Authentication auth,
             @PathVariable @Positive(message = "ID hội viên phải lớn hơn 0") Long id) {
         byte[] content = avatars.getAvatar(CurrentUser.from(auth), id);
