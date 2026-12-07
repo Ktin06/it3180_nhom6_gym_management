@@ -155,9 +155,9 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 ### Issue F4 – Lê Phước Minh Quân (`CheckinService`) và Bùi Trần Đức Việt (`MemberService`)
 
 - [ ] T039 Trưởng nhóm mở issue "F18: phục vụ hội viên chi nhánh khác ở check-in và ảnh đại diện" gán Minh Quân (phần F4) và Đức Việt (phần F2), nội dung từ T040–T051; nháp trong `HKT/spec-kit/issue-nhap-f18.md`
-- [ ] T040 [P] [US8] (Minh Quân) Kiểm thử `BT/checkin/VisitingMemberCheckinIntegrationTest.java`: tìm theo mã và số điện thoại đầy đủ ra hội viên `CN01` có gói toàn chuỗi, chỉ có gói toàn chuỗi trong kết quả (TC-F18.7.2-01a); check-in, check-out ở `CN02`, lượt có `branch_id` = `CN02`, lịch sử `CN01` không có (TC-F18.7.2-02a); hội viên chỉ có gói riêng hoặc gói toàn chuỗi `EXPIRED` → `404` (TC-F18.7.2-03b); gói toàn chuỗi `FROZEN` → tìm thấy, check-in trả câu bảo lưu của F4 (TC-F18.7.2-07b)
-- [ ] T041 [US8] (Minh Quân) `CheckinService.search`, `checkin`: thay `requireInBranch` bằng "hồ sơ trong chi nhánh **hoặc** `BranchAccessService.canServeVisitingMember`"; lọc `held` còn gói `branchId == null` với hội viên chi nhánh khác (contracts mục 9) trong `BE/checkin/service/CheckinService.java`
-- [ ] T042 [US8] (Minh Quân) Sửa SRS F4 (UC-F4.1 bước 4, UC-F4.2 bước 3) bỏ câu "tra cứu và check-in liên chi nhánh để đến v4", trỏ BR-F18-07, trong `docs/requirements/srs/dac-ta-use-case-f4-check-in-tai-quay.md` cùng PR
+- [x] T040 [P] [US8] (Minh Quân) Kiểm thử `BT/checkin/VisitingMemberCheckinIntegrationTest.java`: tìm theo mã và số điện thoại đầy đủ ra hội viên `CN01` có gói toàn chuỗi, chỉ có gói toàn chuỗi trong kết quả (TC-F18.7.2-01a); check-in, check-out ở `CN02`, lượt có `branch_id` = `CN02`, lịch sử `CN01` không có (TC-F18.7.2-02a); hội viên chỉ có gói riêng hoặc gói toàn chuỗi `EXPIRED` → `404` (TC-F18.7.2-03b); gói toàn chuỗi `FROZEN` → tìm thấy, check-in trả câu bảo lưu của F4 (TC-F18.7.2-07b)
+- [x] T041 [US8] (Minh Quân) `CheckinService.search`, `checkin`: thay `requireInBranch` bằng "hồ sơ trong chi nhánh **hoặc** `BranchAccessService.canServeVisitingMember`"; lọc `held` còn gói `branchId == null` với hội viên chi nhánh khác (contracts mục 9) trong `BE/checkin/service/CheckinService.java`
+- [x] T042 [US8] (Minh Quân) Sửa SRS F4 (UC-F4.1 bước 4, UC-F4.2 bước 3) bỏ câu "tra cứu và check-in liên chi nhánh để đến v4", trỏ BR-F18-07, trong `docs/requirements/srs/dac-ta-use-case-f4-check-in-tai-quay.md` cùng PR
 - [ ] T043 [P] [US8] (Đức Việt) Kiểm thử `BT/member/VisitingMemberAvatarTest.java`: LT `CN02` xem ảnh hội viên `CN01` có gói toàn chuỗi → `200`; không có → `404`; LT `CN02` xem chi tiết, sửa hồ sơ, chỉ số cơ thể → `404` (TC-F18.7.2-04a)
 - [ ] T044 [US8] (Đức Việt) `MemberService.requireServableForCheckin(actor, memberId)` và dùng trong `MemberAvatarService` cho `GET /members/{id}/avatar` (research R5) trong `BE/member/service/`
 - [ ] T045 [US8] (Đức Việt) `GET /api/v1/members` nhận `branchId` không bắt buộc cho CC, lọc theo data-model.md `members.home_branch_id`, `404` khi chi nhánh không có (contracts mục 9) trong `BE/member/controller/MemberController.java`, `BE/member/service/MemberService.java`; kiểm thử TC-F18.5.1-03b
@@ -166,10 +166,10 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 ### Issue F8 – Phạm Gia Bảo (`ClassBookingService`)
 
 - [ ] T047 Trưởng nhóm mở issue "F18: lễ tân đặt lớp cho hội viên chi nhánh khác" gán Gia Bảo, nội dung T048–T050; nháp trong `HKT/spec-kit/issue-nhap-f18.md`
-- [ ] T048 [P] [US8] (Gia Bảo) Kiểm thử `BT/groupclass/VisitingMemberBookingIntegrationTest.java`: hội viên `CN01` có gói TIME toàn chuỗi tự đặt buổi `CN02` → `201`; LT `CN02` đặt hộ → `201`, xem và hủy hộ → `200`; hội viên chỉ có gói TIME riêng `CN01` → bị từ chối như F8 (TC-F18.7.2-06a)
-- [ ] T049 [US8] (Gia Bảo) `ClassBookingService`: điều kiện của lễ tân thành "chi nhánh lễ tân = chi nhánh buổi **và** (hội viên thuộc chi nhánh đó **hoặc** `canServeVisitingMember`)" (contracts mục 10) trong `BE/groupclass/service/ClassBookingService.java`
-- [ ] T050 [US8] (Gia Bảo) Sửa SRS F8 mục phân quyền đặt chỗ, trỏ BR-F18-07, trong `docs/requirements/srs/dac-ta-use-case-f8-lop-hoc-nhom.md` cùng PR
-- [ ] T051 [P] [US8] Request Postman mục "Hội viên chi nhánh khác" (mỗi người thêm vào collection của chức năng mình: `postman/f4-...`, `postman/f8-...`)
+- [x] T048 [P] [US8] (Gia Bảo) Kiểm thử `BT/groupclass/VisitingMemberBookingIntegrationTest.java`: hội viên `CN01` có gói TIME toàn chuỗi tự đặt buổi `CN02` → `201`; LT `CN02` đặt hộ → `201`, xem và hủy hộ → `200`; hội viên chỉ có gói TIME riêng `CN01` → bị từ chối như F8 (TC-F18.7.2-06a)
+- [x] T049 [US8] (Gia Bảo) `ClassBookingService`: điều kiện của lễ tân thành "chi nhánh lễ tân = chi nhánh buổi **và** (hội viên thuộc chi nhánh đó **hoặc** `canServeVisitingMember`)" (contracts mục 10) trong `BE/groupclass/service/ClassBookingService.java`
+- [x] T050 [US8] (Gia Bảo) Sửa SRS F8 mục phân quyền đặt chỗ, trỏ BR-F18-07, trong `docs/requirements/srs/dac-ta-use-case-f8-lop-hoc-nhom.md` cùng PR
+- [x] T051 [P] [US8] Request Postman mục "Hội viên chi nhánh khác" (mỗi người thêm vào collection của chức năng mình: `postman/f4-...`, `postman/f8-...`)
 
 ---
 
