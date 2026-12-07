@@ -8,10 +8,9 @@ afterEach(() => {
 })
 
 describe('posApi (F12 M-12b)', () => {
-  it('TC-F12.5.1-01b: gọi đúng API hàng bán, lập hóa đơn chỉ gửi productId/quantity và áp mã khuyến mãi', async () => {
+  it('TC-F12.5.1-01b: gọi đúng API hàng bán, lập hóa đơn chỉ gửi productId/quantity và thu tiền qua invoicesApi', async () => {
     const getSpy = vi.spyOn(http, 'get').mockResolvedValue({ data: [] })
     const postSpy = vi.spyOn(http, 'post').mockResolvedValue({ data: {} })
-    const deleteSpy = vi.spyOn(http, 'delete').mockResolvedValue({ data: {} })
     const paySpy = vi.spyOn(invoicesApi, 'pay').mockResolvedValue({} as never)
 
     await posApi.listProducts('nuoc')
@@ -21,12 +20,6 @@ describe('posApi (F12 M-12b)', () => {
     expect(postSpy).toHaveBeenCalledWith('/pos/invoices', {
       items: [{ productId: 12, quantity: 2 }],
     })
-
-    await posApi.applyPromotion(120, 'HE2026')
-    expect(postSpy).toHaveBeenCalledWith('/invoices/120/promotion', { code: 'HE2026' })
-
-    await posApi.removePromotion(120)
-    expect(deleteSpy).toHaveBeenCalledWith('/invoices/120/promotion')
 
     await posApi.pay(120, { method: 'CASH' })
     expect(paySpy).toHaveBeenCalledWith(120, { method: 'CASH' })

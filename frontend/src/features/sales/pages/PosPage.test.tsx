@@ -1,5 +1,5 @@
 import { App } from 'antd'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -7,6 +7,7 @@ import { AuthContext } from '../../../auth/AuthContext'
 import type { Role } from '../../../auth/roles'
 import { menuForRole } from '../../../layouts/staff-menu'
 import { canOpen } from '../../../routes/route-access'
+import { http } from '../../../services/http'
 import type {
   PosCartItem,
   PosGateway,
@@ -55,6 +56,46 @@ const CREATED_INVOICE: PosInvoiceDto = {
   total: 20000,
 }
 
+const PROMO_APPLIED_DATA = {
+  invoiceId: 120,
+  invoiceCode: 'HD000120',
+  status: 'PENDING' as const,
+  promotionId: 7,
+  promotionCode: 'HE2026',
+  subtotal: 20000,
+  discount: 5000,
+  total: 15000,
+  items: [
+    {
+      id: 501,
+      itemType: 'PRODUCT',
+      description: 'Nước suối 500ml',
+      amount: 20000,
+      discountAmount: 5000,
+    },
+  ],
+}
+
+const PROMO_REMOVED_DATA = {
+  invoiceId: 120,
+  invoiceCode: 'HD000120',
+  status: 'PENDING' as const,
+  promotionId: null,
+  promotionCode: null,
+  subtotal: 20000,
+  discount: 0,
+  total: 20000,
+  items: [
+    {
+      id: 501,
+      itemType: 'PRODUCT',
+      description: 'Nước suối 500ml',
+      amount: 20000,
+      discountAmount: 0,
+    },
+  ],
+}
+
 function problemError(status: number, detail: string) {
   const err = new AxiosError('Request failed')
   err.response = {
@@ -71,48 +112,10 @@ function makeGateway(overrides?: Partial<PosGateway>): PosGateway {
   return {
     listProducts: vi.fn().mockResolvedValue([WATER, TOWEL_OUT]),
     createInvoice: vi.fn().mockResolvedValue(CREATED_INVOICE),
-    applyPromotion: vi.fn().mockResolvedValue({
-      invoiceId: 120,
-      invoiceCode: 'HD000120',
-      status: 'PENDING',
-      promotionId: 7,
-      promotionCode: 'HE2026',
-      subtotal: 20000,
-      discount: 5000,
-      total: 15000,
-      items: [
-        {
-          id: 501,
-          itemType: 'PRODUCT',
-          description: 'Nước suối 500ml',
-          amount: 20000,
-          discountAmount: 5000,
-        },
-      ],
-    }),
-    removePromotion: vi.fn().mockResolvedValue({
-      invoiceId: 120,
-      invoiceCode: 'HD000120',
-      status: 'PENDING',
-      promotionId: null,
-      promotionCode: null,
-      subtotal: 20000,
-      discount: 0,
-      total: 20000,
-      items: [
-        {
-          id: 501,
-          itemType: 'PRODUCT',
-          description: 'Nước suối 500ml',
-          amount: 20000,
-          discountAmount: 0,
-        },
-      ],
-    }),
     vietqr: vi.fn().mockResolvedValue({
       invoiceId: 120,
       invoiceCode: 'HD000120',
-      total: 15000,
+      total: 20000,
       bankId: '970436',
       bankName: 'Vietcombank',
       accountNo: '0123456789',
@@ -213,8 +216,10 @@ describe('màn hình bán hàng tại quầy M-12b (F12)', () => {
     expect(screen.getByRole('button', { name: 'Thu tiền' })).toBeInTheDocument()
   })
 
-  it('TC-F12.5.1-09b, TC-F12.6.1-01b: áp và gỡ mã giảm giá M-14b, thu tiền xong làm mới tồn và xóa giỏ', async () => {
+  it('TC-F12.5.1-09b, TC-F12.6.1-01b: áp và gỡ mã giảm giá qua M-14b, thu tiền xong làm mới tồn và xóa giỏ', async () => {
     const user = userEvent.setup()
+    const postSpy = vi.spyOn(http, 'post').mockResolvedValue({ data: PROMO_APPLIED_DATA })
+    const deleteSpy = vi.spyOn(http, 'delete').mockResolvedValue({ data: PROMO_REMOVED_DATA })
     const listProducts = vi
       .fn()
       .mockResolvedValueOnce([WATER])
@@ -227,10 +232,18 @@ describe('màn hình bán hàng tại quầy M-12b (F12)', () => {
     expect(await screen.findByText('HD000120')).toBeInTheDocument()
 
     await user.type(screen.getByLabelText('Mã giảm giá'), 'HE2026')
-    await user.click(screen.getByRole('button', { name: 'Áp dụng mã' }))
-    expect(api.applyPromotion).toHaveBeenCalledWith(120, 'HE2026')
+    await user.click(screen.getByRole('button', { name: 'Áp dụng' }))
+    expect(postSpy).toHaveBeenCalledWith('/invoices/120/promotion', { code: 'HE2026' })
     expect(await screen.findByText(/Đã áp mã HE2026/)).toBeInTheDocument()
     expect(screen.getByText('15.000 đ')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Gỡ mã' }))
+    expect(deleteSpy).toHaveBeenCalledWith('/invoices/120/promotion')
+    expect(await screen.findByLabelText('Mã giảm giá')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Mã giảm giá'), 'HE2026')
+    await user.click(screen.getByRole('button', { name: 'Áp dụng' }))
+    expect(await screen.findByText(/Đã áp mã HE2026/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Thu tiền' }))
     expect(api.pay).toHaveBeenCalledWith(120, { method: 'CASH' })
@@ -240,6 +253,166 @@ describe('màn hình bán hàng tại quầy M-12b (F12)', () => {
     await waitFor(() => expect(listProducts).toHaveBeenCalledTimes(2))
     expect(await screen.findByText(/Tồn: 18 chai/)).toBeInTheDocument()
     expect(screen.getByText('Chưa có sản phẩm nào trong giỏ.')).toBeInTheDocument()
+  })
+
+  it('TC-F12.5.1-09c: mã VietQR tự tải lại theo tổng mới khi áp hoặc gỡ mã giảm giá và khóa Thu tiền khi đang xử lý mã', async () => {
+    const user = userEvent.setup()
+    let resolveApply!: (res: { data: typeof PROMO_APPLIED_DATA }) => void
+    const postSpy = vi.spyOn(http, 'post').mockReturnValue(
+      new Promise<{ data: typeof PROMO_APPLIED_DATA }>((resolve) => {
+        resolveApply = resolve
+      }),
+    )
+    const deleteSpy = vi.spyOn(http, 'delete').mockResolvedValue({ data: PROMO_REMOVED_DATA })
+    const vietqr = vi
+      .fn()
+      .mockResolvedValueOnce({
+        invoiceId: 120,
+        invoiceCode: 'HD000120',
+        total: 20000,
+        bankId: '970436',
+        bankName: 'Vietcombank',
+        accountNo: '0123456789',
+        accountName: 'GYM NHOM 6',
+        transferContent: 'HD000120-20000',
+        qrImageUrl: 'https://img.vietqr.io/image/20000.png',
+      })
+      .mockResolvedValueOnce({
+        invoiceId: 120,
+        invoiceCode: 'HD000120',
+        total: 15000,
+        bankId: '970436',
+        bankName: 'Vietcombank',
+        accountNo: '0123456789',
+        accountName: 'GYM NHOM 6',
+        transferContent: 'HD000120-15000',
+        qrImageUrl: 'https://img.vietqr.io/image/15000.png',
+      })
+      .mockResolvedValueOnce({
+        invoiceId: 120,
+        invoiceCode: 'HD000120',
+        total: 20000,
+        bankId: '970436',
+        bankName: 'Vietcombank',
+        accountNo: '0123456789',
+        accountName: 'GYM NHOM 6',
+        transferContent: 'HD000120-20000-removed',
+        qrImageUrl: 'https://img.vietqr.io/image/20000-removed.png',
+      })
+
+    const api = makeGateway({ vietqr })
+    renderPosPage('RECEPTIONIST', api)
+
+    await user.click(await screen.findByRole('button', { name: 'Thêm Nước suối 500ml' }))
+    await user.click(screen.getByRole('button', { name: 'Lập hóa đơn' }))
+    expect(await screen.findByText('HD000120')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('radio', { name: /Chuyển khoản \(VietQR\)/ }))
+    expect(await screen.findByText('HD000120-20000')).toBeInTheDocument()
+    expect(vietqr).toHaveBeenCalledTimes(1)
+
+    await user.type(screen.getByLabelText('Mã giảm giá'), 'HE2026')
+    await user.click(screen.getByRole('button', { name: 'Áp dụng' }))
+    expect(postSpy).toHaveBeenCalledWith('/invoices/120/promotion', { code: 'HE2026' })
+
+    expect(screen.getByRole('button', { name: 'Thu tiền' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Hủy hóa đơn' })).toBeDisabled()
+
+    await act(async () => resolveApply({ data: PROMO_APPLIED_DATA }))
+    expect(await screen.findByText('HD000120-15000')).toBeInTheDocument()
+    expect(vietqr).toHaveBeenCalledTimes(2)
+    expect(screen.getByRole('button', { name: 'Thu tiền' })).toBeEnabled()
+
+    await user.click(screen.getByRole('button', { name: 'Gỡ mã' }))
+    expect(deleteSpy).toHaveBeenCalledWith('/invoices/120/promotion')
+    expect(await screen.findByText('HD000120-20000-removed')).toBeInTheDocument()
+    expect(vietqr).toHaveBeenCalledTimes(3)
+  })
+
+  it('TC-F12.6.1-01c: hóa đơn mới lập sau khi thu tiền không giữ thông báo hay mã giao dịch của hóa đơn trước', async () => {
+    const user = userEvent.setup()
+    const secondInvoice: PosInvoiceDto = {
+      ...CREATED_INVOICE,
+      invoiceId: 121,
+      invoiceCode: 'HD000121',
+      subtotal: 10000,
+      discount: 0,
+      total: 10000,
+    }
+    const createInvoice = vi
+      .fn()
+      .mockResolvedValueOnce(CREATED_INVOICE)
+      .mockResolvedValueOnce(secondInvoice)
+    const vietqr = vi.fn().mockImplementation(async (id: number) => ({
+      invoiceId: id,
+      invoiceCode: id === 120 ? 'HD000120' : 'HD000121',
+      total: id === 120 ? 20000 : 10000,
+      bankId: '970436',
+      bankName: 'Vietcombank',
+      accountNo: '0123456789',
+      accountName: 'GYM NHOM 6',
+      transferContent: id === 120 ? 'HD000120' : 'HD000121',
+      qrImageUrl: `https://img.vietqr.io/image/${id}.png`,
+    }))
+    const pay = vi
+      .fn()
+      .mockResolvedValueOnce({
+        paymentId: 88,
+        invoiceId: 120,
+        invoiceCode: 'HD000120',
+        method: 'BANK_TRANSFER',
+        amount: 20000,
+        status: 'PAID',
+        paidAt: '2026-12-03T08:00:00Z',
+        receivedBy: 5,
+        receivedByName: 'Lê Lễ Tân',
+        activatedMemberships: [],
+      })
+      .mockResolvedValueOnce({
+        paymentId: 89,
+        invoiceId: 121,
+        invoiceCode: 'HD000121',
+        method: 'BANK_TRANSFER',
+        amount: 10000,
+        status: 'PAID',
+        paidAt: '2026-12-03T08:10:00Z',
+        receivedBy: 5,
+        receivedByName: 'Lê Lễ Tân',
+        activatedMemberships: [],
+      })
+
+    const api = makeGateway({ createInvoice, vietqr, pay })
+    renderPosPage('RECEPTIONIST', api)
+
+    await user.click(await screen.findByRole('button', { name: 'Thêm Nước suối 500ml' }))
+    await user.click(screen.getByRole('button', { name: 'Lập hóa đơn' }))
+    expect(await screen.findByText('HD000120')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('radio', { name: /Chuyển khoản \(VietQR\)/ }))
+    const refInput = await screen.findByLabelText('Mã giao dịch chuyển khoản')
+    await user.type(refInput, 'FT120OLD')
+    await user.click(screen.getByRole('button', { name: 'Thu tiền' }))
+
+    expect(pay).toHaveBeenNthCalledWith(1, 120, {
+      method: 'BANK_TRANSFER',
+      transactionRef: 'FT120OLD',
+    })
+    expect(await screen.findByText('Đã thu tiền hóa đơn HD000120.')).toBeInTheDocument()
+
+    // Không bấm "Bán đơn mới" mà thêm món rồi lập ngay hóa đơn thứ hai HD000121
+    await user.click(screen.getByRole('button', { name: 'Thêm Nước suối 500ml' }))
+    await user.click(screen.getByRole('button', { name: 'Lập hóa đơn' }))
+    expect(await screen.findByText('HD000121')).toBeInTheDocument()
+
+    expect(screen.queryByText('Đã thu tiền hóa đơn HD000120.')).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Tiền mặt' })).toBeChecked()
+
+    await user.click(screen.getByRole('radio', { name: /Chuyển khoản \(VietQR\)/ }))
+    const nextRefInput = await screen.findByLabelText('Mã giao dịch chuyển khoản')
+    expect(nextRefInput).toHaveValue('')
+
+    await user.click(screen.getByRole('button', { name: 'Thu tiền' }))
+    expect(pay).toHaveBeenNthCalledWith(2, 121, { method: 'BANK_TRANSFER' })
   })
 
   it('TC-F12.6.1-03b, TC-F12.5.1-10b: lỗi 422 thiếu hàng hiện nguyên câu kèm gợi ý hủy và cho hủy hóa đơn chờ', async () => {

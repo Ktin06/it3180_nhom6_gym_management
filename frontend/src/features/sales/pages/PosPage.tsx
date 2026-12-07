@@ -188,6 +188,7 @@ export function PosPage({ api = defaultPosApi, role: roleProp, initialCart = [] 
 
             {activeInvoice && (
               <PosCheckoutPanel
+                key={activeInvoice.invoiceId}
                 invoice={activeInvoice}
                 api={api}
                 onInvoiceUpdated={setActiveInvoice}

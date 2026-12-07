@@ -45,31 +45,9 @@ export interface PosInvoiceDto {
   total: number
 }
 
-export interface PosInvoiceDiscountItemDto {
-  id: number
-  itemType: string
-  description: string
-  amount: number
-  discountAmount: number
-}
-
-export interface PosInvoiceDiscountDto {
-  invoiceId: number
-  invoiceCode: string
-  status: 'PENDING' | 'PAID' | 'CANCELLED' | 'REFUNDED'
-  promotionId: number | null
-  promotionCode: string | null
-  subtotal: number
-  discount: number
-  total: number
-  items: PosInvoiceDiscountItemDto[]
-}
-
 export interface PosGateway {
   listProducts(q?: string): Promise<PosProductDto[]>
   createInvoice(items: PosCartLineInput[]): Promise<PosInvoiceDto>
-  applyPromotion(invoiceId: number, code: string): Promise<PosInvoiceDiscountDto>
-  removePromotion(invoiceId: number): Promise<PosInvoiceDiscountDto>
   vietqr(invoiceId: number): Promise<VietQrPayment>
   pay(invoiceId: number, input: PayInvoiceInput): Promise<PaymentConfirmation>
   cancelInvoice(invoiceId: number): Promise<CancelledInvoice>

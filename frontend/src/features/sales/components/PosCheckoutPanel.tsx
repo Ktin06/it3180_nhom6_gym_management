@@ -1,4 +1,4 @@
-import { PrinterOutlined } from '@ant-design/icons'
+import { PrinterOutlined, ReloadOutlined } from '@ant-design/icons'
 import {
   Alert,
   Button,
@@ -16,6 +16,8 @@ import axios from 'axios'
 import { useEffect, useState } from 'react'
 import type { PaymentMethod, VietQrPayment } from '../../invoices/types/invoice'
 import { useInvoicePdf } from '../../invoices/use-invoice-pdf'
+import { PromotionCodeInput } from '../../promotions/components/PromotionCodeInput'
+import type { InvoiceDiscountDto } from '../../promotions/types/promotion'
 import { formatPosVnd, posErrorMessage } from '../api/pos-api'
 import type { PosGateway, PosInvoiceDto } from '../types/pos'
 
@@ -36,7 +38,7 @@ const STATUS_LABEL: Record<PosInvoiceDto['status'], { text: string; color: strin
 
 /**
  * Khung thanh toán POS ngay trên M-12b sau khi lập hóa đơn:
- * tóm tắt hóa đơn, áp/gỡ mã giảm giá (hợp đồng M-14b T059), VietQR/tiền mặt, thu tiền, hủy và in PDF.
+ * tóm tắt hóa đơn, áp/gỡ mã giảm giá dùng chung (M-14b), VietQR/tiền mặt, thu tiền, hủy và in PDF.
  */
 export function PosCheckoutPanel({
   invoice,
@@ -45,14 +47,16 @@ export function PosCheckoutPanel({
   onPaidSuccess,
   onResetOrder,
 }: PosCheckoutPanelProps) {
-  const [promoCodeInput, setPromoCodeInput] = useState('')
   const [promoBusy, setPromoBusy] = useState(false)
-  const [promoError, setPromoError] = useState<string>()
 
   const [method, setMethod] = useState<PaymentMethod>('CASH')
   const [transactionRef, setTransactionRef] = useState('')
+  const [qrVersion, setQrVersion] = useState(0)
+  const [qrImageFailed, setQrImageFailed] = useState(false)
   const [vietQrState, setVietQrState] = useState<{
     invoiceId: number
+    invoiceTotal: number
+    requestVersion: number
     data?: VietQrPayment
     error?: string
   }>()
@@ -64,74 +68,80 @@ export function PosCheckoutPanel({
 
   const pdf = useInvoicePdf(api.pdf)
 
+  const currentVietQr =
+    vietQrState?.invoiceId === invoice.invoiceId &&
+    vietQrState?.invoiceTotal === invoice.total &&
+    vietQrState?.requestVersion === qrVersion
+      ? vietQrState
+      : undefined
+  const loadingQr =
+    method === 'BANK_TRANSFER' && invoice.status === 'PENDING' && !currentVietQr
+  const bankTransferBlocked = method === 'BANK_TRANSFER' && !currentVietQr?.data
+
   useEffect(() => {
-    if (method !== 'BANK_TRANSFER' || invoice.status !== 'PENDING') return
+    if (
+      method !== 'BANK_TRANSFER' ||
+      invoice.status !== 'PENDING' ||
+      promoBusy ||
+      currentVietQr
+    ) {
+      return
+    }
     let active = true
-    api.vietqr(invoice.invoiceId).then(
-      (data) => active && setVietQrState({ invoiceId: invoice.invoiceId, data }),
-      (error: unknown) =>
-        active && setVietQrState({ invoiceId: invoice.invoiceId, error: posErrorMessage(error) }),
+    const request = {
+      invoiceId: invoice.invoiceId,
+      invoiceTotal: invoice.total,
+      requestVersion: qrVersion,
+    }
+    void api.vietqr(invoice.invoiceId).then(
+      (data) => {
+        if (!active) return
+        if (data.total !== invoice.total) {
+          setVietQrState({
+            ...request,
+            error: 'Số tiền VietQR chưa khớp tổng hóa đơn. Vui lòng tải lại QR.',
+          })
+          return
+        }
+        setQrImageFailed(false)
+        setVietQrState({ ...request, data })
+      },
+      (error: unknown) => {
+        if (!active) return
+        setVietQrState({ ...request, error: posErrorMessage(error) })
+      },
     )
     return () => {
       active = false
     }
-  }, [api, invoice.invoiceId, invoice.status, method])
+  }, [api, currentVietQr, invoice.invoiceId, invoice.status, invoice.total, method, promoBusy, qrVersion])
 
-  const loadingQr =
-    method === 'BANK_TRANSFER' &&
-    invoice.status === 'PENDING' &&
-    vietQrState?.invoiceId !== invoice.invoiceId
-  const currentVietQr =
-    vietQrState?.invoiceId === invoice.invoiceId ? vietQrState : undefined
-
-  async function handleApplyPromotion() {
-    const trimmed = promoCodeInput.trim()
-    if (!trimmed) {
-      setPromoError('Vui lòng nhập mã giảm giá.')
-      return
-    }
-    setPromoBusy(true)
-    setPromoError(undefined)
-    try {
-      const updated = await api.applyPromotion(invoice.invoiceId, trimmed)
-      onInvoiceUpdated({
-        ...invoice,
-        promotionId: updated.promotionId,
-        promotionCode: updated.promotionCode,
-        subtotal: updated.subtotal,
-        discount: updated.discount,
-        total: updated.total,
-      })
-      setPromoCodeInput('')
-    } catch (error) {
-      setPromoError(posErrorMessage(error))
-    } finally {
-      setPromoBusy(false)
-    }
+  function handlePromotionPending(pending: boolean) {
+    setPromoBusy(pending)
+    if (pending) setActionError(undefined)
   }
 
-  async function handleRemovePromotion() {
-    setPromoBusy(true)
-    setPromoError(undefined)
-    try {
-      const updated = await api.removePromotion(invoice.invoiceId)
-      onInvoiceUpdated({
-        ...invoice,
-        promotionId: updated.promotionId,
-        promotionCode: updated.promotionCode,
-        subtotal: updated.subtotal,
-        discount: updated.discount,
-        total: updated.total,
-      })
-    } catch (error) {
-      setPromoError(posErrorMessage(error))
-    } finally {
-      setPromoBusy(false)
-    }
+  function handlePromotionChange(totals: InvoiceDiscountDto) {
+    if (totals.invoiceId !== invoice.invoiceId) return
+    const itemsById = new Map(totals.items.map((item) => [item.id, item]))
+    onInvoiceUpdated({
+      ...invoice,
+      promotionId: totals.promotionId,
+      promotionCode: totals.promotionCode,
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      total: totals.total,
+      items: invoice.items.map((item) => ({
+        ...item,
+        discountAmount: itemsById.get(item.invoiceItemId)?.discountAmount ?? item.discountAmount,
+      })),
+    })
   }
 
   async function handlePay() {
-    if (paying || invoice.status !== 'PENDING') return
+    if (paying || cancelling || promoBusy || bankTransferBlocked || invoice.status !== 'PENDING') {
+      return
+    }
     setPaying(true)
     setActionError(undefined)
     setNeedCancelHint(false)
@@ -157,7 +167,7 @@ export function PosCheckoutPanel({
   }
 
   async function handleCancel() {
-    if (cancelling || invoice.status !== 'PENDING') return
+    if (paying || cancelling || promoBusy || invoice.status !== 'PENDING') return
     setCancelling(true)
     setActionError(undefined)
     setNeedCancelHint(false)
@@ -202,36 +212,15 @@ export function PosCheckoutPanel({
 
       {invoice.status === 'PENDING' && (
         <div className="pos-promo-box">
-          {invoice.promotionCode ? (
-            <Space wrap>
-              <Typography.Text strong>
-                Đã áp mã {invoice.promotionCode}: −{formatPosVnd(invoice.discount)}
-              </Typography.Text>
-              <Button size="small" loading={promoBusy} onClick={() => void handleRemovePromotion()}>
-                Gỡ mã
-              </Button>
-            </Space>
-          ) : (
-            <div className="feature-filters" style={{ marginBottom: 0 }}>
-              <div className="feature-filter">
-                <label htmlFor="pos-promo-input">Mã giảm giá</label>
-                <Input
-                  id="pos-promo-input"
-                  aria-label="Mã giảm giá"
-                  placeholder="Nhập mã giảm giá (M-14b)"
-                  value={promoCodeInput}
-                  disabled={promoBusy || paying}
-                  onChange={(e) => setPromoCodeInput(e.target.value)}
-                />
-              </div>
-              <Button loading={promoBusy} disabled={paying} onClick={() => void handleApplyPromotion()}>
-                Áp dụng mã
-              </Button>
-            </div>
-          )}
-          {promoError && (
-            <Alert type="error" showIcon title={promoError} style={{ marginTop: 8 }} />
-          )}
+          <PromotionCodeInput
+            invoiceId={invoice.invoiceId}
+            appliedCode={invoice.promotionCode}
+            discount={invoice.discount}
+            disabled={paying || cancelling || loadingQr}
+            onChange={handlePromotionChange}
+            onPendingChange={handlePromotionPending}
+            onConflict={(message) => setActionError(message)}
+          />
         </div>
       )}
 
@@ -265,6 +254,7 @@ export function PosCheckoutPanel({
             </Typography.Text>
             <Radio.Group
               value={method}
+              disabled={paying || cancelling || promoBusy}
               onChange={(e) => {
                 setMethod(e.target.value as PaymentMethod)
                 setActionError(undefined)
@@ -276,9 +266,26 @@ export function PosCheckoutPanel({
           </div>
 
           {method === 'BANK_TRANSFER' && (
-            <Card size="small">
-              {loadingQr ? (
-                <Spin />
+            <Card
+              size="small"
+              extra={
+                <Button
+                  size="small"
+                  icon={<ReloadOutlined />}
+                  loading={loadingQr}
+                  disabled={promoBusy || paying || cancelling}
+                  onClick={() => setQrVersion((v) => v + 1)}
+                >
+                  Tải lại QR
+                </Button>
+              }
+            >
+              {loadingQr || promoBusy ? (
+                <Spin
+                  description={
+                    promoBusy ? 'Đang cập nhật tổng tiền…' : 'Đang tạo mã VietQR…'
+                  }
+                />
               ) : currentVietQr?.error ? (
                 <Alert type="error" showIcon title={currentVietQr.error} />
               ) : currentVietQr?.data ? (
@@ -286,10 +293,15 @@ export function PosCheckoutPanel({
                   {currentVietQr.data.qrImageUrl && (
                     <img
                       src={currentVietQr.data.qrImageUrl}
+                      hidden={qrImageFailed}
+                      onError={() => setQrImageFailed(true)}
                       alt={`Mã VietQR ${currentVietQr.data.invoiceCode}`}
                       style={{ maxWidth: 200, width: '100%' }}
                     />
                   )}
+                  <Typography.Text>
+                    Số tiền CK: <strong>{formatPosVnd(currentVietQr.data.total)}</strong>
+                  </Typography.Text>
                   <Typography.Text>
                     {currentVietQr.data.bankName} · {currentVietQr.data.accountNo} (
                     {currentVietQr.data.accountName})
@@ -301,6 +313,7 @@ export function PosCheckoutPanel({
                     aria-label="Mã giao dịch chuyển khoản"
                     placeholder="Mã giao dịch (tùy chọn)"
                     value={transactionRef}
+                    disabled={paying || cancelling || promoBusy}
                     onChange={(e) => setTransactionRef(e.target.value)}
                   />
                 </Space>
@@ -309,7 +322,12 @@ export function PosCheckoutPanel({
           )}
 
           <Space wrap>
-            <Button type="primary" loading={paying} disabled={cancelling} onClick={() => void handlePay()}>
+            <Button
+              type="primary"
+              loading={paying}
+              disabled={cancelling || promoBusy || bankTransferBlocked}
+              onClick={() => void handlePay()}
+            >
               Thu tiền
             </Button>
             <Popconfirm
@@ -318,9 +336,10 @@ export function PosCheckoutPanel({
               okText="Xác nhận hủy"
               cancelText="Đóng"
               okButtonProps={{ danger: true }}
+              disabled={paying || promoBusy}
               onConfirm={() => void handleCancel()}
             >
-              <Button danger loading={cancelling} disabled={paying}>
+              <Button danger loading={cancelling} disabled={paying || promoBusy}>
                 Hủy hóa đơn
               </Button>
             </Popconfirm>

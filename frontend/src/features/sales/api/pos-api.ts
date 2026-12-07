@@ -2,13 +2,7 @@ import axios from 'axios'
 import { errorMessage } from '../../../services/api-error'
 import { http } from '../../../services/http'
 import { invoicesApi } from '../../invoices/api/invoices'
-import type {
-  PosCartLineInput,
-  PosGateway,
-  PosInvoiceDiscountDto,
-  PosInvoiceDto,
-  PosProductDto,
-} from '../types/pos'
+import type { PosCartLineInput, PosGateway, PosInvoiceDto, PosProductDto } from '../types/pos'
 
 /** Định dạng tiền VNĐ theo `10.000 đ` khớp đặc tả F12/F14. */
 export function formatPosVnd(amount: number): string {
@@ -48,12 +42,6 @@ export const posApi: PosGateway = {
         items: items.map(({ productId, quantity }) => ({ productId, quantity })),
       })
     ).data,
-
-  applyPromotion: async (invoiceId, code) =>
-    (await http.post<PosInvoiceDiscountDto>(`/invoices/${invoiceId}/promotion`, { code })).data,
-
-  removePromotion: async (invoiceId) =>
-    (await http.delete<PosInvoiceDiscountDto>(`/invoices/${invoiceId}/promotion`)).data,
 
   vietqr: (invoiceId) => invoicesApi.vietqr(invoiceId),
 

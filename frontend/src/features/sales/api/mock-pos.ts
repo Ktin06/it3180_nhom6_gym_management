@@ -75,69 +75,6 @@ export function createMockPosApi(): PosGateway {
       return currentInvoice
     },
 
-    applyPromotion: async (invoiceId, code) => {
-      if (!currentInvoice || currentInvoice.invoiceId !== invoiceId) {
-        throw new Error('Hóa đơn không tồn tại.')
-      }
-      const trimmed = code.trim().toUpperCase()
-      if (!trimmed) throw new Error('Vui lòng nhập mã giảm giá.')
-      const discount = trimmed === 'HE2026' ? Math.round(currentInvoice.subtotal * 0.1) : 10000
-      currentInvoice = {
-        ...currentInvoice,
-        promotionId: 7,
-        promotionCode: trimmed,
-        discount,
-        total: Math.max(0, currentInvoice.subtotal - discount),
-      }
-      return {
-        invoiceId: currentInvoice.invoiceId,
-        invoiceCode: currentInvoice.invoiceCode,
-        status: currentInvoice.status,
-        promotionId: 7,
-        promotionCode: trimmed,
-        subtotal: currentInvoice.subtotal,
-        discount,
-        total: currentInvoice.total,
-        items: currentInvoice.items.map((it) => ({
-          id: it.invoiceItemId,
-          itemType: 'PRODUCT',
-          description: it.description,
-          amount: it.amount,
-          discountAmount: 0,
-        })),
-      }
-    },
-
-    removePromotion: async (invoiceId) => {
-      if (!currentInvoice || currentInvoice.invoiceId !== invoiceId) {
-        throw new Error('Hóa đơn không tồn tại.')
-      }
-      currentInvoice = {
-        ...currentInvoice,
-        promotionId: null,
-        promotionCode: null,
-        discount: 0,
-        total: currentInvoice.subtotal,
-      }
-      return {
-        invoiceId: currentInvoice.invoiceId,
-        invoiceCode: currentInvoice.invoiceCode,
-        status: currentInvoice.status,
-        promotionId: null,
-        promotionCode: null,
-        subtotal: currentInvoice.subtotal,
-        discount: 0,
-        total: currentInvoice.total,
-        items: currentInvoice.items.map((it) => ({
-          id: it.invoiceItemId,
-          itemType: 'PRODUCT',
-          description: it.description,
-          amount: it.amount,
-          discountAmount: 0,
-        })),
-      }
-    },
-
     vietqr: async (invoiceId) => ({
       invoiceId,
       invoiceCode: currentInvoice?.invoiceCode ?? 'HD000120',
