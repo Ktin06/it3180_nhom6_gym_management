@@ -54,6 +54,13 @@ public class ClassCalendarRepository {
             + " " + PUBLIC_FILTERS + ORDERED, dates(start, end).addValue("branch", branch).getValues(), CalendarSession.class);
     }
 
+    /** Mọi trạng thái, gồm COMPLETED: màn quản lý cần mở điểm danh của buổi đã hoàn thành. */
+    public List<CalendarSession> managementSessions(Long branch, OffsetDateTime start, OffsetDateTime end) {
+        return classes.rows("SELECT " + SESSION_COLUMNS + SESSION_TABLES + " WHERE " + DATE_RANGE
+            + " AND b.status='ACTIVE' AND (:branch::bigint IS NULL OR s.branch_id=:branch)" + ORDERED,
+            dates(start, end).addValue("branch", branch).getValues(), CalendarSession.class);
+    }
+
     public List<CalendarSession> trainerSessions(long actorId, long branch, OffsetDateTime start, OffsetDateTime end) {
         return classes.rows("SELECT " + SESSION_COLUMNS + SESSION_TABLES + " WHERE " + DATE_RANGE
             + " AND st.user_id=:actor AND st.status='ACTIVE' AND s.branch_id=:branch" + ORDERED,
