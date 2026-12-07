@@ -40,6 +40,26 @@
     {
       "key": "lastCheckinId",
       "value": ""
+    },
+    {
+      "key": "receptionistCn02Token",
+      "value": ""
+    },
+    {
+      "key": "visitingMemberCode",
+      "value": ""
+    },
+    {
+      "key": "visitingMemberId",
+      "value": ""
+    },
+    {
+      "key": "visitingCheckinId",
+      "value": ""
+    },
+    {
+      "key": "localOnlyMemberCode",
+      "value": ""
     }
   ],
   "item": [
@@ -898,6 +918,144 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hội viên chi nhánh khác – F18 (BR-F18-07)",
+      "description": "Kịch bản hội viên CN01 có gói toàn chuỗi đến check-in, check-out tại CN02 (quickstart F18 bước 1–3, T051). Điền receptionistCn02Token (lễ tân CN02), visitingMemberCode (hội viên CN01 có gói toàn chuỗi ACTIVE) và localOnlyMemberCode (hội viên CN01 chỉ có gói riêng).",
+      "item": [
+        {
+          "name": "TC-F18.7.2-01 (F18) – Lễ tân CN02 tìm hội viên CN01 có gói toàn chuỗi",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/checkins/search-member?keyword={{visitingMemberCode}}",
+            "description": "Trả 200; danh sách memberships chỉ gồm gói toàn chuỗi (branchId = null).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistCn02Token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('chỉ có gói toàn chuỗi', () => { const j = pm.response.json(); pm.expect(j.memberships).to.be.an('array').that.is.not.empty; j.memberships.forEach(m => pm.expect(m.branchId).to.eql(null)); pm.collectionVariables.set('visitingMemberId', j.memberId); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F18.7.2-02 (F18) – Lễ tân CN02 check-in hội viên CN01 có gói toàn chuỗi",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/checkins",
+            "description": "Ghi lượt check-in thuộc CN02 dùng gói toàn chuỗi.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistCn02Token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\": {{visitingMemberId}}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.test('lưu visitingCheckinId', () => { const j = pm.response.json(); pm.expect(j.checkinId).to.be.a('number'); pm.collectionVariables.set('visitingCheckinId', j.checkinId); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F18.7.2-02 (F18) – Lễ tân CN02 check-out lượt của hội viên CN01",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/checkins/{{visitingCheckinId}}/checkout",
+            "description": "Check-out lượt check-in vừa tạo tại CN02.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistCn02Token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('có checkedOutAt', () => pm.expect(pm.response.json().checkedOutAt).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F18.7.2-03 (F18) – Lễ tân CN02 tìm hội viên CN01 chỉ có gói riêng trả 404",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/checkins/search-member?keyword={{localOnlyMemberCode}}",
+            "description": "Không có gói toàn chuỗi ACTIVE/FROZEN thì trả 404 (BR-F18-07).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistCn02Token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
                 ]
               }
             }

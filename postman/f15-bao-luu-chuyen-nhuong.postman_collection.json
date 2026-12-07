@@ -1,0 +1,384 @@
+{
+  "info": {
+    "name": "F15 – Bảo lưu và chuyển nhượng gói (S3-23)",
+    "description": "Bộ API bảo lưu có duyệt và chuyển nhượng gói có phí (UC-F15.1–UC-F15.6, quickstart.md). baseUrl gồm /api/v1. Nhập token tại máy (receptionistToken, managerBranch1Token, managerBranch2Token, ownerToken), không lưu token lên Git.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "membershipId",
+      "value": "1"
+    },
+    {
+      "key": "freezeId",
+      "value": "1"
+    },
+    {
+      "key": "fromMembershipId",
+      "value": "1"
+    },
+    {
+      "key": "toMemberId",
+      "value": "2"
+    },
+    {
+      "key": "transferId",
+      "value": "1"
+    },
+    {
+      "key": "invoiceId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Bảo lưu",
+      "description": "Kịch bản bảo lưu 1–7 trong specs/015-f15-bao-luu-va-chuyen-nhuong/quickstart.md (T013, T020, T024).",
+      "item": [
+        {
+          "name": "TC-F15.1.1-01 (KB 1) – Lễ tân tạo yêu cầu bảo lưu 15 ngày",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/membership-freezes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"membershipId\": {{membershipId}},\n  \"fromDate\": \"2026-12-10\",\n  \"toDate\": \"2026-12-24\",\n  \"reason\": \"Đi công tác\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Trạng thái PENDING', () => pm.expect(body.status).to.eql('PENDING'));",
+                  "pm.collectionVariables.set('freezeId', String(body.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F15.1.1-06 (KB 2) – Lễ tân gửi lại lần nữa trả 409",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/membership-freezes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"membershipId\": {{membershipId}},\n  \"fromDate\": \"2026-12-10\",\n  \"toDate\": \"2026-12-24\",\n  \"reason\": \"Gửi trùng\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F15.2.1-08 (KB 3) – Lễ tân duyệt bảo lưu trả 403",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/membership-freezes/{{freezeId}}/approve",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BR-F15-12 (KB 4) – Quản lý chi nhánh 2 duyệt bảo lưu chi nhánh 1 trả 404",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/membership-freezes/{{freezeId}}/approve",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerBranch2Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F15.2.1-01,-02 (KB 5) – Quản lý chi nhánh 1 duyệt bảo lưu",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/membership-freezes/{{freezeId}}/approve",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerBranch1Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Trạng thái APPROVED', () => pm.expect(body.status).to.eql('APPROVED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F15.2.1-06 (Tùy chọn) – Quản lý từ chối yêu cầu bảo lưu",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/membership-freezes/{{freezeId}}/reject",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerBranch1Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Trạng thái REJECTED', () => pm.expect(pm.response.json().status).to.eql('REJECTED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F15.3.1-02 (KB 7) – Quản lý hủy/kết thúc bảo lưu sớm",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/membership-freezes/{{freezeId}}/cancel",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerBranch1Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Gói về ACTIVE', () => pm.expect(pm.response.json().membershipStatus).to.eql('ACTIVE'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chuyển nhượng",
+      "description": "Kịch bản chuyển nhượng 1–4 trong specs/015-f15-bao-luu-va-chuyen-nhuong/quickstart.md (T030, T035).",
+      "item": [
+        {
+          "name": "TC-F15.4.1-01 (KB 1) – Lễ tân tạo yêu cầu chuyển nhượng và hóa đơn phí",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/membership-transfers",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromMembershipId\": {{fromMembershipId}},\n  \"toMemberId\": {{toMemberId}}\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Trạng thái PENDING', () => pm.expect(body.status).to.eql('PENDING'));",
+                  "pm.collectionVariables.set('transferId', String(body.id));",
+                  "pm.collectionVariables.set('invoiceId', String(body.invoiceId));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F15.5.1-01 (KB 2) – Lễ tân thu tiền hóa đơn phí chuyển nhượng",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/payments",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"CASH\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Hóa đơn PAID và có completedTransfer', () => {",
+                  "  pm.expect(body.status).to.eql('PAID');",
+                  "  pm.expect(body.completedTransfer).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F15.5.1-03 (KB 4) – Lễ tân hủy hóa đơn phí chuyển nhượng chờ",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/invoices/{{invoiceId}}/cancel",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Hóa đơn CANCELLED', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

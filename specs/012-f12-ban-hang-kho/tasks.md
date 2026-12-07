@@ -164,14 +164,14 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 
 ### Tests (viết trước)
 
-- [ ] T039 [P] [US7] `BT/sales/PosInvoiceIntegrationTest.java`: TC-F12.5.1-01a … TC-F12.5.1-08a, -10a (AC-F12.5.1-01 đến -08, -10): khách lẻ `member_id` rỗng, giá từ server (bỏ `unitPrice` của request), thiếu hàng, không giữ hàng, giỏ sai `400`, ngừng bán, phân quyền (CC `403`), danh sách hàng kèm tồn, hủy không đổi kho
+- [x] T039 [P] [US7] `BT/sales/PosInvoiceIntegrationTest.java`: TC-F12.5.1-01a … TC-F12.5.1-08a, -10a (AC-F12.5.1-01 đến -08, -10): khách lẻ `member_id` rỗng, giá từ server (bỏ `unitPrice` của request), thiếu hàng, không giữ hàng, giỏ sai `400`, ngừng bán, phân quyền (CC `403`), danh sách hàng kèm tồn, hủy không đổi kho
 - [x] T040 [P] [US7] `FE/sales/pages/PosPage.test.tsx`: món hết hàng hiện mờ, không thêm vào giỏ; tạm tính chỉ để xem; sau khi lập hóa đơn hiện ô M-14b và nút thu tiền
 
 ### Implementation (backend)
 
-- [ ] T041 [US7] Tạo nhánh `feature/F12-ban-hang` từ `main` sau khi N2, T055 đã gộp. DTO `PosProductDto`, `CreatePosInvoiceRequest` (chỉ `items[].productId`, `items[].quantity`; giới hạn ở data-model.md mục 4), `PosInvoiceDto` theo contracts/api.md mục 11–12
-- [ ] T042 [US7] `PosService` trong `BE/sales/service/`: `sellableProducts(me, q)` (chỉ `ACTIVE`, tồn chi nhánh mình); `createInvoice(me, request)`: kiểm trùng sản phẩm, đọc data-model.md `products.price`, `products.name`, `products.status`, kiểm tồn (không khóa, BR-F12-10), gọi hàm N2 `createCounterInvoice(createdBy, branchId, null, lines)` với `InvoiceLineDraft.product(...)` (research R3)
-- [ ] T043 [US7] `PosController` trong `BE/sales/controller/`: API 11–12, `@PreAuthorize("hasAnyRole('RECEPTIONIST','BRANCH_MANAGER')")`
+- [x] T041 [US7] Tạo nhánh `feature/F12-ban-hang` từ `main` sau khi N2, T055 đã gộp. DTO `PosProductDto`, `CreatePosInvoiceRequest` (chỉ `items[].productId`, `items[].quantity`; giới hạn ở data-model.md mục 4), `PosInvoiceDto` theo contracts/api.md mục 11–12
+- [x] T042 [US7] `PosService` trong `BE/sales/service/`: `sellableProducts(me, q)` (chỉ `ACTIVE`, tồn chi nhánh mình); `createInvoice(me, request)`: kiểm trùng sản phẩm, đọc data-model.md `products.price`, `products.name`, `products.status`, kiểm tồn (không khóa, BR-F12-10), gọi hàm N2 `createCounterInvoice(createdBy, branchId, null, lines)` với `InvoiceLineDraft.product(...)` (research R3)
+- [x] T043 [US7] `PosController` trong `BE/sales/controller/`: API 11–12, `@PreAuthorize("hasAnyRole('RECEPTIONIST','BRANCH_MANAGER')")`
 
 ### Implementation (giao diện M-12b)
 
@@ -179,13 +179,13 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 - [x] T045 [P] [US7] `FE/sales/components/PosProductGrid.tsx` (tìm, số tồn, món hết hàng mờ) và `PosCart.tsx` (số lượng 1–999, tối đa 30 dòng)
 - [x] T046 [US7] `FE/sales/components/PosCheckoutPanel.tsx`: tóm tắt hóa đơn, `PromotionCodeInput` (M-14b, S3-39), chọn tiền mặt hoặc chuyển khoản (VietQR), "Thu tiền", "Hủy hóa đơn", "In hóa đơn"; thu xong làm mới danh sách hàng và xóa giỏ; lỗi `422` thiếu hàng hiện nguyên câu và gợi ý hủy
 - [x] T047 [US7] `FE/sales/pages/PosPage.tsx` ghép T045–T046 (thay trang tạm N1); responsive từ 360px
-- [ ] T048 [P] [US7] Request Postman mục "Bán hàng" (quickstart bán hàng bước 1–9)
+- [x] T048 [P] [US7] Request Postman mục "Bán hàng" (quickstart bán hàng bước 1–9)
 
 ### Kiểm thử đầu cuối qua F5 (cần T055)
 
-- [ ] T049 [US7] `BT/sales/PosPaymentIntegrationTest.java`: TC-F12.6.1-01b … TC-F12.6.1-07a (AC-F12.6.1-01 đến -07) gọi `POST /invoices/{id}/payments` thật; TC-F12.1.1-05a (đổi giá khi hóa đơn còn chờ); TC-F12.5.1-09a (áp mã F14 lên hóa đơn bán hàng)
-- [ ] T050 [US7] Trong cùng lớp: TC-F12.3.1-07a (hoàn tiền hóa đơn sản phẩm, tồn không đổi, không có dòng kho mới)
-- [ ] T051 [US7] Mở PR S3-36. Người duyệt: Hoàng Kim Tiến; Thái Hùng Lân duyệt thêm (tạo hóa đơn, thu tiền)
+- [x] T049 [US7] `BT/sales/PosPaymentIntegrationTest.java`: TC-F12.6.1-01b … TC-F12.6.1-07a (AC-F12.6.1-01 đến -07) gọi `POST /invoices/{id}/payments` thật; TC-F12.1.1-05a (đổi giá khi hóa đơn còn chờ); TC-F12.5.1-09a (áp mã F14 lên hóa đơn bán hàng)
+- [x] T050 [US7] Trong cùng lớp: TC-F12.3.1-07a (hoàn tiền hóa đơn sản phẩm, tồn không đổi, không có dòng kho mới)
+- [x] T051 [US7] Mở PR S3-36. Người duyệt: Hoàng Kim Tiến; Thái Hùng Lân duyệt thêm (tạo hóa đơn, thu tiền)
 
 ### Dự phòng nếu trễ 07/12
 

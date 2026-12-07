@@ -122,14 +122,14 @@ description: "Danh sách việc F13 – Nhân sự và lương"
 **Goal**: trang xếp ca, chấm công, sửa lương và trang ca của tôi; rộng từ 360px.
 **Independent Test**: Vitest với API giả; chạy tay quickstart.md bước 1–7.
 
-- [ ] T030 [P] `FE/hr/types/hr.ts` theo contracts/api.md (đối tượng ca, API 7–8)
-- [ ] T031 [P] `FE/hr/api/hr-api.ts`: hàm cho API 1–8 qua `services/http.ts`; kiểm thử `hr-api.test.ts` (đúng URL, tham số)
-- [ ] T032 [P] [US1] `FE/hr/components/WeekNavigator.tsx` (tuần thứ Hai–Chủ nhật, nút trước, sau) và `ShiftWeekTable.tsx` (bảng theo ngày; ở 360px chuyển thành danh sách theo ngày; nhãn trạng thái chấm công như AC-F13.3.1-02)
-- [ ] T033 [P] [US1] `FE/hr/components/ShiftFormModal.tsx` (xếp, sửa: chọn nhân viên từ API 7, ngày, giờ; hiện lỗi `422` của server); kiểm thử TC-F13.1.1-01b (gửi đúng thân request)
-- [ ] T034 [P] [US3] `FE/hr/components/AttendanceModal.tsx` (bốn trạng thái; ô giờ vào chỉ hiện với "Đi muộn", giờ ra chỉ với "Về sớm"); kiểm thử TC-F13.2.1-03b
-- [ ] T035 [P] [US5] `FE/hr/components/StaffSalaryTable.tsx` + `SalaryFormModal.tsx` (ô tỷ lệ chỉ với huấn luyện viên; ẩn nút khi `canEditSalary = false`); kiểm thử TC-F13.4.1-01b
-- [ ] T036 [US1] `FE/hr/pages/ShiftsPage.tsx` (M-13a): thay trang tạm N1; tab "Ca làm" (QL đủ nút; CC chỉ xem, có ô chọn chi nhánh từ `GET /api/v1/dashboard/branches`), tab "Nhân viên"; menu ca có Sửa, Bỏ ca (hộp xác nhận), Chấm công theo trạng thái `started`
-- [ ] T037 [US4] `FE/hr/pages/MyShiftsPage.tsx` (M-13c): `WeekNavigator` + `ShiftWeekTable` chỉ xem, không có nút vào ca, ra ca; kiểm thử `MyShiftsPage.test.tsx`
+- [x] T030 [P] `FE/hr/types/hr.ts` theo contracts/api.md (đối tượng ca, API 7–8)
+- [x] T031 [P] `FE/hr/api/hr-api.ts`: hàm cho API 1–8 qua `services/http.ts`; kiểm thử `hr-api.test.ts` (đúng URL, tham số)
+- [x] T032 [P] [US1] `FE/hr/components/WeekNavigator.tsx` (tuần thứ Hai–Chủ nhật, nút trước, sau) và `ShiftWeekTable.tsx` (bảng theo ngày; ở 360px chuyển thành danh sách theo ngày; nhãn trạng thái chấm công như AC-F13.3.1-02)
+- [x] T033 [P] [US1] `FE/hr/components/ShiftFormModal.tsx` (xếp, sửa: chọn nhân viên từ API 7, ngày, giờ; hiện lỗi `422` của server); kiểm thử TC-F13.1.1-01b (gửi đúng thân request)
+- [x] T034 [P] [US3] `FE/hr/components/AttendanceModal.tsx` (bốn trạng thái; ô giờ vào chỉ hiện với "Đi muộn", giờ ra chỉ với "Về sớm"); kiểm thử TC-F13.2.1-03b
+- [x] T035 [P] [US5] `FE/hr/components/StaffSalaryTable.tsx` + `SalaryFormModal.tsx` (ô tỷ lệ chỉ với huấn luyện viên; ẩn nút khi `canEditSalary = false`); kiểm thử TC-F13.4.1-01b
+- [x] T036 [US1] `FE/hr/pages/ShiftsPage.tsx` (M-13a): thay trang tạm N1; tab "Ca làm" (QL đủ nút; CC chỉ xem, có ô chọn chi nhánh từ `GET /api/v1/dashboard/branches`), tab "Nhân viên"; menu ca có Sửa, Bỏ ca (hộp xác nhận), Chấm công theo trạng thái `started`
+- [x] T037 [US4] `FE/hr/pages/MyShiftsPage.tsx` (M-13c): `WeekNavigator` + `ShiftWeekTable` chỉ xem, không có nút vào ca, ra ca; kiểm thử `MyShiftsPage.test.tsx`
 
 ---
 
@@ -246,3 +246,9 @@ T041 PayrollCalculatorTest  |  T045 HrPtSessionRepository  |  T046 HrPayrollLock
 2. **06/12:** US4, US5, giao diện M-13a, M-13c; mở PR S3-29.
 3. **07/12:** US6 (công thức, tính lương). Mốc cắt 12:00 07/12: nếu F13 bị cắt, giữ S3-29, bỏ S3-31 và ghi vào báo cáo.
 4. **08/12:** US7, M-13b; mở PR S3-31 trước code freeze 23:59.
+
+---
+
+## Phase 16: Convergence
+
+- [ ] T069 Hiện họ tên và vai trò trên mỗi ca ở M-13c (`FE/hr/pages/MyShiftsPage.tsx`) per BR-F13-08 (partial)
