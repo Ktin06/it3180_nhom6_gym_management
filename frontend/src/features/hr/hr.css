@@ -1,0 +1,44 @@
+/* Cột lưới được co dưới bề rộng nội dung: bảng rộng cuộn trong khung của nó, không đẩy cả trang. */
+.hr-page {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hr-week-navigator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hr-week-navigator .ant-btn {
+  min-height: 44px;
+}
+
+/* Màn rộng: bảng theo ngày, mỗi ngày một hàng. */
+.hr-week-day {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid #f0f0f0;
+}
+
+.hr-week-day > h5.ant-typography {
+  margin: 0;
+}
+
+/* Màn hẹp: danh sách theo ngày. */
+@media (max-width: 640px) {
+  .hr-week-day {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hr-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.hr-form .ant-btn {
+  min-height: 44px;
+}
