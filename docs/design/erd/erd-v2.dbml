@@ -765,6 +765,7 @@ Table shifts {
   start_at timestamptz [not null]
   end_at timestamptz [not null, note: 'CHECK end_at > start_at']
   created_by bigint [ref: > users.id]
+  deleted_at timestamptz [note: 'xóa mềm: ca đã bỏ (F13 BR-F13-04); chỉ bỏ được ca chưa bắt đầu']
   created_at timestamptz [not null]
   updated_at timestamptz [not null]
   indexes {
@@ -811,10 +812,14 @@ Table badges {
   code varchar(50) [unique, not null]
   name varchar(100) [not null]
   description text
-  icon_url varchar(500)
-  rule jsonb [not null, note: 'ví dụ {"type":"STREAK","days":7} hoặc {"type":"CHECKIN_COUNT","count":50}']
+  icon_url varchar(500) [note: 'khóa biểu tượng cố định trên giao diện (ví dụ rocket, fire); rỗng = mặc định']
+  rule jsonb [not null, note: 'ví dụ {"type":"STREAK","days":7} hoặc {"type":"CHECKIN_COUNT","count":50}; CHECK đòi mốc là số nguyên 1–365 (jsonb_typeof = number)']
+  status varchar(20) [not null, default: 'ACTIVE', note: 'ACTIVE | INACTIVE']
   created_at timestamptz [not null]
   updated_at timestamptz [not null]
+  indexes {
+    (`rule ->> 'type'`, `coalesce(rule ->> 'days', rule ->> 'count')`) [unique, name: 'uq_badges_active_rule', note: 'chỉ mục duy nhất có điều kiện WHERE status = ACTIVE: không có hai huy hiệu đang dùng cùng loại và cùng mốc (BR-F19-10)']
+  }
 }
 
 Table member_badges {
