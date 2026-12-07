@@ -1,35 +1,110 @@
-import { Alert, Button, Card, Empty, Input, Modal, Pagination, Skeleton, Tabs } from 'antd'
-import { useEffect, useRef, useState } from 'react'
+import { Alert, Button, Card, Empty, Modal, Pagination, Skeleton, Tabs } from 'antd'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../auth/useAuth'
 import { useRemoteQuery } from '../../../services/use-remote-query'
+import { dashboardApi } from '../../dashboard/api/dashboard'
+import type { MemberSummary } from '../../members/types/member'
+import type { HeldMembership } from '../../packages/types/sale'
 import { trainerApiDetailMessage } from '../../trainer/api/trainer-api'
+import { formatVnDate } from '../../trainer/trainer-time'
 import { membershipChangesApi as api } from '../api/membership-changes-api'
 import { FreezeForm } from '../components/FreezeForm'
 import { FreezeTable, type FreezeDecision } from '../components/FreezeTable'
+import { MemberPicker } from '../components/MemberPicker'
 import { TransferForm } from '../components/TransferForm'
 import { TransferTable } from '../components/TransferTable'
-import type {
-  ChangeQuery,
-  FreezeInput,
-  TransferInput,
-  TransferRequest,
-} from '../types/membership-changes'
+import { membershipLabel } from '../labels'
+import { useMembershipChangeActions } from '../membership-change-actions'
+import type { ChangeQuery, FreezeInput } from '../types/membership-changes'
 import '../membership-changes.css'
+
+const firstPage: ChangeQuery = { page: 0, size: 20 }
+const decisionKey = ({ row, action }: FreezeDecision) => `${row.id}:${action}`
+
+function BranchFilter({
+  value,
+  onChange,
+  disabled,
+}: {
+  value?: number
+  onChange: (id: number | undefined) => void
+  disabled: boolean
+}) {
+  const branches = useRemoteQuery(dashboardApi.branches, undefined)
+  return (
+    <div className="membership-change-picker">
+      <label>
+        Lọc chi nhánh
+        <select
+          value={value ?? ''}
+          disabled={disabled || branches.loading || Boolean(branches.error)}
+          onChange={(event) => onChange(Number(event.target.value) || undefined)}
+        >
+          <option value="">{branches.loading ? 'Đang tải chi nhánh…' : 'Tất cả chi nhánh'}</option>
+          {branches.data?.map((branch) => (
+            <option key={branch.id} value={branch.id}>
+              {branch.name} ({branch.code})
+            </option>
+          ))}
+        </select>
+      </label>
+      {Boolean(branches.error) && (
+        <div role="alert">
+          {trainerApiDetailMessage(branches.error)}{' '}
+          <Button disabled={disabled} onClick={branches.reload}>
+            Thử tải lại chi nhánh
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function decisionDescription({ action, row }: FreezeDecision) {
+  switch (action) {
+    case 'approve':
+      return 'Cộng số ngày bảo lưu vào thời hạn gói.'
+    case 'reject':
+      return 'Yêu cầu sẽ chuyển sang trạng thái Đã từ chối.'
+    case 'cancel':
+      return row.status === 'PENDING'
+        ? 'Yêu cầu đang chờ sẽ chuyển sang trạng thái Đã hủy.'
+        : 'Kết thúc bảo lưu sớm và điều chỉnh thời hạn gói theo số ngày chưa dùng.'
+  }
+}
 
 export function MembershipChangesPage() {
   const role = useAuth().user?.role
   const counter = role === 'RECEPTIONIST' || role === 'BRANCH_MANAGER'
   const manager = role === 'BRANCH_MANAGER' || role === 'SUPER_ADMIN'
   const [tab, setTab] = useState('freezes')
-  const freezes = useRemoteQuery(api.freezes, { page: 0, size: 20 } as ChangeQuery)
-  const transfers = useRemoteQuery(api.transfers, { page: 0, size: 20 } as ChangeQuery)
-  const [pending, setPending] = useState(false)
-  const running = useRef(false)
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string }>()
+  const freezes = useRemoteQuery(api.freezes, firstPage)
+  const transfers = useRemoteQuery(api.transfers, firstPage)
+  const { actions, pending, feedback, receipt, revision } = useMembershipChangeActions()
+  const previousRevision = useRef(revision)
+  const reloadLists = useEffectEvent(() => {
+    freezes.reload()
+    transfers.reload()
+  })
+  useEffect(() => {
+    if (revision === previousRevision.current) return
+    previousRevision.current = revision
+    reloadLists()
+  }, [revision])
+
   const [decision, setDecision] = useState<FreezeDecision>()
-  const [created, setCreated] = useState<TransferRequest>()
-  const [filter, setFilter] = useState({ status: '', memberId: '', branchId: '' })
+  const [filter, setFilter] = useState<{
+    status: string
+    member?: MemberSummary
+    branchId?: number
+  }>({
+    status: '',
+  })
+  const decisionError =
+    decision && feedback?.type === 'error' && feedback.decisionKey === decisionKey(decision)
+      ? feedback.text
+      : undefined
   const list = tab === 'freezes' ? freezes : transfers
   const fallbackPage =
     list.data && list.data.totalPages > 0 && list.query.page >= list.data.totalPages
@@ -39,66 +114,41 @@ export function MembershipChangesPage() {
     if (fallbackPage !== undefined) list.changeQuery({ ...list.query, page: fallbackPage })
   }, [fallbackPage, list])
 
-  async function run(action: () => Promise<unknown>, success: string) {
-    if (running.current) return false
-    running.current = true
-    setPending(true)
-    setFeedback(undefined)
-    try {
-      await action()
-      setFeedback({ type: 'success', text: success })
-      return true
-    } catch (error) {
-      setFeedback({ type: 'error', text: trainerApiDetailMessage(error) })
+  async function createFreeze(input: FreezeInput) {
+    const error =
+      !input.fromDate || !input.toDate
+        ? 'Nhập đủ khoảng ngày bảo lưu.'
+        : input.toDate < input.fromDate
+          ? 'Ngày kết thúc phải từ ngày bắt đầu trở đi.'
+          : undefined
+    if (error) {
+      actions.showError(error)
       return false
-    } finally {
-      freezes.reload()
-      transfers.reload()
-      running.current = false
-      setPending(false)
     }
+    return actions.run(async () => {
+      await api.createFreeze(input)
+    }, 'Đã gửi yêu cầu bảo lưu.')
   }
-  function invalid(text: string) {
-    setFeedback({ type: 'error', text })
-    return Promise.resolve(false)
-  }
-  function createFreeze(input: FreezeInput) {
-    if (
-      !Number.isSafeInteger(input.membershipId) ||
-      input.membershipId < 1 ||
-      !input.fromDate ||
-      !input.toDate
+  function createTransfer(membership: HeldMembership, recipient: MemberSummary) {
+    return actions.run(
+      async () => ({
+        transfer: await api.createTransfer({
+          fromMembershipId: membership.id,
+          toMemberId: recipient.id,
+        }),
+        memberCode: recipient.memberCode,
+        packageLabel: membershipLabel(membership),
+      }),
+      'Đã tạo chuyển nhượng và hóa đơn phí.',
+      { transfer: true },
     )
-      return invalid('Nhập mã gói hợp lệ và đủ khoảng ngày.')
-    if (input.toDate < input.fromDate) return invalid('Ngày kết thúc phải từ ngày bắt đầu trở đi.')
-    return run(() => api.createFreeze(input), 'Đã gửi yêu cầu bảo lưu.')
-  }
-  function createTransfer(input: TransferInput) {
-    if (
-      !Number.isSafeInteger(input.fromMembershipId) ||
-      input.fromMembershipId < 1 ||
-      !Number.isSafeInteger(input.toMemberId) ||
-      input.toMemberId < 1
-    )
-      return invalid('Nhập mã gói và mã hội viên nhận hợp lệ.')
-    setCreated(undefined)
-    return run(async () => {
-      setCreated(await api.createTransfer(input))
-    }, 'Đã tạo chuyển nhượng và hóa đơn phí.')
   }
   function applyFilter() {
-    for (const value of [filter.memberId, filter.branchId]) {
-      if (value && (!Number.isSafeInteger(Number(value)) || Number(value) < 1)) {
-        void invalid('Mã lọc phải là số nguyên dương.')
-        return
-      }
-    }
     const query: ChangeQuery = {
-      page: 0,
-      size: 20,
+      ...firstPage,
       status: filter.status || undefined,
-      memberId: Number(filter.memberId) || undefined,
-      branchId: role === 'SUPER_ADMIN' ? Number(filter.branchId) || undefined : undefined,
+      memberId: tab === 'freezes' ? filter.member?.id : undefined,
+      branchId: role === 'SUPER_ADMIN' ? filter.branchId : undefined,
     }
     if (tab === 'freezes') freezes.changeQuery(query)
     else transfers.changeQuery(query)
@@ -124,16 +174,16 @@ export function MembershipChangesPage() {
         onChange={(value) => {
           setTab(value)
           setDecision(undefined)
-          setFilter({ status: '', memberId: '', branchId: '' })
-          freezes.changeQuery({ page: 0, size: 20 })
-          transfers.changeQuery({ page: 0, size: 20 })
+          setFilter({ status: '' })
+          freezes.changeQuery(firstPage)
+          transfers.changeQuery(firstPage)
         }}
         items={[
           { key: 'freezes', label: 'Bảo lưu', disabled: pending },
           { key: 'transfers', label: 'Chuyển nhượng', disabled: pending },
         ]}
       />
-      {feedback && !decision && <Alert type={feedback.type} title={feedback.text} showIcon />}
+      {feedback && !decisionError && <Alert type={feedback.type} title={feedback.text} showIcon />}
       {counter && (
         <Card>
           {tab === 'freezes' ? (
@@ -143,11 +193,24 @@ export function MembershipChangesPage() {
           )}
         </Card>
       )}
-      {counter && tab === 'transfers' && created?.invoiceId != null && (
+      {counter && receipt && (
         <Alert
+          className="membership-change-receipt"
           type="success"
-          title={`Phí chuyển nhượng ${created.fee.toLocaleString('vi-VN')} đ`}
-          action={<Link to={`/hoa-don/${created.invoiceId}`}>Thu tiền {created.invoiceCode}</Link>}
+          title={`Phí chuyển nhượng ${receipt.transfer.fee.toLocaleString('vi-VN')} đ`}
+          description={
+            <p>
+              Người nhận {receipt.transfer.toMemberName} ({receipt.memberCode}) ·{' '}
+              {receipt.packageLabel}
+            </p>
+          }
+          action={
+            receipt.transfer.invoiceId != null && (
+              <Link to={`/hoa-don/${receipt.transfer.invoiceId}`}>
+                Thu tiền {receipt.transfer.invoiceCode}
+              </Link>
+            )
+          }
         />
       )}
       <form
@@ -173,26 +236,19 @@ export function MembershipChangesPage() {
             </select>
           </label>
           {tab === 'freezes' && (
-            <label>
-              Lọc mã hội viên
-              <Input
-                type="number"
-                min={1}
-                value={filter.memberId}
-                onChange={(event) => setFilter({ ...filter, memberId: event.target.value })}
-              />
-            </label>
+            <MemberPicker
+              label="Hội viên để lọc"
+              value={filter.member}
+              disabled={pending}
+              onChange={(member) => setFilter({ ...filter, member })}
+            />
           )}
           {role === 'SUPER_ADMIN' && (
-            <label>
-              Lọc mã chi nhánh
-              <Input
-                type="number"
-                min={1}
-                value={filter.branchId}
-                onChange={(event) => setFilter({ ...filter, branchId: event.target.value })}
-              />
-            </label>
+            <BranchFilter
+              value={filter.branchId}
+              disabled={pending}
+              onChange={(branchId) => setFilter({ ...filter, branchId })}
+            />
           )}
           <Button htmlType="submit">Lọc</Button>
           <Button onClick={list.reload}>Tải lại</Button>
@@ -212,10 +268,7 @@ export function MembershipChangesPage() {
           rows={freezes.data.content}
           manager={manager}
           pending={pending}
-          onDecide={(next) => {
-            setFeedback(undefined)
-            setDecision(next)
-          }}
+          onDecide={setDecision}
         />
       )}
       {tab === 'transfers' && transfers.data && (
@@ -247,9 +300,10 @@ export function MembershipChangesPage() {
         onOk={async () => {
           if (
             decision &&
-            (await run(
+            (await actions.run(
               () => api.decide(decision.row.id, decision.action),
               'Đã cập nhật yêu cầu bảo lưu.',
+              { decisionKey: decisionKey(decision) },
             ))
           )
             setDecision(undefined)
@@ -258,8 +312,15 @@ export function MembershipChangesPage() {
         <p>
           {decision?.row.memberName} · {decision?.row.packageName}
         </p>
-        <p>Thao tác cập nhật thời hạn gói theo kết quả xử lý của hệ thống.</p>
-        {feedback?.type === 'error' && <Alert type="error" title={feedback.text} showIcon />}
+        {decision && (
+          <>
+            <p>
+              {formatVnDate(decision.row.fromDate)} – {formatVnDate(decision.row.toDate)}
+            </p>
+            <p>{decisionDescription(decision)}</p>
+          </>
+        )}
+        {decisionError && <Alert type="error" title={decisionError} showIcon />}
       </Modal>
     </section>
   )

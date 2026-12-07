@@ -1,6 +1,10 @@
 import { Button, Input } from 'antd'
-import type { FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
+import type { MemberSummary } from '../../members/types/member'
+import type { HeldMembership } from '../../packages/types/sale'
 import type { FreezeInput } from '../types/membership-changes'
+import { MemberPicker } from './MemberPicker'
+import { MembershipPicker } from './MembershipPicker'
 
 export function FreezeForm({
   pending,
@@ -9,26 +13,48 @@ export function FreezeForm({
   pending: boolean
   onSubmit: (input: FreezeInput) => Promise<boolean>
 }) {
+  const [member, setMember] = useState<MemberSummary>()
+  const [membership, setMembership] = useState<HeldMembership>()
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pending) return
+    if (pending || !membership) return
     const form = event.currentTarget
     const data = new FormData(form)
     const saved = await onSubmit({
-      membershipId: Number(data.get('membershipId')),
-      fromDate: String(data.get('fromDate')),
-      toDate: String(data.get('toDate')),
-      reason: String(data.get('reason')).trim(),
+      membershipId: membership.id,
+      fromDate: String(data.get('fromDate') ?? ''),
+      toDate: String(data.get('toDate') ?? ''),
+      reason: String(data.get('reason') ?? '').trim(),
     })
-    if (saved) form.reset()
+    if (saved) {
+      form.reset()
+      setMember(undefined)
+      setMembership(undefined)
+    }
   }
   return (
     <form onSubmit={(event) => void submit(event)} aria-label="Yêu cầu bảo lưu" noValidate>
       <fieldset disabled={pending} className="membership-change-fields">
-        <label>
-          Mã gói hội viên
-          <Input name="membershipId" type="number" min={1} required />
-        </label>
+        <MemberPicker
+          label="Hội viên bảo lưu"
+          value={member}
+          disabled={pending}
+          onChange={(next) => {
+            setMember(next)
+            setMembership(undefined)
+          }}
+        />
+        {member && (
+          <MembershipPicker
+            key={member.id}
+            memberId={member.id}
+            label="Gói bảo lưu"
+            value={membership}
+            onChange={setMembership}
+            disabled={pending}
+          />
+        )}
         <label>
           Từ ngày
           <Input name="fromDate" type="date" required />
@@ -41,7 +67,7 @@ export function FreezeForm({
           Lý do
           <Input.TextArea name="reason" maxLength={500} rows={2} />
         </label>
-        <Button htmlType="submit" type="primary" loading={pending}>
+        <Button htmlType="submit" type="primary" loading={pending} disabled={!membership}>
           Gửi yêu cầu bảo lưu
         </Button>
       </fieldset>
