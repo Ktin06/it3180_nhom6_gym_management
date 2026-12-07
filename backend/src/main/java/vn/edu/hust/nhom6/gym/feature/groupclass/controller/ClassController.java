@@ -43,6 +43,24 @@ public class ClassController {
         return calendars.publicSessions(branchId, from, to);
     }
 
+    @GetMapping("/class-sessions")
+    @PreAuthorize("hasAnyRole('BRANCH_MANAGER','SUPER_ADMIN')")
+    @Operation(summary = "Lịch buổi học cho màn quản lý, gồm cả buổi đã hoàn thành",
+        description = "Quản lý luôn nhận chi nhánh mình, branchId bị bỏ qua; chủ chuỗi lọc theo branchId hoặc xem mọi chi nhánh.")
+    public List<CalendarSession> managementCalendar(Authentication auth,
+            @RequestParam(required = false) @Positive Long branchId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return calendars.managementSessions(CurrentUser.from(auth), branchId, from, to);
+    }
+
+    @GetMapping("/class-types")
+    @PreAuthorize("hasRole('BRANCH_MANAGER')")
+    @Operation(summary = "Danh sách loại lớp để quản lý chọn khi tạo, sửa lịch lặp")
+    public List<ClassTypeOption> classTypes() {
+        return schedules.classTypes();
+    }
+
     @GetMapping("/members/me/class-sessions")
     @PreAuthorize("hasRole('MEMBER')")
     @Operation(summary = "Lịch lớp, chỗ trống và trạng thái chỗ đặt của hội viên đang đăng nhập")
@@ -102,7 +120,7 @@ public class ClassController {
 
     @PostMapping("/class-sessions/{id}/bookings")
     @PreAuthorize("hasAnyRole('MEMBER','RECEPTIONIST')")
-    @Operation(summary = "Đặt chỗ khi lớp còn chỗ; chỉ TIME ACTIVE; lễ tân đặt hộ đúng chi nhánh",
+    @Operation(summary = "Đặt chỗ khi lớp còn chỗ; chỉ TIME ACTIVE; lễ tân đặt hộ hội viên chi nhánh mình hoặc khách có gói toàn chuỗi (BR-F18-07)",
         description = "201 cho BOOKED, 409 nếu lớp đã đủ chỗ. createdBy lấy từ JWT.")
     public ResponseEntity<Booking> book(Authentication auth, @PathVariable @Positive Long id,
             @Valid @RequestBody BookingRequest request) {

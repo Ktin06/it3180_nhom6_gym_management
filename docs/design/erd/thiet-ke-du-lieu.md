@@ -96,7 +96,7 @@ Trạng thái gói (`memberships.status`): PENDING (đã có hóa đơn, chưa t
 | Bảng | Mục đích | Cột và khóa ngoại chính | Chức năng |
 | --- | --- | --- | --- |
 | `staff` | Hồ sơ nhân viên; chức vụ lấy từ `users.role`; chủ chuỗi không có dòng ở bảng này | `user_id`, `branch_id`, `staff_code`, `full_name`, `phone`, `base_salary`, `hourly_rate`, `commission_rate`, `specialties` | F13, F9 |
-| `shifts` | Ca làm đã xếp | `staff_id`, `branch_id`, `start_at`, `end_at` | F13 |
+| `shifts` | Ca làm đã xếp | `staff_id`, `branch_id`, `start_at`, `end_at`, `deleted_at` (xóa mềm ca chưa bắt đầu) | F13 |
 | `attendances` | Chấm công thực tế theo ca | `staff_id`, `shift_id` (duy nhất), `check_in_at`, `check_out_at`, `status` | F13 |
 | `payrolls` | Bảng lương tháng | `staff_id`, `branch_id` (chép lúc tính lương), `month`, `base_amount`, `commission_amount`, `deduction`, `total`, `status` | F13 |
 
@@ -104,7 +104,7 @@ Trạng thái gói (`memberships.status`): PENDING (đã có hóa đơn, chưa t
 
 | Bảng | Mục đích | Cột và khóa ngoại chính | Chức năng |
 | --- | --- | --- | --- |
-| `badges` | Danh mục huy hiệu và điều kiện đạt | `code`, `name`, `rule` (JSON) | F19 |
+| `badges` | Danh mục huy hiệu và điều kiện đạt | `code`, `name`, `icon_url` (khóa biểu tượng), `rule` (JSON), `status` (`ACTIVE`/`INACTIVE`) | F19 |
 | `member_badges` | Huy hiệu hội viên đã đạt | `member_id`, `badge_id` | F19 |
 
 Chuỗi ngày tập và bảng xếp hạng không có bảng riêng; được tính khi truy vấn từ `checkins`. Không dùng AI.
@@ -189,3 +189,4 @@ Mỗi ràng buộc dưới đây cần ít nhất một ca kiểm thử. Cột "
 | 12/11/2026 | Theo quyết định F8 ([ADR 0010](../../decisions/0010-danh-sach-cho-tu-dong-dua-vao-lop-ban-2.md)): `class_bookings.created_by` thành NOT NULL (migration `V9_01`); `grace_until` tính từ `promoted_at`, không từ lúc gửi email; thứ tự chờ phụ theo `id`; ghi chú `attendance_marked_by` gồm cả người sửa điểm danh |
 | 14/11/2026 | Theo [ADR 0011](../../decisions/0011-anh-dai-dien-luu-trong-postgresql.md): thêm bảng `member_avatars` (ảnh đại diện lưu trong PostgreSQL), bỏ `members.avatar_url`; 40 bảng. Migration S2-06 lấy số tiếp theo trên main; ngày 24/11/2026 nhánh #183 dùng `V9_04` sau `V9_03` |
 | 19/11/2026 | Theo [ADR 0014](../../decisions/0014-bo-danh-sach-cho-lop-hoc-nhom.md) (thay ADR 0010), migration `V9_03`: `class_bookings` bỏ trạng thái `WAITLIST`, `PENDING_RECONFIRM`, lý do hủy `NOT_RECONFIRMED`, các cột `waitlisted_at`, `promoted_at`, `grace_until`, `reconfirm_expires_at` và chỉ mục danh sách chờ; `system_configs` bỏ `PROMOTION_GRACE_MIN`, `RECONFIRM_TTL_MIN`, đổi `PROMOTION_CUTOFF_MIN` thành `BOOKING_CUTOFF_MIN`; buổi đã đổi giờ hủy không phạt |
+| 05/12/2026 | Migration `V9_09` (F13, S3-29a): thêm cột `shifts.deleted_at` (`timestamptz`) để xóa mềm ca làm chưa bắt đầu theo quy tắc không xóa cứng dữ liệu nghiệp vụ (BR-F13-04) |

@@ -26,6 +26,9 @@ export function classTimeRange(startAt: string, endAt: string) {
   return `${classClock(startAt)}–${classClock(endAt)}${endDay}`
 }
 
+/** Giờ hiện tại, đọc ngay lúc gọi. Dùng khi phải xét lại điều kiện lúc bấm, không chờ nhịp 15 giây của `useClassClock`. */
+export const classNow = () => new Date()
+
 export function useClassClock() {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {

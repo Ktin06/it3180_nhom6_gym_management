@@ -54,8 +54,11 @@ import vn.edu.hust.nhom6.gym.feature.member.entity.MemberStatus;
 import vn.edu.hust.nhom6.gym.feature.member.service.MemberService;
 import vn.edu.hust.nhom6.gym.feature.membership.entity.Membership;
 import vn.edu.hust.nhom6.gym.feature.membership.service.MembershipService;
+import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipTransferCompletionService;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.SellablePackage;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.service.PackageCatalogService;
+import vn.edu.hust.nhom6.gym.feature.sales.service.InventoryService;
+import vn.edu.hust.nhom6.gym.feature.sales.service.InventoryService.StockLine;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigKeys;
 import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigService;
@@ -77,10 +80,12 @@ public class InvoiceService {
     private final MemberService members;
     private final PackageCatalogService packages;
     private final MembershipService memberships;
+    private final MembershipTransferCompletionService transferCompletion;
     private final StaffService staff;
     private final VnTime time;
     private final SystemConfigService configs;
     private final AuditLogService auditLogService;
+    private final InventoryService inventoryService;
 
     // ---------------------------------------------------------------------------------------------
     // S2-07.1: bán và gia hạn gói, tạo hóa đơn PENDING
@@ -263,6 +268,18 @@ public class InvoiceService {
         }
         requireWithinPaymentDeadline(invoice);
 
+        // Kiểm tra điều kiện gói nguồn chuyển nhượng trước khi ghi PAID (F15, research R4)
+        boolean hasTransferFee = invoice.getItems().stream()
+            .anyMatch(item -> item.getItemType() == InvoiceItemType.TRANSFER_FEE);
+        if (hasTransferFee) {
+            var unusableTransferId = transferCompletion.lockAndValidateBeforePay(invoice.getId());
+            if (unusableTransferId.isPresent()) {
+                transferCompletion.abortUnusable(unusableTransferId.get());
+                throw new BusinessRuleException(
+                    "Gói tập đã hết buổi hoặc không còn sử dụng được. Yêu cầu chuyển nhượng và hóa đơn phí đã bị hủy.");
+            }
+        }
+
         invoice.markPaid(time.now());
         try {
             invoices.saveAndFlush(invoice);
@@ -275,13 +292,25 @@ public class InvoiceService {
             .map(item -> ActivatedMembershipDto.of(memberships.activateForPaidInvoice(item.getId())))
             .toList();
 
+        PaymentConfirmationDto.CompletedTransferDto completedTransfer = hasTransferFee
+            ? transferCompletion.completeForPaidInvoice(invoice.getId())
+            : null;
+
+        List<StockLine> productLines = invoice.getItems().stream()
+            .filter(item -> item.getItemType() == InvoiceItemType.PRODUCT)
+            .map(item -> new StockLine(item.getProductId(), item.getQuantity()))
+            .toList();
+        if (!productLines.isEmpty()) {
+            inventoryService.deductForPaidInvoice(invoice.getId(), invoice.getBranchId(), productLines, me.userId());
+        }
+
         // Hóa đơn 0 đồng (gói giá 0) cũng có phiếu thu 0 đồng, để biết ai xác nhận, lúc nào (V9_06).
         Payment payment = payments.saveAndFlush(Payment.confirmed(invoice, request.method(),
             request.normalizedTransactionRef(), me.userId()));
 
         return new PaymentConfirmationDto(payment.getId(), invoice.getId(), invoice.getCode(), payment.getMethod(),
             invoice.getTotal(), invoice.getStatus(), invoice.getPaidAt(), me.userId(),
-            staff.findFullName(me.userId()).orElse(null), activated);
+            staff.findFullName(me.userId()).orElse(null), activated, completedTransfer);
     }
 
     /**
@@ -303,6 +332,9 @@ public class InvoiceService {
         invoice.getItems().stream()
             .filter(item -> item.getItemType() == InvoiceItemType.PACKAGE)
             .forEach(item -> memberships.cancelPending(item.getId()));
+        if (invoice.getItems().stream().anyMatch(item -> item.getItemType() == InvoiceItemType.TRANSFER_FEE)) {
+            transferCompletion.cancelForCancelledInvoice(invoice.getId());
+        }
         auditLogService.record(AuditLogService.CANCEL, "invoices", invoice.getId(), invoice.getBranchId(),
             Map.of("status", InvoiceStatus.PENDING.name(), "total", invoice.getTotal()),
             Map.of("status", InvoiceStatus.CANCELLED.name()));

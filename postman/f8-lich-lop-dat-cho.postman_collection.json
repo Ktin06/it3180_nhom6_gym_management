@@ -104,9 +104,83 @@
     {
       "key": "newCapacity",
       "value": "12"
+    },
+    {
+      "key": "receptionistCn02Token",
+      "value": ""
+    },
+    {
+      "key": "cn02SessionId",
+      "value": ""
+    },
+    {
+      "key": "visitingMemberId",
+      "value": ""
+    },
+    {
+      "key": "visitingBookingId",
+      "value": ""
     }
   ],
   "item": [
+    {
+      "name": "Lịch buổi học của quản lý",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{managerAccessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/v1/class-sessions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Danh sách loại lớp",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{managerAccessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/api/v1/class-types"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
     {
       "name": "Tạo lịch lặp",
       "request": {
@@ -745,6 +819,116 @@
         }
       ],
       "description": "Điền ngày yyyy-MM-dd theo giờ Việt Nam. Chọn calendarBranchId từ danh sách chi nhánh. Lịch hội viên và lịch dạy lấy danh tính từ token."
+    },
+    {
+      "name": "Hội viên chi nhánh khác – F18 (BR-F18-07)",
+      "description": "Kịch bản lễ tân CN02 đặt, xem và hủy chỗ lớp tại CN02 hộ hội viên CN01 có gói TIME toàn chuỗi ACTIVE (quickstart F18 bước 6, T051).",
+      "item": [
+        {
+          "name": "TC-F18.7.2-06 (F18) – Lễ tân CN02 đặt chỗ hộ hội viên CN01 có gói TIME toàn chuỗi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistCn02Token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/class-sessions/{{cn02SessionId}}/bookings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"memberId\": {{visitingMemberId}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Chỗ BOOKED', () => pm.expect(pm.response.json().status).to.eql('BOOKED'));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('visitingBookingId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F18.7.2-06 (F18) – Lễ tân CN02 xem chỗ đặt của hội viên CN01",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistCn02Token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/class-bookings/{{visitingBookingId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F18.7.2-06 (F18) – Lễ tân CN02 hủy chỗ hộ hội viên CN01",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistCn02Token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/class-bookings/{{visitingBookingId}}/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Chỗ đã hủy bởi nhân viên', () => { const j = pm.response.json(); pm.expect(j.status).to.eql('CANCELLED'); pm.expect(j.cancelReason).to.eql('BY_STAFF'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

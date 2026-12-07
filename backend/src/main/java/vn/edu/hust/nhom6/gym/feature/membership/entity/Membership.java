@@ -238,4 +238,64 @@ public class Membership extends BaseEntity {
         requireStatus(MembershipStatus.UPCOMING);
         status = MembershipStatus.EXPIRED;
     }
+
+    // ---------------------------------------------------------------------------------------------
+    // F15 (S3-23): bảo lưu và chuyển nhượng gói
+    // ---------------------------------------------------------------------------------------------
+
+    /** Bắt đầu bảo lưu: ACTIVE → FROZEN. */
+    public void freeze() {
+        requireStatus(MembershipStatus.ACTIVE);
+        status = MembershipStatus.FROZEN;
+    }
+
+    /** Kết thúc bảo lưu: FROZEN → ACTIVE. */
+    public void unfreeze() {
+        requireStatus(MembershipStatus.FROZEN);
+        status = MembershipStatus.ACTIVE;
+    }
+
+    /** Dời gói UPCOMING nối tiếp khi duyệt (+N) hoặc kết thúc bảo lưu sớm (−N). */
+    public void shiftDates(int days) {
+        requireStatus(MembershipStatus.UPCOMING);
+        startDate = startDate.plusDays(days);
+        endDate = endDate.plusDays(days);
+    }
+
+    /** Cộng hoặc trừ ngày vào {@code end_date} khi duyệt bảo lưu (+N) hoặc kết thúc sớm (−số ngày chưa dùng). */
+    public void extendEndDate(int days) {
+        if (status != MembershipStatus.ACTIVE && status != MembershipStatus.FROZEN) {
+            throw new IllegalStateException("Gói " + getId() + " đang " + status + ", không thể đổi end_date bảo lưu");
+        }
+        endDate = endDate.plusDays(days);
+    }
+
+    /** Tăng số lần đã bảo lưu khi duyệt (BR-F15-03; kết thúc sớm không giảm). */
+    public void incrementFreezeCount() {
+        freezeCount = freezeCount + 1;
+    }
+
+    /** Chuyển nhượng thành công: gói cũ ACTIVE → TRANSFERRED. */
+    public void markTransferred() {
+        requireStatus(MembershipStatus.ACTIVE);
+        status = MembershipStatus.TRANSFERRED;
+    }
+
+    /** Tạo gói ACTIVE mới cho người nhận khi chuyển nhượng hoàn tất (data-model.md mục 3). */
+    public static Membership transferredCopy(Membership source, Long toMemberId, LocalDate today) {
+        Membership m = new Membership();
+        m.memberId = toMemberId;
+        m.packageId = source.packageId;
+        m.packageType = source.packageType;
+        m.branchId = source.branchId;
+        m.soldBranchId = source.soldBranchId;
+        m.invoiceItemId = null;
+        m.startDate = today;
+        m.endDate = source.endDate;
+        m.totalSessions = source.totalSessions;
+        m.remainingSessions = source.remainingSessions;
+        m.freezeCount = source.freezeCount;
+        m.status = MembershipStatus.ACTIVE;
+        return m;
+    }
 }

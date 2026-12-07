@@ -94,7 +94,7 @@ Trả các buổi công khai phù hợp hoặc danh sách rỗng. Dữ liệu l�
 
 #### A. Tiền điều kiện
 
-Hội viên đã đăng nhập và đặt cho chính mình, hoặc lễ tân thao tác hộ trong phạm vi chi nhánh. Buổi học còn nhận đặt.
+Hội viên đã đăng nhập và đặt cho chính mình, hoặc lễ tân thao tác hộ cho buổi học thuộc chi nhánh mình với hội viên chi nhánh đó hoặc hội viên chi nhánh khác có gói toàn chuỗi theo **BR-F18-07** ([đặc tả F18](../../../specs/018-f18-da-chi-nhanh/spec.md)). Buổi học còn nhận đặt.
 
 #### B. Hậu điều kiện
 
@@ -110,7 +110,7 @@ Thành công tạo một chỗ `BOOKED` và ghi người đặt. Khi từ chối
 
 - **A1 – Đặt lại:** Dòng đã `CANCELLED` không cản đặt lại. Yêu cầu mới qua đủ các kiểm tra ở bước 2.
 - **E1 – Sai đầu vào hoặc chưa đăng nhập (400/401):** Từ chối trước khi ghi.
-- **E2 – Sai quyền hoặc phạm vi (403):** Hội viên thao tác cho người khác hoặc lễ tân thao tác ngoài phạm vi.
+- **E2 – Sai quyền hoặc phạm vi (403):** Hội viên thao tác cho người khác; hoặc lễ tân thao tác cho buổi học ngoài chi nhánh mình, hoặc cho hội viên chi nhánh khác không thỏa **BR-F18-07**.
 - **E3 – Thiếu buổi hoặc hội viên (404):** Nêu tài nguyên không tìm thấy.
 - **E4 – Trùng chỗ hoặc trùng giờ (409):** Nêu xung đột, kể cả khi hai yêu cầu chạy đồng thời.
 - **E5 – Vi phạm điều kiện đặt (422):** Nêu lý do về gói, khóa đặt, cửa sổ hoặc trạng thái buổi.
@@ -123,7 +123,7 @@ Thành công tạo một chỗ `BOOKED` và ghi người đặt. Khi từ chối
 - **BR-F8.1-03:** Sĩ số tính các chỗ `BOOKED`, `ATTENDED`, `NO_SHOW`. Nếu đã đạt `class_sessions.capacity`, yêu cầu bị từ chối. Kiểm tra lại sĩ số sau khi khóa theo NF6.
 - **BR-F8.1-04:** Cấm đặt trùng buổi hoặc trùng giờ. Chỗ `CANCELLED` không cản đặt lại. Kiểm tra lại lịch sau khi khóa theo NF6.
 - **BR-F8.1-05**, **BR-F8.1-06:** Đã bỏ (ADR 0014).
-- **BR-F8-01:** Hội viên tự đặt hoặc lễ tân đặt hộ theo cùng điều kiện. Ghi `created_by` là tài khoản bấm đặt theo [ERD v2](../../design/erd/erd-v2.dbml), kể cả khi đặt hộ.
+- **BR-F8-01:** Hội viên tự đặt hoặc lễ tân đặt hộ theo cùng điều kiện (lễ tân được đặt, xem, hủy hộ cho hội viên thuộc chi nhánh của buổi học hoặc hội viên chi nhánh khác thỏa **BR-F18-07**). Ghi `created_by` là tài khoản bấm đặt theo [ERD v2](../../design/erd/erd-v2.dbml), kể cả khi đặt hộ.
 
 #### F. Dữ liệu và bảng cơ sở dữ liệu liên quan
 
@@ -131,7 +131,7 @@ Ghi `class_bookings`. Đọc `members`, `memberships`, `packages`, `class_sessio
 
 #### G. Thiết kế giao diện và API liên quan
 
-Lịch lớp của hội viên và thao tác đặt hộ tại quầy. [PR API #217](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/217) dùng `POST /api/v1/class-sessions/{sessionId}/bookings` với `memberId`. Backend đối chiếu hội viên tự đặt với danh tính trong JWT, kiểm tra chi nhánh khi lễ tân đặt hộ và ghi người tạo từ JWT.
+Lịch lớp của hội viên và thao tác đặt hộ tại quầy. [PR API #217](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/217) dùng `POST /api/v1/class-sessions/{sessionId}/bookings` với `memberId`. Backend đối chiếu hội viên tự đặt với danh tính trong JWT, kiểm tra chi nhánh buổi học và phạm vi hội viên (chi nhánh mình hoặc hội viên chi nhánh khác theo **BR-F18-07**) khi lễ tân thao tác hộ, và ghi người tạo từ JWT.
 
 #### H. User story và tiêu chí chấp nhận (Acceptance Criteria)
 
@@ -200,7 +200,7 @@ Lịch lớp của hội viên và thao tác đặt hộ tại quầy. [PR API #
 
 #### A. Tiền điều kiện
 
-Chỗ đang `BOOKED`. Hội viên có quyền hủy chỗ của mình hoặc lễ tân có quyền thao tác hộ.
+Chỗ đang `BOOKED`. Hội viên có quyền hủy chỗ của mình, hoặc lễ tân chi nhánh của buổi học có quyền hủy hộ cho hội viên chi nhánh đó hoặc hội viên chi nhánh khác thỏa **BR-F18-07** ([đặc tả F18](../../../specs/018-f18-da-chi-nhanh/spec.md)).
 
 #### B. Hậu điều kiện
 
@@ -503,7 +503,7 @@ Lịch lặp hợp lệ được lưu hoặc ngừng cho các lần sinh sau. Th
 
 #### G. Thiết kế giao diện và API liên quan
 
-Màn hình quản lý lịch lặp, phân công và thay đổi buổi. #198 xác nhận API lịch lặp; #199 xác nhận API thay đổi buổi và hợp đồng sự kiện với F10.
+Màn hình quản lý lịch lặp, phân công và thay đổi buổi. #198 xác nhận API lịch lặp; #199 xác nhận API thay đổi buổi và hợp đồng sự kiện với F10. Form lịch lặp lấy danh sách loại lớp qua `GET /api/v1/class-types` (chỉ quản lý chi nhánh; gồm cả loại đã ngừng dùng để lịch cũ hiện được tên). Danh sách buổi trên màn quản lý lấy qua `GET /api/v1/class-sessions?branchId&from&to` (quản lý chi nhánh luôn nhận chi nhánh mình, `branchId` gửi lên bị bỏ qua; chủ chuỗi lọc theo `branchId`, không gửi thì mọi chi nhánh), trả cả buổi đã hoàn thành để quản lý mở sửa điểm danh. Lịch công khai và lịch hội viên không trả buổi đã hoàn thành.
 
 #### H. User story và tiêu chí chấp nhận (Acceptance Criteria)
 
@@ -654,7 +654,7 @@ Xem [ERD v2, nhóm Lớp học nhóm](../../design/erd/erd-v2.dbml) cho tập gi
 - **F4:** Check-in ghi `arrived_at`. Kết quả tham dự vẫn do UC-F8.6 xác nhận.
 - **F9:** Kiểm tra xung đột giờ dạy giữa lớp nhóm và buổi PT theo NF6.
 - **F10:** Nhận sự kiện đổi phòng, đổi giờ và hủy buổi. F10 tạo và gửi thông báo ngoài giao dịch F8.
-- **F18:** Kiểm tra phạm vi `branch_id` ở backend ngay cả khi v2 dùng một chi nhánh mặc định.
+- **F18:** Kiểm tra phạm vi `branch_id` ở backend ngay cả khi v2 dùng một chi nhánh mặc định; áp dụng ngoại lệ phục vụ hội viên chi nhánh khác có gói toàn chuỗi cho thao tác đặt, xem và hủy chỗ hộ của lễ tân theo **BR-F18-07** ([đặc tả F18](../../../specs/018-f18-da-chi-nhanh/spec.md)).
 
 ## 7. Quyết định và thiết kế còn mở
 

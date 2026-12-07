@@ -1,0 +1,157 @@
+.audit-log-page {
+  min-width: 0;
+}
+
+.audit-log-filter-card {
+  margin-bottom: 16px;
+}
+
+.audit-log-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  align-items: start;
+  gap: 12px 16px;
+}
+
+.audit-log-filter {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.audit-log-filter input,
+.audit-log-filter select {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+}
+
+.audit-log-filter select {
+  padding: 4px 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.audit-log-filter select:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 1px;
+}
+
+.audit-log-filter select:disabled {
+  background: #f5f5f5;
+  color: #595959;
+}
+
+.audit-log-filters > button {
+  margin-top: 28px;
+}
+
+.audit-log-filter-message {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.audit-log-table,
+.audit-log-detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+}
+
+.audit-log-table th,
+.audit-log-table td,
+.audit-log-detail-table th,
+.audit-log-detail-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #e8ecf2;
+  text-align: left;
+  vertical-align: top;
+}
+
+.audit-log-table thead,
+.audit-log-detail-table thead {
+  background: #f5f7fa;
+}
+
+.audit-log-card-label {
+  display: none;
+}
+
+.audit-log-detail-table {
+  table-layout: fixed;
+}
+
+.audit-log-detail-table td {
+  white-space: pre-wrap;
+}
+
+.audit-log-detail-table .audit-log-changed {
+  background: #fff4d6;
+}
+
+.audit-log-changed > th {
+  box-shadow: inset 3px 0 #d48806;
+}
+
+.audit-log-pagination {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+@media (width < 640px) {
+  .audit-log-filter-card > .ant-card-body,
+  .audit-log-results > .ant-card-body {
+    padding: 14px;
+  }
+
+  .audit-log-filters > button {
+    margin-top: 0;
+    grid-column: 1 / -1;
+  }
+
+  .audit-log-table {
+    display: block;
+  }
+
+  .audit-log-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .audit-log-table tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .audit-log-table tr {
+    display: grid;
+    gap: 7px;
+    padding: 12px;
+    border: 1px solid #e8ecf2;
+    border-radius: 8px;
+  }
+
+  .audit-log-table td {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+  }
+
+  .audit-log-card-label {
+    display: inline;
+    color: #475467;
+    font-weight: 500;
+  }
+}

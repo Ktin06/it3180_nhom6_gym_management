@@ -520,7 +520,7 @@ class CheckinApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F4.2.1-15a: E7 – hồ sơ INACTIVE dù còn gói ACTIVE thì 422; hội viên chi nhánh khác hoặc không có thì 404")
+    @DisplayName("TC-F4.2.1-15a: E7 – hồ sơ INACTIVE dù còn gói ACTIVE thì 422; hội viên chi nhánh khác không đủ điều kiện BR-F18-07 hoặc không có thì 404")
     void e7InactiveAndScope() throws Exception {
         c.time(hv.memberId());
         jdbc.update("UPDATE members SET status = 'INACTIVE' WHERE id = ?", hv.memberId());
@@ -529,7 +529,7 @@ class CheckinApiIntegrationTest {
                 "Hồ sơ hội viên này đã ngừng hoạt động. Vui lòng liên hệ quản lý để được hỗ trợ."));
 
         Account other = c.b.account(c.cn02);
-        c.membership(other.memberId(), "TIME", null, "ACTIVE", null);
+        c.membership(other.memberId(), "TIME", c.cn02, "ACTIVE", null);
         checkin(other.memberId()).andExpect(status().isNotFound())
             .andExpect(jsonPath("$.detail").value(containsString("Không tìm thấy thông tin hội viên")));
         checkin(999_999L).andExpect(status().isNotFound());

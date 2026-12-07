@@ -32,6 +32,8 @@ public final class ClassDtos {
 
     public record BranchOption(Long id, String name) {}
 
+    public record ClassTypeOption(Long id, String name, String status) {}
+
     public record CalendarSession(Long id, Long branchId, String branchName, String className, String roomName,
         String trainerName, OffsetDateTime startAt, OffsetDateTime endAt, String status) {}
 

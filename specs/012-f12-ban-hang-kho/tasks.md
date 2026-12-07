@@ -33,21 +33,21 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 
 ## Phase 1: Setup
 
-- [ ] T001 Tạo nhánh `feature/F12-kho` từ `main` sau khi N1 (S3-10) và N3 (S3-12) đã gộp; tạo khung gói `BE/sales/{controller,dto,entity,repository,service}`, `BT/sales/`, `FE/sales/{api,components,pages,types}`
-- [ ] T002 [P] Tạo collection rỗng `postman/f12-ban-hang-kho.postman_collection.json` theo khung `quickstart.md`
+- [x] T001 Tạo nhánh `feature/F12-kho` từ `main` sau khi N1 (S3-10) và N3 (S3-12) đã gộp; tạo khung gói `BE/sales/{controller,dto,entity,repository,service}`, `BT/sales/`, `FE/sales/{api,components,pages,types}`
+- [x] T002 [P] Tạo collection rỗng `postman/f12-ban-hang-kho.postman_collection.json` theo khung `quickstart.md`
 
 ---
 
 ## Phase 2: Foundational (chặn mọi user story)
 
-- [ ] T003 [P] Entity `Product` + enum `ProductStatus` trong `BE/sales/entity/`, ánh xạ đủ cột data-model.md `products.*` (`products.sku`, `products.name`, `products.price`, `products.unit`, `products.status`); **không** có `@Version` (research R1). Chạy `./mvnw -B verify` để chắc `ddl-auto = validate` qua
-- [ ] T004 [P] Entity `Inventory` trong `BE/sales/entity/`, ánh xạ data-model.md `inventories.*` (`inventories.quantity`, `inventories.min_quantity`, `inventories.version` là `@Version`, `inventories.branch_id`, `inventories.product_id`)
-- [ ] T005 [P] Entity `StockMovement` + enum `StockMovementType` trong `BE/sales/entity/`, ánh xạ data-model.md `stock_movements.*` (`stock_movements.type`, `stock_movements.quantity` có dấu khi `ADJUST`, `stock_movements.unit_cost`, `stock_movements.invoice_id`, `stock_movements.created_by`, `stock_movements.note`); chỉ thêm, không có hàm sửa
-- [ ] T006 [P] Enum `StockStatus` (`OK`, `LOW`, `OUT`) + hàm tĩnh `StockStatus.of(int quantity, int minQuantity)` theo data-model.md mục 2 (BR-F12-07); kiểm thử đơn vị `BT/sales/StockStatusTest.java`: TC-F12.4.1-01a (biên tồn = mức → `OK`, tồn 0 mức 0 → `OUT`)
-- [ ] T007 [P] `ProductRepository` (`existsBySku`, `findBySku`), `StockMovementRepository` (trang lịch sử theo chi nhánh, sản phẩm, loại, khoảng thời gian; sắp `created_at` rồi `id` giảm dần) trong `BE/sales/repository/`
-- [ ] T008 `InventoryRepository` trong `BE/sales/repository/`: `lockAllForUpdate(branchId, productIds)` (`PESSIMISTIC_WRITE`, `ORDER BY product_id`), `insertIfMissing(branchId, productId)` (`INSERT ... ON CONFLICT DO NOTHING`), truy vấn native bảng tồn `products LEFT JOIN inventories` có lọc `q`, `stockStatus`, `productStatus`, đếm `summary` (research R5, R6)
-- [ ] T009 `SalesScope` trong `BE/sales/service/` (research R10, BR-F12-13): `branchForStock(me, branchId)` (QL bỏ qua tham số, CC bắt buộc → `400`, chi nhánh không có → `404`), `branchForCounter(me)` (LT, QL qua `StaffService.requireBranchId`)
-- [ ] T010 `ProductSkus.normalize(String)` trong `BE/sales/service/`: `trim`, in hoa, kiểm data-model.md `products.sku` (research R2); sai thì `InvalidRequestException` (400)
+- [x] T003 [P] Entity `Product` + enum `ProductStatus` trong `BE/sales/entity/`, ánh xạ đủ cột data-model.md `products.*` (`products.sku`, `products.name`, `products.price`, `products.unit`, `products.status`); **không** có `@Version` (research R1). Chạy `./mvnw -B verify` để chắc `ddl-auto = validate` qua
+- [x] T004 [P] Entity `Inventory` trong `BE/sales/entity/`, ánh xạ data-model.md `inventories.*` (`inventories.quantity`, `inventories.min_quantity`, `inventories.version` là `@Version`, `inventories.branch_id`, `inventories.product_id`)
+- [x] T005 [P] Entity `StockMovement` + enum `StockMovementType` trong `BE/sales/entity/`, ánh xạ data-model.md `stock_movements.*` (`stock_movements.type`, `stock_movements.quantity` có dấu khi `ADJUST`, `stock_movements.unit_cost`, `stock_movements.invoice_id`, `stock_movements.created_by`, `stock_movements.note`); chỉ thêm, không có hàm sửa
+- [x] T006 [P] Enum `StockStatus` (`OK`, `LOW`, `OUT`) + hàm tĩnh `StockStatus.of(int quantity, int minQuantity)` theo data-model.md mục 2 (BR-F12-07); kiểm thử đơn vị `BT/sales/StockStatusTest.java`: TC-F12.4.1-01a (biên tồn = mức → `OK`, tồn 0 mức 0 → `OUT`)
+- [x] T007 [P] `ProductRepository` (`existsBySku`, `findBySku`), `StockMovementRepository` (trang lịch sử theo chi nhánh, sản phẩm, loại, khoảng thời gian; sắp `created_at` rồi `id` giảm dần) trong `BE/sales/repository/`
+- [x] T008 `InventoryRepository` trong `BE/sales/repository/`: `lockAllForUpdate(branchId, productIds)` (`PESSIMISTIC_WRITE`, `ORDER BY product_id`), `insertIfMissing(branchId, productId)` (`INSERT ... ON CONFLICT DO NOTHING`), truy vấn native bảng tồn `products LEFT JOIN inventories` có lọc `q`, `stockStatus`, `productStatus`, đếm `summary` (research R5, R6)
+- [x] T009 `SalesScope` trong `BE/sales/service/` (research R10, BR-F12-13): `branchForStock(me, branchId)` (QL bỏ qua tham số, CC bắt buộc → `400`, chi nhánh không có → `404`), `branchForCounter(me)` (LT, QL qua `StaffService.requireBranchId`)
+- [x] T010 `ProductSkus.normalize(String)` trong `BE/sales/service/`: `trim`, in hoa, kiểm data-model.md `products.sku` (research R2); sai thì `InvalidRequestException` (400)
 
 **Checkpoint**: entity, repository, phạm vi sẵn sàng. Không cần N2.
 
@@ -60,14 +60,14 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 
 ### Tests (viết trước)
 
-- [ ] T011 [P] [US1] `BT/sales/ProductIntegrationTest.java`: TC-F12.1.1-01a … TC-F12.1.1-10a (AC-F12.1.1-01 đến -10), gồm quản lý chi nhánh gọi API 1–4 bị `403` (TC-F12.1.1-09a), biên giá −1/0/100.000.000/100.000.001, mã trùng khác hoa thường, `sku` trong request sửa bị bỏ qua, nhật ký `UPDATE` chỉ trường giá, `DEACTIVATE`. AC-F12.1.1-05 (hóa đơn giữ giá cũ) để ở T049 vì cần N2
+- [x] T011 [P] [US1] `BT/sales/ProductIntegrationTest.java`: TC-F12.1.1-01a … TC-F12.1.1-10a (AC-F12.1.1-01 đến -10), gồm quản lý chi nhánh gọi API 1–4 bị `403` (TC-F12.1.1-09a), biên giá −1/0/100.000.000/100.000.001, mã trùng khác hoa thường, `sku` trong request sửa bị bỏ qua, nhật ký `UPDATE` chỉ trường giá, `DEACTIVATE`. AC-F12.1.1-05 (hóa đơn giữ giá cũ) để ở T049 vì cần N2
 
 ### Implementation
 
-- [ ] T012 [US1] DTO `CreateProductRequest`, `UpdateProductRequest` (không có `sku`, `status`), `ProductDto` trong `BE/sales/dto/` theo contracts/api.md mục 1–2; Bean Validation theo data-model.md `products.name`, `products.unit`, `products.price` (mục 4); khoảng giá 0–100.000.000 kiểm ở service (422)
-- [ ] T013 [US1] `ProductService` trong `BE/sales/service/`: `create` (bắt `DataIntegrityViolationException` của `UNIQUE` → `409`), `update`, `deactivate`, `activate` (trạng thái trùng → `422`); ghi `AuditLogService.record` `CREATE`/`UPDATE` (chỉ trường đổi)/`DEACTIVATE`/`ACTIVATE`, `entity = products`, `branch_id` rỗng (BR-F12-14, research R9)
-- [ ] T014 [US1] `ProductController` trong `BE/sales/controller/`: API 1–4 của contracts/api.md, `@PreAuthorize("hasRole('SUPER_ADMIN')")` (chỉ chủ chuỗi, BR-F12-13)
-- [ ] T015 [P] [US1] Request Postman mục "Sản phẩm" (quickstart kho bước 1–3, 9)
+- [x] T012 [US1] DTO `CreateProductRequest`, `UpdateProductRequest` (không có `sku`, `status`), `ProductDto` trong `BE/sales/dto/` theo contracts/api.md mục 1–2; Bean Validation theo data-model.md `products.name`, `products.unit`, `products.price` (mục 4); khoảng giá 0–100.000.000 kiểm ở service (422)
+- [x] T013 [US1] `ProductService` trong `BE/sales/service/`: `create` (bắt `DataIntegrityViolationException` của `UNIQUE` → `409`), `update`, `deactivate`, `activate` (trạng thái trùng → `422`); ghi `AuditLogService.record` `CREATE`/`UPDATE` (chỉ trường đổi)/`DEACTIVATE`/`ACTIVATE`, `entity = products`, `branch_id` rỗng (BR-F12-14, research R9)
+- [x] T014 [US1] `ProductController` trong `BE/sales/controller/`: API 1–4 của contracts/api.md, `@PreAuthorize("hasRole('SUPER_ADMIN')")` (chỉ chủ chuỗi, BR-F12-13)
+- [x] T015 [P] [US1] Request Postman mục "Sản phẩm" (quickstart kho bước 1–3, 9)
 
 **Checkpoint**: danh mục chạy độc lập.
 
@@ -80,13 +80,13 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 
 ### Tests (viết trước)
 
-- [ ] T016 [P] [US2] `BT/sales/StockImportIntegrationTest.java`: TC-F12.2.1-01a … TC-F12.2.1-06a (AC-F12.2.1-01 đến -06), gồm tạo dòng tồn lần đầu, biên 0/1/100.000/100.001, sản phẩm ngừng bán, QL gửi `branchId` khác bị bỏ qua, CC thiếu `branchId` → `400`
+- [x] T016 [P] [US2] `BT/sales/StockImportIntegrationTest.java`: TC-F12.2.1-01a … TC-F12.2.1-06a (AC-F12.2.1-01 đến -06), gồm tạo dòng tồn lần đầu, biên 0/1/100.000/100.001, sản phẩm ngừng bán, QL gửi `branchId` khác bị bỏ qua, CC thiếu `branchId` → `400`
 
 ### Implementation
 
-- [ ] T017 [US2] DTO `StockImportRequest`, `StockMovementDto` (có `signedQuantity`, `quantityAfter`, `createdByName`, `invoiceCode`) trong `BE/sales/dto/` theo contracts/api.md mục 7; validation theo data-model.md `stock_movements.quantity`, `stock_movements.unit_cost`, `stock_movements.note` (mục 4: nhập 1–100.000)
-- [ ] T018 [US2] `InventoryService.importStock(me, request)` trong `BE/sales/service/`: phạm vi (T009), sản phẩm `ACTIVE`, `insertIfMissing` + khóa dòng, cộng tồn, lưu `IN` (BR-F12-04)
-- [ ] T019 [US2] `InventoryController` trong `BE/sales/controller/` với API 7 của contracts/api.md, `@PreAuthorize("hasAnyRole('BRANCH_MANAGER','SUPER_ADMIN')")`
+- [x] T017 [US2] DTO `StockImportRequest`, `StockMovementDto` (có `signedQuantity`, `quantityAfter`, `createdByName`, `invoiceCode`) trong `BE/sales/dto/` theo contracts/api.md mục 7; validation theo data-model.md `stock_movements.quantity`, `stock_movements.unit_cost`, `stock_movements.note` (mục 4: nhập 1–100.000)
+- [x] T018 [US2] `InventoryService.importStock(me, request)` trong `BE/sales/service/`: phạm vi (T009), sản phẩm `ACTIVE`, `insertIfMissing` + khóa dòng, cộng tồn, lưu `IN` (BR-F12-04)
+- [x] T019 [US2] `InventoryController` trong `BE/sales/controller/` với API 7 của contracts/api.md, `@PreAuthorize("hasAnyRole('BRANCH_MANAGER','SUPER_ADMIN')")`
 
 ---
 
@@ -97,12 +97,12 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 
 ### Tests (viết trước)
 
-- [ ] T020 [P] [US3] `BT/sales/StockAdjustmentIntegrationTest.java`: TC-F12.3.1-01a … TC-F12.3.1-06a, -08a (AC-F12.3.1-01 đến -06, -08), gồm biên tồn âm −6/−5, số 0, lý do rỗng hoặc chỉ khoảng trắng, sản phẩm ngừng bán, nhật ký `ADJUST_STOCK` với `old_value`, `new_value`. AC-F12.3.1-07 (hoàn tiền không cộng kho) để ở T050
+- [x] T020 [P] [US3] `BT/sales/StockAdjustmentIntegrationTest.java`: TC-F12.3.1-01a … TC-F12.3.1-06a, -08a (AC-F12.3.1-01 đến -06, -08), gồm biên tồn âm −6/−5, số 0, lý do rỗng hoặc chỉ khoảng trắng, sản phẩm ngừng bán, nhật ký `ADJUST_STOCK` với `old_value`, `new_value`. AC-F12.3.1-07 (hoàn tiền không cộng kho) để ở T050
 
 ### Implementation
 
-- [ ] T021 [US3] DTO `StockAdjustmentRequest` trong `BE/sales/dto/` theo contracts/api.md mục 8; validation theo data-model.md `stock_movements.quantity` (ADJUST khác 0, −100.000 đến 100.000) và `stock_movements.note` (bắt buộc với điều chỉnh)
-- [ ] T022 [US3] `InventoryService.adjust(me, request)`: khóa dòng, kiểm tồn sau ≥ 0 (câu lỗi có tồn hiện tại), lưu `ADJUST`, ghi `ADJUST_STOCK` (`entity = inventories`, BR-F12-14); thêm API 8 vào `InventoryController`
+- [x] T021 [US3] DTO `StockAdjustmentRequest` trong `BE/sales/dto/` theo contracts/api.md mục 8; validation theo data-model.md `stock_movements.quantity` (ADJUST khác 0, −100.000 đến 100.000) và `stock_movements.note` (bắt buộc với điều chỉnh)
+- [x] T022 [US3] `InventoryService.adjust(me, request)`: khóa dòng, kiểm tồn sau ≥ 0 (câu lỗi có tồn hiện tại), lưu `ADJUST`, ghi `ADJUST_STOCK` (`entity = inventories`, BR-F12-14); thêm API 8 vào `InventoryController`
 
 ---
 
@@ -111,8 +111,8 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 **Goal**: đặt `min_quantity` riêng từng chi nhánh.
 **Independent Test**: `PUT /api/v1/inventories/min-quantity`.
 
-- [ ] T023 [P] [US4] `BT/sales/MinQuantityIntegrationTest.java`: TC-F12.3.2-01a … TC-F12.3.2-04a (AC-F12.3.2-01 đến -04)
-- [ ] T024 [US4] DTO `MinQuantityRequest` theo data-model.md `inventories.min_quantity` (0–100.000); `InventoryService.setMinQuantity` (`insertIfMissing`, không ghi lịch sử kho, không ghi nhật ký); API 9 trong `InventoryController`
+- [x] T023 [P] [US4] `BT/sales/MinQuantityIntegrationTest.java`: TC-F12.3.2-01a … TC-F12.3.2-04a (AC-F12.3.2-01 đến -04)
+- [x] T024 [US4] DTO `MinQuantityRequest` theo data-model.md `inventories.min_quantity` (0–100.000); `InventoryService.setMinQuantity` (`insertIfMissing`, không ghi lịch sử kho, không ghi nhật ký); API 9 trong `InventoryController`
 
 ---
 
@@ -123,12 +123,12 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 
 ### Tests (viết trước)
 
-- [ ] T025 [P] [US5] `BT/sales/InventoryQueryIntegrationTest.java`: TC-F12.4.1-01a … TC-F12.4.1-07a (AC-F12.4.1-01 đến -07), gồm sản phẩm chưa có dòng tồn, sản phẩm ngừng bán không vào số cần nhập, tìm có dấu (`găng`), lịch sử mới nhất trước kèm mã hóa đơn, lễ tân `403`, lọc lịch sử sai ngày hoặc `size` → `400`
+- [x] T025 [P] [US5] `BT/sales/InventoryQueryIntegrationTest.java`: TC-F12.4.1-01a … TC-F12.4.1-07a (AC-F12.4.1-01 đến -07), gồm sản phẩm chưa có dòng tồn, sản phẩm ngừng bán không vào số cần nhập, tìm có dấu (`găng`), lịch sử mới nhất trước kèm mã hóa đơn, lễ tân `403`, lọc lịch sử sai ngày hoặc `size` → `400`
 - [x] T026 [P] [US5] `FE/sales/pages/InventoryPage.test.tsx`: TC-F12.4.1-06b (menu không có "Kho" với lễ tân), hiển thị nhãn tình trạng, ô điều chỉnh tính chênh lệch từ số đếm (BR-F12-05)
 
 ### Implementation (backend)
 
-- [ ] T027 [US5] DTO `InventoryRowDto`, `InventorySummaryDto`; `StockMovementQueryService` trong `BE/sales/service/` (lọc ngày theo `VnTime`, `size` 1–100); API 5, 6, 10 trong `InventoryController` theo contracts/api.md
+- [x] T027 [US5] DTO `InventoryRowDto`, `InventorySummaryDto`; `StockMovementQueryService` trong `BE/sales/service/` (lọc ngày theo `VnTime`, `size` 1–100); API 5, 6, 10 trong `InventoryController` theo contracts/api.md
 
 ### Implementation (giao diện M-12a)
 
@@ -138,7 +138,7 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 - [x] T031 [P] [US5] `FE/sales/components/StockImportModal.tsx` – US2; `StockAdjustModal.tsx` (nhập số đếm thực tế, hiện chênh lệch trước khi gửi, lý do bắt buộc) – US3; `MinQuantityModal.tsx` – US4
 - [x] T032 [P] [US5] `FE/sales/components/StockMovementDrawer.tsx`: lịch sử kho một sản phẩm, lọc loại và khoảng ngày, hiện số có dấu, mã hóa đơn, lý do, người thao tác
 - [x] T033 [US5] Responsive từ 360px; thông báo lỗi lấy `detail` của `ProblemDetail`
-- [ ] T034 [P] [US5] Request Postman mục "Kho" (quickstart kho bước 4–8, 10)
+- [x] T034 [P] [US5] Request Postman mục "Kho" (quickstart kho bước 4–8, 10)
 
 **Checkpoint**: M-12a dùng được, demo được dù S3-36 bị cắt.
 
@@ -149,9 +149,9 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 **Goal**: có sẵn hàm để Hùng Lân gọi trong `pay()`.
 **Independent Test**: gọi `deductForPaidInvoice` trong một giao dịch kiểm thử.
 
-- [ ] T035 [P] [US6] `BT/sales/StockDeductionTest.java`: TC-F12.6.1-01a (trừ đúng, dòng `OUT` có `invoice_id`, `created_by`), TC-F12.6.1-04a (một dòng thiếu thì ném `422`, không dòng nào bị trừ sau rollback), TC-F12.6.1-05a (hai luồng tranh món cuối: một thành công, một `422`, tồn 0); gọi ngoài giao dịch thì lỗi (`MANDATORY`)
-- [ ] T036 [US6] `InventoryService.deductForPaidInvoice(Long invoiceId, Long branchId, List<StockLine> lines, Long userId)` với `@Transactional(propagation = MANDATORY)` (research R4): khóa theo `product_id` tăng dần, kiểm từng dòng, trừ data-model.md `inventories.quantity`, lưu `OUT` (data-model.md `stock_movements.invoice_id`); thiếu hàng ném `BusinessRuleException` câu UC-F12.6 E5. Không phụ thuộc gói `invoice`
-- [ ] T037 [US2] `BT/sales/StockConcurrencyIntegrationTest.java`: TC-F12.2.1-07a (nhập và trừ kho cùng lúc, hai luồng thật; phần trừ kho gọi thẳng `deductForPaidInvoice` của T036); thêm ca hai lần nhập đầu tiên cùng lúc khi chưa có dòng tồn (research R5)
+- [x] T035 [P] [US6] `BT/sales/StockDeductionTest.java`: TC-F12.6.1-01a (trừ đúng, dòng `OUT` có `invoice_id`, `created_by`), TC-F12.6.1-04a (một dòng thiếu thì ném `422`, không dòng nào bị trừ sau rollback), TC-F12.6.1-05a (hai luồng tranh món cuối: một thành công, một `422`, tồn 0); gọi ngoài giao dịch thì lỗi (`MANDATORY`)
+- [x] T036 [US6] `InventoryService.deductForPaidInvoice(Long invoiceId, Long branchId, List<StockLine> lines, Long userId)` với `@Transactional(propagation = MANDATORY)` (research R4): khóa theo `product_id` tăng dần, kiểm từng dòng, trừ data-model.md `inventories.quantity`, lưu `OUT` (data-model.md `stock_movements.invoice_id`); thiếu hàng ném `BusinessRuleException` câu UC-F12.6 E5. Không phụ thuộc gói `invoice`
+- [x] T037 [US2] `BT/sales/StockConcurrencyIntegrationTest.java`: TC-F12.2.1-07a (nhập và trừ kho cùng lúc, hai luồng thật; phần trừ kho gọi thẳng `deductForPaidInvoice` của T036); thêm ca hai lần nhập đầu tiên cùng lúc khi chưa có dòng tồn (research R5)
 - [ ] T038 [US6] Mở PR S3-35 (`feature/F12-kho`): backend US1–US6 phần hàm + M-12a. Người duyệt: Hoàng Kim Tiến. Ghi trong mô tả PR chữ ký hàm `deductForPaidInvoice` để Hùng Lân gọi (T055)
 
 ---
@@ -164,14 +164,14 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 
 ### Tests (viết trước)
 
-- [ ] T039 [P] [US7] `BT/sales/PosInvoiceIntegrationTest.java`: TC-F12.5.1-01a … TC-F12.5.1-08a, -10a (AC-F12.5.1-01 đến -08, -10): khách lẻ `member_id` rỗng, giá từ server (bỏ `unitPrice` của request), thiếu hàng, không giữ hàng, giỏ sai `400`, ngừng bán, phân quyền (CC `403`), danh sách hàng kèm tồn, hủy không đổi kho
+- [x] T039 [P] [US7] `BT/sales/PosInvoiceIntegrationTest.java`: TC-F12.5.1-01a … TC-F12.5.1-08a, -10a (AC-F12.5.1-01 đến -08, -10): khách lẻ `member_id` rỗng, giá từ server (bỏ `unitPrice` của request), thiếu hàng, không giữ hàng, giỏ sai `400`, ngừng bán, phân quyền (CC `403`), danh sách hàng kèm tồn, hủy không đổi kho
 - [ ] T040 [P] [US7] `FE/sales/pages/PosPage.test.tsx`: món hết hàng hiện mờ, không thêm vào giỏ; tạm tính chỉ để xem; sau khi lập hóa đơn hiện ô M-14b và nút thu tiền
 
 ### Implementation (backend)
 
-- [ ] T041 [US7] Tạo nhánh `feature/F12-ban-hang` từ `main` sau khi N2, T055 đã gộp. DTO `PosProductDto`, `CreatePosInvoiceRequest` (chỉ `items[].productId`, `items[].quantity`; giới hạn ở data-model.md mục 4), `PosInvoiceDto` theo contracts/api.md mục 11–12
-- [ ] T042 [US7] `PosService` trong `BE/sales/service/`: `sellableProducts(me, q)` (chỉ `ACTIVE`, tồn chi nhánh mình); `createInvoice(me, request)`: kiểm trùng sản phẩm, đọc data-model.md `products.price`, `products.name`, `products.status`, kiểm tồn (không khóa, BR-F12-10), gọi hàm N2 `createCounterInvoice(createdBy, branchId, null, lines)` với `InvoiceLineDraft.product(...)` (research R3)
-- [ ] T043 [US7] `PosController` trong `BE/sales/controller/`: API 11–12, `@PreAuthorize("hasAnyRole('RECEPTIONIST','BRANCH_MANAGER')")`
+- [x] T041 [US7] Tạo nhánh `feature/F12-ban-hang` từ `main` sau khi N2, T055 đã gộp. DTO `PosProductDto`, `CreatePosInvoiceRequest` (chỉ `items[].productId`, `items[].quantity`; giới hạn ở data-model.md mục 4), `PosInvoiceDto` theo contracts/api.md mục 11–12
+- [x] T042 [US7] `PosService` trong `BE/sales/service/`: `sellableProducts(me, q)` (chỉ `ACTIVE`, tồn chi nhánh mình); `createInvoice(me, request)`: kiểm trùng sản phẩm, đọc data-model.md `products.price`, `products.name`, `products.status`, kiểm tồn (không khóa, BR-F12-10), gọi hàm N2 `createCounterInvoice(createdBy, branchId, null, lines)` với `InvoiceLineDraft.product(...)` (research R3)
+- [x] T043 [US7] `PosController` trong `BE/sales/controller/`: API 11–12, `@PreAuthorize("hasAnyRole('RECEPTIONIST','BRANCH_MANAGER')")`
 
 ### Implementation (giao diện M-12b)
 
@@ -179,13 +179,13 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 - [ ] T045 [P] [US7] `FE/sales/components/PosProductGrid.tsx` (tìm, số tồn, món hết hàng mờ) và `PosCart.tsx` (số lượng 1–999, tối đa 30 dòng)
 - [ ] T046 [US7] `FE/sales/components/PosCheckoutPanel.tsx`: tóm tắt hóa đơn, `PromotionCodeInput` (M-14b, S3-39), chọn tiền mặt hoặc chuyển khoản (VietQR), "Thu tiền", "Hủy hóa đơn", "In hóa đơn"; thu xong làm mới danh sách hàng và xóa giỏ; lỗi `422` thiếu hàng hiện nguyên câu và gợi ý hủy
 - [ ] T047 [US7] `FE/sales/pages/PosPage.tsx` ghép T045–T046 (thay trang tạm N1); responsive từ 360px
-- [ ] T048 [P] [US7] Request Postman mục "Bán hàng" (quickstart bán hàng bước 1–9)
+- [x] T048 [P] [US7] Request Postman mục "Bán hàng" (quickstart bán hàng bước 1–9)
 
 ### Kiểm thử đầu cuối qua F5 (cần T055)
 
-- [ ] T049 [US7] `BT/sales/PosPaymentIntegrationTest.java`: TC-F12.6.1-01b … TC-F12.6.1-07a (AC-F12.6.1-01 đến -07) gọi `POST /invoices/{id}/payments` thật; TC-F12.1.1-05a (đổi giá khi hóa đơn còn chờ); TC-F12.5.1-09a (áp mã F14 lên hóa đơn bán hàng)
-- [ ] T050 [US7] Trong cùng lớp: TC-F12.3.1-07a (hoàn tiền hóa đơn sản phẩm, tồn không đổi, không có dòng kho mới)
-- [ ] T051 [US7] Mở PR S3-36. Người duyệt: Hoàng Kim Tiến; Thái Hùng Lân duyệt thêm (tạo hóa đơn, thu tiền)
+- [x] T049 [US7] `BT/sales/PosPaymentIntegrationTest.java`: TC-F12.6.1-01b … TC-F12.6.1-07a (AC-F12.6.1-01 đến -07) gọi `POST /invoices/{id}/payments` thật; TC-F12.1.1-05a (đổi giá khi hóa đơn còn chờ); TC-F12.5.1-09a (áp mã F14 lên hóa đơn bán hàng)
+- [x] T050 [US7] Trong cùng lớp: TC-F12.3.1-07a (hoàn tiền hóa đơn sản phẩm, tồn không đổi, không có dòng kho mới)
+- [x] T051 [US7] Mở PR S3-36. Người duyệt: Hoàng Kim Tiến; Thái Hùng Lân duyệt thêm (tạo hóa đơn, thu tiền)
 
 ### Dự phòng nếu trễ 07/12
 
@@ -204,7 +204,7 @@ description: "Danh sách việc F12 – Bán hàng tại quầy (POS) và kho"
 
 Nháp issue và bình luận ở `HKT/spec-kit/issue-nhap-f12.md`. Không đăng khi chưa được trưởng nhóm đồng ý.
 
-- [ ] T055 Issue cho **Thái Hùng Lân (F5)**: `InvoiceService.pay()` gọi `InventoryService.deductForPaidInvoice` cho dòng `PRODUCT`, đúng vị trí ở research R4; kiểm thử F5 cũ vẫn qua. Làm sau khi PR S3-35 gộp (04/12), hạn 05/12 **Gom một PR (chốt 02/12):** Hùng Lân làm mọi móc nối vào `InvoiceService.pay()`/`cancel()` (F12 trừ kho, F14 trả lượt và hiện mã, F15 hoàn tất hoặc hủy chuyển nhượng, F17 ghi nhật ký hủy hóa đơn và hoàn tiền) trong **một PR**, ngay khi các hàm được gọi đã gộp (04–05/12), để không có nhiều PR cùng sửa `pay()`.
+- [x] T055 Issue cho **Thái Hùng Lân (F5)**: `InvoiceService.pay()` gọi `InventoryService.deductForPaidInvoice` cho dòng `PRODUCT`, đúng vị trí ở research R4; kiểm thử F5 cũ vẫn qua. Làm sau khi PR S3-35 gộp (04/12), hạn 05/12 **Gom một PR (chốt 02/12):** Hùng Lân làm mọi móc nối vào `InvoiceService.pay()`/`cancel()` (F12 trừ kho, F14 trả lượt và hiện mã, F15 hoàn tất hoặc hủy chuyển nhượng, F17 ghi nhật ký hủy hóa đơn và hoàn tiền) trong **một PR**, ngay khi các hàm được gọi đã gộp (04–05/12), để không có nhiều PR cùng sửa `pay()`.
 - [ ] T056 Bình luận vào #293 (N2, **Thái Hùng Lân**): F12 cần hàm lập hóa đơn nhận dòng `PRODUCT` đã có `description`, `unitPrice` do service gọi đọc ở server, `member_id` rỗng (research R3). Làm **ngay** 02/12, trước khi N2 gộp
 - [ ] T057 Báo **Bùi Trần Đức Việt (F17)**: nhãn tiếng Việt cho `action` `ADJUST_STOCK`, `ACTIVATE` và `entity` `products`, `inventories` (BR-F17-08, BR-F17-10; research R9)
 - [ ] T058 Báo **Nguyễn Anh Tú (N1)**: route `/kho` (menu "Kho" chỉ `BRANCH_MANAGER`, `SUPER_ADMIN`) và `/ban-hang` (menu "Bán hàng" cho `RECEPTIONIST`, `BRANCH_MANAGER`); kiểm lại trong PR N1

@@ -30,19 +30,19 @@ description: "Danh sách việc F15 – Bảo lưu và chuyển nhượng gói"
 
 ## Phase 1: Setup
 
-- [ ] T001 Tạo nhánh `feature/F15-bao-luu-chuyen-nhuong` từ `main` sau khi N1 (S3-10), N3 (S3-12) đã gộp; tạo khung gói `BE/membershipchange/{controller,dto,entity,repository,service}` và `BT/membershipchange/`
-- [ ] T002 [P] Tạo collection rỗng `postman/f15-bao-luu-chuyen-nhuong.postman_collection.json` theo khung `quickstart.md`
+- [x] T001 Tạo nhánh `feature/F15-bao-luu-chuyen-nhuong` từ `main` sau khi N1 (S3-10), N3 (S3-12) đã gộp; tạo khung gói `BE/membershipchange/{controller,dto,entity,repository,service}` và `BT/membershipchange/`
+- [x] T002 [P] Tạo collection rỗng `postman/f15-bao-luu-chuyen-nhuong.postman_collection.json` theo khung `quickstart.md`
 
 ---
 
 ## Phase 2: Foundational (chặn mọi user story)
 
-- [ ] T003 [P] Entity `MembershipFreeze` + enum `FreezeStatus` trong `BE/membershipchange/entity/`, ánh xạ đúng các cột trong data-model.md `membership_freezes.*` (đặc biệt `membership_freezes.status`, `membership_freezes.to_date`)
-- [ ] T004 [P] Entity `MembershipTransfer` + enum `TransferStatus` trong `BE/membershipchange/entity/`, theo data-model.md `membership_transfers.*` (đặc biệt `membership_transfers.status`, `membership_transfers.to_membership_id`, `membership_transfers.fee`)
-- [ ] T005 [P] `MembershipFreezeRepository`, `MembershipTransferRepository` trong `BE/membershipchange/repository/` (tìm theo `membership_id` + trạng thái; tìm chuyển nhượng theo `invoice_id`)
-- [ ] T006 Thêm vào `BE/membership/entity/Membership.java` các hàm `freeze()`, `unfreeze()`, `shiftDates(int days)`, `extendEndDate(int days)`, `markTransferred()` theo data-model.md mục 2 (chuyển trạng thái `memberships.status`) — chạy `./mvnw -B verify` để chắc ddl-auto validate vẫn qua
-- [ ] T007 Hàm phạm vi chi nhánh `requireInScope(CurrentUser, Membership)` trong `BE/membershipchange/service/MembershipScope.java` (research R8, BR-F15-12): ngoài phạm vi ném `NotFoundException`
-- [ ] T008 [P] `ScheduleLookupRepository` chỉ đọc trong `BE/membershipchange/repository/` (research R6): đếm `pt_sessions` `BOOKED` theo gói; đếm `class_bookings` `BOOKED` của hội viên trong khoảng ngày
+- [x] T003 [P] Entity `MembershipFreeze` + enum `FreezeStatus` trong `BE/membershipchange/entity/`, ánh xạ đúng các cột trong data-model.md `membership_freezes.*` (đặc biệt `membership_freezes.status`, `membership_freezes.to_date`)
+- [x] T004 [P] Entity `MembershipTransfer` + enum `TransferStatus` trong `BE/membershipchange/entity/`, theo data-model.md `membership_transfers.*` (đặc biệt `membership_transfers.status`, `membership_transfers.to_membership_id`, `membership_transfers.fee`)
+- [x] T005 [P] `MembershipFreezeRepository`, `MembershipTransferRepository` trong `BE/membershipchange/repository/` (tìm theo `membership_id` + trạng thái; tìm chuyển nhượng theo `invoice_id`)
+- [x] T006 Thêm vào `BE/membership/entity/Membership.java` các hàm `freeze()`, `unfreeze()`, `shiftDates(int days)`, `extendEndDate(int days)`, `markTransferred()` theo data-model.md mục 2 (chuyển trạng thái `memberships.status`) — chạy `./mvnw -B verify` để chắc ddl-auto validate vẫn qua
+- [x] T007 Hàm phạm vi chi nhánh `requireInScope(CurrentUser, Membership)` trong `BE/membershipchange/service/MembershipScope.java` (research R8, BR-F15-12): ngoài phạm vi ném `NotFoundException`
+- [x] T008 [P] `ScheduleLookupRepository` chỉ đọc trong `BE/membershipchange/repository/` (research R6): đếm `pt_sessions` `BOOKED` theo gói; đếm `class_bookings` `BOOKED` của hội viên trong khoảng ngày
 
 **Checkpoint**: entity, repository, phạm vi chi nhánh sẵn sàng.
 
@@ -55,14 +55,14 @@ description: "Danh sách việc F15 – Bảo lưu và chuyển nhượng gói"
 
 ### Tests (viết trước)
 
-- [ ] T009 [P] [US1] `BT/membershipchange/MembershipFreezeCreateIntegrationTest.java`: TC-F15.1.1-01a … TC-F15.1.1-10a (AC-F15.1.1-01 đến -10), gồm biên 6/7/30/31 ngày đọc từ `system_configs`
+- [x] T009 [P] [US1] `BT/membershipchange/MembershipFreezeCreateIntegrationTest.java`: TC-F15.1.1-01a … TC-F15.1.1-10a (AC-F15.1.1-01 đến -10), gồm biên 6/7/30/31 ngày đọc từ `system_configs`
 
 ### Implementation
 
-- [ ] T010 [P] [US1] DTO `CreateFreezeRequest` (Bean Validation theo data-model.md mục 4: `membershipId`, `fromDate`, `toDate`, `reason` ≤ 500) và `FreezeDto` trong `BE/membershipchange/dto/`
-- [ ] T011 [US1] `MembershipFreezeService.create(...)` trong `BE/membershipchange/service/MembershipFreezeService.java`: khóa dòng gói (research R2), kiểm BR-F15-01, -02, -03, -05 với `SystemConfigService.getInt` (research R9)
-- [ ] T012 [US1] `MembershipFreezeController` `POST /api/v1/membership-freezes` theo contracts/api.md mục 1, `@PreAuthorize("hasAnyRole('BRANCH_MANAGER','RECEPTIONIST')")` (chủ chuỗi `403`, chốt lại 02/12)
-- [ ] T013 [US1] Request Postman cho các kịch bản bảo lưu 1–2 của quickstart.md
+- [x] T010 [P] [US1] DTO `CreateFreezeRequest` (Bean Validation theo data-model.md mục 4: `membershipId`, `fromDate`, `toDate`, `reason` ≤ 500) và `FreezeDto` trong `BE/membershipchange/dto/`
+- [x] T011 [US1] `MembershipFreezeService.create(...)` trong `BE/membershipchange/service/MembershipFreezeService.java`: khóa dòng gói (research R2), kiểm BR-F15-01, -02, -03, -05 với `SystemConfigService.getInt` (research R9)
+- [x] T012 [US1] `MembershipFreezeController` `POST /api/v1/membership-freezes` theo contracts/api.md mục 1, `@PreAuthorize("hasAnyRole('BRANCH_MANAGER','RECEPTIONIST')")` (chủ chuỗi `403`, chốt lại 02/12)
+- [x] T013 [US1] Request Postman cho các kịch bản bảo lưu 1–2 của quickstart.md
 
 **Checkpoint**: US1 chạy độc lập.
 
@@ -75,16 +75,16 @@ description: "Danh sách việc F15 – Bảo lưu và chuyển nhượng gói"
 
 ### Tests
 
-- [ ] T014 [P] [US2] `BT/membershipchange/MembershipFreezeDecisionIntegrationTest.java`: TC-F15.2.1-01a … -03a, -05a … -09a (-10a thuộc F8, F9, xem T049)
-- [ ] T015 [P] [US2] Thêm vào `BT/membership/MembershipLifecycleIntegrationTest.java`: TC-F15.2.1-04a (tác vụ ngày `from_date`, ngày `to_date + 1`, chạy lại cùng ngày không đổi)
-- [ ] T016 [P] [US2] Kiểm thử đồng thời hai quản lý duyệt cùng lúc: TC-F15.2.1-07b trong `BT/membershipchange/MembershipFreezeConcurrencyIntegrationTest.java`
+- [x] T014 [P] [US2] `BT/membershipchange/MembershipFreezeDecisionIntegrationTest.java`: TC-F15.2.1-01a … -03a, -05a … -09a (-10a thuộc F8, F9, xem T049)
+- [x] T015 [P] [US2] Thêm vào `BT/membership/MembershipLifecycleIntegrationTest.java`: TC-F15.2.1-04a (tác vụ ngày `from_date`, ngày `to_date + 1`, chạy lại cùng ngày không đổi)
+- [x] T016 [P] [US2] Kiểm thử đồng thời hai quản lý duyệt cùng lúc: TC-F15.2.1-07b trong `BT/membershipchange/MembershipFreezeConcurrencyIntegrationTest.java`
 
 ### Implementation
 
-- [ ] T017 [US2] `MembershipFreezeService.approve(...)`, `reject(...)`: kiểm lại BR (spec §3.2 C bước 3), cộng `memberships.end_date`, tăng `memberships.freeze_count` (data-model.md), dời gói `UPCOMING` cùng nhóm, `FROZEN` ngay nếu `from_date` = hôm nay; ghi nhật ký qua `AuditLogService` (N3, BR-F15-13)
-- [ ] T018 [US2] Thêm hai bước bảo lưu vào **đầu** `BE/membership/service/MembershipLifecycleService.runDaily` (research R5), truy vấn mới trong `MembershipFreezeRepository`
-- [ ] T019 [US2] Endpoint `approve`, `reject` theo contracts/api.md mục 2, 3; chỉ `SUPER_ADMIN`, `BRANCH_MANAGER`
-- [ ] T020 [US2] Request Postman kịch bản bảo lưu 3–6
+- [x] T017 [US2] `MembershipFreezeService.approve(...)`, `reject(...)`: kiểm lại BR (spec §3.2 C bước 3), cộng `memberships.end_date`, tăng `memberships.freeze_count` (data-model.md), dời gói `UPCOMING` cùng nhóm, `FROZEN` ngay nếu `from_date` = hôm nay; ghi nhật ký qua `AuditLogService` (N3, BR-F15-13)
+- [x] T018 [US2] Thêm hai bước bảo lưu vào **đầu** `BE/membership/service/MembershipLifecycleService.runDaily` (research R5), truy vấn mới trong `MembershipFreezeRepository`
+- [x] T019 [US2] Endpoint `approve`, `reject` theo contracts/api.md mục 2, 3; chỉ `SUPER_ADMIN`, `BRANCH_MANAGER`
+- [x] T020 [US2] Request Postman kịch bản bảo lưu 3–6
 
 ---
 
@@ -93,10 +93,10 @@ description: "Danh sách việc F15 – Bảo lưu và chuyển nhượng gói"
 **Goal**: hủy yêu cầu chờ; kết thúc sớm trả lại ngày chưa dùng.
 **Independent Test**: duyệt (US2) → kết thúc sớm → kiểm `to_date`, `end_date`, gói nối tiếp, check-in được.
 
-- [ ] T021 [P] [US3] `BT/membershipchange/MembershipFreezeCancelIntegrationTest.java`: TC-F15.3.1-01a … -05a (-05a: kết thúc đúng ngày `from_date`, không vi phạm `CHECK to_date >= from_date`)
-- [ ] T022 [US3] `MembershipFreezeService.cancel(...)` theo BR-F15-06; giữ `membership_freezes.to_date >= from_date` (data-model.md `membership_freezes.to_date`); ghi nhật ký
-- [ ] T023 [US3] Endpoint `cancel` theo contracts/api.md mục 4 (lễ tân chỉ với `PENDING`)
-- [ ] T024 [US3] Request Postman kịch bản bảo lưu 7
+- [x] T021 [P] [US3] `BT/membershipchange/MembershipFreezeCancelIntegrationTest.java`: TC-F15.3.1-01a … -05a (-05a: kết thúc đúng ngày `from_date`, không vi phạm `CHECK to_date >= from_date`)
+- [x] T022 [US3] `MembershipFreezeService.cancel(...)` theo BR-F15-06; giữ `membership_freezes.to_date >= from_date` (data-model.md `membership_freezes.to_date`); ghi nhật ký
+- [x] T023 [US3] Endpoint `cancel` theo contracts/api.md mục 4 (lễ tân chỉ với `PENDING`)
+- [x] T024 [US3] Request Postman kịch bản bảo lưu 7
 
 ---
 
@@ -106,12 +106,12 @@ description: "Danh sách việc F15 – Bảo lưu và chuyển nhượng gói"
 **Independent Test**: `POST /api/v1/membership-transfers` → kiểm `membership_transfers`, hóa đơn có một dòng `TRANSFER_FEE`.
 **Phụ thuộc**: N2 (S3-11) đã gộp.
 
-- [ ] T025 [P] [US4] `BT/membershipchange/MembershipTransferCreateIntegrationTest.java`: TC-F15.4.1-01a … -08a, gồm biên 29/30 ngày
-- [ ] T026 [P] [US4] DTO `CreateTransferRequest` (chỉ `fromMembershipId`, `toMemberId`, không có trường phí – S7) và `TransferDto`
-- [ ] T027 [US4] `MembershipTransferService.create(...)`: khóa dòng gói, kiểm BR-F15-07, -08; đọc `TRANSFER_FEE` vào `membership_transfers.fee` (data-model.md); tạo hóa đơn qua hàm của N2: `invoices.member_id` = người nhận (data-model.md `invoices.member_id`), `invoices.source = COUNTER` (data-model.md `invoices.source`), một dòng theo data-model.md `invoice_items.item_type` và `invoice_items.discount_amount` (= 0, BR-F15-09)
-- [ ] T028 [US4] Endpoint `POST /api/v1/membership-transfers` theo contracts/api.md mục 6, chỉ `BRANCH_MANAGER`, `RECEPTIONIST` (chủ chuỗi `403`, chốt lại 02/12); kiểm thử TC-F15.4.1-09a (chủ chuỗi tạo chuyển nhượng và thu phí đều `403`); TC-F15.1.1-09a thêm ca chủ chuỗi
-- [ ] T029 [US4] Phối hợp Gia Bảo (F14): API áp mã từ chối hóa đơn có dòng `TRANSFER_FEE` (AC-F15.4.1-08) — ghi vào issue F14, không sửa mã F14
-- [ ] T030 [US4] Request Postman kịch bản chuyển nhượng 1
+- [x] T025 [P] [US4] `BT/membershipchange/MembershipTransferCreateIntegrationTest.java`: TC-F15.4.1-01a … -08a, gồm biên 29/30 ngày
+- [x] T026 [P] [US4] DTO `CreateTransferRequest` (chỉ `fromMembershipId`, `toMemberId`, không có trường phí – S7) và `TransferDto`
+- [x] T027 [US4] `MembershipTransferService.create(...)`: khóa dòng gói, kiểm BR-F15-07, -08; đọc `TRANSFER_FEE` vào `membership_transfers.fee` (data-model.md); tạo hóa đơn qua hàm của N2: `invoices.member_id` = người nhận (data-model.md `invoices.member_id`), `invoices.source = COUNTER` (data-model.md `invoices.source`), một dòng theo data-model.md `invoice_items.item_type` và `invoice_items.discount_amount` (= 0, BR-F15-09)
+- [x] T028 [US4] Endpoint `POST /api/v1/membership-transfers` theo contracts/api.md mục 6, chỉ `BRANCH_MANAGER`, `RECEPTIONIST` (chủ chuỗi `403`, chốt lại 02/12); kiểm thử TC-F15.4.1-09a (chủ chuỗi tạo chuyển nhượng và thu phí đều `403`); TC-F15.1.1-09a thêm ca chủ chuỗi
+- [x] T029 [US4] Phối hợp Gia Bảo (F14): API áp mã từ chối hóa đơn có dòng `TRANSFER_FEE` (AC-F15.4.1-08) — ghi vào issue F14, không sửa mã F14
+- [x] T030 [US4] Request Postman kịch bản chuyển nhượng 1
 
 ---
 
@@ -120,18 +120,18 @@ description: "Danh sách việc F15 – Bảo lưu và chuyển nhượng gói"
 **Goal**: thu phí xong thì gói sang người nhận; hủy hóa đơn thì hủy chuyển nhượng; hết buổi giữa chừng thì hủy và không nhận phí.
 **Independent Test**: tạo (US4) → thu tiền F5 → kiểm gói cũ `TRANSFERRED`, gói mới `ACTIVE`.
 
-- [ ] T031 [P] [US5] `BT/membershipchange/MembershipTransferCompleteIntegrationTest.java`: TC-F15.5.1-01a … -03a, -05a, -06a (-04a thuộc F9, xem T048); ca -02a kiểm hóa đơn **thật sự** `CANCELLED` trong CSDL sau khi API trả 422 (research R4)
-- [ ] T032 [US5] `MembershipTransferService.completeForPaidInvoice(invoiceId)`: gói cũ `TRANSFERRED` + flush trước, rồi tạo gói mới theo data-model.md mục 3
-- [ ] T033 [US5] `MembershipTransferService.abortUnusable(transferId)` với `REQUIRES_NEW` (research R4); `cancelForCancelledInvoice(invoiceId)`
-- [ ] T034 [US5] Sửa `BE/invoice/service/InvoiceService.java`: trong `pay()` kiểm điều kiện **trước** `markPaid`, gọi `completeForPaidInvoice` sau đó; trong `cancel()` gọi `cancelForCancelledInvoice`; thêm `completedTransfer` vào `PaymentConfirmationDto` (contracts/api.md mục 8) **Gom một PR (chốt 02/12):** Hùng Lân làm mọi móc nối vào `InvoiceService.pay()`/`cancel()` (F12 trừ kho, F14 trả lượt và hiện mã, F15 hoàn tất hoặc hủy chuyển nhượng, F17 ghi nhật ký hủy hóa đơn và hoàn tiền) trong **một PR**, ngay khi các hàm được gọi đã gộp (04–05/12), để không có nhiều PR cùng sửa `pay()`.
-- [ ] T035 [US5] Request Postman kịch bản chuyển nhượng 2–4
+- [x] T031 [P] [US5] `BT/membershipchange/MembershipTransferCompleteIntegrationTest.java`: TC-F15.5.1-01a … -03a, -05a, -06a (-04a thuộc F9, xem T048); ca -02a kiểm hóa đơn **thật sự** `CANCELLED` trong CSDL sau khi API trả 422 (research R4)
+- [x] T032 [US5] `MembershipTransferService.completeForPaidInvoice(invoiceId)`: gói cũ `TRANSFERRED` + flush trước, rồi tạo gói mới theo data-model.md mục 3
+- [x] T033 [US5] `MembershipTransferService.abortUnusable(transferId)` với `REQUIRES_NEW` (research R4); `cancelForCancelledInvoice(invoiceId)`
+- [x] T034 [US5] Sửa `BE/invoice/service/InvoiceService.java`: trong `pay()` kiểm điều kiện **trước** `markPaid`, gọi `completeForPaidInvoice` sau đó; trong `cancel()` gọi `cancelForCancelledInvoice`; thêm `completedTransfer` vào `PaymentConfirmationDto` (contracts/api.md mục 8) **Gom một PR (chốt 02/12):** Hùng Lân làm mọi móc nối vào `InvoiceService.pay()`/`cancel()` (F12 trừ kho, F14 trả lượt và hiện mã, F15 hoàn tất hoặc hủy chuyển nhượng, F17 ghi nhật ký hủy hóa đơn và hoàn tiền) trong **một PR**, ngay khi các hàm được gọi đã gộp (04–05/12), để không có nhiều PR cùng sửa `pay()`.
+- [x] T035 [US5] Request Postman kịch bản chuyển nhượng 2–4
 
 ---
 
 ## Phase 8: User Story 6 – Xem danh sách (P2)
 
-- [ ] T036 [P] [US6] `BT/membershipchange/MembershipChangeListIntegrationTest.java`: TC-F15.6.1-01a
-- [ ] T037 [US6] `GET /api/v1/membership-freezes`, `GET /api/v1/membership-transfers` trả `PageResponse` theo contracts/api.md mục 5, 7
+- [x] T036 [P] [US6] `BT/membershipchange/MembershipChangeListIntegrationTest.java`: TC-F15.6.1-01a
+- [x] T037 [US6] `GET /api/v1/membership-freezes`, `GET /api/v1/membership-transfers` trả `PageResponse` theo contracts/api.md mục 5, 7
 
 ---
 
@@ -149,8 +149,8 @@ description: "Danh sách việc F15 – Bảo lưu và chuyển nhượng gói"
 ## Phase 10: Phối hợp chức năng khác (không sửa mã của người khác)
 
 - [x] T048 Mở issue cho Trọng Việt (F9): `trainer/repository/PtCommissionLookupRepository.java` tìm dòng hóa đơn qua `membership_transfers` khi `memberships.invoice_item_id` rỗng (AC-F15.5.1-04); kiểm thử TC-F15.5.1-04a nằm ở F9
-- [ ] T049 Mở issue cho Gia Bảo (F8, `ClassBookingService`) và Trọng Việt (F9, `PtSessionService`): từ chối đặt lịch vào ngày trong kỳ bảo lưu `APPROVED` (BR-F15-14, AC-F15.2.1-10), gọi hàm của T050
-- [ ] T050 [US2] Hàm `MembershipFreezeService.isFrozenOn(membershipId, date)` trong `BE/membershipchange/service/MembershipFreezeService.java` + kiểm thử; gộp sớm để F8, F9 gọi
+- [x] T049 Mở issue cho Gia Bảo (F8, `ClassBookingService`) và Trọng Việt (F9, `PtSessionService`): từ chối đặt lịch vào ngày trong kỳ bảo lưu `APPROVED` (BR-F15-14, AC-F15.2.1-10), gọi hàm của T050
+- [x] T050 [US2] Hàm `MembershipFreezeService.isFrozenOn(membershipId, date)` trong `BE/membershipchange/service/MembershipFreezeService.java` + kiểm thử; gộp sớm để F8, F9 gọi
 
 ---
 

@@ -33,20 +33,20 @@ description: "Danh sách việc F13 – Nhân sự và lương"
 
 ## Phase 1: Setup
 
-- [ ] T001 Tạo nhánh `feature/F13-ca-lam-cham-cong` từ `main` sau khi N1 (S3-10) và N3 (S3-12) gộp; tạo khung gói `BE/hr/{controller,dto,entity,repository,service}`, `BT/hr/`, `FE/hr/{api,components,pages,types}`
-- [ ] T002 Giữ số migration ở issue #110 (bình luận: số, nội dung "thêm `shifts.deleted_at`", S3-29), rồi tạo `backend/src/main/resources/db/migration/V9_xx__shifts_deleted_at.sql` thêm cột `Shift.deleted_at` theo data-model.md mục 3; cùng commit sửa `docs/design/erd/erd-v2.dbml` (bảng `shifts`) và `docs/design/erd/thiet-ke-du-lieu.md` (dòng `shifts`, lịch sử thay đổi) (research R1)
-- [ ] T003 [P] Tạo collection `postman/f13-nhan-su-luong.postman_collection.json`, biến `baseUrl`, token QL, CC, LT, HLV; thêm request theo từng API khi làm
+- [x] T001 Tạo nhánh `feature/F13-ca-lam-cham-cong` từ `main` sau khi N1 (S3-10) và N3 (S3-12) gộp; tạo khung gói `BE/hr/{controller,dto,entity,repository,service}`, `BT/hr/`, `FE/hr/{api,components,pages,types}`
+- [x] T002 Giữ số migration ở issue #110 (bình luận: số, nội dung "thêm `shifts.deleted_at`", S3-29), rồi tạo `backend/src/main/resources/db/migration/V9_xx__shifts_deleted_at.sql` thêm cột `Shift.deleted_at` theo data-model.md mục 3; cùng commit sửa `docs/design/erd/erd-v2.dbml` (bảng `shifts`) và `docs/design/erd/thiet-ke-du-lieu.md` (dòng `shifts`, lịch sử thay đổi) (research R1)
+- [x] T003 [P] Tạo collection `postman/f13-nhan-su-luong.postman_collection.json`, biến `baseUrl`, token QL, CC, LT, HLV; thêm request theo từng API khi làm
 
 ---
 
 ## Phase 2: Foundational (chặn mọi user story)
 
-- [ ] T004 [P] Entity `BE/hr/entity/Shift.java` theo data-model.md `Shift.staff_id`, `Shift.branch_id`, `Shift.start_at`, `Shift.end_at`, `Shift.created_by`, `Shift.deleted_at`; `ShiftRepository` (Spring Data) có hàm tìm ca chưa bỏ theo id, theo chi nhánh và khoảng `start_at`, theo nhân viên và khoảng, và hàm tìm ca chồng giờ (`start_at < :end AND end_at > :start AND deleted_at IS NULL`, trừ một id) (research R3)
-- [ ] T005 [P] Entity `BE/hr/entity/Attendance.java` + enum `AttendanceStatus` theo data-model.md `Attendance.staff_id`, `Attendance.shift_id` (duy nhất), `Attendance.status`, `Attendance.check_in_at`, `Attendance.check_out_at`; `AttendanceRepository` (tìm theo `shift_id`, theo danh sách `shift_id`)
-- [ ] T006 [P] Entity `BE/hr/entity/Payroll.java` + enum `PayrollStatus` theo data-model.md `Payroll.month`, `Payroll.base_amount`, `Payroll.commission_amount`, `Payroll.deduction`, `Payroll.total`, `Payroll.status`, `Payroll.branch_id`; `PayrollRepository` (theo chi nhánh + tháng, theo nhân viên + tháng)
-- [ ] T007 [P] `BE/hr/repository/HrStaffRepository.java` (SQL native, research R2): `listActiveByBranch(branchId)` (nối `users.role`), `findById(id)` (gồm `branch_id`, `status`, `role`, `user_id`, `base_salary`, `commission_rate`), `lockById(id)` (`FOR UPDATE`), `updateSalary(id, baseSalary, rate)` (chỉ data-model.md `staff.base_salary`, `staff.commission_rate`, `updated_at`). Không sửa `staff/repository/StaffLookupRepository.java`
-- [ ] T008 `BE/hr/service/HrScope.java` (research R11): `resolveBranch(me, branchId)` (QL → `StaffService.requireBranchId`; CC → bắt buộc `branchId`, `400` *"Chủ chuỗi cần chọn chi nhánh."*, không tồn tại `404`; vai trò khác `403`) và `requireSameBranch(me, recordBranchId)`; kiểm thử đơn vị `BT/hr/HrScopeTest.java` (TC-F13.1.1-09a phần vai trò)
-- [ ] T009 [P] DTO dùng chung `BE/hr/dto/ShiftDto.java`, `AttendanceDto.java` theo contracts/api.md "Đối tượng ca"; hàm dựng trạng thái `NOT_STARTED`/`ON_TIME`/… từ ca + dòng `attendances` + `VnTime.now()` (BR-F13-05) và kiểm thử đơn vị `BT/hr/ShiftDtoTest.java` (TC-F13.2.1-01a, TC-F13.3.1-02a)
+- [x] T004 [P] Entity `BE/hr/entity/Shift.java` theo data-model.md `Shift.staff_id`, `Shift.branch_id`, `Shift.start_at`, `Shift.end_at`, `Shift.created_by`, `Shift.deleted_at`; `ShiftRepository` (Spring Data) có hàm tìm ca chưa bỏ theo id, theo chi nhánh và khoảng `start_at`, theo nhân viên và khoảng, và hàm tìm ca chồng giờ (`start_at < :end AND end_at > :start AND deleted_at IS NULL`, trừ một id) (research R3)
+- [x] T005 [P] Entity `BE/hr/entity/Attendance.java` + enum `AttendanceStatus` theo data-model.md `Attendance.staff_id`, `Attendance.shift_id` (duy nhất), `Attendance.status`, `Attendance.check_in_at`, `Attendance.check_out_at`; `AttendanceRepository` (tìm theo `shift_id`, theo danh sách `shift_id`)
+- [x] T006 [P] Entity `BE/hr/entity/Payroll.java` + enum `PayrollStatus` theo data-model.md `Payroll.month`, `Payroll.base_amount`, `Payroll.commission_amount`, `Payroll.deduction`, `Payroll.total`, `Payroll.status`, `Payroll.branch_id`; `PayrollRepository` (theo chi nhánh + tháng, theo nhân viên + tháng)
+- [x] T007 [P] `BE/hr/repository/HrStaffRepository.java` (SQL native, research R2): `listActiveByBranch(branchId)` (nối `users.role`), `findById(id)` (gồm `branch_id`, `status`, `role`, `user_id`, `base_salary`, `commission_rate`), `lockById(id)` (`FOR UPDATE`), `updateSalary(id, baseSalary, rate)` (chỉ data-model.md `staff.base_salary`, `staff.commission_rate`, `updated_at`). Không sửa `staff/repository/StaffLookupRepository.java`
+- [x] T008 `BE/hr/service/HrScope.java` (research R11): `resolveBranch(me, branchId)` (QL → `StaffService.requireBranchId`; CC → bắt buộc `branchId`, `400` *"Chủ chuỗi cần chọn chi nhánh."*, không tồn tại `404`; vai trò khác `403`) và `requireSameBranch(me, recordBranchId)`; kiểm thử đơn vị `BT/hr/HrScopeTest.java` (TC-F13.1.1-09a phần vai trò)
+- [x] T009 [P] DTO dùng chung `BE/hr/dto/ShiftDto.java`, `AttendanceDto.java` theo contracts/api.md "Đối tượng ca"; hàm dựng trạng thái `NOT_STARTED`/`ON_TIME`/… từ ca + dòng `attendances` + `VnTime.now()` (BR-F13-05) và kiểm thử đơn vị `BT/hr/ShiftDtoTest.java` (TC-F13.2.1-01a, TC-F13.3.1-02a)
 
 **Checkpoint**: migration chạy, entity khớp `ddl-auto=validate`, phạm vi chi nhánh dùng chung sẵn sàng.
 
@@ -59,15 +59,15 @@ description: "Danh sách việc F13 – Nhân sự và lương"
 
 ### Tests (viết trước)
 
-- [ ] T010 [US1] `BT/hr/ShiftServiceIntegrationTest.java` (Testcontainers, `VnTime` giả 05/12/2026 08:00): TC-F13.1.1-01a (lưu UTC, `branch_id`, `created_by`), TC-F13.1.1-02a (tự xếp cho mình), TC-F13.1.1-03a (nhân viên chi nhánh khác, nhân viên INACTIVE → `422`), TC-F13.1.1-04a (bằng giờ, ngược giờ), TC-F13.1.1-05a (ca đã bắt đầu), TC-F13.1.1-06a (trùng 13:00 bị từ chối, nối tiếp 14:00 được), TC-F13.1.1-07a (ca đã bỏ không tính trùng), TC-F13.1.1-10a (lọc tuần, ẩn ca đã bỏ, ẩn chi nhánh khác, thứ tự)
-- [ ] T011 [US1] `BT/hr/ShiftConcurrencyIntegrationTest.java`: TC-F13.1.1-08a (hai luồng xếp cùng ca, một `201` một `422`, đúng một dòng) (BR-F13-17)
-- [ ] T012 [P] [US1] `BT/hr/ShiftControllerTest.java` (MockMvc): TC-F13.1.1-09a (LT, HLV, CC gọi POST → `403`), `400` khi thiếu trường, sai `HH:mm`; TC-F13.3.1-04b (API 1) (khoảng 32 ngày, `from > to` → `422`)
+- [x] T010 [US1] `BT/hr/ShiftServiceIntegrationTest.java` (Testcontainers, `VnTime` giả 05/12/2026 08:00): TC-F13.1.1-01a (lưu UTC, `branch_id`, `created_by`), TC-F13.1.1-02a (tự xếp cho mình), TC-F13.1.1-03a (nhân viên chi nhánh khác, nhân viên INACTIVE → `422`), TC-F13.1.1-04a (bằng giờ, ngược giờ), TC-F13.1.1-05a (ca đã bắt đầu), TC-F13.1.1-06a (trùng 13:00 bị từ chối, nối tiếp 14:00 được), TC-F13.1.1-07a (ca đã bỏ không tính trùng), TC-F13.1.1-10a (lọc tuần, ẩn ca đã bỏ, ẩn chi nhánh khác, thứ tự)
+- [x] T011 [US1] `BT/hr/ShiftConcurrencyIntegrationTest.java`: TC-F13.1.1-08a (hai luồng xếp cùng ca, một `201` một `422`, đúng một dòng) (BR-F13-17)
+- [x] T012 [P] [US1] `BT/hr/ShiftControllerTest.java` (MockMvc): TC-F13.1.1-09a (LT, HLV, CC gọi POST → `403`), `400` khi thiếu trường, sai `HH:mm`; TC-F13.3.1-04b (API 1) (khoảng 32 ngày, `from > to` → `422`)
 
 ### Implementation
 
-- [ ] T013 [P] [US1] `BE/hr/dto/ShiftRequest.java` (`staffId`, `date`, `startTime`, `endTime`, Bean Validation theo contracts/api.md mục 2), `ShiftListDto.java`
-- [ ] T014 [US1] `BE/hr/service/ShiftService.create` và `list` (BR-F13-02, BR-F13-03, BR-F13-08; ghép giờ bằng `VnTime.at`, research R4; khóa `staff` rồi kiểm trùng, research R7); thông báo lỗi đúng chữ ở spec UC-F13.1 E5, định dạng `HH:mm`, `dd/MM/yyyy` giờ Việt Nam
-- [ ] T015 [US1] `BE/hr/controller/ShiftController.java`: `GET /api/v1/hr/shifts` (QL, CC), `POST /api/v1/hr/shifts` (QL) (contracts/api.md mục 1–2); request Postman
+- [x] T013 [P] [US1] `BE/hr/dto/ShiftRequest.java` (`staffId`, `date`, `startTime`, `endTime`, Bean Validation theo contracts/api.md mục 2), `ShiftListDto.java`
+- [x] T014 [US1] `BE/hr/service/ShiftService.create` và `list` (BR-F13-02, BR-F13-03, BR-F13-08; ghép giờ bằng `VnTime.at`, research R4; khóa `staff` rồi kiểm trùng, research R7); thông báo lỗi đúng chữ ở spec UC-F13.1 E5, định dạng `HH:mm`, `dd/MM/yyyy` giờ Việt Nam
+- [x] T015 [US1] `BE/hr/controller/ShiftController.java`: `GET /api/v1/hr/shifts` (QL, CC), `POST /api/v1/hr/shifts` (QL) (contracts/api.md mục 1–2); request Postman
 
 ---
 
@@ -76,9 +76,9 @@ description: "Danh sách việc F13 – Nhân sự và lương"
 **Goal**: sửa giờ, đổi người, bỏ ca chưa bắt đầu; bỏ ca là xóa mềm có nhật ký.
 **Independent Test**: `PUT`, `DELETE /api/v1/hr/shifts/{id}` trên ca tương lai và ca đã bắt đầu.
 
-- [ ] T016 [US2] Thêm vào `BT/hr/ShiftServiceIntegrationTest.java`: TC-F13.1.2-01a (sửa giờ, không thêm dòng), TC-F13.1.2-02a (đổi người trùng ca người mới → `422`, ca giữ nguyên), TC-F13.1.2-03a (bỏ ca: `deleted_at` có giá trị, dòng còn, `audit_logs` `DELETE` `shifts` với `staffId`, `startAt`, `endAt`), TC-F13.1.2-04a (ca đã bắt đầu → `422`), TC-F13.1.2-05a (ca đã bỏ → `404`), TC-F13.1.2-06a (chi nhánh khác → `403`)
-- [ ] T017 [US2] `ShiftService.update`, `ShiftService.delete` (BR-F13-04; khóa hai dòng `staff` theo thứ tự `id` khi đổi người, research R7; `AuditLogService.record(DELETE, "shifts", …)`, research R9)
-- [ ] T018 [US2] `PUT /api/v1/hr/shifts/{id}`, `DELETE /api/v1/hr/shifts/{id}` trong `ShiftController` (contracts/api.md mục 3–4); Postman
+- [x] T016 [US2] Thêm vào `BT/hr/ShiftServiceIntegrationTest.java`: TC-F13.1.2-01a (sửa giờ, không thêm dòng), TC-F13.1.2-02a (đổi người trùng ca người mới → `422`, ca giữ nguyên), TC-F13.1.2-03a (bỏ ca: `deleted_at` có giá trị, dòng còn, `audit_logs` `DELETE` `shifts` với `staffId`, `startAt`, `endAt`), TC-F13.1.2-04a (ca đã bắt đầu → `422`), TC-F13.1.2-05a (ca đã bỏ → `404`), TC-F13.1.2-06a (chi nhánh khác → `403`)
+- [x] T017 [US2] `ShiftService.update`, `ShiftService.delete` (BR-F13-04; khóa hai dòng `staff` theo thứ tự `id` khi đổi người, research R7; `AuditLogService.record(DELETE, "shifts", …)`, research R9)
+- [x] T018 [US2] `PUT /api/v1/hr/shifts/{id}`, `DELETE /api/v1/hr/shifts/{id}` trong `ShiftController` (contracts/api.md mục 3–4); Postman
 
 ---
 
@@ -87,10 +87,10 @@ description: "Danh sách việc F13 – Nhân sự và lương"
 **Goal**: ghi ngoại lệ vắng, muộn, về sớm; đặt lại đúng giờ.
 **Independent Test**: `PUT /api/v1/hr/shifts/{id}/attendance` với các giờ biên.
 
-- [ ] T019 [US3] `BT/hr/AttendanceServiceIntegrationTest.java`: TC-F13.2.1-02a (vắng, một dòng), TC-F13.2.1-03a (muộn 06:25 lưu UTC), TC-F13.2.1-04a (thiếu giờ vào, 06:00, 14:00 → `422`), TC-F13.2.1-05a (về sớm 12:30; 06:00, 14:00 → `422`), TC-F13.2.1-06a (sửa, vẫn một dòng), TC-F13.2.1-07a (đặt lại `ON_TIME`, xóa giờ, dòng còn), TC-F13.2.1-08a (ca chưa bắt đầu), TC-F13.2.1-09a (ca đang diễn ra được ghi), TC-F13.2.1-10a (bảng lương nhân viên đó tháng đó `CONFIRMED` → `422`; nhân viên khác cùng tháng chưa chốt vẫn ghi được), TC-F13.2.1-11a (chi nhánh khác `403`, ca đã bỏ `404`)
-- [ ] T020 [P] [US3] `BE/hr/dto/AttendanceRequest.java` theo contracts/api.md mục 5 (`status` bắt buộc; `checkInTime`, `checkOutTime` `HH:mm`)
-- [ ] T021 [US3] `BE/hr/service/AttendanceService.record` (BR-F13-06, BR-F13-07, BR-F13-15 phần khóa chấm công; khóa dòng `shifts`, research R7; đọc `PayrollRepository` theo `staff_id` + tháng Việt Nam của ca). Không ghi nhật ký
-- [ ] T022 [US3] `PUT /api/v1/hr/shifts/{id}/attendance` trong `ShiftController` (QL); Postman
+- [x] T019 [US3] `BT/hr/AttendanceServiceIntegrationTest.java`: TC-F13.2.1-02a (vắng, một dòng), TC-F13.2.1-03a (muộn 06:25 lưu UTC), TC-F13.2.1-04a (thiếu giờ vào, 06:00, 14:00 → `422`), TC-F13.2.1-05a (về sớm 12:30; 06:00, 14:00 → `422`), TC-F13.2.1-06a (sửa, vẫn một dòng), TC-F13.2.1-07a (đặt lại `ON_TIME`, xóa giờ, dòng còn), TC-F13.2.1-08a (ca chưa bắt đầu), TC-F13.2.1-09a (ca đang diễn ra được ghi), TC-F13.2.1-10a (bảng lương nhân viên đó tháng đó `CONFIRMED` → `422`; nhân viên khác cùng tháng chưa chốt vẫn ghi được), TC-F13.2.1-11a (chi nhánh khác `403`, ca đã bỏ `404`)
+- [x] T020 [P] [US3] `BE/hr/dto/AttendanceRequest.java` theo contracts/api.md mục 5 (`status` bắt buộc; `checkInTime`, `checkOutTime` `HH:mm`)
+- [x] T021 [US3] `BE/hr/service/AttendanceService.record` (BR-F13-06, BR-F13-07, BR-F13-15 phần khóa chấm công; khóa dòng `shifts`, research R7; đọc `PayrollRepository` theo `staff_id` + tháng Việt Nam của ca). Không ghi nhật ký
+- [x] T022 [US3] `PUT /api/v1/hr/shifts/{id}/attendance` trong `ShiftController` (QL); Postman
 
 ---
 
@@ -99,8 +99,8 @@ description: "Danh sách việc F13 – Nhân sự và lương"
 **Goal**: nhân viên xem ca và chấm công của mình.
 **Independent Test**: `GET /api/v1/hr/my-shifts` bằng token LT, HLV, QL, CC.
 
-- [ ] T023 [US4] `BT/hr/MyShiftIntegrationTest.java`: TC-F13.3.1-01a (chỉ ca của mình, ẩn ca đã bỏ; tham số `staffId` gửi kèm bị bỏ qua), TC-F13.3.1-02b (bốn trạng thái hiển thị qua API), TC-F13.3.1-03a (CC, hội viên `403`), TC-F13.3.1-04a (khoảng ngày sai `422`)
-- [ ] T024 [US4] `ShiftService.listMine` (lấy `staff.id` qua `StaffService.requireActiveStaff`) và `BE/hr/controller/MyShiftController.java` `GET /api/v1/hr/my-shifts` (LT, HLV, QL) (contracts/api.md mục 6); Postman
+- [x] T023 [US4] `BT/hr/MyShiftIntegrationTest.java`: TC-F13.3.1-01a (chỉ ca của mình, ẩn ca đã bỏ; tham số `staffId` gửi kèm bị bỏ qua), TC-F13.3.1-02b (bốn trạng thái hiển thị qua API), TC-F13.3.1-03a (CC, hội viên `403`), TC-F13.3.1-04a (khoảng ngày sai `422`)
+- [x] T024 [US4] `ShiftService.listMine` (lấy `staff.id` qua `StaffService.requireActiveStaff`) và `BE/hr/controller/MyShiftController.java` `GET /api/v1/hr/my-shifts` (LT, HLV, QL) (contracts/api.md mục 6); Postman
 
 ---
 
@@ -109,11 +109,11 @@ description: "Danh sách việc F13 – Nhân sự và lương"
 **Goal**: danh sách nhân viên; QL sửa lễ tân, huấn luyện viên chi nhánh mình; CC sửa mọi người; có nhật ký.
 **Independent Test**: `GET /api/v1/hr/staff`, `PUT /api/v1/hr/staff/{id}/salary` với ba vai trò.
 
-- [ ] T025 [US5] `BT/hr/StaffSalaryIntegrationTest.java`: TC-F13.4.1-01a (danh sách, thứ tự, `canEditSalary`), TC-F13.4.1-02a (sửa, `commission_rate = 0.1250`, một dòng `audit_logs` đúng khóa), TC-F13.4.1-04a (tỷ lệ cho lễ tân `422`, không nhật ký), TC-F13.4.1-05a (QL sửa mình `403`; QL sửa `BRANCH_MANAGER` khác `403`), TC-F13.4.1-06a (CC sửa quản lý, người thao tác là CC), TC-F13.4.1-07a (chi nhánh khác `403`), TC-F13.4.1-08a (đổi tỷ lệ, `pt_sessions.commission_amount` cũ không đổi), TC-F13.4.1-09a (gửi giá trị cũ, không nhật ký), TC-F13.4.1-10a (LT, HLV `403`)
-- [ ] T026 [P] [US5] `BT/hr/StaffSalaryControllerTest.java`: TC-F13.4.1-03a (biên: lương 0, tỷ lệ 0 và 100 → `200`; −1, 100,01, 12,345 → `400`)
-- [ ] T027 [P] [US5] `BE/hr/dto/StaffSalaryRequest.java` (data-model.md `staff.base_salary`: `@Min(0) @Max(1000000000)`, thêm giới hạn trên mà CHECK của cột không có; `staff.commission_rate` nhập dạng phần trăm, research R10), `StaffSalaryDto.java`, `StaffListDto.java` theo contracts/api.md mục 7–8
-- [ ] T028 [US5] `BE/hr/service/StaffSalaryService` `list`, `update` (BR-F13-09, BR-F13-10, BR-F13-11; đổi phần trăm ↔ tỷ lệ scale 4; `AuditLogService.record(UPDATE, "staff", …)` chỉ khóa đã đổi, research R9)
-- [ ] T029 [US5] `BE/hr/controller/StaffSalaryController.java`: `GET /api/v1/hr/staff` (QL, CC), `PUT /api/v1/hr/staff/{id}/salary` (QL, CC); Postman
+- [x] T025 [US5] `BT/hr/StaffSalaryIntegrationTest.java`: TC-F13.4.1-01a (danh sách, thứ tự, `canEditSalary`), TC-F13.4.1-02a (sửa, `commission_rate = 0.1250`, một dòng `audit_logs` đúng khóa), TC-F13.4.1-04a (tỷ lệ cho lễ tân `422`, không nhật ký), TC-F13.4.1-05a (QL sửa mình `403`; QL sửa `BRANCH_MANAGER` khác `403`), TC-F13.4.1-06a (CC sửa quản lý, người thao tác là CC), TC-F13.4.1-07a (chi nhánh khác `403`), TC-F13.4.1-08a (đổi tỷ lệ, `pt_sessions.commission_amount` cũ không đổi), TC-F13.4.1-09a (gửi giá trị cũ, không nhật ký), TC-F13.4.1-10a (LT, HLV `403`)
+- [x] T026 [P] [US5] `BT/hr/StaffSalaryControllerTest.java`: TC-F13.4.1-03a (biên: lương 0, tỷ lệ 0 và 100 → `200`; −1, 100,01, 12,345 → `400`)
+- [x] T027 [P] [US5] `BE/hr/dto/StaffSalaryRequest.java` (data-model.md `staff.base_salary`: `@Min(0) @Max(1000000000)`, thêm giới hạn trên mà CHECK của cột không có; `staff.commission_rate` nhập dạng phần trăm, research R10), `StaffSalaryDto.java`, `StaffListDto.java` theo contracts/api.md mục 7–8
+- [x] T028 [US5] `BE/hr/service/StaffSalaryService` `list`, `update` (BR-F13-09, BR-F13-10, BR-F13-11; đổi phần trăm ↔ tỷ lệ scale 4; `AuditLogService.record(UPDATE, "staff", …)` chỉ khóa đã đổi, research R9)
+- [x] T029 [US5] `BE/hr/controller/StaffSalaryController.java`: `GET /api/v1/hr/staff` (QL, CC), `PUT /api/v1/hr/staff/{id}/salary` (QL, CC); Postman
 
 ---
 

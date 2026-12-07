@@ -31,20 +31,20 @@ description: "Danh sách việc F14 – Khuyến mãi"
 
 ## Phase 1: Setup
 
-- [ ] T001 Tạo nhánh `feature/F14-api-khuyen-mai` từ `main` sau khi N3 (S3-12) đã gộp; tạo khung gói `BE/promotion/{controller,dto,entity,repository,service}` và `BT/promotion/`
-- [ ] T002 [P] Tạo collection rỗng `postman/f14-khuyen-mai.postman_collection.json` theo khung `quickstart.md`
+- [x] T001 Tạo nhánh `feature/F14-api-khuyen-mai` từ `main` sau khi N3 (S3-12) đã gộp; tạo khung gói `BE/promotion/{controller,dto,entity,repository,service}` và `BT/promotion/`
+- [x] T002 [P] Tạo collection rỗng `postman/f14-khuyen-mai.postman_collection.json` theo khung `quickstart.md`
 
 ---
 
 ## Phase 2: Foundational (chặn mọi user story)
 
-- [ ] T003 [P] Entity `Promotion` + enum `PromotionType`, `PromotionStatus` trong `BE/promotion/entity/`, ánh xạ đủ cột data-model.md `promotions.*` (đặc biệt `promotions.version` là `@Version`, `promotions.used_count`, `promotions.branch_id` rỗng được) — chạy `./mvnw -B verify` để chắc `ddl-auto = validate` qua
-- [ ] T004 [P] Enum `PromotionDisplayStatus` (`RUNNING`, `SCHEDULED`, `EXPIRED`, `USED_UP`, `INACTIVE`) + hàm `Promotion.displayStatus(OffsetDateTime now)` theo thứ tự ưu tiên BR-F14-13 (data-model.md mục 2)
-- [ ] T005 [P] `PromotionRepository` trong `BE/promotion/repository/`: `existsByCode`, `findByCode`, `findByCodeForUpdate` (`@Lock(PESSIMISTIC_WRITE)`, research R5), `findByIdForUpdate`, truy vấn danh sách có lọc phạm vi, tình trạng (`CASE`, research R6), một phần mã
-- [ ] T006 [P] Kiểm thử đơn vị `BT/promotion/PromotionDiscountTest.java`: TC-F14.4.1-01a, -02a, -03a (công thức BR-F14-03, gồm tràn số với tạm tính lớn); TC-F14.3.1-02a (tình trạng hiển thị, đồng hồ giả)
-- [ ] T007 `PromotionDiscount.compute(Promotion, int subtotal)` trong `BE/promotion/service/` theo data-model.md mục 3 (tính bằng `long`, `floor`, trần, không vượt tạm tính)
-- [ ] T008 `PromotionCodes.normalize(String)` và kiểm định dạng `^[A-Z0-9-]{3,50}$` (research R2); sai thì `InvalidRequestException` (400)
-- [ ] T009 Hàm phạm vi trong `BE/promotion/service/PromotionScope.java` (research R7, BR-F14-09): `requireReadable` (chi nhánh khác `404`), `requireEditable` (toàn chuỗi với QL `403`), `branchForCreate`
+- [x] T003 [P] Entity `Promotion` + enum `PromotionType`, `PromotionStatus` trong `BE/promotion/entity/`, ánh xạ đủ cột data-model.md `promotions.*` (đặc biệt `promotions.version` là `@Version`, `promotions.used_count`, `promotions.branch_id` rỗng được) — chạy `./mvnw -B verify` để chắc `ddl-auto = validate` qua
+- [x] T004 [P] Enum `PromotionDisplayStatus` (`RUNNING`, `SCHEDULED`, `EXPIRED`, `USED_UP`, `INACTIVE`) + hàm `Promotion.displayStatus(OffsetDateTime now)` theo thứ tự ưu tiên BR-F14-13 (data-model.md mục 2)
+- [x] T005 [P] `PromotionRepository` trong `BE/promotion/repository/`: `existsByCode`, `findByCode`, `findByCodeForUpdate` (`@Lock(PESSIMISTIC_WRITE)`, research R5), `findByIdForUpdate`, truy vấn danh sách có lọc phạm vi, tình trạng (`CASE`, research R6), một phần mã
+- [x] T006 [P] Kiểm thử đơn vị `BT/promotion/PromotionDiscountTest.java`: TC-F14.4.1-01a, -02a, -03a (công thức BR-F14-03, gồm tràn số với tạm tính lớn); TC-F14.3.1-02a (tình trạng hiển thị, đồng hồ giả)
+- [x] T007 `PromotionDiscount.compute(Promotion, int subtotal)` trong `BE/promotion/service/` theo data-model.md mục 3 (tính bằng `long`, `floor`, trần, không vượt tạm tính)
+- [x] T008 `PromotionCodes.normalize(String)` và kiểm định dạng `^[A-Z0-9-]{3,50}$` (research R2); sai thì `InvalidRequestException` (400)
+- [x] T009 Hàm phạm vi trong `BE/promotion/service/PromotionScope.java` (research R7, BR-F14-09): `requireReadable` (chi nhánh khác `404`), `requireEditable` (toàn chuỗi với QL `403`), `branchForCreate`
 
 **Checkpoint**: entity, repository, cách tính, phạm vi sẵn sàng. Không cần N2.
 
@@ -57,14 +57,14 @@ description: "Danh sách việc F14 – Khuyến mãi"
 
 ### Tests (viết trước)
 
-- [ ] T010 [P] [US1] `BT/promotion/PromotionCreateIntegrationTest.java`: TC-F14.1.1-01a … TC-F14.1.1-10a (AC-F14.1.1-01 đến -10), gồm biên 0/1/100/101 phần trăm, 999/1.000 đ, mã trùng khác hoa thường, ghi nhật ký `CREATE`
+- [x] T010 [P] [US1] `BT/promotion/PromotionCreateIntegrationTest.java`: TC-F14.1.1-01a … TC-F14.1.1-10a (AC-F14.1.1-01 đến -10), gồm biên 0/1/100/101 phần trăm, 999/1.000 đ, mã trùng khác hoa thường, ghi nhật ký `CREATE`
 
 ### Implementation
 
-- [ ] T011 [P] [US1] DTO `CreatePromotionRequest` (Bean Validation theo data-model.md mục 4) và `PromotionDto` (contracts/api.md mục 1, có `remainingUses`, `displayStatus`, `version`) trong `BE/promotion/dto/`
-- [ ] T012 [US1] `PromotionService.create(...)`: chuẩn hóa mã, kiểm BR-F14-02, `branch_id` theo `PromotionScope.branchForCreate`; trùng mã `409` (bắt cả `DataIntegrityViolationException`, research R2); ghi nhật ký `CREATE` (research R10)
-- [ ] T013 [US1] `PromotionController` `POST /api/v1/promotions`, `@PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER')")`
-- [ ] T014 [US1] Request Postman kịch bản quản lý mã 1–3
+- [x] T011 [P] [US1] DTO `CreatePromotionRequest` (Bean Validation theo data-model.md mục 4) và `PromotionDto` (contracts/api.md mục 1, có `remainingUses`, `displayStatus`, `version`) trong `BE/promotion/dto/`
+- [x] T012 [US1] `PromotionService.create(...)`: chuẩn hóa mã, kiểm BR-F14-02, `branch_id` theo `PromotionScope.branchForCreate`; trùng mã `409` (bắt cả `DataIntegrityViolationException`, research R2); ghi nhật ký `CREATE` (research R10)
+- [x] T013 [US1] `PromotionController` `POST /api/v1/promotions`, `@PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER')")`
+- [x] T014 [US1] Request Postman kịch bản quản lý mã 1–3
 
 **Checkpoint**: US1 chạy độc lập. Mở PR sớm được nếu N2 chưa gộp.
 
@@ -75,19 +75,19 @@ description: "Danh sách việc F14 – Khuyến mãi"
 **Goal**: sửa có khóa lạc quan, khóa mức giảm khi đã có lượt; ngừng, mở lại.
 **Independent Test**: tạo (US1) → sửa → ngừng → mở lại; kiểm `promotions` và nhật ký.
 
-- [ ] T015 [P] [US2] `BT/promotion/PromotionUpdateIntegrationTest.java`: TC-F14.2.1-01a … -08a. Riêng phần "áp mã đã ngừng bị 422" của AC-F14.2.1-04 cần API áp mã, nên viết thành TC-F14.2.1-04b trong T023
-- [ ] T016 [P] [US2] DTO `UpdatePromotionRequest` (không có `code`, `branchId`, `usedCount`, `status`; bắt buộc `version`)
-- [ ] T017 [US2] `PromotionService.update(...)`: so `version` (khác thì `409`); kiểm BR-F14-02 trên giá trị mới; BR-F14-10 (`usageLimit ≥ usedCount`; `usedCount > 0` thì cấm đổi `type`, `value`, `maxDiscount`, `minAmount`); nhật ký `UPDATE` chỉ trường đã đổi
-- [ ] T018 [US2] `PromotionService.deactivate`, `activate`: đã ở trạng thái đó thì `422`; nhật ký `DEACTIVATE`, `ACTIVATE`
-- [ ] T019 [US2] Endpoint `PUT /api/v1/promotions/{id}`, `/deactivate`, `/activate` theo contracts/api.md mục 2–4
-- [ ] T020 [US2] Request Postman kịch bản quản lý mã 4–5
+- [x] T015 [P] [US2] `BT/promotion/PromotionUpdateIntegrationTest.java`: TC-F14.2.1-01a … -08a. Riêng phần "áp mã đã ngừng bị 422" của AC-F14.2.1-04 cần API áp mã, nên viết thành TC-F14.2.1-04b trong T023
+- [x] T016 [P] [US2] DTO `UpdatePromotionRequest` (không có `code`, `branchId`, `usedCount`, `status`; bắt buộc `version`)
+- [x] T017 [US2] `PromotionService.update(...)`: so `version` (khác thì `409`); kiểm BR-F14-02 trên giá trị mới; BR-F14-10 (`usageLimit ≥ usedCount`; `usedCount > 0` thì cấm đổi `type`, `value`, `maxDiscount`, `minAmount`); nhật ký `UPDATE` chỉ trường đã đổi
+- [x] T018 [US2] `PromotionService.deactivate`, `activate`: đã ở trạng thái đó thì `422`; nhật ký `DEACTIVATE`, `ACTIVATE`
+- [x] T019 [US2] Endpoint `PUT /api/v1/promotions/{id}`, `/deactivate`, `/activate` theo contracts/api.md mục 2–4
+- [x] T020 [US2] Request Postman kịch bản quản lý mã 4–5
 
 ---
 
 ## Phase 5: User Story 3 – Xem danh sách (P2)
 
-- [ ] T021 [P] [US3] `BT/promotion/PromotionListIntegrationTest.java`: TC-F14.3.1-01a … -03a
-- [ ] T022 [US3] `GET /api/v1/promotions` (`PageResponse`, lọc `status`, `q`, `branchId` chỉ CC, `size` 1–100) và `GET /api/v1/promotions/{id}` theo contracts/api.md mục 5, 6; Postman kịch bản quản lý mã 6
+- [x] T021 [P] [US3] `BT/promotion/PromotionListIntegrationTest.java`: TC-F14.3.1-01a … -03a
+- [x] T022 [US3] `GET /api/v1/promotions` (`PageResponse`, lọc `status`, `q`, `branchId` chỉ CC, `size` 1–100) và `GET /api/v1/promotions/{id}` theo contracts/api.md mục 5, 6; Postman kịch bản quản lý mã 6
 
 ---
 
@@ -99,24 +99,24 @@ description: "Danh sách việc F14 – Khuyến mãi"
 
 ### Tests
 
-- [ ] T023 [P] [US4] `BT/promotion/InvoicePromotionApplyIntegrationTest.java`: TC-F14.4.1-01a … -14a, -16a, -17a, -19a (-19a chờ T044 gộp), -20a (hóa đơn `MEMBER_PORTAL` tạo bằng `PortalInvoiceService.createForMember` có sẵn) và TC-F14.2.1-04b; hóa đơn nhiều dòng (-04a, -05a) dựng bằng hàm của N2
-- [ ] T024 [P] [US4] `BT/promotion/InvoicePromotionConcurrencyIntegrationTest.java`: TC-F14.4.1-15a (hai luồng tranh lượt cuối) và TC-F14.4.1-15b (hai mã khác nhau vào cùng hóa đơn: một `409`, `used_count` của bên thua không đổi)
-- [ ] T025 [P] [US4] `BT/promotion/PromotionPtCommissionTest.java`: TC-F14.4.1-18a — gọi `PtCommission.calculate` có sẵn với dòng gói PT sau khi chia (research R11), không sửa mã F9
+- [x] T023 [P] [US4] `BT/promotion/InvoicePromotionApplyIntegrationTest.java`: TC-F14.4.1-01a … -14a, -16a, -17a, -19a (-19a chờ T044 gộp), -20a (hóa đơn `MEMBER_PORTAL` tạo bằng `PortalInvoiceService.createForMember` có sẵn) và TC-F14.2.1-04b; hóa đơn nhiều dòng (-04a, -05a) dựng bằng hàm của N2
+- [x] T024 [P] [US4] `BT/promotion/InvoicePromotionConcurrencyIntegrationTest.java`: TC-F14.4.1-15a (hai luồng tranh lượt cuối) và TC-F14.4.1-15b (hai mã khác nhau vào cùng hóa đơn: một `409`, `used_count` của bên thua không đổi)
+- [x] T025 [P] [US4] `BT/promotion/PromotionPtCommissionTest.java`: TC-F14.4.1-18a — gọi `PtCommission.calculate` có sẵn với dòng gói PT sau khi chia (research R11), không sửa mã F9
 
 ### Implementation
 
-- [ ] T026 [P] [US4] DTO `ApplyPromotionRequest` (chỉ `code`, `@NotBlank`, `@Size(max = 50)`) và `InvoiceDiscountDto` (contracts/api.md mục 7)
-- [ ] T027 [US4] `InvoicePromotionService.apply(me, invoiceId, code)` theo thứ tự research R3, R5: `InvoiceService.getInScope` → kiểm BR-F14-04 a (dùng `requireWithinPaymentDeadline`, kiểm dòng `TRANSFER_FEE`) → `findByCodeForUpdate` → kiểm BR-F14-04 b → `PromotionDiscount.compute` → `Invoice.applyDiscount` + `InvoiceService.saveDiscount` (N2) → `used_count + 1` → nhật ký `APPLY_PROMOTION`
-- [ ] T028 [US4] `InvoicePromotionController` `POST /api/v1/invoices/{invoiceId}/promotion`, `@PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER','RECEPTIONIST')")` (research R8)
-- [ ] T029 [US4] Request Postman kịch bản áp, gỡ mã 1–3, 5–6, 9
+- [x] T026 [P] [US4] DTO `ApplyPromotionRequest` (chỉ `code`, `@NotBlank`, `@Size(max = 50)`) và `InvoiceDiscountDto` (contracts/api.md mục 7)
+- [x] T027 [US4] `InvoicePromotionService.apply(me, invoiceId, code)` theo thứ tự research R3, R5: `InvoiceService.getInScope` → kiểm BR-F14-04 a (dùng `requireWithinPaymentDeadline`, kiểm dòng `TRANSFER_FEE`) → `findByCodeForUpdate` → kiểm BR-F14-04 b → `PromotionDiscount.compute` → `Invoice.applyDiscount` + `InvoiceService.saveDiscount` (N2) → `used_count + 1` → nhật ký `APPLY_PROMOTION`
+- [x] T028 [US4] `InvoicePromotionController` `POST /api/v1/invoices/{invoiceId}/promotion`, `@PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER','RECEPTIONIST')")` (research R8)
+- [x] T029 [US4] Request Postman kịch bản áp, gỡ mã 1–3, 5–6, 9
 
 ---
 
 ## Phase 7: User Story 5 – Gỡ mã, trả lượt (P1)
 
-- [ ] T030 [P] [US5] `BT/promotion/InvoicePromotionRemoveIntegrationTest.java`: TC-F14.5.1-01a … -03a, -06a, -07a; TC-F14.5.1-04a, -05a (hủy hóa đơn trả lượt) chờ T045 gộp
-- [ ] T031 [US5] `PromotionUsageService.release(promotionId)` (`MANDATORY`, khóa dòng, không xuống dưới 0; research R4) + `InvoicePromotionService.remove(...)` (`Invoice.clearDiscount`, `used_count − 1`, nhật ký `REMOVE_PROMOTION`). **Gộp trong PR API** để Hùng Lân gọi được ở T045
-- [ ] T032 [US5] Endpoint `DELETE /api/v1/invoices/{invoiceId}/promotion` (contracts/api.md mục 8); Postman kịch bản áp, gỡ mã 4, 7–8
+- [x] T030 [P] [US5] `BT/promotion/InvoicePromotionRemoveIntegrationTest.java`: TC-F14.5.1-01a … -03a, -06a, -07a; TC-F14.5.1-04a, -05a (hủy hóa đơn trả lượt) chờ T045 gộp
+- [x] T031 [US5] `PromotionUsageService.release(promotionId)` (`MANDATORY`, khóa dòng, không xuống dưới 0; research R4) + `InvoicePromotionService.remove(...)` (`Invoice.clearDiscount`, `used_count − 1`, nhật ký `REMOVE_PROMOTION`). **Gộp trong PR API** để Hùng Lân gọi được ở T045
+- [x] T032 [US5] Endpoint `DELETE /api/v1/invoices/{invoiceId}/promotion` (contracts/api.md mục 8); Postman kịch bản áp, gỡ mã 4, 7–8
 
 **Checkpoint**: API F14 xong (S3-33, hạn 04/12).
 

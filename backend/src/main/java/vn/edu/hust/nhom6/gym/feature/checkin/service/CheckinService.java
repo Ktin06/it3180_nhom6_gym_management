@@ -26,6 +26,7 @@ import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
 import vn.edu.hust.nhom6.gym.common.time.VnTime;
 import vn.edu.hust.nhom6.gym.common.util.PhoneUtils;
 import vn.edu.hust.nhom6.gym.feature.branch.repository.BranchLookupRepository.OpeningHours;
+import vn.edu.hust.nhom6.gym.feature.branch.service.BranchAccessService;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.checkin.dto.CheckinHistoryItemDto;
 import vn.edu.hust.nhom6.gym.feature.checkin.dto.CheckinResultDto;
@@ -40,6 +41,7 @@ import vn.edu.hust.nhom6.gym.feature.checkin.event.CheckinRecordedEvent;
 import vn.edu.hust.nhom6.gym.feature.checkin.repository.CheckinLookupRepository;
 import vn.edu.hust.nhom6.gym.feature.checkin.repository.CheckinLookupRepository.FreezeRow;
 import vn.edu.hust.nhom6.gym.feature.checkin.repository.CheckinLookupRepository.HistoryRow;
+import vn.edu.hust.nhom6.gym.feature.checkin.repository.CheckinLookupRepository.MemberRow;
 import vn.edu.hust.nhom6.gym.feature.checkin.repository.CheckinLookupRepository.MembershipRow;
 import vn.edu.hust.nhom6.gym.feature.checkin.repository.CheckinRepository;
 import vn.edu.hust.nhom6.gym.feature.groupclass.service.ClassBookingService;
@@ -54,7 +56,8 @@ import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 /**
  * Tra cứu hội viên tại quầy (UC-F4.1), check-in thủ công (UC-F4.2) và ghi đã đến lớp nhóm (UC-F4.3). Vai trò
  * ({@code RECEPTIONIST}, {@code BRANCH_MANAGER}) kiểm ở controller; service kiểm chi nhánh của nhân viên (S3, BR-F4.6):
- * chỉ hội viên có {@code home_branch_id} là chi nhánh của nhân viên (quyết định kick-off 02/11).
+ * chấp nhận hội viên có {@code home_branch_id} là chi nhánh của nhân viên, hoặc hội viên chi nhánh khác thỏa
+ * {@link BranchAccessService#canServeVisitingMember(Long)} (BR-F18-07).
  *
  * <p><b>Chọn gói</b> (UC-F4.2 bước 5, gói ACTIVE còn hạn hôm nay, của chi nhánh hoặc toàn chuỗi):
  * <ol>
@@ -105,6 +108,7 @@ public class CheckinService {
     private final ClassBookingService classBookings;
     private final StaffService staff;
     private final BranchLookupService branches;
+    private final BranchAccessService branchAccess;
     private final VnTime time;
     private final ApplicationEventPublisher events;
 
@@ -113,24 +117,31 @@ public class CheckinService {
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * Tra cứu theo mã hội viên hoặc số điện thoại (UC-F4.1). Hồ sơ ngừng hoạt động vẫn trả 200 kèm {@code status} (E3).
+     * Tra cứu theo mã hội viên hoặc số điện thoại (UC-F4.1, BR-F18-07). Hồ sơ ngừng hoạt động vẫn trả 200 kèm
+     * {@code status} (E3). Với hội viên chi nhánh khác thỏa {@link BranchAccessService#canServeVisitingMember(Long)},
+     * danh sách gói chỉ gồm các gói toàn chuỗi ({@code branchId == null}).
      *
      * @throws InvalidRequestException (400) từ khóa rỗng hoặc sai định dạng (E1)
-     * @throws NotFoundException (404) không có, hoặc hội viên chi nhánh khác (E2)
+     * @throws NotFoundException (404) không có, hoặc hội viên chi nhánh khác không đủ điều kiện BR-F18-07 (E2)
      */
     public MemberSearchDto search(CurrentUser me, String keyword) {
         Long branchId = staff.requireBranchId(me.userId());
         Long memberId = findByKeyword(keyword).orElseThrow(() -> new NotFoundException(MEMBER_NOT_FOUND));
-        Member member = requireInBranch(me, memberId);
+        MemberRow member = lookup.findMember(memberId).orElseThrow(() -> new NotFoundException(MEMBER_NOT_FOUND));
+        boolean visiting = !member.homeBranchId().equals(branchId);
+        if (visiting && !branchAccess.canServeVisitingMember(memberId)) {
+            throw new NotFoundException(MEMBER_NOT_FOUND);
+        }
         OffsetDateTime now = time.now();
         LocalDate today = time.today();
         List<MemberSearchDto.HeldPackage> held = lookup.findMemberships(memberId).stream()
+            .filter(r -> !visiting || r.branchId() == null)
             .map(CheckinService::held).toList();
         ClassArrivalDto upcoming = lookup.findUpcomingClass(memberId, branchId,
             now.minusMinutes(ARRIVAL_LATE_MINUTES), time.dayEnd(today)).map(ClassArrivalDto::of).orElse(null);
-        return new MemberSearchDto(member.getId(), member.getMemberCode(), member.getFullName(), member.getPhone(),
-            member.getGender() == null ? null : member.getGender().name(), lookup.hasAvatar(memberId),
-            member.getStatus(), checkins.existsOpen(memberId, branchId, today), held, upcoming);
+        return new MemberSearchDto(member.id(), member.memberCode(), member.fullName(), member.phone(),
+            member.gender(), lookup.hasAvatar(memberId),
+            member.status(), checkins.existsOpen(memberId, branchId, today), held, upcoming);
     }
 
     /** Chuẩn hóa từ khóa (UC-F4.1 bước 2): bỏ khoảng trắng, dấu chấm, gạch; mã viết hoa; SĐT {@code +84} về {@code 0}. */
@@ -182,7 +193,7 @@ public class CheckinService {
         } catch (PessimisticLockingFailureException ex) {
             throw new ConflictException(CONCURRENT);
         }
-        if (!member.getHomeBranchId().equals(branchId)) {
+        if (!member.getHomeBranchId().equals(branchId) && !branchAccess.canServeVisitingMember(memberId)) {
             throw new NotFoundException(MEMBER_NOT_FOUND);
         }
         if (member.getStatus() != MemberStatus.ACTIVE) {
@@ -275,18 +286,6 @@ public class CheckinService {
         if (vnNow.isBefore(hours.open()) || !vnNow.isBefore(hours.close())) {
             throw new BusinessRuleException(String.format(CLOSED, hours.open().format(HH_MM),
                 hours.close().format(HH_MM)));
-        }
-    }
-
-    /**
-     * Hồ sơ trong chi nhánh của nhân viên (đọc, không khóa). Khác chi nhánh hoặc không có thì 404 câu E2 (S3); nơi gọi đã
-     * chặn chủ chuỗi bằng {@code StaffService.requireBranchId}.
-     */
-    private Member requireInBranch(CurrentUser me, Long memberId) {
-        try {
-            return members.requireInStaffScope(me, memberId);
-        } catch (NotFoundException ex) {
-            throw new NotFoundException(MEMBER_NOT_FOUND);
         }
     }
 

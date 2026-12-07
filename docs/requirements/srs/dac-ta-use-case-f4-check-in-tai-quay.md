@@ -62,9 +62,9 @@ Chức năng **F4 – Check-in tại quầy** là nghiệp vụ cốt lõi tại
 1. Lễ tân nhập từ khóa tìm kiếm (Mã hội viên ví dụ `HV000001` hoặc Số điện thoại ví dụ `0912345678`) vào thanh tìm kiếm check-in.
 2. Hệ thống chuẩn hóa chuỗi tìm kiếm (xóa khoảng trắng thừa, chuẩn hóa SĐT về 10 chữ số).
 3. Hệ thống kiểm tra vai trò người thao tác (phải là `RECEPTIONIST` hoặc `BRANCH_MANAGER` tại chi nhánh; không cho phép `SUPER_ADMIN` check-in tại quầy vì không thuộc biên chế chi nhánh cụ thể).
-4. Hệ thống tra cứu bảng `members` chỉ trong chi nhánh của nhân viên (`members.home_branch_id = current_branch_id`, theo quyết định kick-off 02/11; tra cứu và check-in liên chi nhánh để đến v4) kết hợp với bảng `memberships`, và trả về thông tin trong vòng dưới 2 giây (NF1):
+4. Hệ thống tra cứu bảng `members` trong phạm vi chi nhánh của nhân viên (`members.home_branch_id = current_branch_id`), hoặc chấp nhận hội viên chi nhánh khác có gói toàn chuỗi loại `TIME`/`SESSION` ở trạng thái `ACTIVE` hoặc `FROZEN` theo **BR-F18-07** ([đặc tả F18](../../../specs/018-f18-da-chi-nhanh/spec.md)), kết hợp với bảng `memberships`, và trả về thông tin trong vòng dưới 2 giây (NF1):
    - Thông tin cá nhân: Họ tên, Mã hội viên, Số điện thoại, Giới tính, cờ ảnh đại diện (`hasAvatar`, xem ADR 0011 / VD-20), Trạng thái tài khoản.
-   - Danh sách **mọi** gói tập của hội viên ở mọi trạng thái (không lọc như bước 4 của UC-F4.2), để lễ tân giải thích được khi check-in bị từ chối: Tên gói, Loại gói (`TIME`, `SESSION`, `PT`), Trạng thái gói (`ACTIVE`, `UPCOMING`, `EXPIRED`, `FROZEN`), Ngày bắt đầu, Ngày hết hạn, Số buổi còn lại (với gói `SESSION`/`PT`).
+   - Danh sách **mọi** gói tập của hội viên ở mọi trạng thái (không lọc như bước 4 của UC-F4.2), để lễ tân giải thích được khi check-in bị từ chối: Tên gói, Loại gói (`TIME`, `SESSION`, `PT`), Trạng thái gói (`ACTIVE`, `UPCOMING`, `EXPIRED`, `FROZEN`), Ngày bắt đầu, Ngày hết hạn, Số buổi còn lại (với gói `SESSION`/`PT`). **Riêng hội viên chi nhánh khác (BR-F18-07):** chỉ trả về các gói toàn chuỗi (`branch_id` rỗng), không lộ gói riêng của chi nhánh gốc.
    - Lịch học nhóm trong ngày (nếu có buổi học sắp bắt đầu).
 5. Lễ tân đối chiếu ảnh đại diện hiển thị trên màn hình với khách hàng đang đứng tại quầy để xác minh danh tính.
 
@@ -73,7 +73,7 @@ Chức năng **F4 – Check-in tại quầy** là nghiệp vụ cốt lõi tại
   - Từ khóa rỗng hoặc không khớp định dạng mã `HV\d{6}` hoặc SĐT `^0\d{9}$`.
   - Hệ thống báo lỗi: *"Vui lòng nhập mã hội viên hợp lệ (ví dụ: HV000123) hoặc số điện thoại 10 chữ số."*
 - **E2 – Không tìm thấy hội viên (404 Not Found):**
-  - Không có bản ghi nào khớp trong hệ thống, hoặc hội viên thuộc chi nhánh khác (xử lý như không tìm thấy, không tiết lộ hồ sơ của chi nhánh khác – S3).
+  - Không có bản ghi nào khớp trong hệ thống, hoặc hội viên thuộc chi nhánh khác và không thỏa điều kiện phục vụ liên chi nhánh theo **BR-F18-07** (xử lý như không tìm thấy, không tiết lộ hồ sơ của chi nhánh khác – S3).
   - Hệ thống trả về `ProblemDetail` (404): *"Không tìm thấy thông tin hội viên trong hệ thống. Vui lòng kiểm tra lại mã hoặc số điện thoại."*
 - **E3 – Hội viên đang bị ngừng hoạt động (vẫn trả 200 OK):**
   - Bản ghi `members.status = 'INACTIVE'` hoặc tài khoản liên kết `users.status = 'DISABLED'`.
@@ -151,7 +151,7 @@ Chức năng **F4 – Check-in tại quầy** là nghiệp vụ cốt lõi tại
 #### C. Luồng sự kiện chính
 1. Lễ tân bấm nút **"Xác nhận Check-in"** trên giao diện chi tiết hội viên.
 2. Hệ thống kiểm tra giờ hiện tại (theo giờ Việt Nam) có thỏa `open_time <= giờ hiện tại < close_time` của chi nhánh hay không (đúng giờ đóng cửa là ngoài giờ; migration bảo đảm `close_time > open_time` nên không có khung qua nửa đêm).
-3. Hệ thống kiểm tra quyền thao tác của nhân viên tại chi nhánh hiện tại, và kiểm tra hồ sơ hội viên thuộc chi nhánh này (`members.home_branch_id = current_branch_id`, nếu không trả 404 như E2 của UC-F4.1) và còn hoạt động (`members.status = 'ACTIVE'`; khi hồ sơ chuyển `INACTIVE` thì `users.status` cũng chuyển `DISABLED` cùng lúc). Hồ sơ ngừng hoạt động thì từ chối theo E7.
+3. Hệ thống kiểm tra quyền thao tác của nhân viên tại chi nhánh hiện tại, và kiểm tra hồ sơ hội viên thuộc chi nhánh này (`members.home_branch_id = current_branch_id`) hoặc là hội viên chi nhánh khác thỏa **BR-F18-07** ([đặc tả F18](../../../specs/018-f18-da-chi-nhanh/spec.md)) (nếu không trả 404 như E2 của UC-F4.1) và còn hoạt động (`members.status = 'ACTIVE'`; khi hồ sơ chuyển `INACTIVE` thì `users.status` cũng chuyển `DISABLED` cùng lúc). Hồ sơ ngừng hoạt động thì từ chối theo E7.
 4. Hệ thống tải toàn bộ gói tập của hội viên (`memberships`) thỏa mãn:
    - `member_id = member.id`
    - `status = 'ACTIVE'`
