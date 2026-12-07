@@ -41,7 +41,7 @@ class ChainReportIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired JwtTokenService tokens;
     @Autowired MutableClock clock;
-    @Autowired ObjectMapper json;
+    final ObjectMapper json = new ObjectMapper();
 
     ReportFixtures f;
     Long cn03;
