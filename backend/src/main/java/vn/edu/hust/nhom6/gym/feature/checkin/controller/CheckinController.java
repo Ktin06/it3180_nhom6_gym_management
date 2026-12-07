@@ -50,8 +50,9 @@ public class CheckinController {
     @GetMapping("/search-member")
     @PreAuthorize("hasAnyRole('RECEPTIONIST','BRANCH_MANAGER')")
     @Operation(summary = "Tra cứu hội viên theo mã HV hoặc số điện thoại (UC-F4.1)",
-        description = "Chỉ hội viên thuộc chi nhánh của nhân viên; chi nhánh khác trả 404. Hồ sơ ngừng hoạt động vẫn "
-            + "trả 200 kèm status. Ảnh lấy qua GET /api/v1/members/{id}/avatar khi hasAvatar = true.")
+        description = "Chấp nhận hội viên thuộc chi nhánh của nhân viên, hoặc hội viên chi nhánh khác có gói toàn "
+            + "chuỗi TIME/SESSION ở ACTIVE hoặc FROZEN (BR-F18-07; chỉ trả các gói toàn chuỗi). Không thỏa trả 404. "
+            + "Hồ sơ ngừng hoạt động vẫn trả 200 kèm status. Ảnh lấy qua GET /api/v1/members/{id}/avatar khi hasAvatar = true.")
     public MemberSearchDto search(Authentication auth, @RequestParam(required = false)
             @Size(max = 20, message = "Từ khóa tìm kiếm tối đa 20 ký tự.") String keyword) {
         return checkins.search(CurrentUser.from(auth), keyword);

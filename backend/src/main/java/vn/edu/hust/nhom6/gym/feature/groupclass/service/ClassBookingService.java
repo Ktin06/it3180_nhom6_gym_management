@@ -10,6 +10,7 @@ import vn.edu.hust.nhom6.gym.common.exception.*;
 import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
 import vn.edu.hust.nhom6.gym.common.time.VnTime;
+import vn.edu.hust.nhom6.gym.feature.branch.service.BranchAccessService;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigService;
 import static vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigKeys.*;
@@ -25,6 +26,7 @@ import vn.edu.hust.nhom6.gym.feature.groupclass.repository.ClassRepository;
 public class ClassBookingService {
     private final ClassRepository classes;
     private final StaffService staff;
+    private final BranchAccessService branchAccess;
     private final VnTime time;
     private final SystemConfigService configs;
     private static final Set<String> OPEN = Set.of("SCHEDULED", "RESCHEDULED");
@@ -48,7 +50,8 @@ public class ClassBookingService {
         var member = classes.member(memberId);
         if (actor.role() == UserRole.MEMBER && actor.userId().equals(member.userId())) { return member; }
         if (actor.role() == UserRole.RECEPTIONIST && staff.requireBranchId(actor.userId()).equals(session.branchId())
-                && member.homeBranchId().equals(session.branchId())) { return member; }
+                && (member.homeBranchId().equals(session.branchId())
+                    || branchAccess.canServeVisitingMember(memberId))) { return member; }
         throw new ForbiddenException("Bạn không có quyền thao tác chỗ đặt của hội viên này tại chi nhánh.");
     }
 

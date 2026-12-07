@@ -102,7 +102,7 @@ public class ClassController {
 
     @PostMapping("/class-sessions/{id}/bookings")
     @PreAuthorize("hasAnyRole('MEMBER','RECEPTIONIST')")
-    @Operation(summary = "Đặt chỗ khi lớp còn chỗ; chỉ TIME ACTIVE; lễ tân đặt hộ đúng chi nhánh",
+    @Operation(summary = "Đặt chỗ khi lớp còn chỗ; chỉ TIME ACTIVE; lễ tân đặt hộ hội viên chi nhánh mình hoặc khách có gói toàn chuỗi (BR-F18-07)",
         description = "201 cho BOOKED, 409 nếu lớp đã đủ chỗ. createdBy lấy từ JWT.")
     public ResponseEntity<Booking> book(Authentication auth, @PathVariable @Positive Long id,
             @Valid @RequestBody BookingRequest request) {
