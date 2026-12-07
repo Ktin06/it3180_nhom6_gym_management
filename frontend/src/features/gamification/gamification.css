@@ -1,0 +1,51 @@
+/* Cột lưới được co dưới bề rộng nội dung: bảng rộng cuộn trong khung của nó, không đẩy cả trang. */
+.gamification-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.gamification-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.gamification-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+}
+
+.gamification-badge-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.gamification-icon {
+  font-size: 1.5rem;
+}
+
+.gamification-me > td {
+  background: #e6f4ff;
+}
+
+.gamification-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.gamification-form .ant-btn,
+.gamification-actions .ant-btn {
+  min-height: 44px;
+}
+
+.gamification-actions {
+  /* Mốc định vị cho hộp thoại xác nhận của dòng. */
+  position: relative;
+  display: flex;
+  gap: 0.5rem;
+}
