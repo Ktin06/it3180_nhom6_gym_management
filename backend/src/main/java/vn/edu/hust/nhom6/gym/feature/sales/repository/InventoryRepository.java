@@ -19,6 +19,8 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
 
     Optional<Inventory> findByBranchIdAndProductId(Long branchId, Long productId);
 
+    List<Inventory> findByBranchIdAndProductIdIn(Long branchId, Collection<Long> productIds);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM Inventory i WHERE i.branchId = :branchId AND i.productId IN :productIds ORDER BY i.productId ASC")
     List<Inventory> lockAllForUpdate(
@@ -107,6 +109,38 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
                     """,
             nativeQuery = true)
     InventorySummaryProjection summarizeActiveProducts(@Param("branchId") Long branchId);
+
+    @Query(
+            value = """
+                    SELECT p.id AS productId,
+                           p.sku AS sku,
+                           p.name AS name,
+                           p.unit AS unit,
+                           p.price AS price,
+                           COALESCE(i.quantity, 0) AS quantity
+                    FROM products p
+                    LEFT JOIN inventories i ON i.product_id = p.id AND i.branch_id = :branchId
+                    WHERE p.status = 'ACTIVE'
+                      AND (:q IS NULL OR p.sku ILIKE CONCAT('%', :q, '%') ESCAPE '\\' OR p.name ILIKE CONCAT('%', :q, '%') ESCAPE '\\')
+                    ORDER BY p.name ASC, p.id ASC
+                    """,
+            nativeQuery = true)
+    List<PosProductProjection> findSellableProducts(
+            @Param("branchId") Long branchId, @Param("q") String q);
+
+    interface PosProductProjection {
+        Long getProductId();
+
+        String getSku();
+
+        String getName();
+
+        String getUnit();
+
+        Integer getPrice();
+
+        Integer getQuantity();
+    }
 
     interface InventoryRowProjection {
         Long getProductId();
