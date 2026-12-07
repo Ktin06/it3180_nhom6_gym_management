@@ -2,9 +2,10 @@ import { Alert, Button, Card, Empty, Input, Modal, Pagination, Skeleton } from '
 import { isAxiosError } from 'axios'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../../auth/useAuth'
+import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import { errorMessage } from '../../../services/api-error'
 import { useRemoteQuery } from '../../../services/use-remote-query'
-import { dashboardApi } from '../../dashboard/api/dashboard'
+import type { Branch } from '../../branches/types/branch'
 import { promotionsApi } from '../api/promotions-api'
 import { PromotionForm } from '../components/PromotionForm'
 import { PromotionTable } from '../components/PromotionTable'
@@ -17,25 +18,40 @@ const firstPage: PromotionQuery = { page: 0, size: pageSize }
 type Dialog =
   { kind: 'create' } | { kind: 'edit'; row: Promotion } | { kind: 'toggle'; row: Promotion }
 
-async function loadBranches(owner: boolean) {
-  return owner ? dashboardApi.branches() : []
-}
-
 async function loadPromotion(id: number | undefined) {
   return id === undefined ? undefined : promotionsApi.detail(id)
 }
 
 export function PromotionsPage() {
   const role = useAuth().user?.role
+  const scope = useSelectedBranch()
   if (role !== 'SUPER_ADMIN' && role !== 'BRANCH_MANAGER') {
     return <Alert type="error" title="Bạn không có quyền xem mã khuyến mãi." showIcon />
   }
-  return <PromotionManagement key={role} owner={role === 'SUPER_ADMIN'} />
+  const owner = role === 'SUPER_ADMIN'
+  if (owner && scope.loading) return <Skeleton active />
+  const branchId = owner ? (scope.branchId ?? undefined) : undefined
+  return (
+    <PromotionManagement
+      key={`${role}:${branchId}`}
+      owner={owner}
+      branchId={branchId}
+      branches={scope.branches}
+    />
+  )
 }
 
-function PromotionManagement({ owner }: { owner: boolean }) {
-  const list = useRemoteQuery(promotionsApi.list, firstPage)
-  const branches = useRemoteQuery(loadBranches, owner)
+function PromotionManagement({
+  owner,
+  branchId,
+  branches,
+}: {
+  owner: boolean
+  branchId?: number
+  branches: Branch[]
+}) {
+  const initialQuery = branchId === undefined ? firstPage : { ...firstPage, branchId }
+  const list = useRemoteQuery(promotionsApi.list, initialQuery)
   const detail = useRemoteQuery<number | undefined, Promotion | undefined>(loadPromotion, undefined)
   const [dialog, setDialog] = useState<Dialog>()
   const [notice, setNotice] = useState<string>()
@@ -109,10 +125,9 @@ function PromotionManagement({ owner }: { owner: boolean }) {
             event.preventDefault()
             const data = new FormData(event.currentTarget)
             list.changeQuery({
-              ...firstPage,
+              ...initialQuery,
               q: String(data.get('q') ?? '').trim() || undefined,
               status: (data.get('status') || undefined) as PromotionDisplayStatus | undefined,
-              branchId: owner ? Number(data.get('branchId')) || undefined : undefined,
             })
           }}
         >
@@ -131,19 +146,6 @@ function PromotionManagement({ owner }: { owner: boolean }) {
               ))}
             </select>
           </label>
-          {owner && (
-            <label>
-              Lọc chi nhánh
-              <select name="branchId" aria-label="Lọc chi nhánh">
-                <option value="">Tất cả chi nhánh</option>
-                {branches.data?.map((branch) => (
-                  <option key={branch.id} value={branch.id}>
-                    {branch.name} ({branch.code})
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
           <div className="promotions-row-actions">
             <Button type="primary" htmlType="submit">
               Lọc
@@ -151,13 +153,6 @@ function PromotionManagement({ owner }: { owner: boolean }) {
             <Button onClick={list.reload}>Tải lại</Button>
           </div>
         </form>
-        {owner && Boolean(branches.error) && (
-          <Alert
-            type="warning"
-            title={errorMessage(branches.error)}
-            action={<Button onClick={branches.reload}>Tải lại chi nhánh</Button>}
-          />
-        )}
         {list.loading && <Skeleton active />}
         {Boolean(list.error) && (
           <Alert
@@ -212,7 +207,7 @@ function PromotionManagement({ owner }: { owner: boolean }) {
           {dialog?.kind === 'create' && (
             <PromotionForm
               mode="create"
-              branches={owner ? (branches.data ?? []) : undefined}
+              branches={owner ? branches : undefined}
               saving={saving}
               onCancel={close}
               onSave={(input) =>

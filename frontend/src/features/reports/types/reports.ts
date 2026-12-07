@@ -9,7 +9,8 @@ export interface ReportBranchDto {
 }
 
 export interface ReportHeader {
-  branch: ReportBranchDto
+  branch: ReportBranchDto | null
+  scope?: 'BRANCH' | 'CHAIN'
   from: string
   to: string
   generatedAt: string

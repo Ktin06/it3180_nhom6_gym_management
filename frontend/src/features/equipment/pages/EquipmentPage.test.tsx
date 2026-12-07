@@ -4,6 +4,8 @@ import { AxiosError } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Role } from '../../../auth/roles'
 import { useAuth } from '../../../auth/useAuth'
+import { BranchProvider } from '../../../layouts/BranchProvider'
+import { BranchSwitcher } from '../../../layouts/BranchSwitcher'
 import { http } from '../../../services/http'
 import type { PageQuery } from '../../../services/list-types'
 import { EquipmentPage } from './EquipmentPage'
@@ -51,7 +53,14 @@ function renderPage(role: Role = 'BRANCH_MANAGER') {
   >)
   render(
     <ConfigProvider theme={{ token: { motion: false } }}>
-      <EquipmentPage />
+      {role === 'SUPER_ADMIN' ? (
+        <BranchProvider>
+          <BranchSwitcher />
+          <EquipmentPage />
+        </BranchProvider>
+      ) : (
+        <EquipmentPage />
+      )}
     </ConfigProvider>,
   )
 }
@@ -60,11 +69,11 @@ function mockGet() {
   return vi.spyOn(http, 'get').mockImplementation(async (path) => {
     if (path === '/rooms')
       return { data: [{ id: 2, branchId: 1, name: 'Khu Gym', status: 'ACTIVE' }] }
-    if (path === '/dashboard/branches')
+    if (path === '/branches')
       return {
         data: [
-          { id: 1, name: 'Cầu Giấy', status: 'ACTIVE' },
-          { id: 2, name: 'Đống Đa', status: 'ACTIVE' },
+          { id: 1, code: 'CN01', name: 'Cầu Giấy', status: 'ACTIVE' },
+          { id: 2, code: 'CN02', name: 'Đống Đa', status: 'ACTIVE' },
         ],
       }
     if (path === '/equipment') return { data: page(machine) }
@@ -73,6 +82,20 @@ function mockGet() {
     throw new Error(`Unexpected path ${path}`)
   })
 }
+
+it('TC-F18.4.1-01c: M-11 nạp danh sách theo chi nhánh trên thanh chung', async () => {
+  mockGet()
+  renderPage('SUPER_ADMIN')
+  await screen.findByRole('option', { name: 'Đống Đa (CN02)' })
+  fireEvent.change(screen.getByRole('combobox', { name: 'Chi nhánh đang xem' }), {
+    target: { value: '2' },
+  })
+  await waitFor(() =>
+    expect(http.get).toHaveBeenCalledWith('/equipment', {
+      params: { branchId: 2, page: 0, size: 20 },
+    }),
+  )
+})
 
 function mockPagedList<T>(path: string, rows: T[]) {
   const get = vi.mocked(http.get)
@@ -254,7 +277,7 @@ describe('M-11 Thiết bị và bảo trì', () => {
   it('TC-F11.2.1-10b: chủ chuỗi chọn chi nhánh trước khi tạo và tải phòng cùng chi nhánh', async () => {
     const post = vi.spyOn(http, 'post').mockResolvedValue({ data: machine })
     renderPage('SUPER_ADMIN')
-    await screen.findByRole('option', { name: 'Cầu Giấy' })
+    await screen.findByRole('option', { name: 'Cầu Giấy (CN01)' })
     fireEvent.click(screen.getByRole('button', { name: 'Thêm thiết bị' }))
     const dialog = within(await screen.findByRole('dialog'))
     fireEvent.change(dialog.getByLabelText('Tên thiết bị'), { target: { value: 'Máy mới' } })

@@ -132,8 +132,8 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 - [ ] T030 [US6] `PackageController`: thêm `SUPER_ADMIN` vào `@PreAuthorize` của `POST`, `PUT /{id}`, `PUT /{id}/deactivate`; `GET` nhận `branchId` không bắt buộc (contracts mục 8) trong `BE/packagecatalog/controller/PackageController.java`
 - [ ] T031 [US6] `CreatePackageRequest` thêm `branchId` ánh xạ data-model.md `packages.branch_id` (rỗng = toàn chuỗi; chỉ CC dùng, QL bị bỏ qua; riêng task này thêm: không đổi được sau khi tạo) trong `BE/packagecatalog/dto/CreatePackageRequest.java`
 - [ ] T032 [US6] `PackageCatalogService.create`, `update`, `deactivate`, `search`: CC không gọi `StaffService.requireBranchId`; `findOwnedPackageForUpdate` cho CC qua mọi gói; kiểm chi nhánh `ACTIVE` qua `BranchLookupService.isActive` trước khi ghi data-model.md `packages.branch_id`; ghi nhật ký giá gói toàn chuỗi qua `AuditLogService` (data-model.md `audit_logs.branch_id` rỗng) nếu issue nhật ký giá F3 (F17 BR-F17-04 b) chưa làm (research R6) trong `BE/packagecatalog/service/PackageCatalogService.java`
-- [ ] T033 [US6] **(Anh Tú, trong S3-42, sau T030–T032)** Giao diện danh mục gói F3: ô chọn phạm vi "Toàn chuỗi / chi nhánh" khi CC tạo gói; nhãn "Toàn chuỗi" và ẩn nút sửa, ngừng với QL (UC-F18.6 A1) trong `FE/features/packages/components/PackageFormModal.tsx`, `FE/features/packages/pages/PackagesPage.tsx` (Anh Tú viết hai file này theo `git log`)
-- [ ] T034 [P] [US6] **(Anh Tú, S3-42)** Kiểm thử Vitest cho nhãn toàn chuỗi và ô phạm vi (TC-F18.6.1-01b, TC-F18.6.1-04b) trong `FE/features/packages/components/PackageFormModal.test.tsx`
+- [x] T033 [US6] **(Anh Tú, trong S3-42, sau T030–T032)** Giao diện danh mục gói F3: ô chọn phạm vi "Toàn chuỗi / chi nhánh" khi CC tạo gói; nhãn "Toàn chuỗi" và ẩn nút sửa, ngừng với QL (UC-F18.6 A1) trong `FE/features/packages/components/PackageFormModal.tsx`, `FE/features/packages/pages/PackagesPage.tsx` (Anh Tú viết hai file này theo `git log`)
+- [x] T034 [P] [US6] **(Anh Tú, S3-42)** Kiểm thử Vitest cho nhãn toàn chuỗi và ô phạm vi (TC-F18.6.1-01b, TC-F18.6.1-04b) trong `FE/features/packages/components/PackageFormModal.test.tsx`
 - [ ] T035 [P] [US6] Request Postman mục "Gói toàn chuỗi"
 
 ---
@@ -181,7 +181,7 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 - [ ] T053 [P] [US9] Kiểm thử `BT/report/ChainReportIntegrationTest.java`: doanh thu toàn chuỗi = tổng ba chi nhánh, kể cả `INACTIVE` và khách lẻ (TC-F18.8.1-01a); gói toàn chuỗi bán ở hai chi nhánh tính mỗi nơi một lượt, toàn chuỗi hai lượt (TC-F18.8.1-02a); tỷ lệ giữ chân: mẫu số toàn chuỗi = tổng mẫu số, gia hạn ở chi nhánh khác vẫn tính (TC-F18.8.1-03a); báo cáo theo huấn luyện viên, theo lớp: tổng toàn chuỗi = tổng các chi nhánh; xuất Excel có "Toàn chuỗi" và cùng số (TC-F18.8.1-04a); QL không có toàn chuỗi (TC-F18.8.1-05a)
 - [ ] T054 [US9] `ReportScopeResolver`: CC thiếu `branchId` → phạm vi toàn chuỗi; các truy vấn đổi điều kiện chi nhánh thành `(CAST(:branchId AS bigint) IS NULL OR … = :branchId)`; phản hồi thêm `scope` (research R9, contracts mục 11) trong `BE/report/service/ReportScopeResolver.java` và các truy vấn của `BE/report/repository/`
 - [ ] T055 [US9] File xuất ghi "Toàn chuỗi" ở chỗ tên chi nhánh (BR-F16-11) trong `BE/report/service/` (lớp xuất file của S3-27)
-- [ ] T056 [US9] M-16 đọc chi nhánh qua `useSelectedBranch` (T061); bỏ ô chọn chi nhánh riêng của trang nếu có, trong `FE/features/reports/pages/ReportsPage.tsx`
+- [x] T056 [US9] M-16 đọc chi nhánh qua `useSelectedBranch` (T061); bỏ ô chọn chi nhánh riêng của trang nếu có, trong `FE/features/reports/pages/ReportsPage.tsx`
 - [ ] T057 [US9] Sửa câu "CC bắt buộc gửi `branchId`" ở BR-F16-01, contracts F16 dòng `branchId` (báo trưởng nhóm sửa `specs/016-...`, không tự sửa)
 - [ ] T058 [P] [US9] Request Postman mục "Báo cáo toàn chuỗi"
 
@@ -191,17 +191,17 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 
 **Goal:** màn `/branches`, ô chọn M-18b, hook dùng chung. **Cần:** S3-30 đã gộp (`GET /branches`). **Independent test:** quickstart "Giao diện".
 
-- [ ] T059 Tạo nhánh `feature/F18-giao-dien` từ `main`
-- [ ] T060 [P] [US4] Kiểm thử Vitest `FE/layouts/BranchSwitcher.test.tsx`: CC mặc định "Toàn chuỗi", đổi sang `CN02` thì hook trả id `CN02` và lưu `localStorage` khóa `gym.selectedBranch.<userId>` (TC-F18.4.1-01a); QL thấy tên chi nhánh, không có ô chọn (TC-F18.4.1-03a); đăng xuất, đăng nhập lại → "Toàn chuỗi" (TC-F18.4.1-04a); chi nhánh đã chọn không còn trong danh sách → về "Toàn chuỗi" (UC-F18.4 A3)
-- [ ] T061 [US4] `FE/layouts/BranchProvider.tsx` (context), `FE/hooks/useSelectedBranch.ts` (hook), `FE/layouts/BranchSwitcher.tsx` (ô chọn trên `StaffLayout`, chi nhánh `INACTIVE` có nhãn, rộng 360px không tràn) theo research R10
-- [ ] T062 [US4] `FE/components/RequireSingleBranch.tsx`: đang chọn "Toàn chuỗi" thì hiện lời nhắc UC-F18.4 A2, không gọi API; kiểm thử TC-F18.4.1-02a
-- [ ] T063 [P] [US1] `FE/features/branches/api/branches-api.ts`, `FE/features/branches/types/branch.ts` theo contracts mục 1–7
-- [ ] T064 [US1] `FE/features/branches/pages/BranchesPage.tsx`: bảng chi nhánh, lọc trạng thái, nhãn "Mặc định" cho `CN01` (ẩn nút ngừng)
-- [ ] T065 [US2] `FE/features/branches/components/BranchFormModal.tsx`: thêm, sửa; mã chỉ nhập khi thêm; hiện lỗi theo trường từ `ProblemDetail`
-- [ ] T066 [US3] `FE/features/branches/components/DeactivateBranchDialog.tsx`: gọi `open-items`, hiện năm con số và câu hậu quả BR-F18-03 (UC-F18.3 bước 3, A2), rồi gọi `deactivate`; nút "Mở lại"
-- [ ] T067 [P] [US1] Kiểm thử Vitest trang và hai hộp thoại (TC-F18.1.1-01b, TC-F18.2.1-01b, TC-F18.3.1-01b) trong `FE/features/branches/`
-- [ ] T068 [US4] Gắn hook vào trang F11 (M-11), F14 (M-14) mà Anh Tú giữ; trang có ô chọn riêng của người khác giữ nguyên (giả định A5)
-- [ ] T069 [US4] Kiểm thử Vitest ở bề rộng 360px: ô chọn không tràn ngang (TC-F18.4.1-05a); chụp ảnh làm bằng chứng
+- [x] T059 Tạo nhánh `feature/F18-giao-dien` từ `main`
+- [x] T060 [P] [US4] Kiểm thử Vitest `FE/layouts/BranchSwitcher.test.tsx`: CC mặc định "Toàn chuỗi", đổi sang `CN02` thì hook trả id `CN02` và lưu `localStorage` khóa `gym.selectedBranch.<userId>` (TC-F18.4.1-01a); QL thấy tên chi nhánh, không có ô chọn (TC-F18.4.1-03a); đăng xuất, đăng nhập lại → "Toàn chuỗi" (TC-F18.4.1-04a); chi nhánh đã chọn không còn trong danh sách → về "Toàn chuỗi" (UC-F18.4 A3)
+- [x] T061 [US4] `FE/layouts/BranchProvider.tsx` (context), `FE/hooks/useSelectedBranch.ts` (hook), `FE/layouts/BranchSwitcher.tsx` (ô chọn trên `StaffLayout`, chi nhánh `INACTIVE` có nhãn, rộng 360px không tràn) theo research R10
+- [x] T062 [US4] `FE/components/RequireSingleBranch.tsx`: đang chọn "Toàn chuỗi" thì hiện lời nhắc UC-F18.4 A2, không gọi API; kiểm thử TC-F18.4.1-02a
+- [x] T063 [P] [US1] `FE/features/branches/api/branches-api.ts`, `FE/features/branches/types/branch.ts` theo contracts mục 1–7
+- [x] T064 [US1] `FE/features/branches/pages/BranchesPage.tsx`: bảng chi nhánh, lọc trạng thái, nhãn "Mặc định" cho `CN01` (ẩn nút ngừng)
+- [x] T065 [US2] `FE/features/branches/components/BranchFormModal.tsx`: thêm, sửa; mã chỉ nhập khi thêm; hiện lỗi theo trường từ `ProblemDetail`
+- [x] T066 [US3] `FE/features/branches/components/DeactivateBranchDialog.tsx`: gọi `open-items`, hiện năm con số và câu hậu quả BR-F18-03 (UC-F18.3 bước 3, A2), rồi gọi `deactivate`; nút "Mở lại"
+- [x] T067 [P] [US1] Kiểm thử Vitest trang và hai hộp thoại (TC-F18.1.1-01b, TC-F18.2.1-01b, TC-F18.3.1-01b) trong `FE/features/branches/`
+- [x] T068 [US4] Gắn hook vào trang F11 (M-11), F14 (M-14) mà Anh Tú giữ; trang có ô chọn riêng của người khác giữ nguyên (giả định A5)
+- [x] T069 [US4] Kiểm thử Vitest ở bề rộng 360px: ô chọn không tràn ngang (TC-F18.4.1-05a); chụp ảnh làm bằng chứng
 
 ---
 
@@ -421,3 +421,7 @@ Viết tắt: CC, QL, LT, HLV, HV như contracts. "Chi nhánh NV" = `staff.branc
 2. **07/12:** thêm, sửa, ngừng chi nhánh (Phase 4–5) nếu chưa xong trong S3-30; gói toàn chuỗi (Phase 7–8); hội viên chi nhánh khác (Phase 9); giao diện (Phase 11).
 3. **08/12:** báo cáo toàn chuỗi (Phase 10); code freeze 23:59.
 4. **Mốc cắt trưa 07/12:** nếu S3-30 chưa gộp thì cắt F18 theo thứ tự cắt; phần đã gộp (nếu có) giữ lại vì không đổi hành vi cũ.
+
+## Phase 14: Convergence (S3-42, #384)
+
+- [ ] T079 [US8] Chốt với Hoàng Kim Tiến và người giữ API F4 cách trả tên chi nhánh gốc cho kết quả tìm hội viên chi nhánh khác trong `GET /api/v1/checkins/search-member`, giữ phạm vi BR-F18-07. Sau khi API trả dữ liệu đã chốt, hoàn tất nhãn và kiểm thử của T046 (UC-F18.7, T046, missing).

@@ -80,16 +80,18 @@ describe('danh mục gói', () => {
     expect(screen.queryByText('TIME-1M')).not.toBeInTheDocument()
   })
 
-  it('TC-F3.1.1-03a: Chỉ quản lý chi nhánh thấy nút thêm, sửa, ngừng bán với gói chi nhánh mình; ẩn với gói toàn chuỗi và vai trò khác', async () => {
-    for (const role of ['RECEPTIONIST', 'SUPER_ADMIN'] as const) {
-      const api = createMockPackagesApi()
-      const { unmount } = renderWithRole(role, api)
-      expect(await screen.findByText('TIME-1M')).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /Thêm gói/ })).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /Sửa/ })).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /Ngừng bán/ })).not.toBeInTheDocument()
-      unmount()
-    }
+  it('TC-F3.1.1-03a, TC-F18.6.1-04c: phân biệt quyền sửa gói riêng và gói toàn chuỗi', async () => {
+    const { unmount } = renderWithRole('RECEPTIONIST', createMockPackagesApi())
+    expect(await screen.findByText('TIME-1M')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Thêm gói/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Sửa/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Ngừng bán/ })).not.toBeInTheDocument()
+    unmount()
+
+    const owner = renderWithRole('SUPER_ADMIN', createMockPackagesApi())
+    expect(await screen.findByRole('button', { name: 'Sửa TIME-6M' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Ngừng bán TIME-6M' })).toBeEnabled()
+    owner.unmount()
 
     const managerApi = createMockPackagesApi()
     renderWithRole('BRANCH_MANAGER', managerApi)

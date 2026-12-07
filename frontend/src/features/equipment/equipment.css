@@ -25,7 +25,6 @@
   flex: 0 1 175px;
 }
 
-.equipment-branch,
 .equipment-filters label,
 .equipment-form label {
   display: grid;
@@ -106,8 +105,7 @@
     padding: 12px;
   }
 
-  .equipment-filters label,
-  .equipment-branch {
+  .equipment-filters label {
     flex-basis: 100%;
     width: 100%;
   }
