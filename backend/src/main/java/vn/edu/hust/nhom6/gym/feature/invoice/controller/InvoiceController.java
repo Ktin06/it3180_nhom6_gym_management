@@ -76,7 +76,8 @@ public class InvoiceController {
     @ApiResponse(responseCode = "403", description = "Không phải lễ tân hay quản lý chi nhánh")
     @ApiResponse(responseCode = "404", description = "Hóa đơn không tồn tại hoặc thuộc chi nhánh khác")
     @ApiResponse(responseCode = "409", description = "Dữ liệu hóa đơn vừa được cập nhật bởi thao tác khác")
-    @ApiResponse(responseCode = "422", description = "Hóa đơn không còn chờ thanh toán, hóa đơn MEMBER_PORTAL quá hạn, hoặc đã có gói cùng loại UPCOMING")
+    @ApiResponse(responseCode = "422", description = "Hóa đơn không còn chờ thanh toán, hóa đơn MEMBER_PORTAL quá hạn, "
+        + "đã có gói cùng loại UPCOMING, hoặc hội viên ngừng hoạt động/xóa mềm")
     public PaymentConfirmationDto pay(Authentication auth,
             @PathVariable @Positive(message = "ID hóa đơn phải lớn hơn 0.") Long id,
             @Valid @RequestBody PayInvoiceRequest request) {

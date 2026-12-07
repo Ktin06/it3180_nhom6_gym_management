@@ -111,6 +111,8 @@ function makeSchedule(): TrainerScheduleResponse {
     branchId: 1,
     from: '2026-08-24',
     to: '2026-11-21',
+    availabilities: [],
+    classSessions: [],
     ptSessions: [
       {
         id: 10,

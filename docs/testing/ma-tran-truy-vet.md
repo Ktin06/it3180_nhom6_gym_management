@@ -1,7 +1,7 @@
 # Ma trận truy vết UC → US → AC → TC
 
 > **File sinh tự động, không sửa tay.** Chạy `node scripts/export-truy-vet.cjs` ở gốc repo để sinh lại.
-> Nguồn: mã UC, US, AC, BR trong `docs/requirements/srs/`; mã TC trong tên kiểm thử backend (JUnit `@DisplayName`)
+> Nguồn: mã UC, US, AC, BR trong `docs/requirements/srs/` (chức năng chưa có SRS: `specs/*/spec.md`); mã TC trong tên kiểm thử backend (JUnit `@DisplayName`)
 > và frontend (Vitest `it`, `test`, `describe`). Quy ước và cách dùng: [README](README.md), [ADR 0012](../decisions/0012-quy-uoc-ma-truy-vet.md).
 
 ## 1. Tổng quan theo chức năng
@@ -12,13 +12,22 @@
 | F2 | 5 | 6 | 31 | 31 | 0 | 125 |
 | F3 | 5 | 6 | 45 | 45 | 0 | 138 |
 | F4 | 5 | 5 | 37 | 37 | 0 | 63 |
-| F5 | 5 | 5 | 49 | 49 | 0 | 154 |
+| F5 | 5 | 5 | 50 | 50 | 0 | 160 |
 | F6 | 5 | 5 | 16 | 16 | 0 | 26 |
 | F7 | 5 | 5 | 34 | 33 | 1 | 76 |
 | F8 | 9 | 9 | 55 | 55 | 0 | 83 |
-| F9 | 7 | 7 | 62 | 62 | 0 | 164 |
+| F9 | 7 | 7 | 68 | 68 | 0 | 178 |
 | F10 | 5 | 4 | 25 | 25 | 0 | 59 |
-| **Tổng** | **57** | **58** | **385** | **384** | **1** | **1033** |
+| F11 | 6 | 7 | 46 | 3 | 43 | 5 |
+| F12 | 6 | 7 | 53 | 0 | 53 | 0 |
+| F13 | 5 | 7 | 61 | 0 | 61 | 0 |
+| F14 | 5 | 5 | 48 | 0 | 48 | 0 |
+| F15 | 6 | 6 | 41 | 1 | 40 | 2 |
+| F16 | 5 | 6 | 40 | 0 | 40 | 0 |
+| F17 | 3 | 5 | 26 | 8 | 18 | 9 |
+| F18 | 8 | 9 | 50 | 0 | 50 | 0 |
+| F19 | 4 | 4 | 33 | 0 | 33 | 0 |
+| **Tổng** | **105** | **114** | **790** | **403** | **387** | **1069** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -43,6 +52,392 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
 | AC | Tên | US |
 | --- | --- | --- |
 | AC-F7.2.1-05 | Tải trang dưới 2 giây | US-F7.2.1 |
+| AC-F11.1.1-01 | Danh sách mặc định | US-F11.1.1 |
+| AC-F11.1.1-02 | Lọc theo phòng, trạng thái, từ khóa | US-F11.1.1 |
+| AC-F11.1.1-03 | Xem thiết bị đã thanh lý | US-F11.1.1 |
+| AC-F11.1.1-04 | Phạm vi chi nhánh và phân quyền | US-F11.1.1 |
+| AC-F11.2.1-01 | Thêm thiết bị hợp lệ | US-F11.2.1 |
+| AC-F11.2.1-02 | Mã tài sản trùng | US-F11.2.1 |
+| AC-F11.2.1-03 | Phòng không hợp lệ | US-F11.2.1 |
+| AC-F11.2.1-04 | Ngày mua ở biên | US-F11.2.1 |
+| AC-F11.2.1-05 | Sửa không đổi trạng thái | US-F11.2.1 |
+| AC-F11.2.1-06 | Thanh lý | US-F11.2.1 |
+| AC-F11.2.1-07 | Không thanh lý khi còn phiếu mở | US-F11.2.1 |
+| AC-F11.2.1-08 | Thiết bị đã thanh lý không sửa được | US-F11.2.1 |
+| AC-F11.2.1-09 | Phân quyền | US-F11.2.1 |
+| AC-F11.2.1-10 | Chủ chuỗi thêm thiết bị phải chọn chi nhánh | US-F11.2.1 |
+| AC-F11.2.1-11 | Giữ phòng đã ngừng khi sửa thông tin khác | US-F11.2.1 |
+| AC-F11.3.1-01 | Báo hỏng hợp lệ | US-F11.3.1 |
+| AC-F11.3.1-02 | Không báo trùng | US-F11.3.1 |
+| AC-F11.3.1-03 | Báo hỏng đồng thời | US-F11.3.1 |
+| AC-F11.3.1-04 | Thiết bị đã thanh lý | US-F11.3.1 |
+| AC-F11.3.1-05 | Thiếu mô tả | US-F11.3.1 |
+| AC-F11.3.1-06 | Phân quyền | US-F11.3.1 |
+| AC-F11.3.1-07 | Huấn luyện viên báo hỏng | US-F11.3.1 |
+| AC-F11.3.1-08 | Máy tốt đã có lịch hẹn thì gộp vào phiếu hẹn | US-F11.3.1 |
+| AC-F11.3.1-09 | Thanh lý và báo hỏng cùng lúc | US-F11.3.1 |
+| AC-F11.4.1-01 | Hẹn ngày sửa | US-F11.4.1 |
+| AC-F11.4.1-02 | Ngày hẹn ở biên | US-F11.4.1 |
+| AC-F11.4.1-03 | Dời ngày hẹn | US-F11.4.1 |
+| AC-F11.4.1-04 | Bắt đầu sửa | US-F11.4.1 |
+| AC-F11.4.1-05 | Hoàn tất | US-F11.4.1 |
+| AC-F11.4.1-06 | Ngày hoàn tất ở biên | US-F11.4.1 |
+| AC-F11.4.1-07 | Chi phí | US-F11.4.1 |
+| AC-F11.4.1-08 | Bước chuyển không hợp lệ | US-F11.4.1 |
+| AC-F11.4.1-09 | Hai người cập nhật cùng lúc | US-F11.4.1 |
+| AC-F11.4.1-10 | Phân quyền | US-F11.4.1 |
+| AC-F11.4.2-01 | Tạo lịch hợp lệ | US-F11.4.2 |
+| AC-F11.4.2-02 | Đã có phiếu mở | US-F11.4.2 |
+| AC-F11.4.2-03 | Ngày hẹn và thiết bị không hợp lệ | US-F11.4.2 |
+| AC-F11.4.2-04 | Bắt đầu và hoàn tất bảo trì đã hẹn | US-F11.4.2 |
+| AC-F11.4.2-05 | Phân quyền | US-F11.4.2 |
+| AC-F11.5.1-01 | Lịch bảo trì xếp theo ngày hẹn | US-F11.5.1 |
+| AC-F11.5.1-02 | Lịch sử một thiết bị | US-F11.5.1 |
+| AC-F11.5.1-03 | Phạm vi chi nhánh | US-F11.5.1 |
+| AC-F11.5.1-04 | Ẩn chi phí với lễ tân, huấn luyện viên | US-F11.5.1 |
+| AC-F12.1.1-01 | Tạo sản phẩm hợp lệ | US-F12.1.1 |
+| AC-F12.1.1-02 | Mã hàng trùng | US-F12.1.1 |
+| AC-F12.1.1-03 | Mã hàng sai định dạng | US-F12.1.1 |
+| AC-F12.1.1-04 | Biên giá bán | US-F12.1.1 |
+| AC-F12.1.1-05 | Đổi giá không làm đổi hóa đơn đã lập | US-F12.1.1 |
+| AC-F12.1.1-06 | Không đổi mã hàng | US-F12.1.1 |
+| AC-F12.1.1-07 | Ngừng bán và mở bán | US-F12.1.1 |
+| AC-F12.1.1-08 | Ngừng hai lần | US-F12.1.1 |
+| AC-F12.1.1-09 | Phân quyền | US-F12.1.1 |
+| AC-F12.1.1-10 | Ghi nhật ký đổi giá | US-F12.1.1 |
+| AC-F12.2.1-01 | Nhập lần đầu tạo dòng tồn | US-F12.2.1 |
+| AC-F12.2.1-02 | Nhập thêm cộng dồn | US-F12.2.1 |
+| AC-F12.2.1-03 | Biên số lượng | US-F12.2.1 |
+| AC-F12.2.1-04 | Sản phẩm ngừng bán | US-F12.2.1 |
+| AC-F12.2.1-05 | Phạm vi chi nhánh | US-F12.2.1 |
+| AC-F12.2.1-06 | Phân quyền | US-F12.2.1 |
+| AC-F12.2.1-07 | Nhập trong lúc đang bán | US-F12.2.1 |
+| AC-F12.3.1-01 | Điều chỉnh giảm | US-F12.3.1 |
+| AC-F12.3.1-02 | Điều chỉnh tăng | US-F12.3.1 |
+| AC-F12.3.1-03 | Biên tồn âm | US-F12.3.1 |
+| AC-F12.3.1-04 | Số chênh lệch bằng 0 và thiếu lý do | US-F12.3.1 |
+| AC-F12.3.1-05 | Điều chỉnh sản phẩm đã ngừng bán | US-F12.3.1 |
+| AC-F12.3.1-06 | Ghi nhật ký | US-F12.3.1 |
+| AC-F12.3.1-07 | Hoàn tiền không tự cộng kho | US-F12.3.1 |
+| AC-F12.3.1-08 | Phân quyền và phạm vi | US-F12.3.1 |
+| AC-F12.3.2-01 | Đặt mức cảnh báo | US-F12.3.2 |
+| AC-F12.3.2-02 | Đặt mức cho sản phẩm chưa có dòng tồn | US-F12.3.2 |
+| AC-F12.3.2-03 | Biên mức cảnh báo | US-F12.3.2 |
+| AC-F12.3.2-04 | Mức cảnh báo riêng từng chi nhánh | US-F12.3.2 |
+| AC-F12.4.1-01 | Tình trạng tồn | US-F12.4.1 |
+| AC-F12.4.1-02 | Số sản phẩm cần nhập | US-F12.4.1 |
+| AC-F12.4.1-03 | Tìm theo mã hoặc tên | US-F12.4.1 |
+| AC-F12.4.1-04 | Lịch sử kho | US-F12.4.1 |
+| AC-F12.4.1-05 | Phạm vi chi nhánh | US-F12.4.1 |
+| AC-F12.4.1-06 | Lễ tân không vào màn kho | US-F12.4.1 |
+| AC-F12.4.1-07 | Lọc lịch sử kho sai | US-F12.4.1 |
+| AC-F12.5.1-01 | Khách lẻ mua hàng | US-F12.5.1 |
+| AC-F12.5.1-02 | Giá lấy từ server | US-F12.5.1 |
+| AC-F12.5.1-03 | Không đủ hàng | US-F12.5.1 |
+| AC-F12.5.1-04 | Lập hóa đơn không giữ hàng | US-F12.5.1 |
+| AC-F12.5.1-05 | Giỏ hàng sai | US-F12.5.1 |
+| AC-F12.5.1-06 | Sản phẩm ngừng bán | US-F12.5.1 |
+| AC-F12.5.1-07 | Phân quyền | US-F12.5.1 |
+| AC-F12.5.1-08 | Màn bán hàng hiện số tồn | US-F12.5.1 |
+| AC-F12.5.1-09 | Áp mã giảm giá lên hóa đơn bán hàng | US-F12.5.1 |
+| AC-F12.5.1-10 | Hủy hóa đơn chờ không đổi kho | US-F12.5.1 |
+| AC-F12.6.1-01 | Thu tiền trừ kho | US-F12.6.1 |
+| AC-F12.6.1-02 | Thu tiền trên trang chi tiết hóa đơn cũng trừ kho | US-F12.6.1 |
+| AC-F12.6.1-03 | Thiếu hàng lúc thu tiền | US-F12.6.1 |
+| AC-F12.6.1-04 | Một dòng thiếu thì không trừ dòng nào | US-F12.6.1 |
+| AC-F12.6.1-05 | Hai quầy thu cùng lúc món cuối | US-F12.6.1 |
+| AC-F12.6.1-06 | Hóa đơn 0 đồng vẫn trừ kho | US-F12.6.1 |
+| AC-F12.6.1-07 | Hóa đơn bán gói không đụng kho | US-F12.6.1 |
+| AC-F13.1.1-01 | Xếp ca thành công | US-F13.1.1 |
+| AC-F13.1.1-02 | Quản lý tự xếp ca cho mình | US-F13.1.1 |
+| AC-F13.1.1-03 | Từ chối nhân viên chi nhánh khác | US-F13.1.1 |
+| AC-F13.1.1-04 | Từ chối ca giờ kết thúc không sau giờ bắt đầu | US-F13.1.1 |
+| AC-F13.1.1-05 | Từ chối ca đã bắt đầu hoặc đã qua | US-F13.1.1 |
+| AC-F13.1.1-06 | Từ chối trùng giờ, chấp nhận ca nối tiếp | US-F13.1.1 |
+| AC-F13.1.1-07 | Ca đã bỏ không tính khi kiểm trùng | US-F13.1.1 |
+| AC-F13.1.1-08 | Hai quản lý xếp trùng cùng lúc chỉ một ca được lưu | US-F13.1.1 |
+| AC-F13.1.1-09 | Lễ tân, huấn luyện viên, chủ chuỗi không xếp được ca | US-F13.1.1 |
+| AC-F13.1.1-10 | Xem lịch ca theo tuần | US-F13.1.1 |
+| AC-F13.1.2-01 | Sửa giờ ca chưa bắt đầu | US-F13.1.2 |
+| AC-F13.1.2-02 | Đổi người, kiểm trùng với người mới | US-F13.1.2 |
+| AC-F13.1.2-03 | Bỏ ca chưa bắt đầu | US-F13.1.2 |
+| AC-F13.1.2-04 | Không sửa, không bỏ ca đã bắt đầu | US-F13.1.2 |
+| AC-F13.1.2-05 | Sửa, bỏ ca đã bỏ trả 404 | US-F13.1.2 |
+| AC-F13.1.2-06 | Không sửa ca chi nhánh khác | US-F13.1.2 |
+| AC-F13.2.1-01 | Ca không ghi gì là có mặt đúng giờ | US-F13.2.1 |
+| AC-F13.2.1-02 | Ghi vắng | US-F13.2.1 |
+| AC-F13.2.1-03 | Ghi đi muộn có giờ vào | US-F13.2.1 |
+| AC-F13.2.1-04 | Từ chối giờ vào ngoài ca | US-F13.2.1 |
+| AC-F13.2.1-05 | Ghi về sớm có giờ ra | US-F13.2.1 |
+| AC-F13.2.1-06 | Sửa ngoại lệ, không thêm dòng | US-F13.2.1 |
+| AC-F13.2.1-07 | Đặt lại đúng giờ | US-F13.2.1 |
+| AC-F13.2.1-08 | Chưa chấm công được ca chưa bắt đầu | US-F13.2.1 |
+| AC-F13.2.1-09 | Ghi được ca đang diễn ra | US-F13.2.1 |
+| AC-F13.2.1-10 | Khóa chấm công khi bảng lương đã chốt | US-F13.2.1 |
+| AC-F13.2.1-11 | Không chấm công ca chi nhánh khác, ca đã bỏ | US-F13.2.1 |
+| AC-F13.3.1-01 | Chỉ thấy ca của mình | US-F13.3.1 |
+| AC-F13.3.1-02 | Hiện trạng thái chấm công | US-F13.3.1 |
+| AC-F13.3.1-03 | Chủ chuỗi, hội viên không dùng được | US-F13.3.1 |
+| AC-F13.3.1-04 | Giới hạn khoảng ngày | US-F13.3.1 |
+| AC-F13.4.1-01 | Danh sách nhân viên chi nhánh | US-F13.4.1 |
+| AC-F13.4.1-02 | Sửa lương cứng và tỷ lệ của huấn luyện viên | US-F13.4.1 |
+| AC-F13.4.1-03 | Biên giá trị | US-F13.4.1 |
+| AC-F13.4.1-04 | Không đặt tỷ lệ hoa hồng cho người không phải huấn luyện viên | US-F13.4.1 |
+| AC-F13.4.1-05 | Quản lý không sửa lương của mình | US-F13.4.1 |
+| AC-F13.4.1-06 | Chủ chuỗi sửa lương quản lý | US-F13.4.1 |
+| AC-F13.4.1-07 | Không sửa nhân viên chi nhánh khác | US-F13.4.1 |
+| AC-F13.4.1-08 | Đổi tỷ lệ không đổi hoa hồng đã chốt | US-F13.4.1 |
+| AC-F13.4.1-09 | Lưu giá trị cũ không ghi nhật ký | US-F13.4.1 |
+| AC-F13.4.1-10 | Lễ tân, huấn luyện viên không xem được danh sách | US-F13.4.1 |
+| AC-F13.5.1-01 | Tính đúng công thức | US-F13.5.1 |
+| AC-F13.5.1-02 | Hoa hồng theo ngày tập, không theo ngày xác nhận | US-F13.5.1 |
+| AC-F13.5.1-03 | Khấu trừ làm tròn đến đồng | US-F13.5.1 |
+| AC-F13.5.1-04 | Nhân viên không có ca, không có buổi PT | US-F13.5.1 |
+| AC-F13.5.1-05 | Vắng hết ca thì tổng bằng hoa hồng | US-F13.5.1 |
+| AC-F13.5.1-06 | Ca đã bỏ, ca tháng khác không tính | US-F13.5.1 |
+| AC-F13.5.1-07 | Tính lại ghi đè bản nháp | US-F13.5.1 |
+| AC-F13.5.1-08 | Tính lại không đụng dòng đã chốt | US-F13.5.1 |
+| AC-F13.5.1-09 | Chỉ tính tháng đã kết thúc | US-F13.5.1 |
+| AC-F13.5.1-10 | Chép chi nhánh vào bảng lương | US-F13.5.1 |
+| AC-F13.5.1-11 | Lễ tân, huấn luyện viên không tính, không xem được | US-F13.5.1 |
+| AC-F13.5.2-01 | Chốt bảng lương | US-F13.5.2 |
+| AC-F13.5.2-02 | Chốt tính lại số mới nhất | US-F13.5.2 |
+| AC-F13.5.2-03 | Chặn chốt khi còn buổi PT chưa xác nhận | US-F13.5.2 |
+| AC-F13.5.2-04 | Chốt khi chưa tính | US-F13.5.2 |
+| AC-F13.5.2-05 | Đánh dấu đã trả | US-F13.5.2 |
+| AC-F13.5.2-06 | Đánh dấu đã trả khi chưa chốt | US-F13.5.2 |
+| AC-F13.5.2-07 | Không chốt hai lần cùng lúc | US-F13.5.2 |
+| AC-F13.5.2-08 | Chủ chuỗi chỉ xem | US-F13.5.2 |
+| AC-F13.5.2-09 | Bảng lương có dòng tổng | US-F13.5.2 |
+| AC-F14.1.1-01 | Tạo mã phần trăm hợp lệ | US-F14.1.1 |
+| AC-F14.1.1-02 | Tạo mã số tiền không giới hạn lượt | US-F14.1.1 |
+| AC-F14.1.1-03 | Mã trùng | US-F14.1.1 |
+| AC-F14.1.1-04 | Biên phần trăm | US-F14.1.1 |
+| AC-F14.1.1-05 | Biên số tiền và mức giảm tối đa | US-F14.1.1 |
+| AC-F14.1.1-06 | Thời gian sai | US-F14.1.1 |
+| AC-F14.1.1-07 | Mã sai định dạng | US-F14.1.1 |
+| AC-F14.1.1-08 | Phạm vi chi nhánh khi tạo | US-F14.1.1 |
+| AC-F14.1.1-09 | Phân quyền | US-F14.1.1 |
+| AC-F14.1.1-10 | Ghi nhật ký | US-F14.1.1 |
+| AC-F14.2.1-01 | Gia hạn và đổi số lượt | US-F14.2.1 |
+| AC-F14.2.1-02 | Số lượt tối đa nhỏ hơn số đã dùng | US-F14.2.1 |
+| AC-F14.2.1-03 | Khóa mức giảm khi mã đã có lượt dùng | US-F14.2.1 |
+| AC-F14.2.1-04 | Ngừng và mở lại | US-F14.2.1 |
+| AC-F14.2.1-05 | Phạm vi sửa | US-F14.2.1 |
+| AC-F14.2.1-06 | Hai người sửa cùng lúc | US-F14.2.1 |
+| AC-F14.2.1-07 | Ghi nhật ký | US-F14.2.1 |
+| AC-F14.2.1-08 | Sửa mã đã hết hạn | US-F14.2.1 |
+| AC-F14.3.1-01 | Phạm vi xem | US-F14.3.1 |
+| AC-F14.3.1-02 | Tình trạng hiển thị | US-F14.3.1 |
+| AC-F14.3.1-03 | Tìm theo mã | US-F14.3.1 |
+| AC-F14.4.1-01 | Phần trăm có mức giảm tối đa | US-F14.4.1 |
+| AC-F14.4.1-02 | Phần trăm làm tròn xuống | US-F14.4.1 |
+| AC-F14.4.1-03 | Số tiền lớn hơn tạm tính | US-F14.4.1 |
+| AC-F14.4.1-04 | Chia số tiền giảm xuống từng dòng | US-F14.4.1 |
+| AC-F14.4.1-05 | Phần lẻ khi chia | US-F14.4.1 |
+| AC-F14.4.1-06 | Biên thời gian | US-F14.4.1 |
+| AC-F14.4.1-07 | Biên giá trị tối thiểu | US-F14.4.1 |
+| AC-F14.4.1-08 | Hết lượt và không giới hạn lượt | US-F14.4.1 |
+| AC-F14.4.1-09 | Phạm vi chi nhánh của mã | US-F14.4.1 |
+| AC-F14.4.1-10 | Mỗi hóa đơn một mã | US-F14.4.1 |
+| AC-F14.4.1-11 | Từ chối hóa đơn phí chuyển nhượng | US-F14.4.1 |
+| AC-F14.4.1-12 | Hóa đơn không còn chờ | US-F14.4.1 |
+| AC-F14.4.1-13 | Số tiền từ trình duyệt bị bỏ qua | US-F14.4.1 |
+| AC-F14.4.1-14 | Phân quyền | US-F14.4.1 |
+| AC-F14.4.1-15 | Hai hóa đơn tranh lượt cuối | US-F14.4.1 |
+| AC-F14.4.1-16 | Nhập chữ thường, có khoảng trắng | US-F14.4.1 |
+| AC-F14.4.1-17 | Số tiền giảm chốt lúc áp | US-F14.4.1 |
+| AC-F14.4.1-18 | Hoa hồng PT dùng giá sau giảm | US-F14.4.1 |
+| AC-F14.4.1-19 | Hiện mã trên hóa đơn | US-F14.4.1 |
+| AC-F14.4.1-20 | Áp mã cho hóa đơn chờ do hội viên tạo ở F7 | US-F14.4.1 |
+| AC-F14.5.1-01 | Gỡ mã | US-F14.5.1 |
+| AC-F14.5.1-02 | Gỡ mã rồi áp mã khác | US-F14.5.1 |
+| AC-F14.5.1-03 | Gỡ mã sai trạng thái | US-F14.5.1 |
+| AC-F14.5.1-04 | Hủy hóa đơn trả lượt | US-F14.5.1 |
+| AC-F14.5.1-05 | Tự hủy hóa đơn cổng hội viên trả lượt | US-F14.5.1 |
+| AC-F14.5.1-06 | Gỡ mã đã ngừng hoặc hết hạn vẫn trả lượt | US-F14.5.1 |
+| AC-F14.5.1-07 | Hoàn tiền hóa đơn có mã | US-F14.5.1 |
+| AC-F15.1.1-01 | Tạo yêu cầu hợp lệ | US-F15.1.1 |
+| AC-F15.1.1-02 | Số ngày ở biên | US-F15.1.1 |
+| AC-F15.1.1-03 | Gói hết buổi bị từ chối | US-F15.1.1 |
+| AC-F15.1.1-04 | Gói không đang dùng bị từ chối | US-F15.1.1 |
+| AC-F15.1.1-05 | Đã bảo lưu đủ số lần | US-F15.1.1 |
+| AC-F15.1.1-06 | Đã có yêu cầu chờ | US-F15.1.1 |
+| AC-F15.1.1-07 | Còn lịch đặt trong khoảng bảo lưu | US-F15.1.1 |
+| AC-F15.1.1-08 | Ngày bắt đầu sai | US-F15.1.1 |
+| AC-F15.1.1-09 | Phân quyền | US-F15.1.1 |
+| AC-F15.1.1-10 | Còn bảo lưu đã duyệt chưa kết thúc | US-F15.1.1 |
+| AC-F15.2.1-01 | Duyệt cộng ngày hết hạn | US-F15.2.1 |
+| AC-F15.2.1-02 | Dời gói nối tiếp | US-F15.2.1 |
+| AC-F15.2.1-03 | Bảo lưu bắt đầu hôm nay thì FROZEN ngay | US-F15.2.1 |
+| AC-F15.2.1-04 | Tác vụ nền đổi trạng thái đúng ngày | US-F15.2.1 |
+| AC-F15.2.1-05 | Kiểm lại lúc duyệt | US-F15.2.1 |
+| AC-F15.2.1-06 | Từ chối | US-F15.2.1 |
+| AC-F15.2.1-07 | Không duyệt hai lần | US-F15.2.1 |
+| AC-F15.2.1-08 | Lễ tân không được duyệt | US-F15.2.1 |
+| AC-F15.2.1-09 | Ghi nhật ký | US-F15.2.1 |
+| AC-F15.2.1-10 | Không đặt lịch mới trong kỳ bảo lưu đã duyệt | US-F15.2.1 |
+| AC-F15.3.1-01 | Lễ tân hủy yêu cầu chờ | US-F15.3.1 |
+| AC-F15.3.1-02 | Kết thúc sớm trả lại ngày chưa dùng | US-F15.3.1 |
+| AC-F15.3.1-03 | Kết thúc trước ngày bắt đầu | US-F15.3.1 |
+| AC-F15.3.1-04 | Lễ tân không kết thúc sớm được | US-F15.3.1 |
+| AC-F15.3.1-05 | Kết thúc đúng ngày bắt đầu không vi phạm ràng buộc ngày | US-F15.3.1 |
+| AC-F15.4.1-01 | Tạo hợp lệ | US-F15.4.1 |
+| AC-F15.4.1-02 | Biên số ngày còn lại | US-F15.4.1 |
+| AC-F15.4.1-03 | Gói hết buổi | US-F15.4.1 |
+| AC-F15.4.1-04 | Gói đang bảo lưu hoặc còn lịch | US-F15.4.1 |
+| AC-F15.4.1-05 | Người nhận không hợp lệ | US-F15.4.1 |
+| AC-F15.4.1-06 | Phí do server tính | US-F15.4.1 |
+| AC-F15.4.1-07 | Đã có chuyển nhượng chờ | US-F15.4.1 |
+| AC-F15.4.1-08 | Không giảm giá phí chuyển nhượng | US-F15.4.1 |
+| AC-F15.4.1-09 | Chủ chuỗi không tạo chuyển nhượng, không thu phí | US-F15.4.1 |
+| AC-F15.5.1-01 | Hoàn tất khi PAID | US-F15.5.1 |
+| AC-F15.5.1-02 | Hết buổi trước khi thu phí | US-F15.5.1 |
+| AC-F15.5.1-03 | Hủy hóa đơn phí | US-F15.5.1 |
+| AC-F15.5.1-05 | Hóa đơn phí tại quầy không tự hủy | US-F15.5.1 |
+| AC-F15.5.1-06 | Người nhận ngừng hoạt động | US-F15.5.1 |
+| AC-F15.6.1-01 | Lọc theo trạng thái và chi nhánh | US-F15.6.1 |
+| AC-F16.1.1-01 | Gộp theo gói, trừ giảm giá | US-F16.1.1 |
+| AC-F16.1.1-02 | Chỉ tính hóa đơn đã thanh toán | US-F16.1.1 |
+| AC-F16.1.1-03 | Tính theo ngày thanh toán, giờ Việt Nam | US-F16.1.1 |
+| AC-F16.1.1-04 | Dòng tổng theo loại, gồm khách lẻ | US-F16.1.1 |
+| AC-F16.1.1-05 | Chỉ chi nhánh mình | US-F16.1.1 |
+| AC-F16.1.1-06 | Gói ngừng bán và hóa đơn 0 đồng vẫn hiện | US-F16.1.1 |
+| AC-F16.1.1-07 | Kỳ rỗng | US-F16.1.1 |
+| AC-F16.1.1-08 | Biểu đồ cột doanh thu theo gói | US-F16.1.1 |
+| AC-F16.1.2-01 | Chủ chuỗi chọn chi nhánh | US-F16.1.2 |
+| AC-F16.1.2-02 | Chủ chuỗi thiếu chi nhánh hoặc chi nhánh không tồn tại | US-F16.1.2 |
+| AC-F16.1.2-03 | Vai trò không được xem | US-F16.1.2 |
+| AC-F16.1.2-04 | Biên kỳ báo cáo | US-F16.1.2 |
+| AC-F16.1.2-05 | Thiếu hoặc sai định dạng ngày | US-F16.1.2 |
+| AC-F16.1.2-06 | Chỉ đọc | US-F16.1.2 |
+| AC-F16.2.1-01 | Đếm buổi PT theo trạng thái và cộng hoa hồng | US-F16.2.1 |
+| AC-F16.2.1-02 | Hoa hồng lấy đúng số đã chốt | US-F16.2.1 |
+| AC-F16.2.1-03 | Buổi lớp và lượt đến lớp | US-F16.2.1 |
+| AC-F16.2.1-04 | Huấn luyện viên không có hoạt động | US-F16.2.1 |
+| AC-F16.2.1-05 | Chỉ tính buổi ở chi nhánh đang xem | US-F16.2.1 |
+| AC-F16.2.1-06 | Buổi PT theo ngày tập, giờ Việt Nam | US-F16.2.1 |
+| AC-F16.2.1-07 | Xác nhận muộn vẫn thuộc kỳ của ngày tập | US-F16.2.1 |
+| AC-F16.3.1-01 | Gộp theo loại lớp và tính tỷ lệ | US-F16.3.1 |
+| AC-F16.3.1-02 | Buổi bị hủy và chỗ đã hủy | US-F16.3.1 |
+| AC-F16.3.1-03 | Buổi chưa kết thúc không tính | US-F16.3.1 |
+| AC-F16.3.1-04 | Không chia cho 0 | US-F16.3.1 |
+| AC-F16.3.1-05 | Buổi có đổi giờ | US-F16.3.1 |
+| AC-F16.4.1-01 | Tính tỷ lệ gia hạn theo loại gói | US-F16.4.1 |
+| AC-F16.4.1-02 | Biên 30 ngày | US-F16.4.1 |
+| AC-F16.4.1-03 | Gia hạn nối tiếp trước khi hết hạn | US-F16.4.1 |
+| AC-F16.4.1-04 | Gói mới khác loại không tính | US-F16.4.1 |
+| AC-F16.4.1-05 | Gói mới chưa thanh toán hoặc nhận chuyển nhượng không tính | US-F16.4.1 |
+| AC-F16.4.1-06 | Gói không tính vào mẫu số | US-F16.4.1 |
+| AC-F16.4.1-07 | Gói bán ở chi nhánh khác | US-F16.4.1 |
+| AC-F16.4.1-08 | Không có gói hết hạn | US-F16.4.1 |
+| AC-F16.4.1-09 | Gói hết hạn chưa đủ 30 ngày | US-F16.4.1 |
+| AC-F16.5.1-01 | Xuất Excel khớp số trên màn hình | US-F16.5.1 |
+| AC-F16.5.1-02 | Xuất PDF tiếng Việt | US-F16.5.1 |
+| AC-F16.5.1-03 | Đủ bốn loại báo cáo | US-F16.5.1 |
+| AC-F16.5.1-04 | Tham số sai | US-F16.5.1 |
+| AC-F16.5.1-05 | Phân quyền và kỳ áp cả khi xuất | US-F16.5.1 |
+| AC-F17.1.2-01 | Đổi giá gói | US-F17.1.2 |
+| AC-F17.1.2-02 | Ngừng bán gói có dấu vết | US-F17.1.2 |
+| AC-F17.1.2-03 | Hủy hóa đơn chờ có dấu vết | US-F17.1.2 |
+| AC-F17.1.2-04 | Nơi cũ chuyển sang hàm chung, giữ tên hành động | US-F17.1.2 |
+| AC-F17.1.2-05 | Nhật ký cũ vẫn đọc được | US-F17.1.2 |
+| AC-F17.2.1-01 | Thấy mọi chi nhánh, mới nhất trước | US-F17.2.1 |
+| AC-F17.2.1-02 | Lọc theo người, bảng, hành động | US-F17.2.1 |
+| AC-F17.2.1-03 | Lọc theo ngày Việt Nam, tính cả hai đầu | US-F17.2.1 |
+| AC-F17.2.1-04 | Khoảng ngày sai | US-F17.2.1 |
+| AC-F17.2.1-05 | Phân trang | US-F17.2.1 |
+| AC-F17.2.1-06 | Hiển thị tên người và nhãn tiếng Việt | US-F17.2.1 |
+| AC-F17.2.2-01 | Chỉ thấy chi nhánh mình | US-F17.2.2 |
+| AC-F17.2.2-02 | Lọc chi nhánh khác bị bỏ qua | US-F17.2.2 |
+| AC-F17.2.2-03 | Vai trò khác bị chặn | US-F17.2.2 |
+| AC-F17.2.2-04 | Không sửa, không xóa được nhật ký | US-F17.2.2 |
+| AC-F17.3.1-01 | So sánh cũ và mới | US-F17.3.1 |
+| AC-F17.3.1-02 | Ngoài phạm vi | US-F17.3.1 |
+| AC-F17.3.1-03 | Dòng tạo mới hoặc xóa | US-F17.3.1 |
+| AC-F18.1.1-01 | Chủ chuỗi xem mọi chi nhánh | US-F18.1.1 |
+| AC-F18.1.1-02 | Nhân viên chỉ thấy chi nhánh mình | US-F18.1.1 |
+| AC-F18.1.1-03 | Nhân viên xem chi tiết chi nhánh khác | US-F18.1.1 |
+| AC-F18.1.1-04 | Phân quyền | US-F18.1.1 |
+| AC-F18.2.1-01 | Thêm chi nhánh hợp lệ | US-F18.2.1 |
+| AC-F18.2.1-02 | Mã trùng | US-F18.2.1 |
+| AC-F18.2.1-03 | Giờ và sức chứa ở biên | US-F18.2.1 |
+| AC-F18.2.1-04 | Sửa không đổi mã | US-F18.2.1 |
+| AC-F18.2.1-05 | Giờ mới áp dụng cho check-in | US-F18.2.1 |
+| AC-F18.2.1-06 | Phân quyền | US-F18.2.1 |
+| AC-F18.3.1-01 | Xem việc dở trước khi ngừng | US-F18.3.1 |
+| AC-F18.3.1-02 | Ngừng dù còn việc dở | US-F18.3.1 |
+| AC-F18.3.1-03 | Không ngừng được chi nhánh mặc định | US-F18.3.1 |
+| AC-F18.3.1-04 | Hậu quả của chi nhánh ngừng | US-F18.3.1 |
+| AC-F18.3.1-05 | Mở lại | US-F18.3.1 |
+| AC-F18.3.1-06 | Trạng thái không hợp lệ | US-F18.3.1 |
+| AC-F18.3.1-07 | Phân quyền | US-F18.3.1 |
+| AC-F18.4.1-01 | Mặc định và đổi chi nhánh | US-F18.4.1 |
+| AC-F18.4.1-02 | Trang cần một chi nhánh | US-F18.4.1 |
+| AC-F18.4.1-03 | Nhân viên không chọn được | US-F18.4.1 |
+| AC-F18.4.1-04 | Đổi tài khoản trên cùng trình duyệt | US-F18.4.1 |
+| AC-F18.4.1-05 | Màn hẹp | US-F18.4.1 |
+| AC-F18.5.1-01 | Danh sách chỉ có dữ liệu chi nhánh mình | US-F18.5.1 |
+| AC-F18.5.1-02 | Đọc, sửa theo id ngoài phạm vi | US-F18.5.1 |
+| AC-F18.5.1-03 | Chủ chuỗi lọc theo chi nhánh | US-F18.5.1 |
+| AC-F18.5.1-04 | Chủ chuỗi gửi chi nhánh không tồn tại hoặc thiếu chi nhánh | US-F18.5.1 |
+| AC-F18.5.1-05 | Gói toàn chuỗi thuộc chi nhánh gốc của hội viên | US-F18.5.1 |
+| AC-F18.5.1-06 | Hội viên chỉ thấy dữ liệu của mình | US-F18.5.1 |
+| AC-F18.6.1-01 | Tạo gói toàn chuỗi | US-F18.6.1 |
+| AC-F18.6.1-02 | Tạo gói cho một chi nhánh | US-F18.6.1 |
+| AC-F18.6.1-03 | Chủ chuỗi sửa giá, ngừng bán gói toàn chuỗi | US-F18.6.1 |
+| AC-F18.6.1-04 | Quản lý không sửa gói toàn chuỗi | US-F18.6.1 |
+| AC-F18.6.1-05 | Phân quyền tạo gói | US-F18.6.1 |
+| AC-F18.7.1-01 | Bán gói toàn chuỗi | US-F18.7.1 |
+| AC-F18.7.1-02 | Không bán gói riêng của chi nhánh khác | US-F18.7.1 |
+| AC-F18.7.1-03 | Một gói mỗi loại trong mỗi phạm vi | US-F18.7.1 |
+| AC-F18.7.1-04 | Gia hạn gói toàn chuỗi | US-F18.7.1 |
+| AC-F18.7.2-01 | Lễ tân chi nhánh khác tìm thấy hội viên | US-F18.7.2 |
+| AC-F18.7.2-02 | Check-in ở chi nhánh khác | US-F18.7.2 |
+| AC-F18.7.2-03 | Không có gói toàn chuỗi thì không tìm thấy | US-F18.7.2 |
+| AC-F18.7.2-04 | Không mở rộng sang hồ sơ, bán gói | US-F18.7.2 |
+| AC-F18.7.2-05 | Gói SESSION toàn chuỗi trừ một buổi mỗi ngày | US-F18.7.2 |
+| AC-F18.7.2-06 | Đặt lớp ở chi nhánh khác | US-F18.7.2 |
+| AC-F18.7.2-07 | Gói toàn chuỗi đang bảo lưu | US-F18.7.2 |
+| AC-F18.7.2-08 | Có cả gói riêng và gói toàn chuỗi cùng loại | US-F18.7.2 |
+| AC-F18.8.1-01 | Doanh thu toàn chuỗi bằng tổng các chi nhánh | US-F18.8.1 |
+| AC-F18.8.1-02 | Gói toàn chuỗi tính theo chi nhánh bán | US-F18.8.1 |
+| AC-F18.8.1-03 | Gói đếm một lần trong tỷ lệ giữ chân | US-F18.8.1 |
+| AC-F18.8.1-04 | Xuất file toàn chuỗi | US-F18.8.1 |
+| AC-F18.8.1-05 | Quản lý không xem được toàn chuỗi | US-F18.8.1 |
+| AC-F19.1.1-01 | Lượt check-in đầu tiên được huy hiệu "Lần đầu đi tập" | US-F19.1.1 |
+| AC-F19.1.1-02 | Đạt chuỗi 7 ngày tập có nghỉ xen kẽ | US-F19.1.1 |
+| AC-F19.1.1-03 | Nghỉ 2 ngày liên tiếp làm đứt chuỗi | US-F19.1.1 |
+| AC-F19.1.1-04 | Check-in hai lần trong ngày chỉ tính một ngày | US-F19.1.1 |
+| AC-F19.1.1-05 | Huy hiệu đã có không cấp lần hai | US-F19.1.1 |
+| AC-F19.1.1-06 | Ngày bảo lưu không có ngoại lệ | US-F19.1.1 |
+| AC-F19.1.1-07 | Huy hiệu ngừng dùng không được cấp | US-F19.1.1 |
+| AC-F19.1.1-08 | Lỗi xét huy hiệu không làm hỏng check-in | US-F19.1.1 |
+| AC-F19.1.1-09 | Check-in bị từ chối không xét huy hiệu | US-F19.1.1 |
+| AC-F19.2.1-01 | Số liệu đúng | US-F19.2.1 |
+| AC-F19.2.1-02 | Chuỗi còn giữ khi hôm nay chưa tập | US-F19.2.1 |
+| AC-F19.2.1-03 | Tiến độ huy hiệu chưa đạt | US-F19.2.1 |
+| AC-F19.2.1-04 | Huy hiệu đã đạt nay ngừng dùng vẫn hiện | US-F19.2.1 |
+| AC-F19.2.1-05 | Cấp bù huy hiệu mới thêm | US-F19.2.1 |
+| AC-F19.2.1-06 | Chỉ xem được của chính mình | US-F19.2.1 |
+| AC-F19.2.1-07 | Nhãn "Mới" cho huy hiệu vừa đạt | US-F19.2.1 |
+| AC-F19.3.1-01 | Xếp theo số ngày tập trong tháng | US-F19.3.1 |
+| AC-F19.3.1-02 | Bằng số ngày thì cùng hạng | US-F19.3.1 |
+| AC-F19.3.1-03 | Chỉ tính hội viên cùng chi nhánh nhà, tính cả lượt tập ở chi nhánh khác | US-F19.3.1 |
+| AC-F19.3.1-04 | Chỉ tính tháng hiện tại theo giờ Việt Nam | US-F19.3.1 |
+| AC-F19.3.1-05 | Tối đa 10 dòng và luôn có dòng của mình | US-F19.3.1 |
+| AC-F19.3.1-06 | Tên rút gọn, không lộ thông tin cá nhân | US-F19.3.1 |
+| AC-F19.3.1-07 | Không tính hội viên ngừng hoạt động hoặc đã xóa | US-F19.3.1 |
+| AC-F19.3.1-08 | Phân quyền | US-F19.3.1 |
+| AC-F19.3.1-09 | Tính cả hội viên chưa có tài khoản | US-F19.3.1 |
+| AC-F19.4.1-01 | Thêm huy hiệu hợp lệ | US-F19.4.1 |
+| AC-F19.4.1-02 | Mốc ở biên | US-F19.4.1 |
+| AC-F19.4.1-03 | Mã trùng | US-F19.4.1 |
+| AC-F19.4.1-04 | Trùng điều kiện với huy hiệu đang dùng | US-F19.4.1 |
+| AC-F19.4.1-05 | Không đổi điều kiện khi đã có người đạt | US-F19.4.1 |
+| AC-F19.4.1-06 | Ngừng dùng giữ huy hiệu đã cấp | US-F19.4.1 |
+| AC-F19.4.1-07 | Phân quyền và không tồn tại | US-F19.4.1 |
+| AC-F19.4.1-08 | Dữ liệu sai | US-F19.4.1 |
 
 ## 4. Cây xuôi: chức năng → UC → US → AC → TC
 
@@ -800,6 +1195,13 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F5.2.1-12 Không thu tiền hóa đơn cổng hội viên quá hạn (BR-F5-07)
       - TC-F5.2.1-12a `InvoiceExpiryIntegrationTest#paymentAndVietQrRespectPortalDeadline`
       - TC-F5.2.1-12b `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.2.1-12b: hóa đơn portal quá hạn hiện lỗi server và khô`
+    - AC-F5.2.1-13 Không thu tiền cho hội viên đã ngừng hoạt động hoặc xóa mềm
+      - TC-F5.2.1-13a `InvoicePaymentIntegrationTest#inactiveMemberCannotPayPackage`
+      - TC-F5.2.1-13b `InvoicePaymentIntegrationTest#deletedMemberCannotPayPackage`
+      - TC-F5.2.1-13c `InvoicePaymentIntegrationTest#inactiveRecipientCannotPayTransferFee`
+      - TC-F5.2.1-13d `InvoicePaymentIntegrationTest#deletedRecipientCannotPayTransferFee`
+      - TC-F5.2.1-13e `InvoicePaymentIntegrationTest#activeRecipientCanPayTransferFee`
+      - TC-F5.2.1-13f `InvoicePaymentIntegrationTest#walkInCustomerCanPay`
 - **UC-F5.3** Tra cứu và quản lý hóa đơn tại quầy (và toàn chuỗi)
   - **US-F5.3.1** Tra cứu và hủy hóa đơn chờ (#142) ✅ mọi AC có TC
     - AC-F5.3.1-01 Danh sách hóa đơn theo chi nhánh của nhân viên (BR-F5-06)
@@ -1359,6 +1761,13 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F9.2.1-12a `TrainerAvailabilityApiIntegrationTest#memberReadsTrainerAvailabilitiesAndInvalidCases`
       - TC-F9.2.1-12b `PtSessionBookingApiIntegrationTest#nonMemberIsForbidden`
       - TC-F9.2.1-12c `PtSessionBookingApiIntegrationTest#anonymousIs401`
+    - AC-F9.2.1-13 Danh sách huấn luyện viên đang hoạt động theo chi nhánh
+      - TC-F9.2.1-13a `PtAuxiliaryApiIntegrationTest#memberListsActiveTrainers`
+      - TC-F9.2.1-13b `PtAuxiliaryApiIntegrationTest#branchManagerListsOwnBranchTrainersOnly`
+      - TC-F9.2.1-13c `PtAuxiliaryApiIntegrationTest#superAdminListsAllOrFilteredTrainers`
+    - AC-F9.2.1-14 Phân quyền và kiểm tra tham số danh sách huấn luyện viên
+      - TC-F9.2.1-14a `PtAuxiliaryApiIntegrationTest#trainersEndpointRejectsUnauthorizedRoles`
+      - TC-F9.2.1-14b `PtAuxiliaryApiIntegrationTest#trainersEndpointValidatesBranchId`
 - **UC-F9.3** Xác nhận buổi PT đã diễn ra
   - **US-F9.3.1** Xác nhận buổi PT đã diễn ra (#166) ✅ mọi AC có TC
     - AC-F9.3.1-01 Xác nhận buổi đã diễn ra, trừ một buổi
@@ -1410,6 +1819,11 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F9.3.1-10a `PtSessionCompletionApiIntegrationTest#otherTrainerForbidden`
       - TC-F9.3.1-10b `PtSessionCompletionApiIntegrationTest#otherBranchManagerForbidden`
       - TC-F9.3.1-10c `PtSessionCompletionApiIntegrationTest#otherRolesForbidden`
+    - AC-F9.3.1-11 Quản lý chi nhánh xem danh sách buổi PT quá hạn chưa xác nhận (BR-F9.19)
+      - TC-F9.3.1-11a `PtAuxiliaryApiIntegrationTest#managerListsOverdueUnconfirmedPtSessions`
+      - TC-F9.3.1-11b `PtAuxiliaryApiIntegrationTest#sameDaySessionBeforeMidnightIsNotOverdue`
+    - AC-F9.3.1-12 Chỉ quản lý chi nhánh được xem buổi PT quá hạn chưa xác nhận (BR-F9.19)
+      - TC-F9.3.1-12a `PtAuxiliaryApiIntegrationTest#overdueEndpointRestrictsToBranchManager`
 - **UC-F9.4** Soạn giáo án
   - **US-F9.4.1** Soạn giáo án (#167) ✅ mọi AC có TC
     - AC-F9.4.1-01 Soạn giáo án cho học viên có buổi PT với mình (BR-F9.10)
@@ -1513,6 +1927,14 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F9.7.1-10e `PtSessionCancelApiIntegrationTest#managerWithoutReasonGetsNotFoundOrForbiddenFirst`
     - AC-F9.7.1-11 Hai yêu cầu hủy cùng lúc
       - TC-F9.7.1-11a `PtSessionConcurrencyIntegrationTest#doubleCancelRace`
+    - AC-F9.7.1-12 Hội viên xem danh sách buổi PT của chính mình theo khoảng ngày
+      - TC-F9.7.1-12a `PtAuxiliaryApiIntegrationTest#memberListsOwnPtSessionsWithOptionalDateRange`
+      - TC-F9.7.1-12b `PtAuxiliaryApiIntegrationTest#memberPtSessionsValidatesDateRange`
+      - TC-F9.7.1-12c `PtAuxiliaryApiIntegrationTest#memberPtSessionsRejectsNonMembers`
+    - AC-F9.7.1-13 Nhân viên xem danh sách buổi PT của một hội viên trong chi nhánh
+      - TC-F9.7.1-13a `PtAuxiliaryApiIntegrationTest#staffListsMemberPtSessionsInBranch`
+      - TC-F9.7.1-13b `PtAuxiliaryApiIntegrationTest#staffMemberPtSessionsChecksBranchAndValidation`
+      - TC-F9.7.1-13c `PtAuxiliaryApiIntegrationTest#staffMemberPtSessionsRejectsUnauthorizedRoles`
 
 ### F10
 
@@ -1609,6 +2031,551 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F10.5.1-06a `NotificationApiIntegrationTest#markReadNotFoundOrEmailChannelReturns404`
       - TC-F10.5.1-06b `NotificationApiIntegrationTest#authAndValidationChecks`
       - TC-F10.5.1-06f `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-06f: cho tải lại sau lỗi và chỉ hiện danh sách rỗ`
+
+### F11
+
+- **UC-F11.1** Xem danh sách thiết bị
+  - **US-F11.1.1** Nhân viên xem thiết bị của chi nhánh ((điền sau))
+    - AC-F11.1.1-01 Danh sách mặc định (BR-F11-06) ❌ chưa có TC
+    - AC-F11.1.1-02 Lọc theo phòng, trạng thái, từ khóa (BR-F11-01) ❌ chưa có TC
+    - AC-F11.1.1-03 Xem thiết bị đã thanh lý (BR-F11-06) ❌ chưa có TC
+    - AC-F11.1.1-04 Phạm vi chi nhánh và phân quyền (BR-F11-01) ❌ chưa có TC
+- **UC-F11.2** Thêm, sửa, thanh lý thiết bị
+  - **US-F11.2.1** Quản lý khai báo và thanh lý thiết bị
+    - AC-F11.2.1-01 Thêm thiết bị hợp lệ (BR-F11-02) ❌ chưa có TC
+    - AC-F11.2.1-02 Mã tài sản trùng (BR-F11-03) ❌ chưa có TC
+    - AC-F11.2.1-03 Phòng không hợp lệ (BR-F11-04) ❌ chưa có TC
+    - AC-F11.2.1-04 Ngày mua ở biên (BR-F11-03) ❌ chưa có TC
+    - AC-F11.2.1-05 Sửa không đổi trạng thái (BR-F11-05) ❌ chưa có TC
+    - AC-F11.2.1-06 Thanh lý (BR-F11-06, BR-F11-12) ❌ chưa có TC
+    - AC-F11.2.1-07 Không thanh lý khi còn phiếu mở (BR-F11-06) ❌ chưa có TC
+    - AC-F11.2.1-08 Thiết bị đã thanh lý không sửa được (BR-F11-06) ❌ chưa có TC
+    - AC-F11.2.1-09 Phân quyền (BR-F11-01, BR-F11-02) ❌ chưa có TC
+    - AC-F11.2.1-10 Chủ chuỗi thêm thiết bị phải chọn chi nhánh (BR-F11-01) ❌ chưa có TC
+    - AC-F11.2.1-11 Giữ phòng đã ngừng khi sửa thông tin khác (BR-F11-04) ❌ chưa có TC
+- **UC-F11.3** Báo hỏng thiết bị
+  - **US-F11.3.1** Nhân viên báo hỏng thiết bị
+    - AC-F11.3.1-01 Báo hỏng hợp lệ (BR-F11-05, BR-F11-07) ❌ chưa có TC
+    - AC-F11.3.1-02 Không báo trùng (BR-F11-07) ❌ chưa có TC
+    - AC-F11.3.1-03 Báo hỏng đồng thời (BR-F11-11) ❌ chưa có TC
+    - AC-F11.3.1-04 Thiết bị đã thanh lý (BR-F11-06) ❌ chưa có TC
+    - AC-F11.3.1-05 Thiếu mô tả (BR-F11-07) ❌ chưa có TC
+    - AC-F11.3.1-06 Phân quyền (BR-F11-01, BR-F11-02) ❌ chưa có TC
+    - AC-F11.3.1-07 Huấn luyện viên báo hỏng (BR-F11-02) ❌ chưa có TC
+    - AC-F11.3.1-09 Thanh lý và báo hỏng cùng lúc (BR-F11-11) ❌ chưa có TC
+    - AC-F11.3.1-08 Máy tốt đã có lịch hẹn thì gộp vào phiếu hẹn (BR-F11-07) ❌ chưa có TC
+- **UC-F11.4** Lên lịch và cập nhật bảo trì
+  - **US-F11.4.1** Quản lý theo dõi việc sửa thiết bị
+    - AC-F11.4.1-01 Hẹn ngày sửa (BR-F11-08) ❌ chưa có TC
+    - AC-F11.4.1-02 Ngày hẹn ở biên (BR-F11-09) ❌ chưa có TC
+    - AC-F11.4.1-03 Dời ngày hẹn (BR-F11-08) ❌ chưa có TC
+    - AC-F11.4.1-04 Bắt đầu sửa (BR-F11-05, BR-F11-08) ❌ chưa có TC
+    - AC-F11.4.1-05 Hoàn tất (BR-F11-05, BR-F11-09) ❌ chưa có TC
+    - AC-F11.4.1-06 Ngày hoàn tất ở biên (BR-F11-09) ❌ chưa có TC
+    - AC-F11.4.1-07 Chi phí (BR-F11-09) ❌ chưa có TC
+    - AC-F11.4.1-08 Bước chuyển không hợp lệ (BR-F11-08) ❌ chưa có TC
+    - AC-F11.4.1-09 Hai người cập nhật cùng lúc (BR-F11-11) ❌ chưa có TC
+    - AC-F11.4.1-10 Phân quyền (BR-F11-02) ❌ chưa có TC
+  - **US-F11.4.2** Quản lý tạo lịch bảo trì cho máy đang tốt
+    - AC-F11.4.2-01 Tạo lịch hợp lệ (BR-F11-14) ❌ chưa có TC
+    - AC-F11.4.2-02 Đã có phiếu mở (BR-F11-07) ❌ chưa có TC
+    - AC-F11.4.2-03 Ngày hẹn và thiết bị không hợp lệ (BR-F11-06, BR-F11-09) ❌ chưa có TC
+    - AC-F11.4.2-04 Bắt đầu và hoàn tất bảo trì đã hẹn (BR-F11-05) ❌ chưa có TC
+    - AC-F11.4.2-05 Phân quyền (BR-F11-02) ❌ chưa có TC
+- **UC-F11.5** Xem lịch và lịch sử bảo trì
+  - **US-F11.5.1** Xem lịch và lịch sử bảo trì
+    - AC-F11.5.1-01 Lịch bảo trì xếp theo ngày hẹn (BR-F11-10) ❌ chưa có TC
+    - AC-F11.5.1-02 Lịch sử một thiết bị (BR-F11-10) ❌ chưa có TC
+    - AC-F11.5.1-03 Phạm vi chi nhánh (BR-F11-01) ❌ chưa có TC
+    - AC-F11.5.1-04 Ẩn chi phí với lễ tân, huấn luyện viên (BR-F11-15) ❌ chưa có TC
+- **UC-F11.6** Xem danh sách phòng
+  - **US-F11.6.1** Chọn phòng từ danh sách ✅ mọi AC có TC
+    - AC-F11.6.1-01 Danh sách phòng đang dùng (BR-F11-13)
+      - TC-F11.6.1-01a `RoomListIntegrationTest#managerSeesOnlyActiveRoomsOrderedByName`
+      - TC-F11.6.1-01b `RoomListIntegrationTest#includeInactiveReturnsInactiveRoomsToo`
+    - AC-F11.6.1-02 Phạm vi chi nhánh (BR-F11-01)
+      - TC-F11.6.1-02a `RoomListIntegrationTest#branchStaffIgnoresOtherBranchIdParam`
+      - TC-F11.6.1-02b `RoomListIntegrationTest#superAdminFiltersByBranchIdOrListsAll`
+    - AC-F11.6.1-03 Phân quyền (BR-F11-01)
+      - TC-F11.6.1-03a `RoomListIntegrationTest#rejectsMemberUnauthenticatedAndInactiveStaff`
+
+### F12
+
+- **UC-F12.1** Quản lý danh mục sản phẩm
+  - **US-F12.1.1** Quản lý danh mục hàng bán tại quầy ((điền sau))
+    - AC-F12.1.1-01 Tạo sản phẩm hợp lệ (BR-F12-02) ❌ chưa có TC
+    - AC-F12.1.1-02 Mã hàng trùng (BR-F12-01) ❌ chưa có TC
+    - AC-F12.1.1-03 Mã hàng sai định dạng (BR-F12-01) ❌ chưa có TC
+    - AC-F12.1.1-04 Biên giá bán (BR-F12-02) ❌ chưa có TC
+    - AC-F12.1.1-05 Đổi giá không làm đổi hóa đơn đã lập (BR-F12-03) ❌ chưa có TC
+    - AC-F12.1.1-06 Không đổi mã hàng (BR-F12-01) ❌ chưa có TC
+    - AC-F12.1.1-07 Ngừng bán và mở bán (BR-F12-15) ❌ chưa có TC
+    - AC-F12.1.1-08 Ngừng hai lần (BR-F12-15) ❌ chưa có TC
+    - AC-F12.1.1-09 Phân quyền (BR-F12-13) ❌ chưa có TC
+    - AC-F12.1.1-10 Ghi nhật ký đổi giá (BR-F12-14) ❌ chưa có TC
+- **UC-F12.2** Nhập hàng
+  - **US-F12.2.1** Quản lý ghi hàng nhập về
+    - AC-F12.2.1-01 Nhập lần đầu tạo dòng tồn (BR-F12-04) ❌ chưa có TC
+    - AC-F12.2.1-02 Nhập thêm cộng dồn (BR-F12-04) ❌ chưa có TC
+    - AC-F12.2.1-03 Biên số lượng (BR-F12-04) ❌ chưa có TC
+    - AC-F12.2.1-04 Sản phẩm ngừng bán (BR-F12-04) ❌ chưa có TC
+    - AC-F12.2.1-05 Phạm vi chi nhánh (BR-F12-13) ❌ chưa có TC
+    - AC-F12.2.1-06 Phân quyền (BR-F12-13) ❌ chưa có TC
+    - AC-F12.2.1-07 Nhập trong lúc đang bán (BR-F12-12) ❌ chưa có TC
+- **UC-F12.3** Điều chỉnh kho và đặt mức cảnh báo
+  - **US-F12.3.1** Quản lý điều chỉnh kho sau kiểm kê
+    - AC-F12.3.1-01 Điều chỉnh giảm (BR-F12-05) ❌ chưa có TC
+    - AC-F12.3.1-02 Điều chỉnh tăng (BR-F12-05) ❌ chưa có TC
+    - AC-F12.3.1-03 Biên tồn âm (BR-F12-05) ❌ chưa có TC
+    - AC-F12.3.1-04 Số chênh lệch bằng 0 và thiếu lý do (BR-F12-05) ❌ chưa có TC
+    - AC-F12.3.1-05 Điều chỉnh sản phẩm đã ngừng bán (BR-F12-05) ❌ chưa có TC
+    - AC-F12.3.1-06 Ghi nhật ký (BR-F12-14) ❌ chưa có TC
+    - AC-F12.3.1-07 Hoàn tiền không tự cộng kho (BR-F12-11) ❌ chưa có TC
+    - AC-F12.3.1-08 Phân quyền và phạm vi (BR-F12-13) ❌ chưa có TC
+  - **US-F12.3.2** Quản lý đặt mức cảnh báo sắp hết
+    - AC-F12.3.2-01 Đặt mức cảnh báo (BR-F12-06) ❌ chưa có TC
+    - AC-F12.3.2-02 Đặt mức cho sản phẩm chưa có dòng tồn (BR-F12-06) ❌ chưa có TC
+    - AC-F12.3.2-03 Biên mức cảnh báo (BR-F12-06) ❌ chưa có TC
+    - AC-F12.3.2-04 Mức cảnh báo riêng từng chi nhánh (BR-F12-06, BR-F12-13) ❌ chưa có TC
+- **UC-F12.4** Xem tồn kho, hàng sắp hết, lịch sử kho
+  - **US-F12.4.1** Quản lý theo dõi tồn kho và hàng sắp hết
+    - AC-F12.4.1-01 Tình trạng tồn (BR-F12-07) ❌ chưa có TC
+    - AC-F12.4.1-02 Số sản phẩm cần nhập (BR-F12-07) ❌ chưa có TC
+    - AC-F12.4.1-03 Tìm theo mã hoặc tên (BR-F12-07) ❌ chưa có TC
+    - AC-F12.4.1-04 Lịch sử kho (BR-F12-08) ❌ chưa có TC
+    - AC-F12.4.1-05 Phạm vi chi nhánh (BR-F12-13) ❌ chưa có TC
+    - AC-F12.4.1-06 Lễ tân không vào màn kho (BR-F12-13) ❌ chưa có TC
+    - AC-F12.4.1-07 Lọc lịch sử kho sai (BR-F12-08) ❌ chưa có TC
+- **UC-F12.5** Lập hóa đơn bán hàng tại quầy
+  - **US-F12.5.1** Lễ tân bán hàng cho khách tại quầy
+    - AC-F12.5.1-01 Khách lẻ mua hàng (BR-F12-16) ❌ chưa có TC
+    - AC-F12.5.1-02 Giá lấy từ server (BR-F12-03) ❌ chưa có TC
+    - AC-F12.5.1-03 Không đủ hàng (BR-F12-10) ❌ chưa có TC
+    - AC-F12.5.1-04 Lập hóa đơn không giữ hàng (BR-F12-09) ❌ chưa có TC
+    - AC-F12.5.1-05 Giỏ hàng sai (BR-F12-17) ❌ chưa có TC
+    - AC-F12.5.1-06 Sản phẩm ngừng bán (BR-F12-15) ❌ chưa có TC
+    - AC-F12.5.1-07 Phân quyền (BR-F12-13) ❌ chưa có TC
+    - AC-F12.5.1-08 Màn bán hàng hiện số tồn (BR-F12-13) ❌ chưa có TC
+    - AC-F12.5.1-09 Áp mã giảm giá lên hóa đơn bán hàng (BR-F14-14) ❌ chưa có TC
+    - AC-F12.5.1-10 Hủy hóa đơn chờ không đổi kho (BR-F12-10) ❌ chưa có TC
+- **UC-F12.6** Thu tiền hóa đơn bán hàng và trừ kho
+  - **US-F12.6.1** Lễ tân thu tiền và kho tự trừ
+    - AC-F12.6.1-01 Thu tiền trừ kho (BR-F12-09) ❌ chưa có TC
+    - AC-F12.6.1-02 Thu tiền trên trang chi tiết hóa đơn cũng trừ kho (BR-F12-09) ❌ chưa có TC
+    - AC-F12.6.1-03 Thiếu hàng lúc thu tiền (BR-F12-09) ❌ chưa có TC
+    - AC-F12.6.1-04 Một dòng thiếu thì không trừ dòng nào (BR-F12-09) ❌ chưa có TC
+    - AC-F12.6.1-05 Hai quầy thu cùng lúc món cuối (BR-F12-12) ❌ chưa có TC
+    - AC-F12.6.1-06 Hóa đơn 0 đồng vẫn trừ kho (BR-F12-09) ❌ chưa có TC
+    - AC-F12.6.1-07 Hóa đơn bán gói không đụng kho (BR-F12-09) ❌ chưa có TC
+
+### F13
+
+- **UC-F13.1** Xếp, sửa, bỏ ca làm
+  - **US-F13.1.1** Xếp ca cho nhân viên ((điền sau khi tạo issue))
+    - AC-F13.1.1-01 Xếp ca thành công (BR-F13-02) ❌ chưa có TC
+    - AC-F13.1.1-02 Quản lý tự xếp ca cho mình (BR-F13-02) ❌ chưa có TC
+    - AC-F13.1.1-03 Từ chối nhân viên chi nhánh khác (BR-F13-01, BR-F13-02) ❌ chưa có TC
+    - AC-F13.1.1-04 Từ chối ca giờ kết thúc không sau giờ bắt đầu (BR-F13-02) ❌ chưa có TC
+    - AC-F13.1.1-05 Từ chối ca đã bắt đầu hoặc đã qua (BR-F13-02) ❌ chưa có TC
+    - AC-F13.1.1-06 Từ chối trùng giờ, chấp nhận ca nối tiếp (BR-F13-03) ❌ chưa có TC
+    - AC-F13.1.1-07 Ca đã bỏ không tính khi kiểm trùng (BR-F13-03, BR-F13-04) ❌ chưa có TC
+    - AC-F13.1.1-08 Hai quản lý xếp trùng cùng lúc chỉ một ca được lưu (BR-F13-03, BR-F13-17) ❌ chưa có TC
+    - AC-F13.1.1-09 Lễ tân, huấn luyện viên, chủ chuỗi không xếp được ca (BR-F13-01) ❌ chưa có TC
+    - AC-F13.1.1-10 Xem lịch ca theo tuần (BR-F13-08) ❌ chưa có TC
+  - **US-F13.1.2** Sửa hoặc bỏ ca chưa diễn ra ((điền sau khi tạo issue))
+    - AC-F13.1.2-01 Sửa giờ ca chưa bắt đầu (BR-F13-02) ❌ chưa có TC
+    - AC-F13.1.2-02 Đổi người, kiểm trùng với người mới (BR-F13-03) ❌ chưa có TC
+    - AC-F13.1.2-03 Bỏ ca chưa bắt đầu (BR-F13-04) ❌ chưa có TC
+    - AC-F13.1.2-04 Không sửa, không bỏ ca đã bắt đầu (BR-F13-04) ❌ chưa có TC
+    - AC-F13.1.2-05 Sửa, bỏ ca đã bỏ trả 404 (BR-F13-04) ❌ chưa có TC
+    - AC-F13.1.2-06 Không sửa ca chi nhánh khác (BR-F13-01) ❌ chưa có TC
+- **UC-F13.2** Ghi ngoại lệ chấm công
+  - **US-F13.2.1** Ghi vắng, đi muộn, về sớm ((điền sau khi tạo issue))
+    - AC-F13.2.1-01 Ca không ghi gì là có mặt đúng giờ (BR-F13-05) ❌ chưa có TC
+    - AC-F13.2.1-02 Ghi vắng (BR-F13-06) ❌ chưa có TC
+    - AC-F13.2.1-03 Ghi đi muộn có giờ vào (BR-F13-06) ❌ chưa có TC
+    - AC-F13.2.1-04 Từ chối giờ vào ngoài ca (BR-F13-06) ❌ chưa có TC
+    - AC-F13.2.1-05 Ghi về sớm có giờ ra (BR-F13-06) ❌ chưa có TC
+    - AC-F13.2.1-06 Sửa ngoại lệ, không thêm dòng (BR-F13-06) ❌ chưa có TC
+    - AC-F13.2.1-07 Đặt lại đúng giờ (BR-F13-06) ❌ chưa có TC
+    - AC-F13.2.1-08 Chưa chấm công được ca chưa bắt đầu (BR-F13-07) ❌ chưa có TC
+    - AC-F13.2.1-09 Ghi được ca đang diễn ra (BR-F13-07) ❌ chưa có TC
+    - AC-F13.2.1-10 Khóa chấm công khi bảng lương đã chốt (BR-F13-15) ❌ chưa có TC
+    - AC-F13.2.1-11 Không chấm công ca chi nhánh khác, ca đã bỏ (BR-F13-01, BR-F13-04) ❌ chưa có TC
+- **UC-F13.3** Xem ca và chấm công của mình
+  - **US-F13.3.1** Nhân viên xem ca của mình ((điền sau khi tạo issue))
+    - AC-F13.3.1-01 Chỉ thấy ca của mình (BR-F13-01, BR-F13-08) ❌ chưa có TC
+    - AC-F13.3.1-02 Hiện trạng thái chấm công (BR-F13-05) ❌ chưa có TC
+    - AC-F13.3.1-03 Chủ chuỗi, hội viên không dùng được (BR-F13-01) ❌ chưa có TC
+    - AC-F13.3.1-04 Giới hạn khoảng ngày (BR-F13-08) ❌ chưa có TC
+- **UC-F13.4** Xem nhân viên, sửa lương cứng và tỷ lệ hoa hồng
+  - **US-F13.4.1** Sửa lương cứng và tỷ lệ hoa hồng ((điền sau khi tạo issue))
+    - AC-F13.4.1-01 Danh sách nhân viên chi nhánh (BR-F13-09) ❌ chưa có TC
+    - AC-F13.4.1-02 Sửa lương cứng và tỷ lệ của huấn luyện viên (BR-F13-10, BR-F13-11) ❌ chưa có TC
+    - AC-F13.4.1-03 Biên giá trị (BR-F13-11) ❌ chưa có TC
+    - AC-F13.4.1-04 Không đặt tỷ lệ hoa hồng cho người không phải huấn luyện viên (BR-F13-11) ❌ chưa có TC
+    - AC-F13.4.1-05 Quản lý không sửa lương của mình (BR-F13-10) ❌ chưa có TC
+    - AC-F13.4.1-06 Chủ chuỗi sửa lương quản lý (BR-F13-10) ❌ chưa có TC
+    - AC-F13.4.1-07 Không sửa nhân viên chi nhánh khác (BR-F13-10) ❌ chưa có TC
+    - AC-F13.4.1-08 Đổi tỷ lệ không đổi hoa hồng đã chốt (BR-F13-11) ❌ chưa có TC
+    - AC-F13.4.1-09 Lưu giá trị cũ không ghi nhật ký (BR-F13-11) ❌ chưa có TC
+    - AC-F13.4.1-10 Lễ tân, huấn luyện viên không xem được danh sách (BR-F13-01) ❌ chưa có TC
+- **UC-F13.5** Tính, chốt và đánh dấu đã trả bảng lương tháng
+  - **US-F13.5.1** Tính bảng lương tháng ((điền sau khi tạo issue))
+    - AC-F13.5.1-01 Tính đúng công thức (BR-F13-12, BR-F13-13) ❌ chưa có TC
+    - AC-F13.5.1-02 Hoa hồng theo ngày tập, không theo ngày xác nhận (BR-F13-12) ❌ chưa có TC
+    - AC-F13.5.1-03 Khấu trừ làm tròn đến đồng (BR-F13-13) ❌ chưa có TC
+    - AC-F13.5.1-04 Nhân viên không có ca, không có buổi PT (BR-F13-12, BR-F13-13) ❌ chưa có TC
+    - AC-F13.5.1-05 Vắng hết ca thì tổng bằng hoa hồng (BR-F13-13) ❌ chưa có TC
+    - AC-F13.5.1-06 Ca đã bỏ, ca tháng khác không tính (BR-F13-13) ❌ chưa có TC
+    - AC-F13.5.1-07 Tính lại ghi đè bản nháp (BR-F13-14) ❌ chưa có TC
+    - AC-F13.5.1-08 Tính lại không đụng dòng đã chốt (BR-F13-14) ❌ chưa có TC
+    - AC-F13.5.1-09 Chỉ tính tháng đã kết thúc (BR-F13-12) ❌ chưa có TC
+    - AC-F13.5.1-10 Chép chi nhánh vào bảng lương (BR-F13-12) ❌ chưa có TC
+    - AC-F13.5.1-11 Lễ tân, huấn luyện viên không tính, không xem được (BR-F13-01) ❌ chưa có TC
+  - **US-F13.5.2** Chốt và đánh dấu đã trả ((điền sau khi tạo issue))
+    - AC-F13.5.2-01 Chốt bảng lương (BR-F13-15) ❌ chưa có TC
+    - AC-F13.5.2-02 Chốt tính lại số mới nhất (BR-F13-15) ❌ chưa có TC
+    - AC-F13.5.2-03 Chặn chốt khi còn buổi PT chưa xác nhận (BR-F13-15) ❌ chưa có TC
+    - AC-F13.5.2-04 Chốt khi chưa tính (BR-F13-15) ❌ chưa có TC
+    - AC-F13.5.2-05 Đánh dấu đã trả (BR-F13-14) ❌ chưa có TC
+    - AC-F13.5.2-06 Đánh dấu đã trả khi chưa chốt (BR-F13-14) ❌ chưa có TC
+    - AC-F13.5.2-07 Không chốt hai lần cùng lúc (BR-F13-17) ❌ chưa có TC
+    - AC-F13.5.2-08 Chủ chuỗi chỉ xem (BR-F13-01) ❌ chưa có TC
+    - AC-F13.5.2-09 Bảng lương có dòng tổng (BR-F13-14) ❌ chưa có TC
+
+### F14
+
+- **UC-F14.1** Tạo mã giảm giá
+  - **US-F14.1.1** Quản lý tạo mã giảm giá ((điền sau))
+    - AC-F14.1.1-01 Tạo mã phần trăm hợp lệ (BR-F14-02) ❌ chưa có TC
+    - AC-F14.1.1-02 Tạo mã số tiền không giới hạn lượt (BR-F14-02) ❌ chưa có TC
+    - AC-F14.1.1-03 Mã trùng (BR-F14-01) ❌ chưa có TC
+    - AC-F14.1.1-04 Biên phần trăm (BR-F14-02) ❌ chưa có TC
+    - AC-F14.1.1-05 Biên số tiền và mức giảm tối đa (BR-F14-02) ❌ chưa có TC
+    - AC-F14.1.1-06 Thời gian sai (BR-F14-02) ❌ chưa có TC
+    - AC-F14.1.1-07 Mã sai định dạng (BR-F14-01) ❌ chưa có TC
+    - AC-F14.1.1-08 Phạm vi chi nhánh khi tạo (BR-F14-09) ❌ chưa có TC
+    - AC-F14.1.1-09 Phân quyền (BR-F14-09) ❌ chưa có TC
+    - AC-F14.1.1-10 Ghi nhật ký (BR-F14-11) ❌ chưa có TC
+- **UC-F14.2** Sửa, ngừng, mở lại mã giảm giá
+  - **US-F14.2.1** Quản lý sửa hoặc ngừng mã
+    - AC-F14.2.1-01 Gia hạn và đổi số lượt (BR-F14-10) ❌ chưa có TC
+    - AC-F14.2.1-02 Số lượt tối đa nhỏ hơn số đã dùng (BR-F14-10) ❌ chưa có TC
+    - AC-F14.2.1-03 Khóa mức giảm khi mã đã có lượt dùng (BR-F14-10) ❌ chưa có TC
+    - AC-F14.2.1-04 Ngừng và mở lại (BR-F14-10) ❌ chưa có TC
+    - AC-F14.2.1-05 Phạm vi sửa (BR-F14-09) ❌ chưa có TC
+    - AC-F14.2.1-06 Hai người sửa cùng lúc (BR-F14-12) ❌ chưa có TC
+    - AC-F14.2.1-07 Ghi nhật ký (BR-F14-11) ❌ chưa có TC
+    - AC-F14.2.1-08 Sửa mã đã hết hạn (BR-F14-10) ❌ chưa có TC
+- **UC-F14.3** Xem danh sách mã giảm giá
+  - **US-F14.3.1** Quản lý xem mã trong phạm vi
+    - AC-F14.3.1-01 Phạm vi xem (BR-F14-09) ❌ chưa có TC
+    - AC-F14.3.1-02 Tình trạng hiển thị (BR-F14-13) ❌ chưa có TC
+    - AC-F14.3.1-03 Tìm theo mã (BR-F14-13) ❌ chưa có TC
+- **UC-F14.4** Áp mã vào hóa đơn chờ thanh toán
+  - **US-F14.4.1** Lễ tân áp mã giảm giá cho khách
+    - AC-F14.4.1-01 Phần trăm có mức giảm tối đa (BR-F14-03) ❌ chưa có TC
+    - AC-F14.4.1-02 Phần trăm làm tròn xuống (BR-F14-03) ❌ chưa có TC
+    - AC-F14.4.1-03 Số tiền lớn hơn tạm tính (BR-F14-03) ❌ chưa có TC
+    - AC-F14.4.1-04 Chia số tiền giảm xuống từng dòng (BR-F14-05) ❌ chưa có TC
+    - AC-F14.4.1-05 Phần lẻ khi chia (BR-F14-05) ❌ chưa có TC
+    - AC-F14.4.1-06 Biên thời gian (BR-F14-04) ❌ chưa có TC
+    - AC-F14.4.1-07 Biên giá trị tối thiểu (BR-F14-04) ❌ chưa có TC
+    - AC-F14.4.1-08 Hết lượt và không giới hạn lượt (BR-F14-04, BR-F14-07) ❌ chưa có TC
+    - AC-F14.4.1-09 Phạm vi chi nhánh của mã (BR-F14-04) ❌ chưa có TC
+    - AC-F14.4.1-10 Mỗi hóa đơn một mã (BR-F14-04) ❌ chưa có TC
+    - AC-F14.4.1-11 Từ chối hóa đơn phí chuyển nhượng (BR-F14-04) ❌ chưa có TC
+    - AC-F14.4.1-12 Hóa đơn không còn chờ (BR-F14-04) ❌ chưa có TC
+    - AC-F14.4.1-13 Số tiền từ trình duyệt bị bỏ qua (BR-F14-03) ❌ chưa có TC
+    - AC-F14.4.1-14 Phân quyền (BR-F14-09) ❌ chưa có TC
+    - AC-F14.4.1-15 Hai hóa đơn tranh lượt cuối (BR-F14-12) ❌ chưa có TC
+    - AC-F14.4.1-16 Nhập chữ thường, có khoảng trắng (BR-F14-01) ❌ chưa có TC
+    - AC-F14.4.1-17 Số tiền giảm chốt lúc áp (BR-F14-08) ❌ chưa có TC
+    - AC-F14.4.1-18 Hoa hồng PT dùng giá sau giảm (BR-F14-06) ❌ chưa có TC
+    - AC-F14.4.1-19 Hiện mã trên hóa đơn (BR-F14-15) ❌ chưa có TC
+    - AC-F14.4.1-20 Áp mã cho hóa đơn chờ do hội viên tạo ở F7 (BR-F14-14) ❌ chưa có TC
+- **UC-F14.5** Gỡ mã khỏi hóa đơn, trả lượt khi hóa đơn bị hủy
+  - **US-F14.5.1** Lễ tân gỡ mã nhập nhầm
+    - AC-F14.5.1-01 Gỡ mã (BR-F14-07) ❌ chưa có TC
+    - AC-F14.5.1-02 Gỡ mã rồi áp mã khác (BR-F14-07) ❌ chưa có TC
+    - AC-F14.5.1-03 Gỡ mã sai trạng thái (BR-F14-06) ❌ chưa có TC
+    - AC-F14.5.1-04 Hủy hóa đơn trả lượt (BR-F14-07) ❌ chưa có TC
+    - AC-F14.5.1-05 Tự hủy hóa đơn cổng hội viên trả lượt (BR-F14-07) ❌ chưa có TC
+    - AC-F14.5.1-06 Gỡ mã đã ngừng hoặc hết hạn vẫn trả lượt (BR-F14-07) ❌ chưa có TC
+    - AC-F14.5.1-07 Hoàn tiền hóa đơn có mã (BR-F14-07) ❌ chưa có TC
+
+### F15
+
+- **UC-F15.1** Tạo yêu cầu bảo lưu gói
+  - **US-F15.1.1** Lễ tân tạo yêu cầu bảo lưu cho hội viên ((điền sau))
+    - AC-F15.1.1-01 Tạo yêu cầu hợp lệ (BR-F15-02) ❌ chưa có TC
+    - AC-F15.1.1-02 Số ngày ở biên (BR-F15-02) ❌ chưa có TC
+    - AC-F15.1.1-03 Gói hết buổi bị từ chối (BR-F15-01) ❌ chưa có TC
+    - AC-F15.1.1-04 Gói không đang dùng bị từ chối (BR-F15-01) ❌ chưa có TC
+    - AC-F15.1.1-05 Đã bảo lưu đủ số lần (BR-F15-03) ❌ chưa có TC
+    - AC-F15.1.1-06 Đã có yêu cầu chờ (BR-F15-03) ❌ chưa có TC
+    - AC-F15.1.1-07 Còn lịch đặt trong khoảng bảo lưu (BR-F15-05) ❌ chưa có TC
+    - AC-F15.1.1-08 Ngày bắt đầu sai (BR-F15-02) ❌ chưa có TC
+    - AC-F15.1.1-09 Phân quyền (BR-F15-12) ❌ chưa có TC
+    - AC-F15.1.1-10 Còn bảo lưu đã duyệt chưa kết thúc (BR-F15-03) ❌ chưa có TC
+- **UC-F15.2** Duyệt hoặc từ chối yêu cầu bảo lưu
+  - **US-F15.2.1** Quản lý duyệt hoặc từ chối bảo lưu
+    - AC-F15.2.1-01 Duyệt cộng ngày hết hạn (BR-F15-04) ❌ chưa có TC
+    - AC-F15.2.1-02 Dời gói nối tiếp (BR-F15-04) ❌ chưa có TC
+    - AC-F15.2.1-03 Bảo lưu bắt đầu hôm nay thì FROZEN ngay (BR-F15-04) ❌ chưa có TC
+    - AC-F15.2.1-04 Tác vụ nền đổi trạng thái đúng ngày (BR-F15-04) ❌ chưa có TC
+    - AC-F15.2.1-05 Kiểm lại lúc duyệt (BR-F15-01) ❌ chưa có TC
+    - AC-F15.2.1-06 Từ chối (BR-F15-12) ❌ chưa có TC
+    - AC-F15.2.1-07 Không duyệt hai lần (BR-F15-04) ❌ chưa có TC
+    - AC-F15.2.1-08 Lễ tân không được duyệt (BR-F15-12) ❌ chưa có TC
+    - AC-F15.2.1-09 Ghi nhật ký (BR-F15-13) ❌ chưa có TC
+    - AC-F15.2.1-10 Không đặt lịch mới trong kỳ bảo lưu đã duyệt (BR-F15-14) ❌ chưa có TC
+- **UC-F15.3** Hủy yêu cầu bảo lưu, kết thúc bảo lưu sớm
+  - **US-F15.3.1** Quản lý kết thúc bảo lưu sớm
+    - AC-F15.3.1-01 Lễ tân hủy yêu cầu chờ (BR-F15-12) ❌ chưa có TC
+    - AC-F15.3.1-02 Kết thúc sớm trả lại ngày chưa dùng (BR-F15-06) ❌ chưa có TC
+    - AC-F15.3.1-03 Kết thúc trước ngày bắt đầu (BR-F15-06) ❌ chưa có TC
+    - AC-F15.3.1-04 Lễ tân không kết thúc sớm được (BR-F15-12) ❌ chưa có TC
+    - AC-F15.3.1-05 Kết thúc đúng ngày bắt đầu không vi phạm ràng buộc ngày (BR-F15-06) ❌ chưa có TC
+- **UC-F15.4** Tạo yêu cầu chuyển nhượng và hóa đơn phí
+  - **US-F15.4.1** Lễ tân tạo chuyển nhượng gói
+    - AC-F15.4.1-01 Tạo hợp lệ (BR-F15-09) ❌ chưa có TC
+    - AC-F15.4.1-02 Biên số ngày còn lại (BR-F15-07) ❌ chưa có TC
+    - AC-F15.4.1-03 Gói hết buổi (BR-F15-07) ❌ chưa có TC
+    - AC-F15.4.1-04 Gói đang bảo lưu hoặc còn lịch (BR-F15-07) ❌ chưa có TC
+    - AC-F15.4.1-05 Người nhận không hợp lệ (BR-F15-08) ❌ chưa có TC
+    - AC-F15.4.1-06 Phí do server tính (BR-F15-09) ❌ chưa có TC
+    - AC-F15.4.1-07 Đã có chuyển nhượng chờ (BR-F15-07) ❌ chưa có TC
+    - AC-F15.4.1-08 Không giảm giá phí chuyển nhượng (BR-F15-09) ❌ chưa có TC
+    - AC-F15.4.1-09 Chủ chuỗi không tạo chuyển nhượng, không thu phí (BR-F15-12, BR-F18-05) ❌ chưa có TC
+- **UC-F15.5** Hoàn tất hoặc hủy chuyển nhượng theo hóa đơn phí
+  - **US-F15.5.1** Thu phí xong thì gói chuyển sang người nhận
+    - AC-F15.5.1-01 Hoàn tất khi PAID (BR-F15-10) ❌ chưa có TC
+    - AC-F15.5.1-02 Hết buổi trước khi thu phí (BR-F15-10) ❌ chưa có TC
+    - AC-F15.5.1-03 Hủy hóa đơn phí (BR-F15-11) ❌ chưa có TC
+    - AC-F15.5.1-04 Hoa hồng PT của gói nhận (BR-F15-10)
+      - TC-F15.5.1-04a `PtSessionCompletionApiIntegrationTest#commissionFollowsMembershipTransferToOriginalInvoiceItem`
+      - TC-F15.5.1-04b `PtSessionCompletionApiIntegrationTest#commissionFollowsMultiHopMembershipTransfer`
+    - AC-F15.5.1-05 Hóa đơn phí tại quầy không tự hủy (BR-F15-11) ❌ chưa có TC
+    - AC-F15.5.1-06 Người nhận ngừng hoạt động (BR-F15-11) ❌ chưa có TC
+- **UC-F15.6** Xem danh sách yêu cầu bảo lưu, chuyển nhượng
+  - **US-F15.6.1** Xem yêu cầu trong chi nhánh
+    - AC-F15.6.1-01 Lọc theo trạng thái và chi nhánh (BR-F15-12) ❌ chưa có TC
+
+### F16
+
+- **UC-F16.1** Xem báo cáo doanh thu theo gói
+  - **US-F16.1.1** Quản lý xem doanh thu theo gói ((điền sau))
+    - AC-F16.1.1-01 Gộp theo gói, trừ giảm giá (BR-F16-04) ❌ chưa có TC
+    - AC-F16.1.1-02 Chỉ tính hóa đơn đã thanh toán (BR-F16-03) ❌ chưa có TC
+    - AC-F16.1.1-03 Tính theo ngày thanh toán, giờ Việt Nam (BR-F16-02, BR-F16-03) ❌ chưa có TC
+    - AC-F16.1.1-04 Dòng tổng theo loại, gồm khách lẻ (BR-F16-05) ❌ chưa có TC
+    - AC-F16.1.1-05 Chỉ chi nhánh mình (BR-F16-01) ❌ chưa có TC
+    - AC-F16.1.1-06 Gói ngừng bán và hóa đơn 0 đồng vẫn hiện (BR-F16-04) ❌ chưa có TC
+    - AC-F16.1.1-07 Kỳ rỗng ❌ chưa có TC
+    - AC-F16.1.1-08 Biểu đồ cột doanh thu theo gói (BR-F16-12) ❌ chưa có TC
+  - **US-F16.1.2** Lọc kỳ và chi nhánh dùng chung ((điền sau))
+    - AC-F16.1.2-01 Chủ chuỗi chọn chi nhánh (BR-F16-01) ❌ chưa có TC
+    - AC-F16.1.2-02 Chủ chuỗi thiếu chi nhánh hoặc chi nhánh không tồn tại (BR-F16-01) ❌ chưa có TC
+    - AC-F16.1.2-03 Vai trò không được xem (BR-F16-01) ❌ chưa có TC
+    - AC-F16.1.2-04 Biên kỳ báo cáo (BR-F16-02) ❌ chưa có TC
+    - AC-F16.1.2-05 Thiếu hoặc sai định dạng ngày (BR-F16-02) ❌ chưa có TC
+    - AC-F16.1.2-06 Chỉ đọc (BR-F16-10) ❌ chưa có TC
+- **UC-F16.2** Xem báo cáo theo huấn luyện viên
+  - **US-F16.2.1** Quản lý xem hoạt động của huấn luyện viên ((điền sau))
+    - AC-F16.2.1-01 Đếm buổi PT theo trạng thái và cộng hoa hồng (BR-F16-06, BR-F16-07) ❌ chưa có TC
+    - AC-F16.2.1-02 Hoa hồng lấy đúng số đã chốt (BR-F16-07) ❌ chưa có TC
+    - AC-F16.2.1-03 Buổi lớp và lượt đến lớp (BR-F16-06) ❌ chưa có TC
+    - AC-F16.2.1-04 Huấn luyện viên không có hoạt động ❌ chưa có TC
+    - AC-F16.2.1-05 Chỉ tính buổi ở chi nhánh đang xem (BR-F16-01, BR-F16-06) ❌ chưa có TC
+    - AC-F16.2.1-06 Buổi PT theo ngày tập, giờ Việt Nam (BR-F16-02, BR-F16-06) ❌ chưa có TC
+    - AC-F16.2.1-07 Xác nhận muộn vẫn thuộc kỳ của ngày tập (BR-F16-06, BR-F16-07) ❌ chưa có TC
+- **UC-F16.3** Xem báo cáo theo lớp
+  - **US-F16.3.1** Quản lý xem mức lấp đầy của lớp ((điền sau))
+    - AC-F16.3.1-01 Gộp theo loại lớp và tính tỷ lệ (BR-F16-08) ❌ chưa có TC
+    - AC-F16.3.1-02 Buổi bị hủy và chỗ đã hủy (BR-F16-08) ❌ chưa có TC
+    - AC-F16.3.1-03 Buổi chưa kết thúc không tính (BR-F16-08) ❌ chưa có TC
+    - AC-F16.3.1-04 Không chia cho 0 (BR-F16-08) ❌ chưa có TC
+    - AC-F16.3.1-05 Buổi có đổi giờ (BR-F16-08) ❌ chưa có TC
+- **UC-F16.4** Xem tỷ lệ giữ chân (tỷ lệ gia hạn)
+  - **US-F16.4.1** Quản lý xem tỷ lệ gia hạn ((điền sau))
+    - AC-F16.4.1-01 Tính tỷ lệ gia hạn theo loại gói (BR-F16-09) ❌ chưa có TC
+    - AC-F16.4.1-02 Biên 30 ngày (BR-F16-09) ❌ chưa có TC
+    - AC-F16.4.1-03 Gia hạn nối tiếp trước khi hết hạn (BR-F16-09) ❌ chưa có TC
+    - AC-F16.4.1-04 Gói mới khác loại không tính (BR-F16-09) ❌ chưa có TC
+    - AC-F16.4.1-05 Gói mới chưa thanh toán hoặc nhận chuyển nhượng không tính (BR-F16-09) ❌ chưa có TC
+    - AC-F16.4.1-06 Gói không tính vào mẫu số (BR-F16-09) ❌ chưa có TC
+    - AC-F16.4.1-07 Gói bán ở chi nhánh khác (BR-F16-01, BR-F16-09) ❌ chưa có TC
+    - AC-F16.4.1-08 Không có gói hết hạn ❌ chưa có TC
+    - AC-F16.4.1-09 Gói hết hạn chưa đủ 30 ngày (BR-F16-09) ❌ chưa có TC
+- **UC-F16.5** Xuất báo cáo ra Excel và PDF
+  - **US-F16.5.1** Quản lý xuất báo cáo ((điền sau))
+    - AC-F16.5.1-01 Xuất Excel khớp số trên màn hình (BR-F16-11) ❌ chưa có TC
+    - AC-F16.5.1-02 Xuất PDF tiếng Việt (BR-F16-11) ❌ chưa có TC
+    - AC-F16.5.1-03 Đủ bốn loại báo cáo (BR-F16-11) ❌ chưa có TC
+    - AC-F16.5.1-04 Tham số sai ❌ chưa có TC
+    - AC-F16.5.1-05 Phân quyền và kỳ áp cả khi xuất (BR-F16-01, BR-F16-02) ❌ chưa có TC
+
+### F17
+
+- **UC-F17.1** Ghi nhật ký khi có thay đổi quan trọng
+  - **US-F17.1.1** Mọi thay đổi quan trọng đều để lại dấu vết ((điền sau, S3-12)) ✅ mọi AC có TC
+    - AC-F17.1.1-01 Ghi đủ thông tin (BR-F17-03)
+      - TC-F17.1.1-01a `AuditLogServiceTest#ghiDuCotVaLayIpTuXForwardedFor`
+    - AC-F17.1.1-02 Cùng giao dịch – thao tác chính lỗi (BR-F17-02)
+      - TC-F17.1.1-02a `AuditLogServiceTest#thaoTacLoi422SauKhiGhiThiRollbackKhongConDong`
+      - TC-F17.1.1-02b `AuditLogServiceTest#dongVuaGhiDocDuocBangJdbcTrongCungGiaoDich`
+    - AC-F17.1.1-03 Cùng giao dịch – ghi nhật ký lỗi (BR-F17-02)
+      - TC-F17.1.1-03a `AuditLogServiceTest#thieuActionThiBaoLoiVaHuyThaoTacChinh`
+    - AC-F17.1.1-04 Tác vụ nền (BR-F17-03)
+      - TC-F17.1.1-04a `AuditLogServiceTest#khongDangNhapThiUserIdVaIpRong`
+    - AC-F17.1.1-05 Không lưu dữ liệu nhạy cảm (BR-F17-05)
+      - TC-F17.1.1-05a `AuditLogServiceTest#boKhoaNhayCamDeQuyVaMapRongSauLocLuuNull`
+    - AC-F17.1.1-06 Gọi ngoài giao dịch bị chặn (BR-F17-02)
+      - TC-F17.1.1-06a `AuditLogServiceTest#goiNgoaiGiaoDichThiBaoLoiVaKhongCoDong`
+    - AC-F17.1.1-07 IP khi không có header chuyển tiếp (BR-F17-03)
+      - TC-F17.1.1-07a `AuditLogServiceTest#khongCoHeaderThiDungRemoteAddrVaCatToiDa45KyTu`
+    - AC-F17.1.1-08 Không đổi gì thì không ghi (BR-F17-03)
+      - TC-F17.1.1-08a `AuditLogServiceTest#cuBangMoiThiKhongGhi`
+  - **US-F17.1.2** Thay đổi S9 đang thiếu được bổ sung ghi nhật ký ((điền sau; mỗi người giữ mã một issue))
+    - AC-F17.1.2-01 Đổi giá gói (BR-F17-04) ❌ chưa có TC
+    - AC-F17.1.2-02 Ngừng bán gói có dấu vết (BR-F17-04) ❌ chưa có TC
+    - AC-F17.1.2-03 Hủy hóa đơn chờ có dấu vết (BR-F17-04) ❌ chưa có TC
+    - AC-F17.1.2-04 Nơi cũ chuyển sang hàm chung, giữ tên hành động (BR-F17-08, BR-F17-09) ❌ chưa có TC
+    - AC-F17.1.2-05 Nhật ký cũ vẫn đọc được (BR-F17-09) ❌ chưa có TC
+- **UC-F17.2** Xem và lọc nhật ký hoạt động
+  - **US-F17.2.1** Chủ chuỗi xem nhật ký toàn chuỗi ((điền sau, S3-20))
+    - AC-F17.2.1-01 Thấy mọi chi nhánh, mới nhất trước (BR-F17-06) ❌ chưa có TC
+    - AC-F17.2.1-02 Lọc theo người, bảng, hành động (BR-F17-07) ❌ chưa có TC
+    - AC-F17.2.1-03 Lọc theo ngày Việt Nam, tính cả hai đầu (BR-F17-07) ❌ chưa có TC
+    - AC-F17.2.1-04 Khoảng ngày sai (BR-F17-07) ❌ chưa có TC
+    - AC-F17.2.1-05 Phân trang (BR-F17-07) ❌ chưa có TC
+    - AC-F17.2.1-06 Hiển thị tên người và nhãn tiếng Việt (BR-F17-08, BR-F17-10) ❌ chưa có TC
+  - **US-F17.2.2** Quản lý chi nhánh xem nhật ký chi nhánh mình
+    - AC-F17.2.2-01 Chỉ thấy chi nhánh mình (BR-F17-06) ❌ chưa có TC
+    - AC-F17.2.2-02 Lọc chi nhánh khác bị bỏ qua (BR-F17-06) ❌ chưa có TC
+    - AC-F17.2.2-03 Vai trò khác bị chặn (BR-F17-06) ❌ chưa có TC
+    - AC-F17.2.2-04 Không sửa, không xóa được nhật ký (BR-F17-01) ❌ chưa có TC
+- **UC-F17.3** Xem chi tiết một dòng nhật ký
+  - **US-F17.3.1** Xem giá trị cũ và mới
+    - AC-F17.3.1-01 So sánh cũ và mới (BR-F17-10) ❌ chưa có TC
+    - AC-F17.3.1-02 Ngoài phạm vi (BR-F17-06) ❌ chưa có TC
+    - AC-F17.3.1-03 Dòng tạo mới hoặc xóa (BR-F17-10) ❌ chưa có TC
+
+### F18
+
+- **UC-F18.1** Xem danh sách và chi tiết chi nhánh
+  - **US-F18.1.1** Chủ chuỗi xem các chi nhánh ((điền sau))
+    - AC-F18.1.1-01 Chủ chuỗi xem mọi chi nhánh (BR-F18-05) ❌ chưa có TC
+    - AC-F18.1.1-02 Nhân viên chỉ thấy chi nhánh mình (BR-F18-04) ❌ chưa có TC
+    - AC-F18.1.1-03 Nhân viên xem chi tiết chi nhánh khác (BR-F18-04) ❌ chưa có TC
+    - AC-F18.1.1-04 Phân quyền (BR-F18-04) ❌ chưa có TC
+- **UC-F18.2** Thêm, sửa chi nhánh
+  - **US-F18.2.1** Chủ chuỗi thêm và sửa chi nhánh ((điền sau))
+    - AC-F18.2.1-01 Thêm chi nhánh hợp lệ (BR-F18-01) ❌ chưa có TC
+    - AC-F18.2.1-02 Mã trùng (BR-F18-01) ❌ chưa có TC
+    - AC-F18.2.1-03 Giờ và sức chứa ở biên (BR-F18-01) ❌ chưa có TC
+    - AC-F18.2.1-04 Sửa không đổi mã (BR-F18-01) ❌ chưa có TC
+    - AC-F18.2.1-05 Giờ mới áp dụng cho check-in (BR-F18-01) ❌ chưa có TC
+    - AC-F18.2.1-06 Phân quyền (BR-F18-01) ❌ chưa có TC
+- **UC-F18.3** Ngừng, mở lại chi nhánh
+  - **US-F18.3.1** Chủ chuỗi ngừng và mở lại chi nhánh ((điền sau))
+    - AC-F18.3.1-01 Xem việc dở trước khi ngừng (BR-F18-02) ❌ chưa có TC
+    - AC-F18.3.1-02 Ngừng dù còn việc dở (BR-F18-02, BR-F18-03) ❌ chưa có TC
+    - AC-F18.3.1-03 Không ngừng được chi nhánh mặc định (BR-F18-02) ❌ chưa có TC
+    - AC-F18.3.1-04 Hậu quả của chi nhánh ngừng (BR-F18-03) ❌ chưa có TC
+    - AC-F18.3.1-05 Mở lại (BR-F18-03) ❌ chưa có TC
+    - AC-F18.3.1-06 Trạng thái không hợp lệ (BR-F18-02) ❌ chưa có TC
+    - AC-F18.3.1-07 Phân quyền (BR-F18-02) ❌ chưa có TC
+- **UC-F18.4** Chọn chi nhánh đang xem (M-18b)
+  - **US-F18.4.1** Chủ chuỗi chọn chi nhánh đang xem ((điền sau))
+    - AC-F18.4.1-01 Mặc định và đổi chi nhánh (BR-F18-14) ❌ chưa có TC
+    - AC-F18.4.1-02 Trang cần một chi nhánh (BR-F18-14) ❌ chưa có TC
+    - AC-F18.4.1-03 Nhân viên không chọn được (BR-F18-14) ❌ chưa có TC
+    - AC-F18.4.1-04 Đổi tài khoản trên cùng trình duyệt (BR-F18-14) ❌ chưa có TC
+    - AC-F18.4.1-05 Màn hẹp (BR-F18-14) ❌ chưa có TC
+- **UC-F18.5** Kiểm phạm vi chi nhánh trên mọi API
+  - **US-F18.5.1** Nhân viên chỉ làm việc trong chi nhánh mình ((điền sau; kiểm thử trên mọi API là S3-55))
+    - AC-F18.5.1-01 Danh sách chỉ có dữ liệu chi nhánh mình (BR-F18-04) ❌ chưa có TC
+    - AC-F18.5.1-02 Đọc, sửa theo id ngoài phạm vi (BR-F18-04) ❌ chưa có TC
+    - AC-F18.5.1-03 Chủ chuỗi lọc theo chi nhánh (BR-F18-05) ❌ chưa có TC
+    - AC-F18.5.1-04 Chủ chuỗi gửi chi nhánh không tồn tại hoặc thiếu chi nhánh (BR-F18-05) ❌ chưa có TC
+    - AC-F18.5.1-05 Gói toàn chuỗi thuộc chi nhánh gốc của hội viên (BR-F18-06) ❌ chưa có TC
+    - AC-F18.5.1-06 Hội viên chỉ thấy dữ liệu của mình (BR-F18-04) ❌ chưa có TC
+- **UC-F18.6** Quản lý gói toàn chuỗi
+  - **US-F18.6.1** Chủ chuỗi tạo gói dùng toàn chuỗi ((điền sau))
+    - AC-F18.6.1-01 Tạo gói toàn chuỗi (BR-F18-08) ❌ chưa có TC
+    - AC-F18.6.1-02 Tạo gói cho một chi nhánh (BR-F18-08) ❌ chưa có TC
+    - AC-F18.6.1-03 Chủ chuỗi sửa giá, ngừng bán gói toàn chuỗi (BR-F18-08, BR-F18-13) ❌ chưa có TC
+    - AC-F18.6.1-04 Quản lý không sửa gói toàn chuỗi (BR-F18-08) ❌ chưa có TC
+    - AC-F18.6.1-05 Phân quyền tạo gói (BR-F18-08) ❌ chưa có TC
+- **UC-F18.7** Bán và dùng gói toàn chuỗi ở mọi chi nhánh
+  - **US-F18.7.1** Lễ tân bán gói toàn chuỗi ((điền sau))
+    - AC-F18.7.1-01 Bán gói toàn chuỗi (BR-F18-09) ❌ chưa có TC
+    - AC-F18.7.1-02 Không bán gói riêng của chi nhánh khác (BR-F18-09) ❌ chưa có TC
+    - AC-F18.7.1-03 Một gói mỗi loại trong mỗi phạm vi (BR-F18-10) ❌ chưa có TC
+    - AC-F18.7.1-04 Gia hạn gói toàn chuỗi (BR-F18-10) ❌ chưa có TC
+  - **US-F18.7.2** Hội viên dùng gói toàn chuỗi ở chi nhánh khác ((điền sau))
+    - AC-F18.7.2-01 Lễ tân chi nhánh khác tìm thấy hội viên (BR-F18-07) ❌ chưa có TC
+    - AC-F18.7.2-02 Check-in ở chi nhánh khác (BR-F18-07, BR-F18-11) ❌ chưa có TC
+    - AC-F18.7.2-03 Không có gói toàn chuỗi thì không tìm thấy (BR-F18-07) ❌ chưa có TC
+    - AC-F18.7.2-04 Không mở rộng sang hồ sơ, bán gói (BR-F18-07) ❌ chưa có TC
+    - AC-F18.7.2-05 Gói SESSION toàn chuỗi trừ một buổi mỗi ngày (BR-F18-11) ❌ chưa có TC
+    - AC-F18.7.2-06 Đặt lớp ở chi nhánh khác (BR-F18-07, BR-F18-11) ❌ chưa có TC
+    - AC-F18.7.2-07 Gói toàn chuỗi đang bảo lưu (BR-F18-07) ❌ chưa có TC
+    - AC-F18.7.2-08 Có cả gói riêng và gói toàn chuỗi cùng loại (BR-F18-11) ❌ chưa có TC
+- **UC-F18.8** Xem báo cáo toàn chuỗi
+  - **US-F18.8.1** Chủ chuỗi xem báo cáo cộng mọi chi nhánh ((điền sau))
+    - AC-F18.8.1-01 Doanh thu toàn chuỗi bằng tổng các chi nhánh (BR-F18-12) ❌ chưa có TC
+    - AC-F18.8.1-02 Gói toàn chuỗi tính theo chi nhánh bán (BR-F18-12) ❌ chưa có TC
+    - AC-F18.8.1-03 Gói đếm một lần trong tỷ lệ giữ chân (BR-F18-12) ❌ chưa có TC
+    - AC-F18.8.1-04 Xuất file toàn chuỗi (BR-F18-12) ❌ chưa có TC
+    - AC-F18.8.1-05 Quản lý không xem được toàn chuỗi (BR-F18-12) ❌ chưa có TC
+
+### F19
+
+- **UC-F19.1** Xét và cấp huy hiệu sau lượt check-in
+  - **US-F19.1.1** Hệ thống tự cấp huy hiệu khi hội viên đạt điều kiện ((điền sau))
+    - AC-F19.1.1-01 Lượt check-in đầu tiên được huy hiệu "Lần đầu đi tập" (BR-F19-04) ❌ chưa có TC
+    - AC-F19.1.1-02 Đạt chuỗi 7 ngày tập có nghỉ xen kẽ (BR-F19-02, BR-F19-04) ❌ chưa có TC
+    - AC-F19.1.1-03 Nghỉ 2 ngày liên tiếp làm đứt chuỗi (BR-F19-02) ❌ chưa có TC
+    - AC-F19.1.1-04 Check-in hai lần trong ngày chỉ tính một ngày (BR-F19-01, BR-F19-03) ❌ chưa có TC
+    - AC-F19.1.1-05 Huy hiệu đã có không cấp lần hai (BR-F19-06) ❌ chưa có TC
+    - AC-F19.1.1-06 Ngày bảo lưu không có ngoại lệ (BR-F19-02) ❌ chưa có TC
+    - AC-F19.1.1-07 Huy hiệu ngừng dùng không được cấp (BR-F19-04) ❌ chưa có TC
+    - AC-F19.1.1-08 Lỗi xét huy hiệu không làm hỏng check-in (BR-F19-06) ❌ chưa có TC
+    - AC-F19.1.1-09 Check-in bị từ chối không xét huy hiệu (BR-F19-01) ❌ chưa có TC
+- **UC-F19.2** Xem thành tích của tôi
+  - **US-F19.2.1** Hội viên xem chuỗi ngày tập và huy hiệu ((điền sau))
+    - AC-F19.2.1-01 Số liệu đúng (BR-F19-02, BR-F19-03) ❌ chưa có TC
+    - AC-F19.2.1-02 Chuỗi còn giữ khi hôm nay chưa tập (BR-F19-02) ❌ chưa có TC
+    - AC-F19.2.1-03 Tiến độ huy hiệu chưa đạt (BR-F19-07) ❌ chưa có TC
+    - AC-F19.2.1-04 Huy hiệu đã đạt nay ngừng dùng vẫn hiện (BR-F19-07) ❌ chưa có TC
+    - AC-F19.2.1-05 Cấp bù huy hiệu mới thêm (BR-F19-05) ❌ chưa có TC
+    - AC-F19.2.1-06 Chỉ xem được của chính mình (BR-F19-09) ❌ chưa có TC
+    - AC-F19.2.1-07 Nhãn "Mới" cho huy hiệu vừa đạt (BR-F19-07) ❌ chưa có TC
+- **UC-F19.3** Xem bảng xếp hạng chi nhánh
+  - **US-F19.3.1** Hội viên xem bảng xếp hạng chi nhánh trong tháng ((điền sau))
+    - AC-F19.3.1-01 Xếp theo số ngày tập trong tháng (BR-F19-08) ❌ chưa có TC
+    - AC-F19.3.1-02 Bằng số ngày thì cùng hạng (BR-F19-08) ❌ chưa có TC
+    - AC-F19.3.1-03 Chỉ tính hội viên cùng chi nhánh nhà, tính cả lượt tập ở chi nhánh khác (BR-F19-08) ❌ chưa có TC
+    - AC-F19.3.1-04 Chỉ tính tháng hiện tại theo giờ Việt Nam (BR-F19-08) ❌ chưa có TC
+    - AC-F19.3.1-05 Tối đa 10 dòng và luôn có dòng của mình (BR-F19-08) ❌ chưa có TC
+    - AC-F19.3.1-06 Tên rút gọn, không lộ thông tin cá nhân (BR-F19-09) ❌ chưa có TC
+    - AC-F19.3.1-07 Không tính hội viên ngừng hoạt động hoặc đã xóa (BR-F19-08) ❌ chưa có TC
+    - AC-F19.3.1-08 Phân quyền (BR-F19-09) ❌ chưa có TC
+    - AC-F19.3.1-09 Tính cả hội viên chưa có tài khoản (BR-F19-08) ❌ chưa có TC
+- **UC-F19.4** Quản lý danh mục huy hiệu
+  - **US-F19.4.1** Chủ chuỗi quản lý danh mục huy hiệu ((điền sau))
+    - AC-F19.4.1-01 Thêm huy hiệu hợp lệ (BR-F19-10) ❌ chưa có TC
+    - AC-F19.4.1-02 Mốc ở biên (BR-F19-10) ❌ chưa có TC
+    - AC-F19.4.1-03 Mã trùng (BR-F19-10) ❌ chưa có TC
+    - AC-F19.4.1-04 Trùng điều kiện với huy hiệu đang dùng (BR-F19-10) ❌ chưa có TC
+    - AC-F19.4.1-05 Không đổi điều kiện khi đã có người đạt (BR-F19-11) ❌ chưa có TC
+    - AC-F19.4.1-06 Ngừng dùng giữ huy hiệu đã cấp (BR-F19-12) ❌ chưa có TC
+    - AC-F19.4.1-07 Phân quyền và không tồn tại (BR-F19-12) ❌ chưa có TC
+    - AC-F19.4.1-08 Dữ liệu sai (BR-F19-10) ❌ chưa có TC
 
 ## 5. Bảng ngược: TC → AC → US → UC → BR
 
@@ -2144,6 +3111,12 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F5.2.1-11a | AC-F5.2.1-11 | US-F5.2.1 | UC-F5.2 | BR-F3-11, BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-12 | `InvoicePaymentIntegrationTest#zeroSessionPtStillHeldSchedulesAfterOldEndDate` |
 | TC-F5.2.1-12a | AC-F5.2.1-12 | US-F5.2.1 | UC-F5.2 | BR-F5-07, BR-F5-03, BR-F5-04, BR-F5-05, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoiceExpiryIntegrationTest#paymentAndVietQrRespectPortalDeadline` |
 | TC-F5.2.1-12b | AC-F5.2.1-12 | US-F5.2.1 | UC-F5.2 | BR-F5-07, BR-F5-03, BR-F5-04, BR-F5-05, BR-F3-06, BR-F3-11, BR-F3-12 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.2.1-12b: hóa đơn portal quá hạn hiện lỗi server và khô` |
+| TC-F5.2.1-13a | AC-F5.2.1-13 | US-F5.2.1 | UC-F5.2 | BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoicePaymentIntegrationTest#inactiveMemberCannotPayPackage` |
+| TC-F5.2.1-13b | AC-F5.2.1-13 | US-F5.2.1 | UC-F5.2 | BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoicePaymentIntegrationTest#deletedMemberCannotPayPackage` |
+| TC-F5.2.1-13c | AC-F5.2.1-13 | US-F5.2.1 | UC-F5.2 | BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoicePaymentIntegrationTest#inactiveRecipientCannotPayTransferFee` |
+| TC-F5.2.1-13d | AC-F5.2.1-13 | US-F5.2.1 | UC-F5.2 | BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoicePaymentIntegrationTest#deletedRecipientCannotPayTransferFee` |
+| TC-F5.2.1-13e | AC-F5.2.1-13 | US-F5.2.1 | UC-F5.2 | BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoicePaymentIntegrationTest#activeRecipientCanPayTransferFee` |
+| TC-F5.2.1-13f | AC-F5.2.1-13 | US-F5.2.1 | UC-F5.2 | BR-F5-03, BR-F5-04, BR-F5-05, BR-F5-07, BR-F3-06, BR-F3-11, BR-F3-12 | `InvoicePaymentIntegrationTest#walkInCustomerCanPay` |
 | TC-F5.3.1-01a | AC-F5.3.1-01 | US-F5.3.1 | UC-F5.3 | BR-F5-06, BR-F5-07, BR-F5-08 | `InvoiceQueryIntegrationTest#receptionistListsOwnBranchNewestFirstWithPaging` |
 | TC-F5.3.1-01b | AC-F5.3.1-01 | US-F5.3.1 | UC-F5.3 | BR-F5-06, BR-F5-07, BR-F5-08 | `InvoiceQueryIntegrationTest#staffCannotOverrideBranchFilter` |
 | TC-F5.3.1-01c | AC-F5.3.1-01 | US-F5.3.1 | UC-F5.3 | BR-F5-06, BR-F5-07, BR-F5-08 | `features/invoices/pages/InvoicesPage.test.tsx › TC-F5.3.1-01c: %s không tải danh mục hoặc chọn chi nhánh khá` |
@@ -2486,6 +3459,11 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.2.1-12a | AC-F9.2.1-12 | US-F9.2.1 | UC-F9.2 |  | `TrainerAvailabilityApiIntegrationTest#memberReadsTrainerAvailabilitiesAndInvalidCases` |
 | TC-F9.2.1-12b | AC-F9.2.1-12 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#nonMemberIsForbidden` |
 | TC-F9.2.1-12c | AC-F9.2.1-12 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#anonymousIs401` |
+| TC-F9.2.1-13a | AC-F9.2.1-13 | US-F9.2.1 | UC-F9.2 |  | `PtAuxiliaryApiIntegrationTest#memberListsActiveTrainers` |
+| TC-F9.2.1-13b | AC-F9.2.1-13 | US-F9.2.1 | UC-F9.2 |  | `PtAuxiliaryApiIntegrationTest#branchManagerListsOwnBranchTrainersOnly` |
+| TC-F9.2.1-13c | AC-F9.2.1-13 | US-F9.2.1 | UC-F9.2 |  | `PtAuxiliaryApiIntegrationTest#superAdminListsAllOrFilteredTrainers` |
+| TC-F9.2.1-14a | AC-F9.2.1-14 | US-F9.2.1 | UC-F9.2 |  | `PtAuxiliaryApiIntegrationTest#trainersEndpointRejectsUnauthorizedRoles` |
+| TC-F9.2.1-14b | AC-F9.2.1-14 | US-F9.2.1 | UC-F9.2 |  | `PtAuxiliaryApiIntegrationTest#trainersEndpointValidatesBranchId` |
 | TC-F9.3.1-01a | AC-F9.3.1-01 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#confirmSuccess` |
 | TC-F9.3.1-01b | AC-F9.3.1-01 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#notFound` |
 | TC-F9.3.1-02a | AC-F9.3.1-02 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtCommissionTest#formula` |
@@ -2525,6 +3503,9 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.3.1-10a | AC-F9.3.1-10 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#otherTrainerForbidden` |
 | TC-F9.3.1-10b | AC-F9.3.1-10 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#otherBranchManagerForbidden` |
 | TC-F9.3.1-10c | AC-F9.3.1-10 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#otherRolesForbidden` |
+| TC-F9.3.1-11a | AC-F9.3.1-11 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `PtAuxiliaryApiIntegrationTest#managerListsOverdueUnconfirmedPtSessions` |
+| TC-F9.3.1-11b | AC-F9.3.1-11 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `PtAuxiliaryApiIntegrationTest#sameDaySessionBeforeMidnightIsNotOverdue` |
+| TC-F9.3.1-12a | AC-F9.3.1-12 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `PtAuxiliaryApiIntegrationTest#overdueEndpointRestrictsToBranchManager` |
 | TC-F9.4.1-01a | AC-F9.4.1-01 | US-F9.4.1 | UC-F9.4 | BR-F9.10 | `WorkoutPlanApiIntegrationTest#createSuccess` |
 | TC-F9.4.1-01b | AC-F9.4.1-01 | US-F9.4.1 | UC-F9.4 | BR-F9.10 | `WorkoutPlanApiIntegrationTest#datesAreOptional` |
 | TC-F9.4.1-01c | AC-F9.4.1-01 | US-F9.4.1 | UC-F9.4 | BR-F9.10 | `WorkoutPlanApiIntegrationTest#listPlans` |
@@ -2590,6 +3571,12 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.7.1-10d | AC-F9.7.1-10 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#notFound` |
 | TC-F9.7.1-10e | AC-F9.7.1-10 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#managerWithoutReasonGetsNotFoundOrForbiddenFirst` |
 | TC-F9.7.1-11a | AC-F9.7.1-11 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionConcurrencyIntegrationTest#doubleCancelRace` |
+| TC-F9.7.1-12a | AC-F9.7.1-12 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtAuxiliaryApiIntegrationTest#memberListsOwnPtSessionsWithOptionalDateRange` |
+| TC-F9.7.1-12b | AC-F9.7.1-12 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtAuxiliaryApiIntegrationTest#memberPtSessionsValidatesDateRange` |
+| TC-F9.7.1-12c | AC-F9.7.1-12 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtAuxiliaryApiIntegrationTest#memberPtSessionsRejectsNonMembers` |
+| TC-F9.7.1-13a | AC-F9.7.1-13 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtAuxiliaryApiIntegrationTest#staffListsMemberPtSessionsInBranch` |
+| TC-F9.7.1-13b | AC-F9.7.1-13 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtAuxiliaryApiIntegrationTest#staffMemberPtSessionsChecksBranchAndValidation` |
+| TC-F9.7.1-13c | AC-F9.7.1-13 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtAuxiliaryApiIntegrationTest#staffMemberPtSessionsRejectsUnauthorizedRoles` |
 | TC-F10.1.1-01b | AC-F10.1.1-01 | US-F10.1.1 | UC-F10.1 |  | `NotificationReminderIntegrationTest#chainWideMembershipUsesHomeBranch` |
 | TC-F10.1.1-01c | AC-F10.1.1-01 | US-F10.1.1 | UC-F10.1 |  | `MembershipExpiryReminderJobTest#annotationsAndCatchUp` |
 | TC-F10.1.1-01d | AC-F10.1.1-01 | US-F10.1.1 | UC-F10.1 |  | `MembershipExpiryReminderJobTest#retriesEveryFiveMinutesUntilSuccess` |
@@ -2649,10 +3636,26 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F10.5.1-06a | AC-F10.5.1-06 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#markReadNotFoundOrEmailChannelReturns404` |
 | TC-F10.5.1-06b | AC-F10.5.1-06 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#authAndValidationChecks` |
 | TC-F10.5.1-06f | AC-F10.5.1-06 | US-F10.5.1 | UC-F10.5 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-06f: cho tải lại sau lỗi và chỉ hiện danh sách rỗ` |
+| TC-F11.6.1-01a | AC-F11.6.1-01 | US-F11.6.1 | UC-F11.6 | BR-F11-13, BR-F11-01 | `RoomListIntegrationTest#managerSeesOnlyActiveRoomsOrderedByName` |
+| TC-F11.6.1-01b | AC-F11.6.1-01 | US-F11.6.1 | UC-F11.6 | BR-F11-13, BR-F11-01 | `RoomListIntegrationTest#includeInactiveReturnsInactiveRoomsToo` |
+| TC-F11.6.1-02a | AC-F11.6.1-02 | US-F11.6.1 | UC-F11.6 | BR-F11-01, BR-F11-13 | `RoomListIntegrationTest#branchStaffIgnoresOtherBranchIdParam` |
+| TC-F11.6.1-02b | AC-F11.6.1-02 | US-F11.6.1 | UC-F11.6 | BR-F11-01, BR-F11-13 | `RoomListIntegrationTest#superAdminFiltersByBranchIdOrListsAll` |
+| TC-F11.6.1-03a | AC-F11.6.1-03 | US-F11.6.1 | UC-F11.6 | BR-F11-01, BR-F11-13 | `RoomListIntegrationTest#rejectsMemberUnauthenticatedAndInactiveStaff` |
+| TC-F15.5.1-04a | AC-F15.5.1-04 | US-F15.5.1 | UC-F15.5 | BR-F15-10, BR-F15-11, BR-F15-13 | `PtSessionCompletionApiIntegrationTest#commissionFollowsMembershipTransferToOriginalInvoiceItem` |
+| TC-F15.5.1-04b | AC-F15.5.1-04 | US-F15.5.1 | UC-F15.5 | BR-F15-10, BR-F15-11, BR-F15-13 | `PtSessionCompletionApiIntegrationTest#commissionFollowsMultiHopMembershipTransfer` |
+| TC-F17.1.1-01a | AC-F17.1.1-01 | US-F17.1.1 | UC-F17.1 | BR-F17-03, BR-F17-01, BR-F17-02, BR-F17-05 | `AuditLogServiceTest#ghiDuCotVaLayIpTuXForwardedFor` |
+| TC-F17.1.1-02a | AC-F17.1.1-02 | US-F17.1.1 | UC-F17.1 | BR-F17-02, BR-F17-01, BR-F17-03, BR-F17-05 | `AuditLogServiceTest#thaoTacLoi422SauKhiGhiThiRollbackKhongConDong` |
+| TC-F17.1.1-02b | AC-F17.1.1-02 | US-F17.1.1 | UC-F17.1 | BR-F17-02, BR-F17-01, BR-F17-03, BR-F17-05 | `AuditLogServiceTest#dongVuaGhiDocDuocBangJdbcTrongCungGiaoDich` |
+| TC-F17.1.1-03a | AC-F17.1.1-03 | US-F17.1.1 | UC-F17.1 | BR-F17-02, BR-F17-01, BR-F17-03, BR-F17-05 | `AuditLogServiceTest#thieuActionThiBaoLoiVaHuyThaoTacChinh` |
+| TC-F17.1.1-04a | AC-F17.1.1-04 | US-F17.1.1 | UC-F17.1 | BR-F17-03, BR-F17-01, BR-F17-02, BR-F17-05 | `AuditLogServiceTest#khongDangNhapThiUserIdVaIpRong` |
+| TC-F17.1.1-05a | AC-F17.1.1-05 | US-F17.1.1 | UC-F17.1 | BR-F17-05, BR-F17-01, BR-F17-02, BR-F17-03 | `AuditLogServiceTest#boKhoaNhayCamDeQuyVaMapRongSauLocLuuNull` |
+| TC-F17.1.1-06a | AC-F17.1.1-06 | US-F17.1.1 | UC-F17.1 | BR-F17-02, BR-F17-01, BR-F17-03, BR-F17-05 | `AuditLogServiceTest#goiNgoaiGiaoDichThiBaoLoiVaKhongCoDong` |
+| TC-F17.1.1-07a | AC-F17.1.1-07 | US-F17.1.1 | UC-F17.1 | BR-F17-03, BR-F17-01, BR-F17-02, BR-F17-05 | `AuditLogServiceTest#khongCoHeaderThiDungRemoteAddrVaCatToiDa45KyTu` |
+| TC-F17.1.1-08a | AC-F17.1.1-08 | US-F17.1.1 | UC-F17.1 | BR-F17-03, BR-F17-01, BR-F17-02, BR-F17-05 | `AuditLogServiceTest#cuBangMoiThiKhongGhi` |
 
 ## 6. Kiểm thử chưa mang mã TC
 
-Có 183 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
+Có 216 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
 
 | File | Số kiểm thử |
 | --- | --- |
@@ -2667,7 +3670,12 @@ Có 183 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật 
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/AuthControllerTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/AuthServiceTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/JwtTokenServiceTest.java` | 5 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/checkin/CheckinRecordedEventIntegrationTest.java` | 4 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/facility/FacilityScopeTest.java` | 4 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/facility/RoomServiceTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/groupclass/ClassApiIntegrationTest.java` | 2 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/invoice/entity/InvoiceDiscountTest.java` | 9 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/invoice/InvoiceMultipleItemsIntegrationTest.java` | 8 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/invoice/InvoiceSaleIntegrationTest.java` | 2 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/member/F1RegistrationIntegrationTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/member/MemberApiIntegrationTest.java` | 1 |
@@ -2680,6 +3688,7 @@ Có 183 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật 
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/packagecatalog/PublicPackageIntegrationTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/staff/StaffServiceTest.java` | 6 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/systemconfig/SystemConfigServiceTest.java` | 4 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/trainer/PtSessionQueryServiceTest.java` | 5 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/SeedDataMigrationIntegrationTest.java` | 1 |
 | `frontend/src/app/router.test.ts` | 3 |
 | `frontend/src/auth/AuthProvider.test.tsx` | 6 |
@@ -2693,6 +3702,7 @@ Có 183 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật 
 | `frontend/src/features/auth/pages/RegisterPage.test.tsx` | 1 |
 | `frontend/src/features/checkins/api/checkins.test.ts` | 1 |
 | `frontend/src/features/checkins/pages/CheckinPage.test.tsx` | 1 |
+| `frontend/src/features/classes/TrainerAttendancePage.test.tsx` | 2 |
 | `frontend/src/features/dashboard/api/dashboard.test.ts` | 1 |
 | `frontend/src/features/dashboard/pages/DashboardPage.test.tsx` | 2 |
 | `frontend/src/features/members/api/members.test.ts` | 6 |

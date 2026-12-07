@@ -78,17 +78,17 @@ description: "Danh sách việc F17 – Nhật ký hoạt động"
 
 ### Tests (viết trước)
 
-- [ ] T013 Tạo nhánh `feature/F17-nhat-ky-hoat-dong` từ `main` (sau khi N1 S3-10 và N3 gộp)
-- [ ] T014 [P] [US2] `BT/auditlog/AuditLogQueryIntegrationTest.java`: TC-F17.2.1-01a (đủ 6 dòng, `created_at` giảm dần, dòng `user_id` rỗng có `actorName` rỗng), TC-F17.2.1-02a (lọc `userId` + `entity`), TC-F17.2.1-03a (dòng 17:30Z ngày 02/12 thuộc ngày 03/12 giờ Việt Nam), TC-F17.2.1-05a (45 dòng, `page=2`, `size=20` → 5 dòng)
-- [ ] T015 [P] [US2] `BT/auditlog/AuditLogControllerTest.java`: TC-F17.2.1-04a (từ ngày sau đến ngày → 400; 32 ngày → 400; 31 ngày → 200), TC-F17.2.1-05b (`size=101` → 400), TC-F17.2.1-06a (`actorName` = `staff.full_name`; chủ chuỗi thì `users.email`; `changedFields` đúng)
+- [x] T013 Tạo nhánh `feature/F17-nhat-ky-hoat-dong` từ `main` (sau khi N1 S3-10 và N3 gộp)
+- [x] T014 [P] [US2] `BT/auditlog/AuditLogQueryIntegrationTest.java`: TC-F17.2.1-01a (đủ 6 dòng, `created_at` giảm dần, dòng `user_id` rỗng có `actorName` rỗng), TC-F17.2.1-02a (lọc `userId` + `entity`), TC-F17.2.1-03a (dòng 17:30Z ngày 02/12 thuộc ngày 03/12 giờ Việt Nam), TC-F17.2.1-05a (45 dòng, `page=2`, `size=20` → 5 dòng)
+- [x] T015 [P] [US2] `BT/auditlog/AuditLogControllerTest.java`: TC-F17.2.1-04a (từ ngày sau đến ngày → 400; 32 ngày → 400; 31 ngày → 200), TC-F17.2.1-05b (`size=101` → 400), TC-F17.2.1-06a (`actorName` = `staff.full_name`; chủ chuỗi thì `users.email`; `changedFields` đúng)
 
 ### Implementation
 
-- [ ] T016 [P] [US2] DTO `AuditLogFilter`, `AuditLogSummaryDto`, `AuditActorDto` trong `BE/auditlog/dto/` theo contracts/api.md mục 1, 3; validation theo data-model.md mục 4 (`fromDate`, `toDate`, `userId`, `branchId`, `entity`, `action`, `page`, `size`)
-- [ ] T017 [US2] `AuditLogQueryRepository` trong `BE/auditlog/repository/AuditLogQueryRepository.java`: truy vấn native có tham số theo research R8 (LEFT JOIN `users`, `staff`, `members`, `branches`; `COALESCE` tên; sắp `created_at DESC, id DESC`; đếm tổng); hàm `actors(...)` cho research R9
-- [ ] T018 [US2] `AuditLogQueryService` trong `BE/auditlog/service/AuditLogQueryService.java`: mặc định 7 ngày, thiếu một đầu theo data-model.md mục 4, kiểm tối đa 31 ngày (`InvalidRequestException` 400 *"Khoảng thời gian không hợp lệ."*), đổi ngày Việt Nam sang khoảng UTC bằng `VnTime.dayStart` (BR-F17-07); tính `changedFields`
-- [ ] T019 [US2] `AuditLogController` trong `BE/auditlog/controller/AuditLogController.java`: `GET /api/v1/audit-logs`, `GET /api/v1/audit-logs/actors`, `@PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER')")`, tài liệu springdoc đủ mã lỗi
-- [ ] T020 [US2] Request Postman cho kịch bản xem 1, 2, 7, 8 của quickstart.md trong `postman/f17-nhat-ky-hoat-dong.postman_collection.json`
+- [x] T016 [P] [US2] DTO `AuditLogFilter`, `AuditLogSummaryDto`, `AuditActorDto` trong `BE/auditlog/dto/` theo contracts/api.md mục 1, 3; validation theo data-model.md mục 4 (`fromDate`, `toDate`, `userId`, `branchId`, `entity`, `action`, `page`, `size`)
+- [x] T017 [US2] `AuditLogQueryRepository` trong `BE/auditlog/repository/AuditLogQueryRepository.java`: truy vấn native có tham số theo research R8 (LEFT JOIN `users`, `staff`, `members`, `branches`; `COALESCE` tên; sắp `created_at DESC, id DESC`; đếm tổng); hàm `actors(...)` cho research R9
+- [x] T018 [US2] `AuditLogQueryService` trong `BE/auditlog/service/AuditLogQueryService.java`: mặc định 7 ngày, thiếu một đầu theo data-model.md mục 4, kiểm tối đa 31 ngày (`InvalidRequestException` 400 *"Khoảng thời gian không hợp lệ."*), đổi ngày Việt Nam sang khoảng UTC bằng `VnTime.dayStart` (BR-F17-07); tính `changedFields`
+- [x] T019 [US2] `AuditLogController` trong `BE/auditlog/controller/AuditLogController.java`: `GET /api/v1/audit-logs`, `GET /api/v1/audit-logs/actors`, `@PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER')")`, tài liệu springdoc đủ mã lỗi
+- [x] T020 [US2] Request Postman cho kịch bản xem 1, 2, 7, 8 của quickstart.md trong `postman/f17-nhat-ky-hoat-dong.postman_collection.json`
 
 **Checkpoint**: chủ chuỗi lọc được nhật ký qua API.
 
@@ -101,13 +101,13 @@ description: "Danh sách việc F17 – Nhật ký hoạt động"
 
 ### Tests (viết trước)
 
-- [ ] T021 [P] [US3] Thêm vào `BT/auditlog/AuditLogQueryIntegrationTest.java`: TC-F17.2.2-01a (chỉ 3 dòng của A), TC-F17.2.2-02a (gửi `branchId` = B vẫn chỉ dòng của A), TC-F17.2.2-01b (`/actors` của quản lý A không có người chỉ làm ở B)
-- [ ] T022 [P] [US3] Thêm vào `BT/auditlog/AuditLogControllerTest.java`: TC-F17.2.2-03a (lễ tân, huấn luyện viên, hội viên → 403; không token → 401), TC-F17.2.2-04a (`PUT`, `DELETE /api/v1/audit-logs/{id}` → 405, dòng không đổi)
+- [x] T021 [P] [US3] Thêm vào `BT/auditlog/AuditLogQueryIntegrationTest.java`: TC-F17.2.2-01a (chỉ 3 dòng của A), TC-F17.2.2-02a (gửi `branchId` = B vẫn chỉ dòng của A), TC-F17.2.2-01b (`/actors` của quản lý A không có người chỉ làm ở B)
+- [x] T022 [P] [US3] Thêm vào `BT/auditlog/AuditLogControllerTest.java`: TC-F17.2.2-03a (lễ tân, huấn luyện viên, hội viên → 403; không token → 401), TC-F17.2.2-04a (`PUT`, `DELETE /api/v1/audit-logs/{id}` → 405, dòng không đổi)
 
 ### Implementation
 
-- [ ] T023 [US3] Trong `AuditLogQueryService`: `BRANCH_MANAGER` thì ghi đè `branchId` = `StaffService.requireBranchId(userId)` và loại dòng `branch_id` rỗng; `SUPER_ADMIN` dùng tham số (research R8)
-- [ ] T024 [US3] Request Postman cho kịch bản xem 3, 4, 6 của quickstart.md
+- [x] T023 [US3] Trong `AuditLogQueryService`: `BRANCH_MANAGER` thì ghi đè `branchId` = `StaffService.requireBranchId(userId)` và loại dòng `branch_id` rỗng; `SUPER_ADMIN` dùng tham số (research R8)
+- [x] T024 [US3] Request Postman cho kịch bản xem 3, 4, 6 của quickstart.md
 
 ---
 
@@ -118,24 +118,24 @@ description: "Danh sách việc F17 – Nhật ký hoạt động"
 
 ### Tests
 
-- [ ] T025 [P] [US4] Thêm vào `BT/auditlog/AuditLogQueryIntegrationTest.java`: TC-F17.3.1-01a (trả đủ `oldValue`, `newValue`), TC-F17.3.1-02a (quản lý A xem dòng của B → 404; id không tồn tại → 404), TC-F17.3.1-03a (dòng `DELETE` có `newValue` rỗng)
+- [x] T025 [P] [US4] Thêm vào `BT/auditlog/AuditLogQueryIntegrationTest.java`: TC-F17.3.1-01a (trả đủ `oldValue`, `newValue`), TC-F17.3.1-02a (quản lý A xem dòng của B → 404; id không tồn tại → 404), TC-F17.3.1-03a (dòng `DELETE` có `newValue` rỗng)
 
 ### Implementation
 
-- [ ] T026 [US4] DTO `AuditLogDetailDto` (contracts/api.md mục 2); hàm `detail(...)` trong `AuditLogQueryService` dùng cùng điều kiện phạm vi của T023; `NotFoundException` *"Nhật ký không tồn tại trên hệ thống."*
-- [ ] T027 [US4] `GET /api/v1/audit-logs/{id}` trong `AuditLogController`; request Postman cho kịch bản xem 5
+- [x] T026 [US4] DTO `AuditLogDetailDto` (contracts/api.md mục 2); hàm `detail(...)` trong `AuditLogQueryService` dùng cùng điều kiện phạm vi của T023; `NotFoundException` *"Nhật ký không tồn tại trên hệ thống."*
+- [x] T027 [US4] `GET /api/v1/audit-logs/{id}` trong `AuditLogController`; request Postman cho kịch bản xem 5
 
 ---
 
 ## Phase 7: Giao diện M-17 `/nhat-ky` (US2, US3, US4)
 
-- [ ] T028 [P] [US2] Kiểu dữ liệu `FE/audit-logs/types/audit-logs.ts` và hàm gọi API `FE/audit-logs/api/audit-logs-api.ts` (dùng `services/http.ts`) theo contracts/api.md
-- [ ] T029 [P] [US2] Bảng nhãn `FE/audit-logs/labels.ts` theo data-model.md mục 2 (research R10); mã chưa có nhãn trả nguyên mã; hàm định dạng tiền theo BR-F17-10
-- [ ] T030 [US2] `FE/audit-logs/components/AuditLogFilters.tsx`: khoảng ngày (mặc định 7 ngày, chặn quá 31 ngày ở giao diện kèm thông báo), ô chọn người từ `/actors`, ô chọn bảng, hành động; ô chọn chi nhánh chỉ hiện với chủ chuỗi
-- [ ] T031 [US2] `FE/audit-logs/components/AuditLogTable.tsx`: cột thời điểm (giờ Việt Nam `dd/MM/yyyy HH:mm:ss`), người ("Hệ thống" nếu rỗng), vai trò, chi nhánh, hành động, bảng, mã bản ghi, tóm tắt `changedFields`; trạng thái đang tải, trống (*"Không có nhật ký phù hợp với bộ lọc."*), lỗi; phân trang; dạng thẻ khi rộng dưới 640px
-- [ ] T032 [US4] `FE/audit-logs/components/AuditLogDetailDialog.tsx`: bảng ba cột tên trường – cũ – mới, tô nổi trường khác nhau, "—" khi thiếu (UC-F17.3 C bước 4, A1)
-- [ ] T033 [US2] Ghép vào `FE/audit-logs/pages/AuditLogPage.tsx` (thay trang tạm của N1)
-- [ ] T034 [P] [US2] Vitest `FE/audit-logs/__tests__/`: `it('TC-F17.2.1-06b: …')` nhãn và tên "Hệ thống"; `it('TC-F17.3.1-01b: …')` tô nổi `price`, tiền hiện `1.500.000`; `it('TC-F17.2.1-04b: …')` chặn khoảng 32 ngày
+- [x] T028 [P] [US2] Kiểu dữ liệu `FE/audit-logs/types/audit-logs.ts` và hàm gọi API `FE/audit-logs/api/audit-logs-api.ts` (dùng `services/http.ts`) theo contracts/api.md
+- [x] T029 [P] [US2] Bảng nhãn `FE/audit-logs/labels.ts` theo data-model.md mục 2 (research R10); mã chưa có nhãn trả nguyên mã; hàm định dạng tiền theo BR-F17-10
+- [x] T030 [US2] `FE/audit-logs/components/AuditLogFilters.tsx`: khoảng ngày (mặc định 7 ngày, chặn quá 31 ngày ở giao diện kèm thông báo), ô chọn người từ `/actors`, ô chọn bảng, hành động; ô chọn chi nhánh chỉ hiện với chủ chuỗi
+- [x] T031 [US2] `FE/audit-logs/components/AuditLogTable.tsx`: cột thời điểm (giờ Việt Nam `dd/MM/yyyy HH:mm:ss`), người ("Hệ thống" nếu rỗng), vai trò, chi nhánh, hành động, bảng, mã bản ghi, tóm tắt `changedFields`; trạng thái đang tải, trống (*"Không có nhật ký phù hợp với bộ lọc."*), lỗi; phân trang; dạng thẻ khi rộng dưới 640px
+- [x] T032 [US4] `FE/audit-logs/components/AuditLogDetailDialog.tsx`: bảng ba cột tên trường – cũ – mới, tô nổi trường khác nhau, "—" khi thiếu (UC-F17.3 C bước 4, A1)
+- [x] T033 [US2] Ghép vào `FE/audit-logs/pages/AuditLogPage.tsx` (thay trang tạm của N1)
+- [x] T034 [P] [US2] Vitest `FE/audit-logs/__tests__/`: `it('TC-F17.2.1-06b: …')` nhãn và tên "Hệ thống"; `it('TC-F17.3.1-01b: …')` tô nổi `price`, tiền hiện `1.500.000`; `it('TC-F17.2.1-04b: …')` chặn khoảng 32 ngày
 
 ---
 
@@ -146,10 +146,10 @@ Theo hiến pháp: lỗi, thiếu sót ở mã của người khác thì mở is
 **Issue A – Thái Hùng Lân (F3, F5):**
 
 - [ ] T035 [US5] Mở issue cho Thái Hùng Lân gồm T036–T039 **Gom một PR (chốt 02/12):** Hùng Lân làm mọi móc nối vào `InvoiceService.pay()`/`cancel()` (F12 trừ kho, F14 trả lượt và hiện mã, F15 hoàn tất hoặc hủy chuyển nhượng, F17 ghi nhật ký hủy hóa đơn và hoàn tiền) trong **một PR**, ngay khi các hàm được gọi đã gộp (04–05/12), để không có nhiều PR cùng sửa `pay()`.
-- [ ] T036 [US5] `BE/packagecatalog/service/PackageCatalogService.java` `update`: chụp giá trị trước khi sửa, gọi `record(UPDATE, "packages", …)` chỉ với trường đã đổi; kiểm thử TC-F17.1.2-01a (đổi giá ghi; gửi lại cùng body không ghi)
-- [ ] T037 [US5] `PackageCatalogService.deactivate`: gọi `record(DEACTIVATE, "packages", …, {"status":"ACTIVE"}, {"status":"INACTIVE"})`; kiểm thử TC-F17.1.2-02a
-- [ ] T038 [US5] `BE/invoice/service/InvoiceService.java` `cancel`: gọi `record(CANCEL, "invoices", …)` với `status`, `total` (mọi đường do nhân viên kích hoạt, kể cả F15 hủy hóa đơn phí; không đụng `PortalInvoiceService.cancelExpired` của F7); kiểm thử TC-F17.1.2-03a
-- [ ] T039 [US5] `BE/invoice/service/RefundService.java`: thay `RefundAuditRepository.insertRefund` bằng `record("REFUND", "invoices", …)` giữ nguyên khóa JSON; bỏ tham số `ip` ở `RefundController`; xóa `RefundAuditRepository`; kiểm thử hoàn tiền cũ vẫn qua (TC-F17.1.2-04a). Ghi chú: `RefundService` do Nguyễn Phú Trọng viết; gói `invoice` do Hùng Lân giữ (kế hoạch Sprint 3 mục 4), cần thì hỏi Phú Trọng
+- [x] T036 [US5] `BE/packagecatalog/service/PackageCatalogService.java` `update`: chụp giá trị trước khi sửa, gọi `record(UPDATE, "packages", …)` chỉ với trường đã đổi; kiểm thử TC-F17.1.2-01a (đổi giá ghi; gửi lại cùng body không ghi)
+- [x] T037 [US5] `PackageCatalogService.deactivate`: gọi `record(DEACTIVATE, "packages", …, {"status":"ACTIVE"}, {"status":"INACTIVE"})`; kiểm thử TC-F17.1.2-02a
+- [x] T038 [US5] `BE/invoice/service/InvoiceService.java` `cancel`: gọi `record(CANCEL, "invoices", …)` với `status`, `total` (mọi đường do nhân viên kích hoạt, kể cả F15 hủy hóa đơn phí; không đụng `PortalInvoiceService.cancelExpired` của F7); kiểm thử TC-F17.1.2-03a
+- [x] T039 [US5] `BE/invoice/service/RefundService.java`: thay `RefundAuditRepository.insertRefund` bằng `record("REFUND", "invoices", …)` giữ nguyên khóa JSON; bỏ tham số `ip` ở `RefundController`; xóa `RefundAuditRepository`; kiểm thử hoàn tiền cũ vẫn qua (TC-F17.1.2-04a). Ghi chú: `RefundService` do Nguyễn Phú Trọng viết; gói `invoice` do Hùng Lân giữ (kế hoạch Sprint 3 mục 4), cần thì hỏi Phú Trọng
 
 **Issue B, Issue C – bỏ (chốt lại 02/12, BR-F17-09):** Phạm Gia Bảo (F8, `ClassRepository`) và Nguyễn Trọng Việt (F9, `TrainerAuditRepository`, `WorkoutLogAuditRepository`) **không** chuyển nơi ghi nhật ký trong Sprint 3. Giữ số T040–T043 để không lệch tham chiếu.
 
@@ -210,3 +210,8 @@ Issue A  |  US2–US4
 3. **04/12 (S3-20 giao diện):** Phase 7. Mở PR giao diện, hạn gộp 04/12.
 4. **03–06/12:** Issue A cho Hùng Lân (Phase 8), trước code freeze 08/12; nên gom vào cùng một PR với các móc nối khác vào `InvoiceService` (F12 trừ kho, F14 trả lượt, F15 chuyển nhượng; trưởng nhóm chốt 02/12).
 5. Khớp lịch kế hoạch Sprint 3: S3-12 gộp 02/12; S3-20 làm 03–04/12, gộp 04/12.
+
+## Phase 10: Convergence
+
+- [x] T052 [US2] Giữ người thao tác đã chọn khi đổi khoảng ngày nếu người đó vẫn có trong kết quả /actors. Trong AuditLogFilters.tsx, chỉ bỏ lựa chọn sau khi xác nhận người đó không có trong danh sách của khoảng mới. Kiểm thử TC-F17.2.1-02c đến TC-F17.2.1-02e (T030, AC-F17.2.1-02, BR-F17-07, research R9).
+- [x] T053 [US2] Trong audit-dates.ts và AuditLogFilters.tsx, áp dụng mốc ngày mặc định theo giờ Việt Nam khi thiếu một hoặc cả hai mốc. Dùng cùng một khoảng đã suy ra cho danh sách người thao tác và nhật ký, giữ kiểm tra tối đa 31 ngày. Kiểm thử TC-F17.2.1-04c đến TC-F17.2.1-04f (T030, AC-F17.2.1-04, BR-F17-07).

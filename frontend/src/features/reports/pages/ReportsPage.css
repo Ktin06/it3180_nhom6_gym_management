@@ -1,0 +1,106 @@
+.report-chart-card {
+  margin-bottom: 16px;
+}
+
+.report-chart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.report-chart-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.report-chart-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e293b;
+  word-break: break-word;
+}
+
+.report-chart-track {
+  height: 16px;
+  background-color: #f1f5f9;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.report-chart-fill {
+  height: 100%;
+  border-radius: 6px;
+  background-color: #3b82f6;
+  transition: width 0.2s ease;
+}
+
+.report-chart-fill.is-top {
+  background-color: #1d4ed8;
+}
+
+.report-chart-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.report-totals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.report-total-item {
+  border: 1px solid #e8ecf2;
+  border-radius: 8px;
+  padding: 12px;
+  background: #f8fafc;
+}
+
+.report-total-item.is-grand {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.report-total-label {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.report-total-amount {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.report-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 767px) {
+  .report-totals-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575px) {
+  .report-chart-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .report-totals-grid {
+    grid-template-columns: 1fr;
+  }
+}

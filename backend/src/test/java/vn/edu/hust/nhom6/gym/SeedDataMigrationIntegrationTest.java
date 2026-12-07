@@ -43,11 +43,40 @@ class SeedDataMigrationIntegrationTest {
 
             assertSeedCounts(jdbc);
 
+            var invoiceIds = jdbc.queryForList(
+                "SELECT id FROM invoices WHERE code BETWEEN 'HD998001' AND 'HD998006' ORDER BY code", Long.class);
+            assertThat(invoiceIds).hasSize(6);
+            jdbc.update("""
+                UPDATE invoices i SET code = v.old_code FROM (VALUES
+                    ('HD998001','S3-CN01-10'), ('HD998002','S3-CN02-10'),
+                    ('HD998003','S3-CN01-11'), ('HD998004','S3-CN02-11'),
+                    ('HD998005','S3-CN01-12'), ('HD998006','S3-CN02-12')
+                ) v(new_code,old_code) WHERE i.code=v.new_code
+                """);
+            // R__04 đã nạp trước R__06: gói còn hạn nhưng ngày bảo lưu cũ đã qua.
+            jdbc.update("""
+                UPDATE memberships ms SET start_date=ms.start_date-10, end_date=ms.end_date-10
+                FROM invoice_items it JOIN invoices i ON i.id=it.invoice_id
+                WHERE i.code='HD999002' AND ms.invoice_item_id=it.id
+                """);
+            jdbc.update("""
+                UPDATE membership_freezes f SET requested_by=m.user_id,
+                    from_date=ms.start_date+7, to_date=ms.start_date+13
+                FROM memberships ms JOIN members m ON m.id=ms.member_id WHERE f.membership_id=ms.id
+                """);
+            // Tái tạo đúng dấu hiệu chấm công của R__06 cũ trên database staging.
+            jdbc.update("""
+                UPDATE attendances a SET status='ON_TIME', check_in_at=s.start_at, check_out_at=s.end_at,
+                    updated_at=a.created_at FROM shifts s WHERE s.id=a.shift_id AND a.status='ABSENT'
+                """);
             // Buộc Flyway chạy lại toàn bộ các file R__ bằng cách xóa lịch sử của các repeatable migration
             jdbc.update("DELETE FROM flyway_schema_history WHERE version IS NULL");
             flyway.migrate();
 
             assertSeedCounts(jdbc);
+            assertThat(jdbc.queryForList(
+                "SELECT id FROM invoices WHERE code BETWEEN 'HD998001' AND 'HD998006' ORDER BY code", Long.class))
+                .isEqualTo(invoiceIds);
         }
     }
 
@@ -69,10 +98,10 @@ class SeedDataMigrationIntegrationTest {
             .isEqualTo(12);
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships"))
-            .as("Tổng số gói tập mẫu là 12 (10 ACTIVE, 1 UPCOMING, 1 PENDING)")
-            .isEqualTo(12);
+            .as("Tổng số gói tập mẫu là 19 (17 ACTIVE, 1 UPCOMING, 1 PENDING)")
+            .isEqualTo(19);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships WHERE status = 'ACTIVE'"))
-            .isEqualTo(10);
+            .isEqualTo(17);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships WHERE status = 'UPCOMING'"))
             .isEqualTo(1);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships WHERE status = 'PENDING'"))
@@ -85,18 +114,18 @@ class SeedDataMigrationIntegrationTest {
             .isZero();
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM invoices"))
-            .as("Tổng số hóa đơn mẫu là 12 (INV2611001 + HD999001..HD999011)")
-            .isEqualTo(12);
+            .as("Tổng số hóa đơn mẫu là 18 (12 hóa đơn cũ và 6 hóa đơn Sprint 3)")
+            .isEqualTo(18);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM invoices WHERE status = 'PAID'"))
-            .isEqualTo(11);
+            .isEqualTo(17);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM invoices WHERE status = 'PENDING' AND source = 'COUNTER'"))
             .isEqualTo(1);
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM invoice_items"))
-            .isEqualTo(12);
+            .isEqualTo(19);
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM payments WHERE status = 'CONFIRMED'"))
-            .isEqualTo(11);
+            .isEqualTo(17);
 
         assertThat(count(jdbc, "SELECT COUNT(DISTINCT day_of_week) FROM trainer_availabilities a JOIN staff s ON s.id = a.trainer_id WHERE s.staff_code = 'PT999001'"))
             .as("PT999001 có lịch rảnh đủ 7 ngày trong tuần")
@@ -107,6 +136,81 @@ class SeedDataMigrationIntegrationTest {
         assertThat(count(jdbc, "SELECT COUNT(*) FROM trainer_availabilities"))
             .as("Tổng số dòng lịch rảnh của 2 PT không đổi khi chạy lại")
             .isEqualTo(17);
+
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM pt_sessions")).isEqualTo(6);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM workout_logs")).isEqualTo(2);
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM users u JOIN members m ON m.user_id=u.id
+            WHERE m.member_code='HV998001' AND u.email='an.f19@example.com' AND u.role='MEMBER' AND u.status='ACTIVE'
+            """)).isOne();
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM (
+                SELECT m.member_code FROM members m JOIN checkins c ON c.member_id=m.id
+                WHERE m.member_code IN ('HV998001','HV998003')
+                GROUP BY m.member_code HAVING count(*)=63 AND count(DISTINCT c.checkin_date)=63
+                  AND max(c.checkin_date)=(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date-1
+                  AND max(c.checkin_date)-min(c.checkin_date)=62
+            ) daily
+            """)).isEqualTo(2);
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM checkins c JOIN members m ON m.id=c.member_id
+            WHERE m.member_code='HV998004' AND extract(day FROM c.checkin_date) IN (1,14,15)
+            """)).isZero();
+        // Dùng tháng trước để kiểm tra đủ thứ hạng kể cả khi nạp seed ngày đầu tháng.
+        assertThat(jdbc.queryForList("""
+            SELECT rank() OVER (ORDER BY count(DISTINCT c.checkin_date) DESC)
+            FROM members m JOIN checkins c ON c.member_id=m.id JOIN branches b ON b.id=c.branch_id
+            WHERE b.code='CN01' AND m.member_code BETWEEN 'HV998001' AND 'HV998006'
+              AND c.checkin_date >= date_trunc('month',now() AT TIME ZONE 'Asia/Ho_Chi_Minh')-interval '1 month'
+              AND c.checkin_date < date_trunc('month',now() AT TIME ZONE 'Asia/Ho_Chi_Minh')
+            GROUP BY m.id ORDER BY 1
+            """, Long.class)).containsExactly(1L,1L,3L,4L,5L);
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM checkins c JOIN members m ON m.id=c.member_id
+            JOIN memberships ms ON ms.id=c.membership_id
+            WHERE m.member_code BETWEEN 'HV998001' AND 'HV998006'
+              AND c.checkin_date NOT BETWEEN ms.start_date AND ms.end_date
+            """)).isZero();
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM shifts WHERE start_at >= '2026-12-01 00:00+07' AND start_at < '2027-01-01 00:00+07'")).isEqualTo(10);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM attendances")).isEqualTo(8);
+        assertThat(jdbc.queryForList("""
+            SELECT a.status FROM attendances a JOIN shifts s ON s.id=a.shift_id
+            WHERE s.start_at >= '2026-11-01 00:00+07' AND s.start_at < '2026-12-01 00:00+07'
+              AND ((a.status='ABSENT' AND a.check_in_at IS NULL AND a.check_out_at IS NULL)
+                OR (a.status='LATE' AND a.check_in_at BETWEEN s.start_at+interval '1 minute' AND s.end_at AND a.check_out_at IS NULL)
+                OR (a.status='EARLY_LEAVE' AND a.check_out_at BETWEEN s.start_at AND s.end_at-interval '1 minute' AND a.check_in_at IS NULL))
+            """, String.class)).containsExactlyInAnyOrder("ABSENT", "LATE", "EARLY_LEAVE");
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM stock_movements sm JOIN invoices i ON i.id=sm.invoice_id
+            JOIN invoice_items it ON it.invoice_id=i.id AND it.product_id=sm.product_id
+            WHERE sm.type='OUT' AND i.status='PAID' AND sm.quantity=it.quantity AND sm.branch_id=i.branch_id
+            """)).isEqualTo(4);
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM inventories inv JOIN products p ON p.id=inv.product_id
+            WHERE p.sku='SP01' AND inv.quantity=(SELECT sum(CASE WHEN sm.type='OUT' THEN -sm.quantity ELSE sm.quantity END)
+                FROM stock_movements sm WHERE sm.branch_id=inv.branch_id AND sm.product_id=inv.product_id)
+            """)).isEqualTo(2);
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM promotions p LEFT JOIN branches b ON b.id=p.branch_id
+            WHERE (p.code='GIAM50K' AND p.branch_id IS NULL AND type='FIXED' AND value=50000)
+               OR (p.code='CUOIDONG' AND usage_limit=1 AND used_count=0)
+               OR (p.code='HETLUOT' AND used_count=usage_limit)
+               OR (p.code='CN2' AND b.code='CN02') OR (p.code='NGUNG' AND p.status='INACTIVE')
+               OR (p.code='HETHAN' AND end_at<now())
+               OR (p.code='HE2026' AND value=10 AND max_discount=150000 AND min_amount=500000)
+            """)).isEqualTo(7);
+        assertBranchPackagesAndInventory(jdbc);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM equipment")).isEqualTo(12);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM maintenance_logs")).isEqualTo(5);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM membership_freezes")).isEqualTo(1);
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM membership_freezes f JOIN memberships ms ON ms.id=f.membership_id
+            JOIN invoice_items it ON it.id=ms.invoice_item_id JOIN invoices i ON i.id=it.invoice_id
+            JOIN users u ON u.id=f.requested_by
+            WHERE i.code='HD999002' AND f.requested_by=i.created_by AND u.role='RECEPTIONIST'
+              AND f.status='PENDING' AND f.to_date=f.from_date+6
+              AND f.from_date BETWEEN (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AND ms.end_date
+            """)).isOne();
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM class_sessions"))
             .as("Không tạo class_sessions trong seed")
@@ -121,6 +225,35 @@ class SeedDataMigrationIntegrationTest {
         assertThat(count(jdbc, "SELECT COUNT(*) FROM system_configs WHERE branch_id IS NULL AND config_key IN ('BANK_ID', 'BANK_ACCOUNT_NO', 'BANK_ACCOUNT_NAME')"))
             .as("Đủ 3 khóa BANK_* toàn chuỗi trong seed R__04 (G2, S2-09.2)")
             .isEqualTo(3);
+    }
+
+    private void assertBranchPackagesAndInventory(JdbcTemplate jdbc) {
+        assertThat(jdbc.queryForList("""
+            SELECT p.code FROM packages p JOIN branches b ON b.id = p.branch_id
+            WHERE p.code = b.code || '-TIME-30' AND p.type = 'TIME' AND p.status = 'ACTIVE'
+              AND p.duration_days = 30 AND p.session_count IS NULL
+            """, String.class)).containsExactlyInAnyOrder("CN01-TIME-30", "CN02-TIME-30");
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM packages WHERE branch_id IS NULL
+            AND code IN ('TIME_1M', 'TIME_12M', 'SES_10', 'PT_10')
+            """)).isEqualTo(4);
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM inventories i JOIN branches b ON b.id = i.branch_id WHERE b.code = 'CN01'
+            """)).isEqualTo(10);
+        assertThat(jdbc.queryForList("""
+            SELECT p.sku FROM products p JOIN inventories i ON i.product_id = p.id
+            JOIN branches b ON b.id = i.branch_id WHERE b.code = 'CN01'
+            AND ((p.status = 'ACTIVE' AND (p.sku, i.quantity, i.min_quantity) IN
+                    (('NUOC-SUOI-500', 20, 24), ('GANG-TAY', 5, 2), ('KHAN', 0, 5)))
+                 OR (p.sku = 'BANH-PROTEIN' AND p.status = 'INACTIVE' AND i.quantity = 3))
+            """, String.class)).containsExactlyInAnyOrder("NUOC-SUOI-500", "GANG-TAY", "KHAN", "BANH-PROTEIN");
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM stock_movements sm JOIN inventories i
+            ON i.branch_id = sm.branch_id AND i.product_id = sm.product_id
+            JOIN branches b ON b.id = i.branch_id
+            WHERE b.code = 'CN01' AND sm.note = 'Nhập hàng đầu kỳ CN01'
+              AND sm.type = 'IN' AND sm.quantity = i.quantity
+            """)).isEqualTo(7);
     }
 
     private int count(JdbcTemplate jdbc, String sql) {

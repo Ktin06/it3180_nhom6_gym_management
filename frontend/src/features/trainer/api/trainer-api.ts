@@ -4,9 +4,11 @@ import { errorMessage } from '../../../services/api-error'
 import type {
   BodyMetric,
   ProgressResponse,
+  PtSessionCompletion,
+  TrainerAvailability,
+  TrainerGateway,
   TrainerScheduleResponse,
   TrainerStudent,
-  TrainerStudentsGateway,
   WorkoutLog,
   WorkoutPlan,
 } from '../types/trainer'
@@ -44,9 +46,25 @@ export function trainerApiFieldErrors(error: unknown): Record<string, string> {
   return result
 }
 
-export const trainerApi: TrainerStudentsGateway = {
+export const trainerApi: TrainerGateway = {
   getSchedule: async (query) =>
     (await http.get<TrainerScheduleResponse>('/pt/schedule', { params: query })).data,
+
+  createAvailability: async (input) =>
+    (await http.post<TrainerAvailability>('/pt/availabilities', input)).data,
+
+  updateAvailability: async (id, input) =>
+    (await http.put<TrainerAvailability>(`/pt/availabilities/${id}`, input)).data,
+
+  deleteAvailability: async (id) => {
+    await http.delete(`/pt/availabilities/${id}`)
+  },
+
+  confirmPtSession: async (id) =>
+    (await http.patch<PtSessionCompletion>(`/pt-sessions/${id}/confirm`)).data,
+
+  markPtSessionNoShow: async (id) =>
+    (await http.patch<PtSessionCompletion>(`/pt-sessions/${id}/no-show`)).data,
 
   listStudents: async () => (await http.get<TrainerStudent[]>('/pt/students')).data,
 
