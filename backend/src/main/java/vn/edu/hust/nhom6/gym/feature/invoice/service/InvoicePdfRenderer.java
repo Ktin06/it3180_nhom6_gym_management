@@ -182,7 +182,7 @@ public class InvoicePdfRenderer {
 
     private void addTotalsBlock(Document doc, Invoice invoice, String promotionCode, Font boldFont, Font regularFont)
             throws DocumentException {
-        PdfPTable totals = new PdfPTable(new float[]{3.5f, 2.8f, 1.7f});
+        PdfPTable totals = new PdfPTable(new float[]{2.0f, 4.3f, 1.7f});
         totals.setWidthPercentage(100);
         totals.setSpacingAfter(14f);
 

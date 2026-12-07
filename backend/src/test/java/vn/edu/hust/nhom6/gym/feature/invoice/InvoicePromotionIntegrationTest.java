@@ -10,6 +10,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -250,5 +256,90 @@ class InvoicePromotionIntegrationTest {
             .isEqualTo("CANCELLED");
         assertThat(jdbc.queryForObject("SELECT used_count FROM promotions WHERE id = ?", Integer.class, promoId))
             .isEqualTo(0);
+    }
+
+    @Test
+    @DisplayName("TC-F14.5.1-04b: Hai luồng hủy đồng thời cùng hóa đơn chờ có mã chỉ trả 1 lượt (chống double-release)")
+    void concurrentCancelOfSamePendingInvoiceReleasesPromotionOnce() throws Exception {
+        Long promoId = promo("CUOIDONG", "FIXED", 50_000, null, 1, 0);
+        PackageInvoiceDto sale = invoiceService.createPackageInvoice(
+            receptionist, f.cn01, memberAn.memberId(), pkgTime, InvoiceSource.COUNTER);
+        applyPromotion(sale.invoiceId(), "CUOIDONG");
+
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch go = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<Integer> r1 = pool.submit(() -> cancelWithLatch(sale.invoiceId(), ready, go));
+            Future<Integer> r2 = pool.submit(() -> cancelWithLatch(sale.invoiceId(), ready, go));
+            assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+            go.countDown();
+
+            List<Integer> statuses = List.of(r1.get(15, TimeUnit.SECONDS), r2.get(15, TimeUnit.SECONDS));
+            assertThat(statuses).containsExactlyInAnyOrder(200, 409);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(jdbc.queryForObject("SELECT status FROM invoices WHERE id = ?", String.class, sale.invoiceId()))
+            .isEqualTo("CANCELLED");
+        assertThat(jdbc.queryForObject("SELECT used_count FROM promotions WHERE id = ?", Integer.class, promoId))
+            .isEqualTo(0);
+    }
+
+    private int cancelWithLatch(Long invoiceId, CountDownLatch ready, CountDownLatch go) throws Exception {
+        ready.countDown();
+        go.await(5, TimeUnit.SECONDS);
+        return mvc.perform(put("/api/v1/invoices/{id}/cancel", invoiceId)
+                .with(f.bearer(receptionist, UserRole.RECEPTIONIST)))
+            .andReturn().getResponse().getStatus();
+    }
+
+    @Test
+    @DisplayName("TC-F14.4.1-19b, TC-F14.5.1-04c: Mã đã INACTIVE vẫn hiện trên chi tiết/PDF và vẫn trả lượt khi hủy hóa đơn chờ")
+    void inactivePromotionStillDisplaysOnDetailAndPdfAndReleasesOnCancel() throws Exception {
+        Long promoId = promo("NGUNGSAU", "FIXED", 50_000, null, 5, 1);
+
+        // Hóa đơn 1 đã áp mã rồi thu tiền -> mã bị chuyển INACTIVE -> chi tiết và PDF vẫn hiện mã
+        PackageInvoiceDto paidSale = invoiceService.createPackageInvoice(
+            receptionist, f.cn01, memberAn.memberId(), pkgTime, InvoiceSource.COUNTER);
+        applyPromotion(paidSale.invoiceId(), "NGUNGSAU");
+
+        // Hóa đơn 2 đang chờ có mã NGUNGSAU
+        PackageInvoiceDto pendingSale = invoiceService.createPackageInvoice(
+            receptionist, f.cn01, memberBinh, pkgTime, InvoiceSource.COUNTER);
+        applyPromotion(pendingSale.invoiceId(), "NGUNGSAU");
+
+        assertThat(jdbc.queryForObject("SELECT used_count FROM promotions WHERE id = ?", Integer.class, promoId))
+            .isEqualTo(3);
+
+        // Chuyển mã sang INACTIVE sau khi đã áp
+        jdbc.update("UPDATE promotions SET status = 'INACTIVE' WHERE id = ?", promoId);
+
+        mvc.perform(post("/api/v1/invoices/{id}/payments", paidSale.invoiceId())
+                .with(f.bearer(receptionist, UserRole.RECEPTIONIST))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"method\":\"CASH\"}"))
+            .andExpect(status().isOk());
+
+        mvc.perform(get("/api/v1/invoices/{id}", paidSale.invoiceId())
+                .with(f.bearer(receptionist, UserRole.RECEPTIONIST)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.promotionCode").value("NGUNGSAU"));
+
+        byte[] pdfBytes = mvc.perform(get("/api/v1/invoices/{id}/pdf", paidSale.invoiceId())
+                .with(f.bearer(receptionist, UserRole.RECEPTIONIST)))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsByteArray();
+        assertThat(extractPdfText(pdfBytes)).contains("Giảm giá (NGUNGSAU):");
+
+        // Hủy hóa đơn chờ mang mã INACTIVE vẫn phải trả lượt
+        mvc.perform(put("/api/v1/invoices/{id}/cancel", pendingSale.invoiceId())
+                .with(f.bearer(receptionist, UserRole.RECEPTIONIST)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("CANCELLED"));
+
+        assertThat(jdbc.queryForObject("SELECT used_count FROM promotions WHERE id = ?", Integer.class, promoId))
+            .isEqualTo(2);
     }
 }

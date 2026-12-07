@@ -440,7 +440,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"memberId\": {{memberId}},\n  \"items\": [{ \"packageId\": {{ptPackageId}} }]\n}"
+              "raw": "{\n  \"memberId\": {{memberId}},\n  \"items\": [{ \"itemType\": \"PACKAGE\", \"packageId\": {{ptPackageId}} }]\n}"
             }
           },
           "event": [
@@ -527,7 +527,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"memberId\": {{memberId}},\n  \"items\": [{ \"packageId\": {{ptPackageId}} }]\n}"
+              "raw": "{\n  \"memberId\": {{memberId}},\n  \"items\": [{ \"itemType\": \"PACKAGE\", \"packageId\": {{ptPackageId}} }]\n}"
             }
           },
           "event": [
@@ -560,6 +560,27 @@
                 "exec": [
                   "pm.test('200', () => pm.response.to.have.status(200));",
                   "pm.test('Áp lại CUOIDONG thành công', () => pm.expect(pm.response.json().promotionCode).to.eql('CUOIDONG'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 8g – Dọn trạng thái hủy hóa đơn thử lại để trả lượt CUOIDONG",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/invoices/{{reapplyInvoiceId}}/cancel",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('CANCELLED', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
                 ]
               }
             }
