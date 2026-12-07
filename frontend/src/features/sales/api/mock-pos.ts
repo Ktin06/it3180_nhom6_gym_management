@@ -75,6 +75,47 @@ export function createMockPosApi(): PosGateway {
       return currentInvoice
     },
 
+    invoiceDetail: async (invoiceId) => {
+      if (!currentInvoice || currentInvoice.invoiceId !== invoiceId) {
+        throw new Error('Hóa đơn không tồn tại.')
+      }
+      const now = new Date().toISOString()
+      return {
+        id: currentInvoice.invoiceId,
+        code: currentInvoice.invoiceCode,
+        branchId: 1,
+        memberId: null,
+        memberCode: null,
+        memberName: null,
+        memberPhone: null,
+        createdBy: 5,
+        source: 'COUNTER',
+        subtotal: currentInvoice.subtotal,
+        discount: currentInvoice.discount,
+        promotionCode: currentInvoice.promotionCode ?? null,
+        total: currentInvoice.total,
+        status: currentInvoice.status,
+        paidAt: currentInvoice.status === 'PAID' ? now : null,
+        refundedBy: null,
+        refundedAt: null,
+        refundReason: null,
+        createdAt: now,
+        updatedAt: now,
+        items: currentInvoice.items.map((item) => ({
+          id: item.invoiceItemId,
+          itemType: 'PRODUCT',
+          packageId: null,
+          productId: item.productId,
+          description: item.description,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+          amount: item.amount,
+          discountAmount: item.discountAmount,
+        })),
+        payments: [],
+      }
+    },
+
     vietqr: async (invoiceId) => ({
       invoiceId,
       invoiceCode: currentInvoice?.invoiceCode ?? 'HD000120',

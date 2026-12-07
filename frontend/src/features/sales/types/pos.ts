@@ -1,5 +1,6 @@
 import type {
   CancelledInvoice,
+  InvoiceDetail,
   PayInvoiceInput,
   PaymentConfirmation,
   VietQrPayment,
@@ -48,6 +49,7 @@ export interface PosInvoiceDto {
 export interface PosGateway {
   listProducts(q?: string): Promise<PosProductDto[]>
   createInvoice(items: PosCartLineInput[]): Promise<PosInvoiceDto>
+  invoiceDetail(invoiceId: number): Promise<InvoiceDetail>
   vietqr(invoiceId: number): Promise<VietQrPayment>
   pay(invoiceId: number, input: PayInvoiceInput): Promise<PaymentConfirmation>
   cancelInvoice(invoiceId: number): Promise<CancelledInvoice>

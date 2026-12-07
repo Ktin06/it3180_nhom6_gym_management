@@ -43,6 +43,8 @@ export const posApi: PosGateway = {
       })
     ).data,
 
+  invoiceDetail: (invoiceId) => invoicesApi.detail(invoiceId),
+
   vietqr: (invoiceId) => invoicesApi.vietqr(invoiceId),
 
   pay: (invoiceId, input) => invoicesApi.pay(invoiceId, input),

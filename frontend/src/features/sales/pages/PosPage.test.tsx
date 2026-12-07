@@ -112,6 +112,42 @@ function makeGateway(overrides?: Partial<PosGateway>): PosGateway {
   return {
     listProducts: vi.fn().mockResolvedValue([WATER, TOWEL_OUT]),
     createInvoice: vi.fn().mockResolvedValue(CREATED_INVOICE),
+    invoiceDetail: vi.fn().mockResolvedValue({
+      id: 120,
+      code: 'HD000120',
+      branchId: 1,
+      memberId: null,
+      memberCode: null,
+      memberName: null,
+      memberPhone: null,
+      createdBy: 5,
+      source: 'COUNTER',
+      subtotal: 20000,
+      discount: 0,
+      promotionCode: null,
+      total: 20000,
+      status: 'PENDING',
+      paidAt: null,
+      refundedBy: null,
+      refundedAt: null,
+      refundReason: null,
+      createdAt: '2026-12-03T08:00:00Z',
+      updatedAt: '2026-12-03T08:00:00Z',
+      items: [
+        {
+          id: 501,
+          itemType: 'PRODUCT',
+          packageId: null,
+          productId: 12,
+          description: 'Nước suối 500ml',
+          quantity: 2,
+          unitPrice: 10000,
+          amount: 20000,
+          discountAmount: 0,
+        },
+      ],
+      payments: [],
+    }),
     vietqr: vi.fn().mockResolvedValue({
       invoiceId: 120,
       invoiceCode: 'HD000120',
@@ -327,6 +363,72 @@ describe('màn hình bán hàng tại quầy M-12b (F12)', () => {
     expect(deleteSpy).toHaveBeenCalledWith('/invoices/120/promotion')
     expect(await screen.findByText('HD000120-20000-removed')).toBeInTheDocument()
     expect(vietqr).toHaveBeenCalledTimes(3)
+  })
+
+  it('TC-F12.5.1-09d: tổng VietQR lệch tổng đang hiện thì tự tải lại hóa đơn để đồng bộ và cho phép thu tiền', async () => {
+    const user = userEvent.setup()
+    const vietqr = vi.fn().mockResolvedValue({
+      invoiceId: 120,
+      invoiceCode: 'HD000120',
+      total: 15000,
+      bankId: '970436',
+      bankName: 'Vietcombank',
+      accountNo: '0123456789',
+      accountName: 'GYM NHOM 6',
+      transferContent: 'HD000120-SYNCED-15000',
+      qrImageUrl: 'https://img.vietqr.io/image/15000-synced.png',
+    })
+    const invoiceDetail = vi.fn().mockResolvedValue({
+      id: 120,
+      code: 'HD000120',
+      branchId: 1,
+      memberId: null,
+      memberCode: null,
+      memberName: null,
+      memberPhone: null,
+      createdBy: 5,
+      source: 'COUNTER' as const,
+      subtotal: 20000,
+      discount: 5000,
+      promotionCode: 'HE2026',
+      total: 15000,
+      status: 'PENDING' as const,
+      paidAt: null,
+      refundedBy: null,
+      refundedAt: null,
+      refundReason: null,
+      createdAt: '2026-12-03T08:00:00Z',
+      updatedAt: '2026-12-03T08:02:00Z',
+      items: [
+        {
+          id: 501,
+          itemType: 'PRODUCT',
+          packageId: null,
+          productId: 12,
+          description: 'Nước suối 500ml',
+          quantity: 2,
+          unitPrice: 10000,
+          amount: 20000,
+          discountAmount: 5000,
+        },
+      ],
+      payments: [],
+    })
+
+    const api = makeGateway({ vietqr, invoiceDetail })
+    renderPosPage('RECEPTIONIST', api)
+
+    await user.click(await screen.findByRole('button', { name: 'Thêm Nước suối 500ml' }))
+    await user.click(screen.getByRole('button', { name: 'Lập hóa đơn' }))
+    expect(await screen.findByText('HD000120')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('radio', { name: /Chuyển khoản \(VietQR\)/ }))
+    expect(await screen.findByText('HD000120-SYNCED-15000')).toBeInTheDocument()
+    expect(invoiceDetail).toHaveBeenCalledWith(120)
+    expect(vietqr).toHaveBeenCalledTimes(1)
+    expect(screen.getByText(/Đã áp mã HE2026/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Thu tiền' })).toBeEnabled()
+    expect(screen.queryByText(/Số tiền VietQR chưa khớp/)).not.toBeInTheDocument()
   })
 
   it('TC-F12.6.1-01c: hóa đơn mới lập sau khi thu tiền không giữ thông báo hay mã giao dịch của hóa đơn trước', async () => {

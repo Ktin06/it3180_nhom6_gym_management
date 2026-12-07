@@ -14,7 +14,7 @@ import {
 } from 'antd'
 import axios from 'axios'
 import { useEffect, useState } from 'react'
-import type { PaymentMethod, VietQrPayment } from '../../invoices/types/invoice'
+import type { InvoiceDetail, PaymentMethod, VietQrPayment } from '../../invoices/types/invoice'
 import { useInvoicePdf } from '../../invoices/use-invoice-pdf'
 import { PromotionCodeInput } from '../../promotions/components/PromotionCodeInput'
 import type { InvoiceDiscountDto } from '../../promotions/types/promotion'
@@ -34,6 +34,32 @@ const STATUS_LABEL: Record<PosInvoiceDto['status'], { text: string; color: strin
   PAID: { text: 'Đã thanh toán', color: 'green' },
   CANCELLED: { text: 'Đã hủy', color: 'default' },
   REFUNDED: { text: 'Đã hoàn tiền', color: 'volcano' },
+}
+
+function syncInvoiceFromDetail(current: PosInvoiceDto, detail: InvoiceDetail): PosInvoiceDto {
+  const itemsById = new Map(detail.items.map((item) => [item.id, item]))
+  return {
+    ...current,
+    invoiceCode: detail.code,
+    status: detail.status,
+    promotionCode: detail.promotionCode ?? null,
+    subtotal: detail.subtotal,
+    discount: detail.discount,
+    total: detail.total,
+    items: current.items.map((item) => {
+      const fresh = itemsById.get(item.invoiceItemId)
+      return fresh
+        ? {
+            ...item,
+            description: fresh.description,
+            quantity: fresh.quantity,
+            unitPrice: fresh.unitPrice,
+            amount: fresh.amount,
+            discountAmount: fresh.discountAmount,
+          }
+        : item
+    }),
+  }
 }
 
 /**
@@ -93,28 +119,46 @@ export function PosCheckoutPanel({
       invoiceTotal: invoice.total,
       requestVersion: qrVersion,
     }
-    void api.vietqr(invoice.invoiceId).then(
-      (data) => {
+    void api
+      .vietqr(invoice.invoiceId)
+      .then(async (data) => {
         if (!active) return
-        if (data.total !== invoice.total) {
-          setVietQrState({
-            ...request,
-            error: 'Số tiền VietQR chưa khớp tổng hóa đơn. Vui lòng tải lại QR.',
-          })
+        if (data.total === invoice.total) {
+          setQrImageFailed(false)
+          setVietQrState({ ...request, data })
           return
         }
-        setQrImageFailed(false)
-        setVietQrState({ ...request, data })
-      },
-      (error: unknown) => {
+        // Tổng trên server đã thay đổi (ví dụ áp/gỡ mã ở máy khác): tải lại hóa đơn để đồng bộ.
+        const detail = await api.invoiceDetail(invoice.invoiceId)
+        if (!active) return
+        const synced = syncInvoiceFromDetail(invoice, detail)
+        if (detail.status !== 'PENDING') {
+          onInvoiceUpdated(synced)
+          return
+        }
+        if (detail.total === data.total) {
+          setQrImageFailed(false)
+          setVietQrState({ ...request, invoiceTotal: detail.total, data })
+          onInvoiceUpdated(synced)
+          return
+        }
+        if (detail.total !== invoice.total) {
+          onInvoiceUpdated(synced)
+          return
+        }
+        setVietQrState({
+          ...request,
+          error: 'Số tiền VietQR chưa khớp tổng hóa đơn. Vui lòng tải lại QR.',
+        })
+      })
+      .catch((error: unknown) => {
         if (!active) return
         setVietQrState({ ...request, error: posErrorMessage(error) })
-      },
-    )
+      })
     return () => {
       active = false
     }
-  }, [api, currentVietQr, invoice.invoiceId, invoice.status, invoice.total, method, promoBusy, qrVersion])
+  }, [api, currentVietQr, invoice, method, onInvoiceUpdated, promoBusy, qrVersion])
 
   function handlePromotionPending(pending: boolean) {
     setPromoBusy(pending)
