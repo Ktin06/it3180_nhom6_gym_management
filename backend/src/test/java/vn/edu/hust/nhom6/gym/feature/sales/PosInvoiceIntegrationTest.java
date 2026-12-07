@@ -187,7 +187,7 @@ class PosInvoiceIntegrationTest {
                 }
                 """.formatted(nuocId);
 
-        mvc.perform(post("/api/v1/pos/invoices")
+        MvcResult result = mvc.perform(post("/api/v1/pos/invoices")
                         .header(HttpHeaders.AUTHORIZATION, bearer(receptionist1Id, "lt1.pos@gym.vn", UserRole.RECEPTIONIST))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
@@ -195,7 +195,13 @@ class PosInvoiceIntegrationTest {
                 .andExpect(jsonPath("$.items[0].description").value("Nước suối 500ml"))
                 .andExpect(jsonPath("$.items[0].unitPrice").value(10_000))
                 .andExpect(jsonPath("$.items[0].amount").value(20_000))
-                .andExpect(jsonPath("$.total").value(20_000));
+                .andExpect(jsonPath("$.total").value(20_000))
+                .andReturn();
+
+        Long invoiceId = objectMapper.readTree(result.getResponse().getContentAsString())
+                .get("invoiceId").asLong();
+        Long memberId = jdbc.queryForObject("SELECT member_id FROM invoices WHERE id = ?", Long.class, invoiceId);
+        assertThat(memberId).isNull();
     }
 
     @Test
@@ -284,6 +290,20 @@ class PosInvoiceIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"items\":[]}"))
+                .andExpect(status().isBadRequest());
+
+        // Phần tử null trong items
+        mvc.perform(post("/api/v1/pos/invoices")
+                        .header(HttpHeaders.AUTHORIZATION, token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"items\":[null]}"))
+                .andExpect(status().isBadRequest());
+
+        // Số lượng không phải số nguyên (1.5)
+        mvc.perform(post("/api/v1/pos/invoices")
+                        .header(HttpHeaders.AUTHORIZATION, token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"items\":[{\"productId\":%d,\"quantity\":1.5}]}".formatted(sp1)))
                 .andExpect(status().isBadRequest());
 
         // Số lượng 0

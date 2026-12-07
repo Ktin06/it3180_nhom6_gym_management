@@ -4,7 +4,7 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "baseUrl", "value": "http://localhost:8080" },
     { "key": "token", "value": "" },
     { "key": "staffToken", "value": "" },
     { "key": "managerToken", "value": "" },
@@ -49,7 +49,7 @@
               "mode": "raw",
               "raw": "{\n  \"sku\": \"binh-nuoc\",\n  \"name\": \"Bình nước thể thao\",\n  \"unit\": \"cái\",\n  \"price\": 80000\n}"
             },
-            "url": "{{baseUrl}}/products"
+            "url": "{{baseUrl}}/api/v1/products"
           }
         },
         {
@@ -75,7 +75,7 @@
               "mode": "raw",
               "raw": "{\n  \"sku\": \"Binh-Nuoc\",\n  \"name\": \"Bình nước trùng\",\n  \"unit\": \"cái\",\n  \"price\": 80000\n}"
             },
-            "url": "{{baseUrl}}/products"
+            "url": "{{baseUrl}}/api/v1/products"
           }
         },
         {
@@ -101,7 +101,7 @@
               "mode": "raw",
               "raw": "{\n  \"sku\": \"SP-CAM\",\n  \"name\": \"Sản phẩm bị chặn\",\n  \"unit\": \"cái\",\n  \"price\": 10000\n}"
             },
-            "url": "{{baseUrl}}/products"
+            "url": "{{baseUrl}}/api/v1/products"
           }
         },
         {
@@ -128,7 +128,7 @@
               "mode": "raw",
               "raw": "{\n  \"name\": \"Nước suối 500ml\",\n  \"unit\": \"chai\",\n  \"price\": 12000\n}"
             },
-            "url": "{{baseUrl}}/products/{{productId}}"
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}"
           }
         },
         {
@@ -138,7 +138,7 @@
             "header": [
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
-            "url": "{{baseUrl}}/products/{{productId}}/deactivate"
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}/deactivate"
           }
         },
         {
@@ -148,7 +148,7 @@
             "header": [
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
-            "url": "{{baseUrl}}/products/{{productId}}/activate"
+            "url": "{{baseUrl}}/api/v1/products/{{productId}}/activate"
           }
         }
       ]
@@ -174,7 +174,7 @@
             "header": [
               { "key": "Authorization", "value": "Bearer {{managerToken}}" }
             ],
-            "url": "{{baseUrl}}/inventories?page=0&size=20"
+            "url": "{{baseUrl}}/api/v1/inventories?page=0&size=20"
           }
         },
         {
@@ -184,7 +184,7 @@
             "header": [
               { "key": "Authorization", "value": "Bearer {{managerToken}}" }
             ],
-            "url": "{{baseUrl}}/inventories/summary"
+            "url": "{{baseUrl}}/api/v1/inventories/summary"
           }
         },
         {
@@ -211,7 +211,7 @@
               "mode": "raw",
               "raw": "{\n  \"branchId\": null,\n  \"productId\": {{productId}},\n  \"quantity\": 10,\n  \"unitCost\": 50000,\n  \"note\": \"Nhập lô đầu\"\n}"
             },
-            "url": "{{baseUrl}}/inventories/imports"
+            "url": "{{baseUrl}}/api/v1/inventories/imports"
           }
         },
         {
@@ -237,7 +237,7 @@
               "mode": "raw",
               "raw": "{\n  \"branchId\": null,\n  \"productId\": {{productId}},\n  \"change\": -999,\n  \"note\": \"Kiểm kê thiếu\"\n}"
             },
-            "url": "{{baseUrl}}/inventories/adjustments"
+            "url": "{{baseUrl}}/api/v1/inventories/adjustments"
           }
         },
         {
@@ -263,7 +263,7 @@
               "mode": "raw",
               "raw": "{\n  \"branchId\": null,\n  \"productId\": {{productId}},\n  \"change\": -2,\n  \"note\": \"Vỡ 2 chai\"\n}"
             },
-            "url": "{{baseUrl}}/inventories/adjustments"
+            "url": "{{baseUrl}}/api/v1/inventories/adjustments"
           }
         },
         {
@@ -289,7 +289,7 @@
               "mode": "raw",
               "raw": "{\n  \"branchId\": null,\n  \"productId\": {{productId}},\n  \"minQuantity\": 5\n}"
             },
-            "url": "{{baseUrl}}/inventories/min-quantity"
+            "url": "{{baseUrl}}/api/v1/inventories/min-quantity"
           }
         },
         {
@@ -310,7 +310,7 @@
             "header": [
               { "key": "Authorization", "value": "Bearer {{managerToken}}" }
             ],
-            "url": "{{baseUrl}}/inventories/movements?productId={{productId}}&page=0&size=20"
+            "url": "{{baseUrl}}/api/v1/inventories/movements?productId={{productId}}&page=0&size=20"
           }
         }
       ]
@@ -345,7 +345,7 @@
             "header": [
               { "key": "Authorization", "value": "Bearer {{staffToken}}" }
             ],
-            "url": "{{baseUrl}}/pos/products"
+            "url": "{{baseUrl}}/api/v1/pos/products"
           }
         },
         {
@@ -375,7 +375,7 @@
               "mode": "raw",
               "raw": "{\n  \"items\": [\n    { \"productId\": {{waterProductId}}, \"quantity\": 2, \"unitPrice\": 1 },\n    { \"productId\": {{gloveProductId}}, \"quantity\": 1 }\n  ],\n  \"total\": 2\n}"
             },
-            "url": "{{baseUrl}}/pos/invoices"
+            "url": "{{baseUrl}}/api/v1/pos/invoices"
           }
         },
         {
@@ -402,7 +402,7 @@
               "mode": "raw",
               "raw": "{\n  \"items\": [\n    { \"productId\": {{gloveProductId}}, \"quantity\": 6 }\n  ]\n}"
             },
-            "url": "{{baseUrl}}/pos/invoices"
+            "url": "{{baseUrl}}/api/v1/pos/invoices"
           }
         },
         {
@@ -429,7 +429,32 @@
               "mode": "raw",
               "raw": "{\n  \"items\": [\n    { \"productId\": {{towelProductId}}, \"quantity\": 1 }\n  ]\n}"
             },
-            "url": "{{baseUrl}}/pos/invoices"
+            "url": "{{baseUrl}}/api/v1/pos/invoices"
+          }
+        },
+        {
+          "name": "3c-0. Lay ID san pham ngung ban tu danh muc kho (QL - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const content = pm.response.json().content || [];",
+                  "const inactive = content.find(p => p.sku === 'BANH-PROTEIN') || content[0];",
+                  "pm.test('Co san pham ngung ban', () => pm.expect(inactive).to.be.an('object'));",
+                  "if (inactive) pm.collectionVariables.set('inactiveProductId', inactive.productId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/inventories?productStatus=INACTIVE&page=0&size=10"
           }
         },
         {
@@ -456,7 +481,7 @@
               "mode": "raw",
               "raw": "{\n  \"items\": [\n    { \"productId\": {{inactiveProductId}}, \"quantity\": 1 }\n  ]\n}"
             },
-            "url": "{{baseUrl}}/pos/invoices"
+            "url": "{{baseUrl}}/api/v1/pos/invoices"
           }
         },
         {
@@ -483,7 +508,7 @@
               "mode": "raw",
               "raw": "{\n  \"code\": \"GIAM50K\"\n}"
             },
-            "url": "{{baseUrl}}/invoices/{{posInvoiceId}}/promotion"
+            "url": "{{baseUrl}}/api/v1/invoices/{{posInvoiceId}}/promotion"
           }
         },
         {
@@ -510,7 +535,7 @@
               "mode": "raw",
               "raw": "{\n  \"method\": \"CASH\"\n}"
             },
-            "url": "{{baseUrl}}/invoices/{{posInvoiceId}}/payments"
+            "url": "{{baseUrl}}/api/v1/invoices/{{posInvoiceId}}/payments"
           }
         },
         {
@@ -537,7 +562,7 @@
               "mode": "raw",
               "raw": "{\n  \"items\": [\n    { \"productId\": {{gloveProductId}}, \"quantity\": 4 }\n  ]\n}"
             },
-            "url": "{{baseUrl}}/pos/invoices"
+            "url": "{{baseUrl}}/api/v1/pos/invoices"
           }
         },
         {
@@ -564,7 +589,7 @@
               "mode": "raw",
               "raw": "{\n  \"items\": [\n    { \"productId\": {{gloveProductId}}, \"quantity\": 4 }\n  ]\n}"
             },
-            "url": "{{baseUrl}}/pos/invoices"
+            "url": "{{baseUrl}}/api/v1/pos/invoices"
           }
         },
         {
@@ -591,7 +616,7 @@
               "mode": "raw",
               "raw": "{\n  \"method\": \"CASH\"\n}"
             },
-            "url": "{{baseUrl}}/invoices/{{posInvoice1Id}}/payments"
+            "url": "{{baseUrl}}/api/v1/invoices/{{posInvoice1Id}}/payments"
           }
         },
         {
@@ -618,7 +643,7 @@
               "mode": "raw",
               "raw": "{\n  \"method\": \"CASH\"\n}"
             },
-            "url": "{{baseUrl}}/invoices/{{posInvoice2Id}}/payments"
+            "url": "{{baseUrl}}/api/v1/invoices/{{posInvoice2Id}}/payments"
           }
         },
         {
@@ -640,7 +665,7 @@
             "header": [
               { "key": "Authorization", "value": "Bearer {{staffToken}}" }
             ],
-            "url": "{{baseUrl}}/invoices/{{posInvoice2Id}}/cancel"
+            "url": "{{baseUrl}}/api/v1/invoices/{{posInvoice2Id}}/cancel"
           }
         },
         {
@@ -667,7 +692,7 @@
               "mode": "raw",
               "raw": "{\n  \"refundReason\": \"Khách đổi ý, hoàn tiền không tự cộng kho\"\n}"
             },
-            "url": "{{baseUrl}}/invoices/{{posInvoiceId}}/refund"
+            "url": "{{baseUrl}}/api/v1/invoices/{{posInvoiceId}}/refund"
           }
         },
         {
@@ -693,7 +718,33 @@
               "mode": "raw",
               "raw": "{\n  \"items\": [\n    { \"productId\": {{waterProductId}}, \"quantity\": 1 }\n  ]\n}"
             },
-            "url": "{{baseUrl}}/pos/invoices"
+            "url": "{{baseUrl}}/api/v1/pos/invoices"
+          }
+        },
+        {
+          "name": "9b. Huan luyen vien lap hoa don ban hang bi chan (HLV - 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{trainerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"productId\": {{waterProductId}}, \"quantity\": 1 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/pos/invoices"
           }
         }
       ]

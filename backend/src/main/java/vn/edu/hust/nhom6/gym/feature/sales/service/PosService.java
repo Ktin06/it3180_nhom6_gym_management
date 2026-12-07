@@ -68,6 +68,12 @@ public class PosService {
             productsById.put(product.getId(), product);
         }
 
+        for (PosInvoiceItemRequest item : request.items()) {
+            if (!productsById.containsKey(item.productId())) {
+                throw new NotFoundException("Sản phẩm không tồn tại trên hệ thống.");
+            }
+        }
+
         Map<Long, Integer> stockByProductId = new HashMap<>();
         for (Inventory inventory : inventoryRepository.findByBranchIdAndProductIdIn(branchId, uniqueProductIds)) {
             stockByProductId.put(inventory.getProductId(), inventory.getQuantity());
@@ -76,9 +82,6 @@ public class PosService {
         List<InvoiceLineDraft> lines = new ArrayList<>(request.items().size());
         for (PosInvoiceItemRequest item : request.items()) {
             Product product = productsById.get(item.productId());
-            if (product == null) {
-                throw new NotFoundException("Sản phẩm không tồn tại trên hệ thống.");
-            }
             if (product.getStatus() != ProductStatus.ACTIVE) {
                 throw new BusinessRuleException("Sản phẩm " + product.getName() + " đã ngừng bán.");
             }

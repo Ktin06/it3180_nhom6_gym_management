@@ -221,8 +221,8 @@ class PosPaymentIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F12.6.1-04a: Một dòng thiếu hàng thì rollback toàn bộ, không trừ dòng nào")
-    void tcF12_6_1_04a_partialShortageRollsBackAllStockDeductions() throws Exception {
+    @DisplayName("TC-F12.6.1-04b: Một dòng thiếu hàng thì rollback toàn bộ, không trừ dòng nào")
+    void tcF12_6_1_04b_partialShortageRollsBackAllStockDeductions() throws Exception {
         Long nuocId = chenSanPham("NUOC-SUOI-500", "Nước suối 500ml", "chai", 10_000, "ACTIVE");
         Long gangId = chenSanPham("GANG-TAY", "Găng tay", "đôi", 150_000, "ACTIVE");
         chenTonKho(branch1Id, nuocId, 20, 5);
@@ -263,8 +263,8 @@ class PosPaymentIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F12.6.1-05a: Hai quầy thu tiền cùng lúc món cuối: một 200, một 422, tồn 0 và đúng 1 dòng OUT")
-    void tcF12_6_1_05a_concurrentPaymentForLastItemAllowsOnlyOne() throws Exception {
+    @DisplayName("TC-F12.6.1-05b: Hai quầy thu tiền cùng lúc món cuối: một 200, một 422, tồn 0 và đúng 1 dòng OUT")
+    void tcF12_6_1_05b_concurrentPaymentForLastItemAllowsOnlyOne() throws Exception {
         Long nuocId = chenSanPham("NUOC-SUOI-500", "Nước suối 500ml", "chai", 10_000, "ACTIVE");
         chenTonKho(branch1Id, nuocId, 1, 0);
 
