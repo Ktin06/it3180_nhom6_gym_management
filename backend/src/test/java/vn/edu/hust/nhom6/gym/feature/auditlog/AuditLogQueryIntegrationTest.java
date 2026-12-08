@@ -32,7 +32,7 @@ import vn.edu.hust.nhom6.gym.feature.auth.JwtTestSupport;
 import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 
 /**
- * Kiểm thử tích hợp các API xem, lọc, người thao tác và chi tiết nhật ký hoạt động F17 (T014, T021, T025).
+ * Kiểm thử tích hợp các API xem, lọc, người thao tác và chi tiết nhật ký hoạt động F17 (T014, T021, T025, T045).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -314,6 +314,74 @@ class AuditLogQueryIntegrationTest {
             .andExpect(jsonPath("$.newValue").value(nullValue()));
 
         assertThat(id).isPositive();
+    }
+
+    @Test
+    @DisplayName("TC-F17.1.2-05a: Dòng chèn theo định dạng cũ (REFUND, CLASS_BOOKING_LOCK, CREATE workout_logs) vẫn hiện trong danh sách và chi tiết")
+    void dongChenTheoDinhDangCuVanHienTrongDanhSachVaChiTiet() throws Exception {
+        OffsetDateTime base = OffsetDateTime.of(2026, 12, 3, 7, 0, 0, 0, ZoneOffset.UTC);
+        // 1. Định dạng cũ của RefundAuditRepository (F5)
+        Long refundId = chenNhatKy(managerAId, branchA, "REFUND", "invoices", 301L,
+            "{\"status\":\"PAID\",\"total\":1500000}",
+            "{\"status\":\"CANCELLED\",\"refundAmount\":1500000,\"reason\":\"Hoàn theo yêu cầu\"}",
+            "127.0.0.1", base.plusMinutes(1));
+        // 2. Định dạng cũ của ClassRepository.lockBooking (F8) — old_value và ip rỗng
+        Long lockId = chenNhatKy(managerAId, branchA, "CLASS_BOOKING_LOCK", "members", 88L,
+            null, "{\"lockedUntil\":\"2026-12-10T10:00:00Z\"}", null, base.plusMinutes(2));
+        // 3. Định dạng cũ của WorkoutLogAuditRepository (F9) — old_value và ip rỗng
+        Long workoutId = chenNhatKy(receptionistBId, branchB, "CREATE", "workout_logs", 502L,
+            null, "{\"memberId\":88,\"exercise\":\"Squat\",\"sets\":4,\"reps\":10}", null, base.plusMinutes(3));
+
+        String ownerToken = bearer(ownerId, "owner@gym.vn", UserRole.SUPER_ADMIN);
+
+        // Kiểm tra hiển thị đủ 3 dòng trong danh sách (mới nhất trước)
+        mvc.perform(get("/api/v1/audit-logs")
+                .header(HttpHeaders.AUTHORIZATION, ownerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalElements").value(3))
+            .andExpect(jsonPath("$.content", hasSize(3)))
+            .andExpect(jsonPath("$.content[0].id").value(workoutId))
+            .andExpect(jsonPath("$.content[0].action").value("CREATE"))
+            .andExpect(jsonPath("$.content[0].entity").value("workout_logs"))
+            .andExpect(jsonPath("$.content[0].changedFields", containsInAnyOrder("memberId", "exercise", "sets", "reps")))
+            .andExpect(jsonPath("$.content[1].id").value(lockId))
+            .andExpect(jsonPath("$.content[1].action").value("CLASS_BOOKING_LOCK"))
+            .andExpect(jsonPath("$.content[1].entity").value("members"))
+            .andExpect(jsonPath("$.content[1].changedFields", containsInAnyOrder("lockedUntil")))
+            .andExpect(jsonPath("$.content[2].id").value(refundId))
+            .andExpect(jsonPath("$.content[2].action").value("REFUND"))
+            .andExpect(jsonPath("$.content[2].entity").value("invoices"));
+
+        // Kiểm tra xem chi tiết từng dòng định dạng cũ
+        mvc.perform(get("/api/v1/audit-logs/{id}", refundId)
+                .header(HttpHeaders.AUTHORIZATION, ownerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.action").value("REFUND"))
+            .andExpect(jsonPath("$.entity").value("invoices"))
+            .andExpect(jsonPath("$.oldValue.status").value("PAID"))
+            .andExpect(jsonPath("$.oldValue.total").value(1500000))
+            .andExpect(jsonPath("$.newValue.status").value("CANCELLED"))
+            .andExpect(jsonPath("$.newValue.refundAmount").value(1500000))
+            .andExpect(jsonPath("$.ip").value("127.0.0.1"));
+
+        mvc.perform(get("/api/v1/audit-logs/{id}", lockId)
+                .header(HttpHeaders.AUTHORIZATION, ownerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.action").value("CLASS_BOOKING_LOCK"))
+            .andExpect(jsonPath("$.entity").value("members"))
+            .andExpect(jsonPath("$.oldValue").value(nullValue()))
+            .andExpect(jsonPath("$.newValue.lockedUntil").value("2026-12-10T10:00:00Z"))
+            .andExpect(jsonPath("$.ip").value(nullValue()));
+
+        mvc.perform(get("/api/v1/audit-logs/{id}", workoutId)
+                .header(HttpHeaders.AUTHORIZATION, ownerToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.action").value("CREATE"))
+            .andExpect(jsonPath("$.entity").value("workout_logs"))
+            .andExpect(jsonPath("$.oldValue").value(nullValue()))
+            .andExpect(jsonPath("$.newValue.exercise").value("Squat"))
+            .andExpect(jsonPath("$.newValue.sets").value(4))
+            .andExpect(jsonPath("$.ip").value(nullValue()));
     }
 
     private Long taoHoacLayChiNhanh(String code, String name) {
