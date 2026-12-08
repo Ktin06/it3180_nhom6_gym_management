@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "F5 – Hóa đơn, thu tiền tại quầy, VietQR và PDF (S2-09)",
-    "description": "API của thẻ S2-09.1 (UC-F5.2, UC-F5.3 luồng A1). baseUrl gồm /api/v1. Chạy tuần tự từng thư mục. Nhập token tại máy, không lưu lên Git. saleMemberId và cancelMemberId là hai hội viên CN01 chưa có gói cùng loại với salePackageId (dữ liệu mẫu: HV999010 và một hội viên khác chưa có gói); salePackageId là gói TIME đang bán ở CN01. Phạm vi S2-09: sáu endpoint hóa đơn; hoàn tiền thuộc S2-38. Hai thư mục thu tiền/hủy chạy tuần tự. Thư mục kiểm tra số tiền dùng amountMemberId và freeMemberId riêng (chưa có gói chờ cùng loại); freePackageId phải có giá 0. Các token để trống trong file, nhập tại máy. Hoàn tiền S2-38: dùng managerToken của quản lý CN01, refundMemberId chưa có gói cùng loại và usedInvoiceId là hóa đơn PAID có gói đã check-in.",
+    "description": "API của thẻ S2-09.1 (UC-F5.2, UC-F5.3 luồng A1). baseUrl là địa chỉ máy chủ. Chạy tuần tự từng thư mục. Nhập token tại máy, không lưu lên Git. saleMemberId và cancelMemberId là hai hội viên CN01 chưa có gói cùng loại với salePackageId (dữ liệu mẫu: HV999010 và một hội viên khác chưa có gói); salePackageId là gói TIME đang bán ở CN01. Phạm vi S2-09: sáu endpoint hóa đơn; hoàn tiền thuộc S2-38. Hai thư mục thu tiền/hủy chạy tuần tự. Thư mục kiểm tra số tiền dùng amountMemberId và freeMemberId riêng (chưa có gói chờ cùng loại); freePackageId phải có giá 0. Các token để trống trong file, nhập tại máy. Hoàn tiền S2-38: dùng managerToken của quản lý CN01, refundMemberId chưa có gói cùng loại và usedInvoiceId là hóa đơn PAID có gói đã check-in.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -12,7 +12,7 @@
           "name": "Bước 1 – Bán gói (tạo hóa đơn PENDING để thu tiền)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "description": "Hội viên saleMemberId chưa có gói cùng loại. Lưu invoiceId vào payInvoiceId.",
             "auth": {
               "type": "bearer",
@@ -52,7 +52,7 @@
           "name": "US-F5.2.1 E1 400 – method sai",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{payInvoiceId}}/payments",
+            "url": "{{baseUrl}}/api/v1/invoices/{{payInvoiceId}}/payments",
             "description": "method chỉ nhận CASH hoặc BANK_TRANSFER.",
             "auth": {
               "type": "bearer",
@@ -91,7 +91,7 @@
           "name": "US-F5.2.1 E3 403 – token Hội viên hoặc Huấn luyện viên",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{payInvoiceId}}/payments",
+            "url": "{{baseUrl}}/api/v1/invoices/{{payInvoiceId}}/payments",
             "description": "Chỉ lễ tân, quản lý chi nhánh được xác nhận thu tiền (BR-F5-03).",
             "auth": {
               "type": "bearer",
@@ -130,7 +130,7 @@
           "name": "TC-F5.2.1-01a 200 – Thu tiền chuyển khoản, gói ACTIVE từ hôm nay",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{payInvoiceId}}/payments",
+            "url": "{{baseUrl}}/api/v1/invoices/{{payInvoiceId}}/payments",
             "description": "Số tiền lấy từ invoices.total, client không gửi. Gói ACTIVE, end_date = hôm nay + số ngày - 1.",
             "auth": {
               "type": "bearer",
@@ -169,7 +169,7 @@
           "name": "US-F5.2.1 E6a 422 – Thu tiền lần hai",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{payInvoiceId}}/payments",
+            "url": "{{baseUrl}}/api/v1/invoices/{{payInvoiceId}}/payments",
             "description": "Hóa đơn đã PAID.",
             "auth": {
               "type": "bearer",
@@ -208,7 +208,7 @@
           "name": "US-F5.3.1 KB2 422 – Hủy hóa đơn đã PAID",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/invoices/{{payInvoiceId}}/cancel",
+            "url": "{{baseUrl}}/api/v1/invoices/{{payInvoiceId}}/cancel",
             "description": "Chỉ hủy được hóa đơn PENDING.",
             "auth": {
               "type": "bearer",
@@ -237,7 +237,7 @@
           "name": "US-F5.2.1 E4 404 – Hóa đơn không tồn tại",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/999999999/payments",
+            "url": "{{baseUrl}}/api/v1/invoices/999999999/payments",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -281,7 +281,7 @@
           "name": "Bước 1 – Bán gói (tạo hóa đơn PENDING để hủy)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "description": "Dùng cancelMemberId: hội viên chưa có gói cùng loại với salePackageId. Lưu invoiceId vào cancelInvoiceId.",
             "auth": {
               "type": "bearer",
@@ -321,7 +321,7 @@
           "name": "US-F5.3.1 KB1 200 – Hủy hóa đơn PENDING",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/invoices/{{cancelInvoiceId}}/cancel",
+            "url": "{{baseUrl}}/api/v1/invoices/{{cancelInvoiceId}}/cancel",
             "description": "Hóa đơn và gói PENDING đi kèm chuyển CANCELLED (BR-F5-08).",
             "auth": {
               "type": "bearer",
@@ -350,7 +350,7 @@
           "name": "US-F5.2.1 E6a 422 – Thu tiền hóa đơn đã hủy",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{cancelInvoiceId}}/payments",
+            "url": "{{baseUrl}}/api/v1/invoices/{{cancelInvoiceId}}/payments",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -389,7 +389,7 @@
           "name": "US-F5.3.1 E2 401 – Hủy không có token",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/invoices/{{cancelInvoiceId}}/cancel",
+            "url": "{{baseUrl}}/api/v1/invoices/{{cancelInvoiceId}}/cancel",
             "description": "",
             "auth": {
               "type": "noauth"
@@ -416,7 +416,7 @@
           "name": "US-F5.3.1 KB 200 – Danh sách hóa đơn chi nhánh (mới nhất trước)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices?page=0&size=20",
+            "url": "{{baseUrl}}/api/v1/invoices?page=0&size=20",
             "description": "Lễ tân hoặc quản lý chỉ thấy hóa đơn chi nhánh mình, sắp xếp createdAt DESC. Hóa đơn khách lẻ (member_id rỗng) vẫn hiện nhờ LEFT JOIN members.",
             "auth": {
               "type": "bearer",
@@ -445,7 +445,7 @@
           "name": "US-F5.3.1 KB 200 – Lọc theo status, source, fromDate, toDate, keyword",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices?status=PENDING&source=COUNTER&fromDate=2026-11-01&toDate=2026-11-30&keyword=HD",
+            "url": "{{baseUrl}}/api/v1/invoices?status=PENDING&source=COUNTER&fromDate=2026-11-01&toDate=2026-11-30&keyword=HD",
             "description": "fromDate/toDate tính theo ngày Việt Nam nửa mở [from 00:00 VN, to+1 00:00 VN). keyword khớp mã hóa đơn, tên hoặc số điện thoại hội viên.",
             "auth": {
               "type": "bearer",
@@ -474,7 +474,7 @@
           "name": "US-F5.3.1 BR-F5-06 200 – Chủ chuỗi xem toàn chuỗi và lọc branchId",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices?branchId={{branchId}}",
+            "url": "{{baseUrl}}/api/v1/invoices?branchId={{branchId}}",
             "description": "SUPER_ADMIN xem mọi chi nhánh (bỏ branchId) hoặc lọc theo branchId. Lễ tân/quản lý truyền branchId sẽ bị bỏ qua.",
             "auth": {
               "type": "bearer",
@@ -503,7 +503,7 @@
           "name": "US-F5.3.1 KB 200 – Chi tiết hóa đơn (gồm items và payments)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices/{{payInvoiceId}}",
+            "url": "{{baseUrl}}/api/v1/invoices/{{payInvoiceId}}",
             "description": "Trả thông tin hóa đơn, hội viên (rỗng với khách lẻ), danh sách dòng hóa đơn (items) và phiếu thu (payments kèm receivedByName).",
             "auth": {
               "type": "bearer",
@@ -532,7 +532,7 @@
           "name": "US-F5.3.1 E3 404 – Chi tiết hóa đơn không tồn tại hoặc chi nhánh khác",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices/999999999",
+            "url": "{{baseUrl}}/api/v1/invoices/999999999",
             "description": "Hóa đơn ngoài chi nhánh cũng trả 404 để không lộ sự tồn tại.",
             "auth": {
               "type": "bearer",
@@ -561,7 +561,7 @@
           "name": "US-F5.3.1 E2 403 – Huấn luyện viên hoặc Hội viên bị từ chối",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "description": "TRAINER và MEMBER không được xem danh sách hóa đơn tại quầy.",
             "auth": {
               "type": "bearer",
@@ -590,7 +590,7 @@
           "name": "US-F5.3.1 kiểm tra dữ liệu 400 – fromDate lớn hơn toDate",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices?fromDate=2026-11-30&toDate=2026-11-01",
+            "url": "{{baseUrl}}/api/v1/invoices?fromDate=2026-11-30&toDate=2026-11-01",
             "description": "Khoảng ngày không hợp lệ trả 400.",
             "auth": {
               "type": "bearer",
@@ -624,7 +624,7 @@
           "name": "US-F5.1.1 KB1 200 – Sinh mã VietQR cho hóa đơn PENDING",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices/{{pendingInvoiceId}}/vietqr",
+            "url": "{{baseUrl}}/api/v1/invoices/{{pendingInvoiceId}}/vietqr",
             "description": "Lễ tân hoặc quản lý chi nhánh lấy URL VietQR cho hóa đơn đang PENDING trong chi nhánh mình. Số tiền lấy từ invoices.total, nội dung '{branch_code} {invoice_code}'.",
             "auth": {
               "type": "bearer",
@@ -653,7 +653,7 @@
           "name": "US-F5.4.1 KB1 200 – Tải hóa đơn PDF (PAID hoặc REFUNDED)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices/{{payInvoiceId}}/pdf",
+            "url": "{{baseUrl}}/api/v1/invoices/{{payInvoiceId}}/pdf",
             "description": "Xuất file PDF hóa đơn đã thanh toán hoặc đã hoàn tiền (Content-Type: application/pdf, tên file hoa-don-{code}.pdf). Hội viên dùng token của mình cũng tải được hóa đơn của chính mình.",
             "auth": {
               "type": "bearer",
@@ -687,7 +687,7 @@
           "name": "Chuẩn bị hóa đơn kiểm tra số tiền",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -726,7 +726,7 @@
           "name": "TC-F5.2.1-10a – Thu tiền bỏ qua amount/total giả",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{amountInvoiceId}}/payments",
+            "url": "{{baseUrl}}/api/v1/invoices/{{amountInvoiceId}}/payments",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -764,7 +764,7 @@
           "name": "AC-F5.2.1-10 – Đọc lại đơn giá và tổng tiền",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices/{{amountInvoiceId}}",
+            "url": "{{baseUrl}}/api/v1/invoices/{{amountInvoiceId}}",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -792,7 +792,7 @@
           "name": "Chuẩn bị hóa đơn 0 đồng",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -828,10 +828,39 @@
           ]
         },
         {
+          "name": "TC-F5.1.1-09a – VietQR hóa đơn 0 đồng trả 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Thông báo 0 đồng', () => pm.expect(pm.response.json().detail).to.include('0 đồng'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/invoices/{{freeInvoiceId}}/vietqr",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "TC-F5.2.1-03a – Thu hóa đơn 0 đồng có phiếu thu",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{freeInvoiceId}}/payments",
+            "url": "{{baseUrl}}/api/v1/invoices/{{freeInvoiceId}}/payments",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -874,7 +903,7 @@
           "name": "AC-F5.3.1-09 – size vượt 100",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices?size=101",
+            "url": "{{baseUrl}}/api/v1/invoices?size=101",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -902,7 +931,7 @@
           "name": "AC-F5.3.1-09 – Ngày bắt đầu sau ngày kết thúc",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices?fromDate=2026-11-25&toDate=2026-11-24",
+            "url": "{{baseUrl}}/api/v1/invoices?fromDate=2026-11-25&toDate=2026-11-24",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -930,7 +959,7 @@
           "name": "TC-F5.1.1-07b – ID VietQR không hợp lệ",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices/0/vietqr",
+            "url": "{{baseUrl}}/api/v1/invoices/0/vietqr",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -958,7 +987,7 @@
           "name": "TC-F5.4.1-07b – ID PDF không hợp lệ",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices/abc/pdf",
+            "url": "{{baseUrl}}/api/v1/invoices/abc/pdf",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -981,6 +1010,51 @@
               }
             }
           ]
+        },
+        {
+          "name": "TC-F5.3.1-09e – keyword vượt 100 ký tự trả 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Có errors.keyword', () => pm.expect(pm.response.json().errors.keyword).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices?keyword=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices"
+              ],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -991,7 +1065,7 @@
           "name": "AC-F5.3.1-04 – Chủ chuỗi đọc danh mục chi nhánh",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices/branches",
+            "url": "{{baseUrl}}/api/v1/invoices/branches",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -1019,7 +1093,7 @@
           "name": "AC-F5.3.1-08 – Lễ tân không được đọc danh mục toàn chuỗi",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices/branches",
+            "url": "{{baseUrl}}/api/v1/invoices/branches",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -1047,7 +1121,7 @@
           "name": "AC-F5.3.1-08 – Chưa đăng nhập",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/invoices/branches",
+            "url": "{{baseUrl}}/api/v1/invoices/branches",
             "auth": {
               "type": "noauth"
             }
@@ -1073,7 +1147,7 @@
           "name": "Bước 1 – Bán gói (tạo hóa đơn để hoàn tiền)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices",
+            "url": "{{baseUrl}}/api/v1/invoices",
             "description": "Hội viên refundMemberId chưa có gói cùng loại, chưa check-in, không có chỗ đặt lớp BOOKED sắp tới. Lưu invoiceId vào refundInvoiceId.",
             "auth": {
               "type": "bearer",
@@ -1113,7 +1187,7 @@
           "name": "Bước 2 – Thu tiền (hóa đơn PAID, gói ACTIVE)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{refundInvoiceId}}/payments",
+            "url": "{{baseUrl}}/api/v1/invoices/{{refundInvoiceId}}/payments",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -1152,7 +1226,7 @@
           "name": "US-F5.5.1 KB2 403 – Lễ tân hoàn tiền",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{refundInvoiceId}}/refund",
+            "url": "{{baseUrl}}/api/v1/invoices/{{refundInvoiceId}}/refund",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -1191,7 +1265,7 @@
           "name": "US-F5.5.1 E1 400 – Thiếu lý do hoàn tiền",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{refundInvoiceId}}/refund",
+            "url": "{{baseUrl}}/api/v1/invoices/{{refundInvoiceId}}/refund",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -1230,7 +1304,7 @@
           "name": "US-F5.5.1 E4 404 – Hóa đơn không tồn tại",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/999999999/refund",
+            "url": "{{baseUrl}}/api/v1/invoices/999999999/refund",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -1269,7 +1343,7 @@
           "name": "US-F5.5.1 KB1 200 – Quản lý hoàn tiền hóa đơn PAID chưa dùng",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{refundInvoiceId}}/refund",
+            "url": "{{baseUrl}}/api/v1/invoices/{{refundInvoiceId}}/refund",
             "description": "Sau bước này: GET /invoices/{{refundInvoiceId}} thấy status REFUNDED, phiếu thu CANCELLED; gói của hóa đơn CANCELLED.",
             "auth": {
               "type": "bearer",
@@ -1308,7 +1382,7 @@
           "name": "US-F5.5.1 E6 422 – Hoàn lần hai hóa đơn đã REFUNDED",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{refundInvoiceId}}/refund",
+            "url": "{{baseUrl}}/api/v1/invoices/{{refundInvoiceId}}/refund",
             "description": "",
             "auth": {
               "type": "bearer",
@@ -1347,7 +1421,7 @@
           "name": "US-F5.5.1 E7 422 – Gói đã check-in thì không hoàn được",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{usedInvoiceId}}/refund",
+            "url": "{{baseUrl}}/api/v1/invoices/{{usedInvoiceId}}/refund",
             "description": "usedInvoiceId: hóa đơn PAID CN01 mà gói đã có ít nhất một lượt check-in (thu tiền rồi check-in hội viên đó qua F4).",
             "auth": {
               "type": "bearer",
@@ -1386,7 +1460,7 @@
           "name": "US-F5.5.1 E2 401 – Không có token",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{refundInvoiceId}}/refund",
+            "url": "{{baseUrl}}/api/v1/invoices/{{refundInvoiceId}}/refund",
             "description": "",
             "auth": {
               "type": "noauth"
@@ -1415,12 +1489,57 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Kiểm tra hội viên trước thu tiền – AC-F5.2.1-13 (chuẩn bị thủ công)",
+      "description": "Chạy riêng từng ca trên dữ liệu kiểm thử: lập hóa đơn PENDING đúng CN01 khi hội viên ACTIVE, sau đó đổi INACTIVE hoặc xóa mềm. Điền unavailableMemberInvoiceId cho từng ca độc lập: 13a PACKAGE/INACTIVE; 13b PACKAGE/xóa mềm còn status ACTIVE; 13c TRANSFER_FEE/INACTIVE; 13d TRANSFER_FEE/xóa mềm còn status ACTIVE. Kiểm tra DB: hóa đơn/gói chờ không đổi, không thêm payments. JUnit InvoicePaymentIntegrationTest tự động dựng và kiểm cả bốn ca.",
+      "item": [
+        {
+          "name": "TC-F5.2.1-13a–13d 422 – Không thu tiền hội viên ngừng hoạt động hoặc xóa mềm",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/invoices/{{unavailableMemberInvoiceId}}/payments",
+            "description": "Dùng invoice PENDING đã chuẩn bị; hồ sơ gắn invoice vừa chuyển INACTIVE hoặc có deleted_at. Hóa đơn khách lẻ không thuộc ca bị chặn này.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"method\": \"CASH\" }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422 và đúng thông báo hội viên ngừng hoạt động', () => { pm.response.to.have.status(422); pm.expect(pm.response.json().detail).to.eql('Hội viên đã ngừng hoạt động, không thể thu tiền.'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080/api/v1"
+      "value": "http://localhost:8080"
     },
     {
       "key": "receptionistToken",
@@ -1500,6 +1619,10 @@
     },
     {
       "key": "usedInvoiceId",
+      "value": ""
+    },
+    {
+      "key": "unavailableMemberInvoiceId",
       "value": ""
     }
   ]

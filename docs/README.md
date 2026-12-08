@@ -48,6 +48,7 @@ Sơ đồ UML và wireframe vẽ bằng draw.io (trong VS Code dùng tiện ích
 | [0012](decisions/0012-quy-uoc-ma-truy-vet.md) | Quy ước mã truy vết Chức năng → UC → US → AC → TC |
 | [0013](decisions/0013-gui-email-qua-brevo.md) | Gửi email qua API HTTPS của Brevo |
 | [0014](decisions/0014-bo-danh-sach-cho-lop-hoc-nhom.md) | Bỏ danh sách chờ lớp học nhóm: còn chỗ thì đặt, đầy là hết chỗ |
+| [0015](decisions/0015-sprint-3-khong-tao-issue-user-story.md) | Sprint 3 không tạo issue user story; user story F11–F19 nằm trong `specs/` |
 
 ## Khác
 
@@ -58,5 +59,6 @@ Sơ đồ UML và wireframe vẽ bằng draw.io (trong VS Code dùng tiện ích
 | [testing/](testing/) | Kế hoạch và báo cáo kiểm thử (sẽ bổ sung) |
 | [guides/cai-dat-moi-truong.md](guides/cai-dat-moi-truong.md) | Hướng dẫn cài đặt môi trường cho Windows và macOS |
 | [guides/quy-tac-ma-nguon.md](guides/quy-tac-ma-nguon.md) | Quy tắc mã nguồn bắt buộc, quy tắc nghiệp vụ dễ làm sai, quy trình làm một chức năng |
+| [guides/huong-dan-spec-kit.md](guides/huong-dan-spec-kit.md) | Làm chức năng Sprint 3 bằng Spec Kit: thư mục `specs/` là bản chuẩn đến code freeze, cách chạy implement và converge |
 
 Báo cáo LaTeX nằm ở thư mục [`report/`](../report/) (sẽ bổ sung).

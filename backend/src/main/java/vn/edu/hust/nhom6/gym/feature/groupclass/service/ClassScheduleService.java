@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -37,6 +38,12 @@ public class ClassScheduleService {
     public long managerBranch(CurrentUser actor) {
         if (actor.role() != UserRole.BRANCH_MANAGER) { throw new ForbiddenException("Chỉ quản lý chi nhánh được quản lý lịch lặp."); }
         return staff.requireBranchId(actor.userId());
+    }
+
+    /** Gồm cả loại đã ngừng dùng để lịch cũ vẫn hiện được tên; loại lớp dùng chung toàn chuỗi. */
+    @Transactional(readOnly = true)
+    public List<ClassTypeOption> classTypes() {
+        return classes.rows("SELECT id,name,status FROM class_types ORDER BY name,id", Map.of(), ClassTypeOption.class);
     }
 
     @Transactional(readOnly = true)

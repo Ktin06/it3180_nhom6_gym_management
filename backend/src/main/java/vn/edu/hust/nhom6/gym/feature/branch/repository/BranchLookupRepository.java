@@ -27,6 +27,12 @@ public class BranchLookupRepository {
             """, Long.class).setParameter("id", branchId).getResultList().isEmpty();
     }
 
+    public boolean existsById(Long branchId) {
+        return !entities.createNativeQuery("""
+            SELECT id FROM branches WHERE id = :id
+            """, Long.class).setParameter("id", branchId).getResultList().isEmpty();
+    }
+
     /** Giờ mở và đóng cửa của chi nhánh (cột {@code time}, giờ Việt Nam). */
     public record OpeningHours(LocalTime open, LocalTime close) { }
 

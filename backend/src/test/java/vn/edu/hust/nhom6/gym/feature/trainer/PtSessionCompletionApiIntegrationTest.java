@@ -554,4 +554,41 @@ class PtSessionCompletionApiIntegrationTest {
         confirm(pt.userId(), UserRole.TRAINER, id).andExpect(status().isOk());
         assertThat(c.ptSession(othersFuture)).containsEntry("status", "BOOKED");
     }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // G1: Hoa hồng gói PT nhận chuyển nhượng (specs/015 T048, AC-F15.5.1-04; specs/013 T059)
+    // ---------------------------------------------------------------------------------------------------------------
+
+    @Test
+    @DisplayName("TC-F15.5.1-04a: gói PT nhận chuyển nhượng (invoice_item_id rỗng) tra dòng hóa đơn gói gốc qua membership_transfers để tính hoa hồng")
+    void commissionFollowsMembershipTransferToOriginalInvoiceItem() throws Exception {
+        Long orig = packageA(6);
+        Account recipient = c.member();
+        Long transferred = c.transferredPt(owner, orig, recipient, DAY, 6);
+        Long id = c.session(pt, recipient, transferred, AT_18);
+
+        confirm(pt.userId(), UserRole.TRAINER, id)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("DONE"))
+            .andExpect(jsonPath("$.commissionAmount").value(45_000))
+            .andExpect(jsonPath("$.remainingSessions").value(5));
+
+        assertThat(c.ptSession(id)).containsEntry("status", "DONE").containsEntry("commission_amount", 45_000);
+        assertThat(c.membership(transferred)).containsEntry("remaining_sessions", 5);
+    }
+
+    @Test
+    @DisplayName("TC-F15.5.1-04b: gói PT chuyển nhượng nhiều chặng vẫn lần ngược về dòng hóa đơn gốc để chốt hoa hồng")
+    void commissionFollowsMultiHopMembershipTransfer() throws Exception {
+        Long orig = packageA(6);
+        Account second = c.member();
+        Account third = c.member();
+        Long hop1 = c.transferredPt(owner, orig, second, DAY, 6);
+        Long hop2 = c.transferredPt(second, hop1, third, DAY, 6);
+        Long id = c.session(pt, third, hop2, AT_18);
+
+        confirm(pt.userId(), UserRole.TRAINER, id)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.commissionAmount").value(45_000));
+    }
 }

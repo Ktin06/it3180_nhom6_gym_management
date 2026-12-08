@@ -19,6 +19,7 @@ import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import vn.edu.hust.nhom6.gym.feature.checkin.dto.CheckinStatus;
 import vn.edu.hust.nhom6.gym.feature.checkin.entity.CheckinMethod;
+import vn.edu.hust.nhom6.gym.feature.member.entity.MemberStatus;
 import vn.edu.hust.nhom6.gym.feature.membership.entity.MembershipStatus;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.entity.PackageType;
 
@@ -41,6 +42,29 @@ public class CheckinLookupRepository {
     /** Id hồ sơ (chưa xóa mềm) theo số điện thoại đã chuẩn hóa. */
     public Optional<Long> findMemberIdByPhone(String phone) {
         return firstLong("SELECT id FROM members WHERE phone = :v AND deleted_at IS NULL", phone);
+    }
+
+    /** Thông tin tối thiểu của hồ sơ hội viên phục vụ tra cứu tại quầy (UC-F4.1, BR-F18-07). */
+    public record MemberRow(Long id, String memberCode, String fullName, String phone, String gender,
+            MemberStatus status, Long homeBranchId) { }
+
+    /** Đọc hồ sơ chưa xóa mềm theo id (chỉ đọc; phạm vi chi nhánh do {@code CheckinService} kiểm theo BR-F18-07). */
+    public Optional<MemberRow> findMember(Long memberId) {
+        List<Object[]> rows = rows(native_("""
+            SELECT id, member_code, full_name, phone, gender, status, home_branch_id
+            FROM members
+            WHERE id = :id AND deleted_at IS NULL""")
+            .addScalar("id", StandardBasicTypes.LONG)
+            .addScalar("member_code", StandardBasicTypes.STRING)
+            .addScalar("full_name", StandardBasicTypes.STRING)
+            .addScalar("phone", StandardBasicTypes.STRING)
+            .addScalar("gender", StandardBasicTypes.STRING)
+            .addScalar("status", StandardBasicTypes.STRING)
+            .addScalar("home_branch_id", StandardBasicTypes.LONG)
+            .setParameter("id", memberId));
+        return rows.stream().findFirst().map(r -> new MemberRow(
+            (Long) r[0], (String) r[1], (String) r[2], (String) r[3], (String) r[4],
+            MemberStatus.valueOf((String) r[5]), (Long) r[6]));
     }
 
     public boolean hasAvatar(Long memberId) {

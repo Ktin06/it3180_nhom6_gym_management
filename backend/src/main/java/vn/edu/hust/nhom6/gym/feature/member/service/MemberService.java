@@ -116,10 +116,30 @@ public class MemberService {
             "Tài khoản chưa gắn hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân."));
     }
 
+    /**
+     * Tìm hồ sơ chưa xóa mềm gắn với tài khoản đang đăng nhập; trả rỗng nếu chưa gắn hoặc đã xóa mềm.
+     * Dùng cho luồng tự quyết định mã lỗi khi không có hồ sơ (ví dụ PDF hóa đơn F5 trả 404).
+     */
+    public Optional<Member> findByUserId(Long userId) {
+        return members.findByUserIdAndDeletedAtIsNull(userId);
+    }
+
     /** Khóa hội viên đến hết giao dịch bán, trước khi kiểm tra gói đang chờ (NF6). */
     @Transactional
     public Member lockForUpdate(Long memberId) {
         return members.findForUpdate(memberId).orElseThrow(() ->
+            new NotFoundException("Hội viên không tồn tại trên hệ thống."));
+    }
+
+    /**
+     * Khóa hồ sơ phục vụ thu tiền, kể cả hồ sơ xóa mềm. Caller phải kiểm status/deletedAt sau khóa;
+     * phép đọc này không cấp quyền dùng hồ sơ đã xóa. Các luồng bán/đặt lịch vẫn dùng lockForUpdate.
+     *
+     * @throws NotFoundException khi ID không có bản ghi thật
+     */
+    @Transactional
+    public Member lockForInvoicePayment(Long memberId) {
+        return members.findForInvoicePayment(memberId).orElseThrow(() ->
             new NotFoundException("Hội viên không tồn tại trên hệ thống."));
     }
 

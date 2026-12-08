@@ -16,6 +16,11 @@ public interface MemberRepository extends JpaRepository<Member, Long>, JpaSpecif
     @Query("SELECT m FROM Member m WHERE m.id = :id AND m.deletedAt IS NULL")
     Optional<Member> findForUpdate(Long id);
 
+    /** Khóa cả hồ sơ xóa mềm để thu tiền phân biệt ngừng hoạt động (422) với không tồn tại (404). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT m FROM Member m WHERE m.id = :id")
+    Optional<Member> findForInvoicePayment(Long id);
+
     /**
      * Như {@link #findForUpdate} nhưng không chờ ({@code FOR ... NOWAIT}, thời hạn khóa 0): dòng đang bị giao dịch khác
      * khóa thì PostgreSQL báo ngay SQLSTATE 55P03, Spring đổi thành {@code PessimisticLockingFailureException}.

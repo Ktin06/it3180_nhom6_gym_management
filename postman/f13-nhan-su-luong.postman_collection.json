@@ -1,0 +1,321 @@
+{
+  "info": {
+    "name": "F13 – Nhân sự và lương (S3-29a, S3-31a)",
+    "description": "Collection Postman cho đủ 12 API F13 (UC-F13.1 đến UC-F13.5, specs/013-f13-nhan-su-luong/contracts/api.md). Nhập token tại máy, không commit bí mật.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "managerToken", "value": "" },
+    { "key": "ownerToken", "value": "" },
+    { "key": "receptionistToken", "value": "" },
+    { "key": "trainerToken", "value": "" },
+    { "key": "branchId", "value": "1" },
+    { "key": "staffId", "value": "2" },
+    { "key": "trainerStaffId", "value": "3" },
+    { "key": "shiftId", "value": "" },
+    { "key": "shiftDate", "value": "2026-12-10" },
+    { "key": "from", "value": "2026-12-07" },
+    { "key": "to", "value": "2026-12-13" },
+    { "key": "payrollMonth", "value": "2026-11" }
+  ],
+  "item": [
+    {
+      "name": "1. Ca làm và chấm công (UC-F13.1, UC-F13.2)",
+      "item": [
+        {
+          "name": "API 1 – Xem lịch ca chi nhánh (QL)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/hr/shifts?from={{from}}&to={{to}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 1b – Chủ chuỗi xem lịch ca chi nhánh",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/hr/shifts?from={{from}}&to={{to}}&branchId={{branchId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 2 – Xếp ca làm mới (QL)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/hr/shifts",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"staffId\": {{staffId}},\n  \"date\": \"{{shiftDate}}\",\n  \"startTime\": \"06:00\",\n  \"endTime\": \"14:00\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "if (b.id) pm.collectionVariables.set('shiftId', String(b.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 3 – Sửa ca chưa bắt đầu (QL)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/hr/shifts/{{shiftId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"staffId\": {{staffId}},\n  \"date\": \"{{shiftDate}}\",\n  \"startTime\": \"07:00\",\n  \"endTime\": \"15:00\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 5 – Ghi ngoại lệ chấm công LATE (QL)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/hr/shifts/{{shiftId}}/attendance",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"LATE\",\n  \"checkInTime\": \"07:25\",\n  \"checkOutTime\": null\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK hoặc 422 nếu ca chưa bắt đầu', () => pm.expect(pm.response.code).to.be.oneOf([200, 422]));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 4 – Bỏ ca chưa bắt đầu (QL, xóa mềm)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/hr/shifts/{{shiftId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Ca của tôi (UC-F13.3)",
+      "item": [
+        {
+          "name": "API 6 – Ca của tôi (LT/HLV/QL)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/hr/my-shifts?from={{from}}&to={{to}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Nhân viên và lương (UC-F13.4)",
+      "item": [
+        {
+          "name": "API 7 – Danh sách nhân viên chi nhánh (QL)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/hr/staff",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 8 – Sửa lương cứng và tỷ lệ hoa hồng HLV (QL/CC)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/hr/staff/{{trainerStaffId}}/salary",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"baseSalary\": 6500000,\n  \"commissionPercent\": 12.5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Bảng lương tháng (UC-F13.5)",
+      "item": [
+        {
+          "name": "API 9 – Xem bảng lương tháng (QL)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/hr/payrolls?month={{payrollMonth}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 9b – Chủ chuỗi xem bảng lương tháng theo chi nhánh",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/hr/payrolls?month={{payrollMonth}}&branchId={{branchId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 10 – Tính bảng lương tháng (QL)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/hr/payrolls/calculate",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"{{payrollMonth}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 11 – Chốt bảng lương tháng (QL)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/hr/payrolls/confirm",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"{{payrollMonth}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK hoặc 422 nếu còn buổi PT BOOKED/đã chốt', () => pm.expect(pm.response.code).to.be.oneOf([200, 422]));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 12 – Đánh dấu đã trả bảng lương tháng (QL)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/hr/payrolls/mark-paid",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"{{payrollMonth}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK hoặc 422 nếu chưa chốt', () => pm.expect(pm.response.code).to.be.oneOf([200, 422]));"]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

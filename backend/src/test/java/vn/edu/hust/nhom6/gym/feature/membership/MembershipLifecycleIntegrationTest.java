@@ -202,4 +202,33 @@ class MembershipLifecycleIntegrationTest {
         }
         assertThat(lifecycle.runDaily(TODAY).upcoming().activated()).containsExactly(next);
     }
+
+    @Test
+    @DisplayName("TC-F15.2.1-04a: Tác vụ nền đổi ACTIVE sang FROZEN ngày from_date, trả về ACTIVE ngày to_date+1, chạy lại cùng ngày không đổi")
+    void freezeAndUnfreezeDailyLifecycle() {
+        LocalDate from = LocalDate.of(2026, 12, 10);
+        LocalDate to = LocalDate.of(2026, 12, 24);
+        Long mId = held("TIME", "ACTIVE", TODAY.minusDays(5), LocalDate.of(2027, 1, 15), null);
+        jdbc.update("""
+            INSERT INTO membership_freezes (membership_id, requested_by, approved_by, from_date, to_date, status, decided_at)
+            VALUES (?, ?, ?, ?, ?, 'APPROVED', now())
+            """, mId, seller, seller, from, to);
+
+        // Ngày from_date -> FROZEN
+        lifecycle.runDaily(from);
+        assertThat(status(mId)).isEqualTo("FROZEN");
+
+        // Chạy lại cùng ngày -> vẫn FROZEN, không lỗi
+        lifecycle.runDaily(from);
+        assertThat(status(mId)).isEqualTo("FROZEN");
+
+        // Ngày to_date + 1 -> ACTIVE trở lại
+        LocalDate after = to.plusDays(1);
+        lifecycle.runDaily(after);
+        assertThat(status(mId)).isEqualTo("ACTIVE");
+
+        // Chạy lại cùng ngày -> vẫn ACTIVE
+        lifecycle.runDaily(after);
+        assertThat(status(mId)).isEqualTo("ACTIVE");
+    }
 }

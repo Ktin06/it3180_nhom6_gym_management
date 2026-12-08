@@ -1,0 +1,335 @@
+{
+  "info": {
+    "name": "F17 – Nhật ký hoạt động (S3-20a)",
+    "description": "Bộ API xem, lọc và chi tiết nhật ký hoạt động (UC-F17.2, UC-F17.3, quickstart.md kịch bản 1–8). baseUrl gồm /api/v1. Nhập token tại máy (ownerToken, managerBranch2Token, receptionistToken) và auditLogId, không lưu token lên Git.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "branch1Id",
+      "value": "1"
+    },
+    {
+      "key": "auditLogId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "US-F17.2.1 – Chủ chuỗi xem và lọc nhật ký",
+      "item": [
+        {
+          "name": "TC-F17.2.1-01 (KB 1) – Chủ chuỗi xem danh sách nhật ký mặc định 7 ngày",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/audit-logs",
+            "description": "Kịch bản 1 (quickstart.md): Chủ chuỗi xem mọi chi nhánh, mới nhất trước.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('PageResponse hợp lệ', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys('content', 'page', 'size', 'totalElements', 'totalPages');",
+                  "  pm.expect(body.content).to.be.an('array');",
+                  "  if (body.content.length > 0) {",
+                  "    pm.collectionVariables.set('auditLogId', String(body.content[0].id));",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F17.2.1-02 (KB 2) – Chủ chuỗi lọc theo entity=packages",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/audit-logs?entity=packages",
+            "description": "Kịch bản 2 (quickstart.md): Chỉ trả các dòng có entity=packages.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('mọi dòng đều có entity=packages', () => {",
+                  "  const rows = pm.response.json().content;",
+                  "  rows.forEach(r => pm.expect(r.entity).to.eql('packages'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F17.2.1-04 (KB 7) – Khoảng ngày ngược trả 400",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/audit-logs?fromDate=2026-12-10&toDate=2026-12-01",
+            "description": "Kịch bản 7 (quickstart.md): fromDate > toDate trả 400 với thông báo tiếng Việt.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('thông báo khoảng thời gian không hợp lệ', () => {",
+                  "  pm.expect(pm.response.json().detail).to.eql('Khoảng thời gian không hợp lệ.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "KB 8 – Chủ chuỗi lấy danh sách người thao tác (/actors)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/audit-logs/actors",
+            "description": "Kịch bản 8 (quickstart.md, research R9): Trả danh sách người đã có nhật ký trong khoảng ngày, không gồm tác vụ nền.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('mảng actor hợp lệ', () => {",
+                  "  const arr = pm.response.json();",
+                  "  pm.expect(arr).to.be.an('array');",
+                  "  arr.forEach(a => pm.expect(a).to.have.all.keys('userId', 'name', 'role'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "US-F17.2.2 – Phạm vi chi nhánh và phân quyền",
+      "item": [
+        {
+          "name": "TC-F17.2.2-01 (KB 3) – Quản lý chi nhánh 2 chỉ thấy dòng chi nhánh 2",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/audit-logs",
+            "description": "Kịch bản 3 (quickstart.md): Không thấy dòng của chi nhánh 1 và dòng branch_id rỗng.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerBranch2Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('không có dòng của chi nhánh 1 hoặc branchId null', () => {",
+                  "  const branch1 = Number(pm.collectionVariables.get('branch1Id'));",
+                  "  pm.response.json().content.forEach(r => {",
+                  "    pm.expect(r.branchId).to.not.be.null;",
+                  "    pm.expect(r.branchId).to.not.eql(branch1);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F17.2.2-02 (KB 4) – Quản lý chi nhánh 2 truyền branchId=1 vẫn bị bỏ qua",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/audit-logs?branchId={{branch1Id}}",
+            "description": "Kịch bản 4 (quickstart.md): Tham số branchId của chi nhánh khác bị bỏ qua.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerBranch2Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('không lộ dòng của chi nhánh 1', () => {",
+                  "  const branch1 = Number(pm.collectionVariables.get('branch1Id'));",
+                  "  pm.response.json().content.forEach(r => pm.expect(r.branchId).to.not.eql(branch1));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F17.2.2-03 (KB 6) – Lễ tân gọi API xem nhật ký bị 403",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/audit-logs",
+            "description": "Kịch bản 6 (quickstart.md): Chỉ SUPER_ADMIN và BRANCH_MANAGER được xem nhật ký.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{receptionistToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "US-F17.3.1 – Xem chi tiết nhật ký",
+      "item": [
+        {
+          "name": "TC-F17.3.1-01 – Chủ chuỗi xem chi tiết một dòng nhật ký",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/audit-logs/{{auditLogId}}",
+            "description": "Trả đầy đủ oldValue, newValue và ip.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ownerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('có oldValue, newValue, ip', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.have.property('oldValue');",
+                  "  pm.expect(b).to.have.property('newValue');",
+                  "  pm.expect(b).to.have.property('ip');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-F17.3.1-02 (KB 5) – Quản lý chi nhánh 2 xem chi tiết dòng của chi nhánh 1 trả 404",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/audit-logs/{{auditLogId}}",
+            "description": "Kịch bản 5 (quickstart.md): Đặt auditLogId là ID dòng thuộc chi nhánh 1; quản lý chi nhánh 2 nhận 404.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerBranch2Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('thông báo không tồn tại', () => {",
+                  "  pm.expect(pm.response.json().detail).to.eql('Nhật ký không tồn tại trên hệ thống.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
