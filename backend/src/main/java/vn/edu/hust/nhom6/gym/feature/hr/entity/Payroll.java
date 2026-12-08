@@ -46,4 +46,39 @@ public class Payroll extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private PayrollStatus status;
+
+    public static Payroll createDraft(
+            Long staffId,
+            Long branchId,
+            String month,
+            int baseAmount,
+            int commissionAmount,
+            int deduction,
+            int total) {
+        Payroll payroll = new Payroll();
+        payroll.staffId = staffId;
+        payroll.branchId = branchId;
+        payroll.month = month;
+        payroll.baseAmount = baseAmount;
+        payroll.commissionAmount = commissionAmount;
+        payroll.deduction = deduction;
+        payroll.total = total;
+        payroll.status = PayrollStatus.DRAFT;
+        return payroll;
+    }
+
+    public void updateAmounts(int baseAmount, int commissionAmount, int deduction, int total) {
+        this.baseAmount = baseAmount;
+        this.commissionAmount = commissionAmount;
+        this.deduction = deduction;
+        this.total = total;
+    }
+
+    public void confirm() {
+        this.status = PayrollStatus.CONFIRMED;
+    }
+
+    public void markPaid() {
+        this.status = PayrollStatus.PAID;
+    }
 }
