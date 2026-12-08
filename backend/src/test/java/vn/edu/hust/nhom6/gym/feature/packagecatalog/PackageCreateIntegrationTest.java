@@ -166,8 +166,8 @@ class PackageCreateIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"SUPER_ADMIN", "RECEPTIONIST", "MEMBER", "TRAINER"})
-    @DisplayName("TC-F3.2.1-06a: Chỉ Quản lý chi nhánh thêm được gói, vai trò khác bị 403")
+    @ValueSource(strings = {"RECEPTIONIST", "MEMBER", "TRAINER"})
+    @DisplayName("TC-F3.2.1-06a: Vai trò ngoài Quản lý và Chủ chuỗi thêm gói bị 403")
     void onlyManagerCanCreate(String role) throws Exception {
         mvc.perform(post("/api/v1/packages").with(bearer(role)).contentType(MediaType.APPLICATION_JSON).content(VALID))
             .andExpect(status().isForbidden());
