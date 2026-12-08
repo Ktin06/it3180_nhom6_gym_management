@@ -160,8 +160,8 @@ Theo hiến pháp: lỗi, thiếu sót ở mã của người khác thì mở is
 
 **Chung:**
 
-- [ ] T044 [US5] Sau khi Issue A gộp: `grep -rn "INSERT INTO audit_logs" backend/src/main/java` chỉ còn trong `BE/auditlog/`, `ClassRepository` (F8), `TrainerAuditRepository`, `WorkoutLogAuditRepository` (F9); không còn `RefundAuditRepository` (BR-F17-09)
-- [ ] T045 [US5] Kiểm thử TC-F17.1.2-05a trong `BT/auditlog/AuditLogQueryIntegrationTest.java`: dòng chèn theo định dạng cũ (`REFUND`, `CLASS_BOOKING_LOCK`, `CREATE workout_logs`) vẫn hiện trong danh sách và chi tiết
+- [x] T044 [US5] Sau khi Issue A gộp: `grep -rn "INSERT INTO audit_logs" backend/src/main/java` chỉ còn trong `BE/auditlog/`, `ClassRepository` (F8), `TrainerAuditRepository`, `WorkoutLogAuditRepository` (F9); không còn `RefundAuditRepository` (BR-F17-09)
+- [x] T045 [US5] Kiểm thử TC-F17.1.2-05a trong `BT/auditlog/AuditLogQueryIntegrationTest.java`: dòng chèn theo định dạng cũ (`REFUND`, `CLASS_BOOKING_LOCK`, `CREATE workout_logs`) vẫn hiện trong danh sách và chi tiết
 - [ ] T046 [US5] Ghi ba thay đổi "hạn chế đã biết" ở BR-F17-04 b (ngừng hồ sơ hội viên F2, ngừng lịch lớp, hủy buổi lớp F8) vào phần hạn chế của báo cáo cuối kỳ; thêm mục nợ kỹ thuật: ba nơi F8, F9 còn tự ghi `audit_logs` và hàm thừa `TrainerAuditRepository.insertWorkoutLogCreated` (BR-F17-09)
 
 ---
