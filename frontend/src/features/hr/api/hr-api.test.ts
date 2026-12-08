@@ -45,4 +45,17 @@ describe('API ca làm và nhân viên (F13)', () => {
       commissionPercent: 12.5,
     })
   })
+
+  it('gửi đúng đường dẫn khi xem, tính, chốt và đánh dấu đã trả bảng lương', async () => {
+    await hrApi.payroll({ month: '2026-11', branchId: 2 })
+    expect(http.get).toHaveBeenLastCalledWith('/hr/payrolls', {
+      params: { month: '2026-11', branchId: 2 },
+    })
+    await hrApi.calculatePayroll('2026-11')
+    expect(http.post).toHaveBeenLastCalledWith('/hr/payrolls/calculate', { month: '2026-11' })
+    await hrApi.confirmPayroll('2026-11')
+    expect(http.post).toHaveBeenLastCalledWith('/hr/payrolls/confirm', { month: '2026-11' })
+    await hrApi.markPayrollPaid('2026-11')
+    expect(http.post).toHaveBeenLastCalledWith('/hr/payrolls/mark-paid', { month: '2026-11' })
+  })
 })

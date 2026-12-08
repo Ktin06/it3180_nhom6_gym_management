@@ -3,6 +3,8 @@ import type {
   AttendanceInput,
   DateRangeQuery,
   MyShiftList,
+  PayrollQuery,
+  PayrollSheet,
   SalaryInput,
   Shift,
   ShiftInput,
@@ -36,4 +38,16 @@ export const hrApi = {
 
   updateSalary: async (id: number, input: SalaryInput) =>
     (await http.put<StaffMember>(`/hr/staff/${id}/salary`, input)).data,
+
+  payroll: async (query: PayrollQuery) =>
+    (await http.get<PayrollSheet>('/hr/payrolls', { params: query })).data,
+
+  calculatePayroll: async (month: string) =>
+    (await http.post<PayrollSheet>('/hr/payrolls/calculate', { month })).data,
+
+  confirmPayroll: async (month: string) =>
+    (await http.post<PayrollSheet>('/hr/payrolls/confirm', { month })).data,
+
+  markPayrollPaid: async (month: string) =>
+    (await http.post<PayrollSheet>('/hr/payrolls/mark-paid', { month })).data,
 }

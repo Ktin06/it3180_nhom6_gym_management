@@ -179,9 +179,9 @@ description: "Danh sách việc F13 – Nhân sự và lương"
 
 ## Phase 12: Giao diện M-13b (S3-31)
 
-- [ ] T054 [P] [US6] Thêm vào `FE/hr/types/hr.ts`, `FE/hr/api/hr-api.ts` các hàm API 9–12; kiểm thử URL
-- [ ] T055 [P] [US6] `FE/hr/components/PayrollTable.tsx`: cột theo BR-F13-14, tiền định dạng `5.800.000 đ`, dòng tổng, nhãn trạng thái "Nháp", "Đã chốt", "Đã trả"; ở 360px cuộn ngang; kiểm thử TC-F13.5.2-09b
-- [ ] T056 [US7] `FE/hr/pages/PayrollPage.tsx` (M-13b): chọn tháng (mặc định tháng trước), chọn chi nhánh cho CC; nút "Tính lương", "Chốt bảng lương" (hộp xác nhận), "Đánh dấu đã trả" theo `status`; CC không có nút; hiện lỗi `422` của server; kiểm thử `PayrollPage.test.tsx` (nút theo trạng thái, theo vai trò)
+- [x] T054 [P] [US6] Thêm vào `FE/hr/types/hr.ts`, `FE/hr/api/hr-api.ts` các hàm API 9–12; kiểm thử URL
+- [x] T055 [P] [US6] `FE/hr/components/PayrollTable.tsx`: cột theo BR-F13-14, tiền định dạng `5.800.000 đ`, dòng tổng, nhãn trạng thái "Nháp", "Đã chốt", "Đã trả"; ở 360px cuộn ngang; kiểm thử TC-F13.5.2-09b
+- [x] T056 [US7] `FE/hr/pages/PayrollPage.tsx` (M-13b): chọn tháng (mặc định tháng trước), chọn chi nhánh cho CC; nút "Tính lương", "Chốt bảng lương" (hộp xác nhận), "Đánh dấu đã trả" theo `status`; CC không có nút; hiện lỗi `422` của server; kiểm thử `PayrollPage.test.tsx` (nút theo trạng thái, theo vai trò)
 
 ---
 

@@ -10,13 +10,13 @@ import { trainerApiDetailMessage } from '../trainer/api/trainer-api'
  */
 
 /**
- * Mỗi nhóm một sổ riêng, mỗi lúc một thao tác ghi: buổi học, lịch lặp, gỡ khóa đặt lớp (F8); ca làm, lương (F13);
- * danh mục huy hiệu (F19).
+ * Mỗi nhóm một sổ riêng, mỗi lúc một thao tác ghi: buổi học, lịch lặp, gỡ khóa đặt lớp (F8); ca làm, lương, bảng
+ * lương (F13); danh mục huy hiệu (F19).
  */
 export type ClassActionScope =
-  'sessions' | 'schedules' | 'booking-locks' | 'shifts' | 'salaries' | 'badges'
+  'sessions' | 'schedules' | 'booking-locks' | 'shifts' | 'salaries' | 'payrolls' | 'badges'
 
-/** Dòng mà thao tác tác động: id của buổi, lịch hoặc hội viên; `new` là lịch lặp đang tạo. */
+/** Dòng mà thao tác tác động: id của buổi, lịch hoặc hội viên, tháng lương (202611); `new` là lịch lặp đang tạo. */
 export type RowKey = number | 'new'
 
 export interface ClassNotice {

@@ -21,6 +21,20 @@ export const money = (value: number) => `${amount.format(value)} đ`
 /** Thứ Hai của tuần hiện tại theo giờ Việt Nam. */
 export const currentWeekStart = () => startOfIsoWeek(vnDateIso(classNow()))
 
+/** Số tháng cho chọn ở bảng lương. */
+const PAYROLL_MONTH_CHOICES = 24
+
+/** Các tháng đã kết thúc theo giờ Việt Nam, mới nhất trước, dạng `YYYY-MM`. */
+export function endedMonths(): string[] {
+  const [year, month] = vnDateIso(classNow()).split('-').map(Number)
+  return Array.from({ length: PAYROLL_MONTH_CHOICES }, (_, back) =>
+    new Date(Date.UTC(year, month - 2 - back, 1)).toISOString().slice(0, 7),
+  )
+}
+
+/** `2026-11` → `11/2026`, đúng cách server viết tháng trong câu báo. */
+export const monthLabel = (month: string) => `${month.slice(5)}/${month.slice(0, 4)}`
+
 export function attendanceLabel({ status, checkInAt, checkOutAt }: ShiftAttendance): string {
   switch (status) {
     case 'NOT_STARTED':
