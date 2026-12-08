@@ -15,7 +15,9 @@
     { "key": "gymRoomId", "value": "1" },
     { "key": "equipmentId", "value": "" },
     { "key": "maintenanceLogId", "value": "" },
-    { "key": "plannedLogId", "value": "" }
+    { "key": "plannedLogId", "value": "" },
+    { "key": "falseAlarmEquipmentId", "value": "" },
+    { "key": "falseAlarmLogId", "value": "" }
   ],
   "item": [
     {
@@ -533,6 +535,105 @@
                   "pm.test('200', () => pm.response.to.have.status(200));",
                   "const id = Number(pm.collectionVariables.get('equipmentId'));",
                   "pm.test('có T9', () => pm.expect(pm.response.json().content.some(e => e.id === id)).to.be.true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Phiếu báo nhầm – AC-F11.4.1-11 (S3-58)",
+      "item": [
+        {
+          "name": "Bước 1 – Chuẩn bị thiết bị thử báo nhầm (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/equipment",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Xe đạp tập S3-58\",\n  \"code\": \"TB-S358-01\",\n  \"type\": \"Cardio\",\n  \"roomId\": {{gymRoomId}},\n  \"purchasedAt\": \"2025-10-01\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('falseAlarmEquipmentId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 2 – Lễ tân báo hỏng thiết bị (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/equipment/{{falseAlarmEquipmentId}}/breakdowns",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{receptionistToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"issue\": \"Màn hình không lên nguồn\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('falseAlarmLogId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 3 – TC-F11.4.1-11b 422 – Hoàn tất báo nhầm với chi phí khác 0 bị từ chối",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/maintenance-logs/{{falseAlarmLogId}}/complete",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"completedDate\": \"2026-12-07\",\n  \"cost\": 50000,\n  \"falseAlarm\": true\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('thông báo chi phí bằng 0', () => pm.expect(pm.response.json().detail).to.eql('Phiếu báo nhầm phải có chi phí bằng 0.'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 4 – TC-F11.4.1-11a 200 – Hoàn tất báo nhầm với chi phí 0 (thêm tiền tố Báo nhầm:, thiết bị GOOD)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/maintenance-logs/{{falseAlarmLogId}}/complete",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"completedDate\": \"2026-12-07\",\n  \"cost\": 0,\n  \"falseAlarm\": true\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('DONE, GOOD, cost=0 và có tiền tố Báo nhầm:', () => {",
+                  "  pm.expect(b.status).to.eql('DONE');",
+                  "  pm.expect(b.equipmentStatus).to.eql('GOOD');",
+                  "  pm.expect(b.cost).to.eql(0);",
+                  "  pm.expect(b.issue).to.eql('Báo nhầm: Màn hình không lên nguồn');",
+                  "});"
                 ]
               }
             }

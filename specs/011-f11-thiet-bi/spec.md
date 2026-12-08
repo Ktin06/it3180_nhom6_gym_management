@@ -1,4 +1,4 @@
-﻿# Đặc tả Use Case – F11: Thiết bị
+# Đặc tả Use Case – F11: Thiết bị
 
 - **Mã chức năng:** F11
 - **Version:** v3 (Mục tiêu)
@@ -318,6 +318,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 #### D. Luồng thay thế và ngoại lệ
 - **A1 – Dời ngày hẹn:** phiếu `SCHEDULED` được hẹn lại ngày khác (vẫn `SCHEDULED`).
 - **A2 – Tạo lịch bảo trì cho máy đang tốt** (trưởng nhóm chốt 02/12): quản lý chọn thiết bị không có phiếu mở, nhập nội dung bảo trì và ngày hẹn. Hệ thống tạo phiếu `SCHEDULED`, `reported_by` = quản lý; thiết bị giữ `GOOD` đến khi bắt đầu sửa (BR-F11-14). Không tự lặp lại.
+- **A3 – Hoàn tất phiếu báo nhầm** (giả định 5, S3-58): quản lý hoàn tất phiếu với `falseAlarm = true` và chi phí `0` (bỏ trống chi phí được tự đặt về `0`). Server tự thêm tiền tố `"Báo nhầm: "` vào đầu nội dung phiếu (`maintenance_logs.issue`) nếu chưa bắt đầu bằng `"Báo nhầm"`, chuyển phiếu sang `DONE` và đưa thiết bị về `GOOD`.
 - **E1 – 400:** thiếu ngày hẹn (khi hẹn), thiếu ngày hoàn tất (khi hoàn tất); chi phí âm hoặc không phải số nguyên.
 - **E2 – 403:** lễ tân, huấn luyện viên gọi.
 - **E3 – 404:** phiếu không tồn tại hoặc ngoài chi nhánh: *"Phiếu bảo trì không tồn tại trên hệ thống."*
@@ -326,6 +327,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
   - Ngày hẹn trước hôm nay (BR-F11-09): *"Ngày hẹn bảo trì phải từ hôm nay trở đi."*
   - Tạo lịch bảo trì cho thiết bị `RETIRED` (BR-F11-06): *"Thiết bị đã thanh lý."*
   - Ngày hoàn tất sau hôm nay, hoặc trước ngày báo hỏng (BR-F11-09): *"Ngày hoàn tất phải từ ngày báo hỏng đến hôm nay."*
+  - Hoàn tất phiếu báo nhầm (`falseAlarm = true`) nhưng chi phí khác 0 (giả định 5): *"Phiếu báo nhầm phải có chi phí bằng 0."*
 
 #### E. Quy tắc nghiệp vụ liên quan
 - BR-F11-01, BR-F11-02, BR-F11-05 đến BR-F11-09, BR-F11-11, BR-F11-14.
@@ -377,6 +379,10 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
     - **Given** Người gọi là lễ tân hoặc huấn luyện viên; hoặc phiếu thuộc chi nhánh khác
     - **When** Hẹn ngày, bắt đầu, hoàn tất
     - **Then** Lần lượt `403`, `404`
+  - **AC-F11.4.1-11: Hoàn tất phiếu báo nhầm** (BR-F11-05, BR-F11-09)
+    - **Given** Phiếu đang mở có nội dung `"Băng chạy trượt"` (hoặc đã bắt đầu bằng `"Báo nhầm"`), thiết bị `BROKEN`
+    - **When** Quản lý hoàn tất với `falseAlarm = true` và `cost = 0` (hoặc bỏ trống `cost`); hoặc hoàn tất với `falseAlarm = true` và `cost > 0`; hoặc hoàn tất không gửi `falseAlarm`
+    - **Then** Với `falseAlarm = true` và `cost = 0` (hoặc bỏ trống): trả `200`, phiếu `DONE`, `cost = 0`, thiết bị `GOOD`, `issue` có tiền tố `"Báo nhầm: "` (không lặp tiền tố nếu đã bắt đầu bằng `"Báo nhầm"`). Với `falseAlarm = true` và `cost > 0`: trả `422` *"Phiếu báo nhầm phải có chi phí bằng 0."*, phiếu và thiết bị không đổi. Không gửi `falseAlarm`: hoạt động như hoàn tất thường (`AC-F11.4.1-05`), không đổi `issue`.
 
 ##### US-F11.4.2: Quản lý tạo lịch bảo trì cho máy đang tốt
 - **User story:** Là **quản lý chi nhánh**, tôi muốn **hẹn ngày bảo trì cho máy còn tốt**, để **máy được bảo dưỡng trước khi hỏng**.
