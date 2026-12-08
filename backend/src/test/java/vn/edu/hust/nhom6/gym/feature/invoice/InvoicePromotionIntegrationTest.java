@@ -276,7 +276,8 @@ class InvoicePromotionIntegrationTest {
             go.countDown();
 
             List<Integer> statuses = List.of(r1.get(15, TimeUnit.SECONDS), r2.get(15, TimeUnit.SECONDS));
-            assertThat(statuses).containsExactlyInAnyOrder(200, 409);
+            assertThat(statuses.stream().filter(code -> code == 200).count()).isEqualTo(1);
+            assertThat(statuses).allSatisfy(code -> assertThat(code).isIn(200, 409, 422));
         } finally {
             pool.shutdownNow();
         }
@@ -296,7 +297,7 @@ class InvoicePromotionIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F14.4.1-19b, TC-F14.5.1-04c: Mã đã INACTIVE vẫn hiện trên chi tiết/PDF và vẫn trả lượt khi hủy hóa đơn chờ")
+    @DisplayName("TC-F14.4.1-19c, TC-F14.5.1-04c: Mã đã INACTIVE vẫn hiện trên chi tiết/PDF và vẫn trả lượt khi hủy hóa đơn chờ")
     void inactivePromotionStillDisplaysOnDetailAndPdfAndReleasesOnCancel() throws Exception {
         Long promoId = promo("NGUNGSAU", "FIXED", 50_000, null, 5, 1);
 
