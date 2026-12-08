@@ -13,7 +13,7 @@ import {
   Typography,
 } from 'antd'
 import axios from 'axios'
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import type { InvoiceDetail, PaymentMethod, VietQrPayment } from '../../invoices/types/invoice'
 import { useInvoicePdf } from '../../invoices/use-invoice-pdf'
 import { PromotionCodeInput } from '../../promotions/components/PromotionCodeInput'
@@ -26,6 +26,7 @@ export interface PosCheckoutPanelProps {
   api: PosGateway
   onInvoiceUpdated: (next: PosInvoiceDto) => void
   onPaidSuccess: () => void
+  onCancelSuccess?: () => void
   onResetOrder: () => void
 }
 
@@ -71,6 +72,7 @@ export function PosCheckoutPanel({
   api,
   onInvoiceUpdated,
   onPaidSuccess,
+  onCancelSuccess,
   onResetOrder,
 }: PosCheckoutPanelProps) {
   const [promoBusy, setPromoBusy] = useState(false)
@@ -91,8 +93,37 @@ export function PosCheckoutPanel({
   const [actionError, setActionError] = useState<string>()
   const [needCancelHint, setNeedCancelHint] = useState(false)
   const [successMessage, setSuccessMessage] = useState<string>()
+  const [paidAmount, setPaidAmount] = useState<number>()
 
   const pdf = useInvoicePdf(api.pdf)
+
+  function notifyTerminalStatus(status: PosInvoiceDto['status'] | undefined) {
+    if (status === 'PAID') {
+      onPaidSuccess()
+    } else if (status === 'CANCELLED') {
+      onCancelSuccess?.()
+    }
+  }
+
+  /** Đọc lại hóa đơn khi thao tác bị từ chối hoặc mất phản hồi. */
+  async function reloadInvoice(): Promise<PosInvoiceDto['status'] | undefined> {
+    try {
+      const detail = await api.invoiceDetail(invoice.invoiceId)
+      onInvoiceUpdated(syncInvoiceFromDetail(invoice, detail))
+      return detail.status
+    } catch {
+      return undefined // giữ thông báo lỗi đang hiện để lễ tân thử lại
+    }
+  }
+
+  const syncNonPendingFromEffect = useEffectEvent((synced: PosInvoiceDto) => {
+    onInvoiceUpdated(synced)
+    notifyTerminalStatus(synced.status)
+  })
+
+  const reloadAfterQrRejected = useEffectEvent(async () => {
+    notifyTerminalStatus(await reloadInvoice())
+  })
 
   const currentVietQr =
     vietQrState?.invoiceId === invoice.invoiceId &&
@@ -100,17 +131,11 @@ export function PosCheckoutPanel({
     vietQrState?.requestVersion === qrVersion
       ? vietQrState
       : undefined
-  const loadingQr =
-    method === 'BANK_TRANSFER' && invoice.status === 'PENDING' && !currentVietQr
+  const loadingQr = method === 'BANK_TRANSFER' && invoice.status === 'PENDING' && !currentVietQr
   const bankTransferBlocked = method === 'BANK_TRANSFER' && !currentVietQr?.data
 
   useEffect(() => {
-    if (
-      method !== 'BANK_TRANSFER' ||
-      invoice.status !== 'PENDING' ||
-      promoBusy ||
-      currentVietQr
-    ) {
+    if (method !== 'BANK_TRANSFER' || invoice.status !== 'PENDING' || promoBusy || currentVietQr) {
       return
     }
     let active = true
@@ -133,7 +158,7 @@ export function PosCheckoutPanel({
         if (!active) return
         const synced = syncInvoiceFromDetail(invoice, detail)
         if (detail.status !== 'PENDING') {
-          onInvoiceUpdated(synced)
+          syncNonPendingFromEffect(synced)
           return
         }
         if (detail.total === data.total) {
@@ -154,6 +179,9 @@ export function PosCheckoutPanel({
       .catch((error: unknown) => {
         if (!active) return
         setVietQrState({ ...request, error: posErrorMessage(error) })
+        if (axios.isAxiosError(error) && error.response?.status === 422) {
+          void reloadAfterQrRejected()
+        }
       })
     return () => {
       active = false
@@ -197,14 +225,19 @@ export function PosCheckoutPanel({
           : {}),
       })
       onInvoiceUpdated({ ...invoice, status: res.status })
+      setPaidAmount(res.amount)
       setSuccessMessage(`Đã thu tiền hóa đơn ${res.invoiceCode}.`)
       onPaidSuccess()
     } catch (error) {
       const status = axios.isAxiosError(error) ? error.response?.status : undefined
-      setActionError(posErrorMessage(error))
-      if (status === 422) {
-        setNeedCancelHint(true)
+      const current = await reloadInvoice()
+      if (current === 'PAID') {
+        setSuccessMessage(`Hóa đơn ${invoice.invoiceCode} đã được thanh toán.`)
+        onPaidSuccess()
+        return
       }
+      setActionError(posErrorMessage(error))
+      setNeedCancelHint(status === 422 && current === 'PENDING')
     } finally {
       setPaying(false)
     }
@@ -219,8 +252,11 @@ export function PosCheckoutPanel({
       const res = await api.cancelInvoice(invoice.invoiceId)
       onInvoiceUpdated({ ...invoice, status: res.status })
       setSuccessMessage(`Đã hủy hóa đơn ${res.code}.`)
+      onCancelSuccess?.()
     } catch (error) {
       setActionError(posErrorMessage(error))
+      setNeedCancelHint(false)
+      notifyTerminalStatus(await reloadInvoice())
     } finally {
       setCancelling(false)
     }
@@ -263,13 +299,25 @@ export function PosCheckoutPanel({
             disabled={paying || cancelling || loadingQr}
             onChange={handlePromotionChange}
             onPendingChange={handlePromotionPending}
-            onConflict={(message) => setActionError(message)}
+            onConflict={async (message) => {
+              setActionError(message)
+              setNeedCancelHint(false)
+              notifyTerminalStatus(await reloadInvoice())
+            }}
           />
         </div>
       )}
 
       {successMessage && (
-        <Alert type="success" showIcon title={successMessage} style={{ marginBottom: 12 }} />
+        <Alert
+          type="success"
+          showIcon
+          title={successMessage}
+          description={
+            paidAmount !== undefined ? `Số tiền đã thu: ${formatPosVnd(paidAmount)}` : undefined
+          }
+          style={{ marginBottom: 12 }}
+        />
       )}
 
       {actionError && (
@@ -286,9 +334,7 @@ export function PosCheckoutPanel({
         />
       )}
 
-      {pdf.error && (
-        <Alert type="error" showIcon title={pdf.error} style={{ marginBottom: 12 }} />
-      )}
+      {pdf.error && <Alert type="error" showIcon title={pdf.error} style={{ marginBottom: 12 }} />}
 
       {invoice.status === 'PENDING' && (
         <Space orientation="vertical" style={{ width: '100%' }} size="middle">
@@ -326,9 +372,7 @@ export function PosCheckoutPanel({
             >
               {loadingQr || promoBusy ? (
                 <Spin
-                  description={
-                    promoBusy ? 'Đang cập nhật tổng tiền…' : 'Đang tạo mã VietQR…'
-                  }
+                  description={promoBusy ? 'Đang cập nhật tổng tiền…' : 'Đang tạo mã VietQR…'}
                 />
               ) : currentVietQr?.error ? (
                 <Alert type="error" showIcon title={currentVietQr.error} />
@@ -398,7 +442,9 @@ export function PosCheckoutPanel({
               type="primary"
               icon={<PrinterOutlined />}
               loading={pdf.exporting}
-              onClick={() => void pdf.exportPdf(invoice.invoiceId, `hoa-don-${invoice.invoiceCode}.pdf`)}
+              onClick={() =>
+                void pdf.exportPdf(invoice.invoiceId, `hoa-don-${invoice.invoiceCode}.pdf`)
+              }
             >
               In hóa đơn
             </Button>

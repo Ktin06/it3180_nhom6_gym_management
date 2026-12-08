@@ -5,7 +5,7 @@ import type { Role } from '../../../auth/roles'
 import '../../../components/feature-pages.css'
 import { createMockPosApi } from '../api/mock-pos'
 import { posApi, posErrorMessage } from '../api/pos-api'
-import { POS_MAX_CART_LINES, PosCart } from '../components/PosCart'
+import { POS_MAX_CART_LINES, POS_MAX_ITEM_QTY, PosCart } from '../components/PosCart'
 import { PosCheckoutPanel } from '../components/PosCheckoutPanel'
 import { PosProductGrid } from '../components/PosProductGrid'
 import type { PosCartItem, PosGateway, PosInvoiceDto, PosProductDto } from '../types/pos'
@@ -23,7 +23,11 @@ const defaultPosApi: PosGateway =
 /**
  * Màn hình bán hàng tại quầy M-12b (`/ban-hang`, F12) cho Lễ tân và Quản lý chi nhánh.
  */
-export function PosPage({ api = defaultPosApi, role: roleProp, initialCart = [] }: PosPageProps = {}) {
+export function PosPage({
+  api = defaultPosApi,
+  role: roleProp,
+  initialCart = [],
+}: PosPageProps = {}) {
   const auth = useContext(AuthContext)
   const role: Role | undefined = roleProp ?? auth?.user?.role
   const canAccess = role === 'RECEPTIONIST' || role === 'BRANCH_MANAGER'
@@ -81,9 +85,14 @@ export function PosPage({ api = defaultPosApi, role: roleProp, initialCart = [] 
   const products = currentProducts?.products ?? []
   const productsError = currentProducts?.error ? posErrorMessage(currentProducts.error) : undefined
   const hasPendingInvoice = activeInvoice?.status === 'PENDING'
+  const stockByProductId = new Map(products.map((product) => [product.productId, product.quantity]))
+  const cartWithFreshStock = cart.map((item) => {
+    const latestStock = stockByProductId.get(item.productId)
+    return latestStock !== undefined ? { ...item, quantity: latestStock } : item
+  })
 
   function handleAddToCart(product: PosProductDto) {
-    if (product.quantity <= 0 || hasPendingInvoice) return
+    if (product.quantity <= 0 || hasPendingInvoice || creatingInvoice) return
     setLimitWarning(undefined)
     setInvoiceError(undefined)
     setCart((prev) => {
@@ -91,7 +100,7 @@ export function PosPage({ api = defaultPosApi, role: roleProp, initialCart = [] 
       if (existing) {
         return prev.map((it) =>
           it.productId === product.productId
-            ? { ...it, cartQuantity: Math.min(999, it.cartQuantity + 1) }
+            ? { ...it, cartQuantity: Math.min(POS_MAX_ITEM_QTY, it.cartQuantity + 1) }
             : it,
         )
       }
@@ -159,7 +168,7 @@ export function PosPage({ api = defaultPosApi, role: roleProp, initialCart = [] 
             products={products}
             loading={loadingProducts}
             error={productsError}
-            disabled={hasPendingInvoice}
+            disabled={hasPendingInvoice || creatingInvoice}
             onSearch={(q) => setSearchTerm(q)}
             onReload={handleRefreshProducts}
             onAdd={handleAddToCart}
@@ -177,7 +186,7 @@ export function PosPage({ api = defaultPosApi, role: roleProp, initialCart = [] 
             )}
 
             <PosCart
-              items={cart}
+              items={cartWithFreshStock}
               limitWarning={limitWarning}
               creating={creatingInvoice}
               disabled={hasPendingInvoice}
@@ -196,9 +205,12 @@ export function PosPage({ api = defaultPosApi, role: roleProp, initialCart = [] 
                   setCart([])
                   handleRefreshProducts()
                 }}
+                onCancelSuccess={handleRefreshProducts}
                 onResetOrder={() => {
+                  if (activeInvoice.status !== 'PAID') {
+                    setCart([])
+                  }
                   setActiveInvoice(null)
-                  setCart([])
                   setInvoiceError(undefined)
                   setLimitWarning(undefined)
                 }}

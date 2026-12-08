@@ -8,12 +8,7 @@ import type { Role } from '../../../auth/roles'
 import { menuForRole } from '../../../layouts/staff-menu'
 import { canOpen } from '../../../routes/route-access'
 import { http } from '../../../services/http'
-import type {
-  PosCartItem,
-  PosGateway,
-  PosInvoiceDto,
-  PosProductDto,
-} from '../types/pos'
+import type { PosCartItem, PosGateway, PosInvoiceDto, PosProductDto } from '../types/pos'
 import { PosPage } from './PosPage'
 
 const WATER: PosProductDto = {
@@ -573,5 +568,195 @@ describe('màn hình bán hàng tại quầy M-12b (F12)', () => {
     await user.click(await screen.findByRole('button', { name: 'Thêm Sản phẩm 31' }))
 
     expect(await screen.findByText(/Tối đa 30 dòng sản phẩm/)).toBeInTheDocument()
+  })
+
+  async function createInvoiceOnScreen(
+    user: ReturnType<typeof userEvent.setup>,
+    expectedCode = 'HD000120',
+  ) {
+    await user.click(await screen.findByRole('button', { name: 'Thêm Nước suối 500ml' }))
+    await user.click(screen.getByRole('button', { name: 'Lập hóa đơn' }))
+    expect(await screen.findByText(expectedCode)).toBeInTheDocument()
+  }
+
+  async function detailWithStatus(status: PosInvoiceDto['status']) {
+    return { ...(await makeGateway().invoiceDetail(120)), status }
+  }
+
+  it('TC-F12.6.1-01d: mất phản hồi khi thu tiền thì đọc lại hóa đơn, hiện đã thanh toán và dọn giỏ', async () => {
+    const user = userEvent.setup()
+    const api = makeGateway({
+      pay: vi.fn().mockRejectedValue(new AxiosError('Network Error', 'ERR_NETWORK')),
+      invoiceDetail: vi.fn().mockResolvedValue(await detailWithStatus('PAID')),
+    })
+    renderPosPage('RECEPTIONIST', api)
+    await createInvoiceOnScreen(user)
+    await user.click(screen.getByRole('button', { name: 'Thu tiền' }))
+    expect(await screen.findByText('Hóa đơn HD000120 đã được thanh toán.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /In hóa đơn/ })).toBeInTheDocument()
+    expect(screen.getByText('Chưa có sản phẩm nào trong giỏ.')).toBeInTheDocument()
+  })
+
+  it('TC-F12.6.1-03c: 422 vì hóa đơn đã bị hủy ở nơi khác thì không gợi ý hủy và cho bán đơn mới', async () => {
+    const user = userEvent.setup()
+    const api = makeGateway({
+      pay: vi
+        .fn()
+        .mockRejectedValue(
+          problemError(422, 'Hóa đơn đã được thanh toán hoặc đã bị hủy trước đó.'),
+        ),
+      invoiceDetail: vi.fn().mockResolvedValue(await detailWithStatus('CANCELLED')),
+    })
+    renderPosPage('RECEPTIONIST', api)
+    await createInvoiceOnScreen(user)
+    await user.click(screen.getByRole('button', { name: 'Thu tiền' }))
+    expect(await screen.findByText('Đã hủy')).toBeInTheDocument()
+    expect(
+      screen.getByText('Hóa đơn đã được thanh toán hoặc đã bị hủy trước đó.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/bấm "Hủy hóa đơn"/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Bán đơn mới' })).toBeInTheDocument()
+  })
+
+  it('TC-F12.5.1-10c: hủy bị từ chối vì hóa đơn đã thu ở nơi khác thì đồng bộ sang đã thanh toán', async () => {
+    const user = userEvent.setup()
+    const api = makeGateway({
+      cancelInvoice: vi
+        .fn()
+        .mockRejectedValue(
+          problemError(422, 'Chỉ có thể hủy hóa đơn đang ở trạng thái chờ thanh toán.'),
+        ),
+      invoiceDetail: vi.fn().mockResolvedValue(await detailWithStatus('PAID')),
+    })
+    renderPosPage('RECEPTIONIST', api)
+    await createInvoiceOnScreen(user)
+    await user.click(screen.getByRole('button', { name: 'Hủy hóa đơn' }))
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận hủy' }))
+    expect(await screen.findByText('Đã thanh toán')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /In hóa đơn/ })).toBeInTheDocument()
+    expect(screen.getByText('Chưa có sản phẩm nào trong giỏ.')).toBeInTheDocument()
+  })
+
+  it('TC-F12.5.1-09e: lấy VietQR bị từ chối vì hóa đơn không còn chờ thì đồng bộ trạng thái', async () => {
+    const user = userEvent.setup()
+    const api = makeGateway({
+      vietqr: vi
+        .fn()
+        .mockRejectedValue(problemError(422, 'Hóa đơn này không ở trạng thái chờ thanh toán.')),
+      invoiceDetail: vi.fn().mockResolvedValue(await detailWithStatus('PAID')),
+    })
+    renderPosPage('RECEPTIONIST', api)
+    await createInvoiceOnScreen(user)
+    await user.click(screen.getByRole('radio', { name: /Chuyển khoản \(VietQR\)/ }))
+    expect(await screen.findByText('Đã thanh toán')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Bán đơn mới' })).toBeInTheDocument()
+  })
+
+  it('TC-F12.5.1-09f: áp mã bị 409 thì đọc lại hóa đơn', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(http, 'post').mockRejectedValue(
+      problemError(409, 'Dữ liệu hóa đơn vừa được cập nhật bởi thao tác khác.'),
+    )
+    const api = makeGateway({
+      invoiceDetail: vi.fn().mockResolvedValue(await detailWithStatus('CANCELLED')),
+    })
+    renderPosPage('RECEPTIONIST', api)
+    await createInvoiceOnScreen(user)
+    await user.type(screen.getByLabelText('Mã giảm giá'), 'HE2026')
+    await user.click(screen.getByRole('button', { name: 'Áp dụng' }))
+    expect(await screen.findByText('Đã hủy')).toBeInTheDocument()
+    expect(api.invoiceDetail).toHaveBeenCalledWith(120)
+  })
+
+  it('TC-F12.5.1-02c: không thêm được món trong lúc đang lập hóa đơn', async () => {
+    const user = userEvent.setup()
+    let finish!: (invoice: PosInvoiceDto) => void
+    const api = makeGateway({
+      createInvoice: vi.fn(
+        () =>
+          new Promise<PosInvoiceDto>((resolve) => {
+            finish = resolve
+          }),
+      ),
+    })
+    renderPosPage('RECEPTIONIST', api)
+    await user.click(await screen.findByRole('button', { name: 'Thêm Nước suối 500ml' }))
+    await user.click(screen.getByRole('button', { name: 'Lập hóa đơn' }))
+    expect(screen.getByRole('button', { name: 'Thêm Nước suối 500ml' })).toBeDisabled()
+    await act(async () => finish(CREATED_INVOICE))
+    expect(await screen.findByText('HD000120')).toBeInTheDocument()
+  })
+
+  it('TC-F12.5.1-08c: sản phẩm không có đơn vị tính không hiện chữ null hay dấu gạch thừa', async () => {
+    const user = userEvent.setup()
+    const api = makeGateway({
+      listProducts: vi.fn().mockResolvedValue([{ ...WATER, unit: null }]),
+    })
+    renderPosPage('RECEPTIONIST', api)
+    expect(await screen.findByText('Tồn: 20')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Thêm Nước suối 500ml' }))
+    expect(screen.getByText('10.000 đ · Tồn: 20')).toBeInTheDocument()
+    expect(screen.queryByText(/null/)).not.toBeInTheDocument()
+  })
+
+  it('hiện số tiền máy chủ đã thu, làm mới tồn kho khi hủy và giữ giỏ khách mới khi bấm Bán đơn mới', async () => {
+    const user = userEvent.setup()
+    const listProducts = vi
+      .fn()
+      .mockResolvedValueOnce([WATER])
+      .mockResolvedValueOnce([{ ...WATER, quantity: 1 }])
+      .mockResolvedValueOnce([{ ...WATER, quantity: 1 }])
+    const api = makeGateway({
+      listProducts,
+      pay: vi
+        .fn()
+        .mockRejectedValueOnce(
+          problemError(
+            422,
+            'Không đủ hàng: Nước suối 500ml chỉ còn 1 chai. Hủy hóa đơn này và lập hóa đơn mới.',
+          ),
+        )
+        .mockResolvedValueOnce({
+          paymentId: 89,
+          invoiceId: 121,
+          invoiceCode: 'HD000121',
+          method: 'CASH',
+          amount: 10000,
+          status: 'PAID',
+          paidAt: '2026-12-03T08:10:00Z',
+          receivedBy: 5,
+          receivedByName: 'Lê Lễ Tân',
+          activatedMemberships: [],
+        }),
+      createInvoice: vi
+        .fn()
+        .mockResolvedValueOnce(CREATED_INVOICE)
+        .mockResolvedValueOnce({
+          ...CREATED_INVOICE,
+          invoiceId: 121,
+          invoiceCode: 'HD000121',
+          total: 10000,
+        }),
+    })
+    renderPosPage('RECEPTIONIST', api)
+    await createInvoiceOnScreen(user)
+
+    await user.click(screen.getByRole('button', { name: 'Thu tiền' }))
+    await user.click(screen.getByRole('button', { name: 'Hủy hóa đơn' }))
+    await user.click(await screen.findByRole('button', { name: 'Xác nhận hủy' }))
+
+    expect(await screen.findByText('10.000 đ / chai · Tồn: 1')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Bán đơn mới' }))
+    expect(screen.getByText('Chưa có sản phẩm nào trong giỏ.')).toBeInTheDocument()
+
+    await createInvoiceOnScreen(user, 'HD000121')
+    await user.click(screen.getByRole('button', { name: 'Thu tiền' }))
+    expect(await screen.findByText('Đã thu tiền hóa đơn HD000121.')).toBeInTheDocument()
+    expect(screen.getByText('Số tiền đã thu: 10.000 đ')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Thêm Nước suối 500ml' }))
+    await user.click(screen.getByRole('button', { name: 'Bán đơn mới' }))
+    expect(screen.queryByText('Chưa có sản phẩm nào trong giỏ.')).not.toBeInTheDocument()
+    expect(screen.getByText('10.000 đ / chai · Tồn: 1')).toBeInTheDocument()
   })
 })

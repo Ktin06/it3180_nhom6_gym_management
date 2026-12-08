@@ -83,6 +83,7 @@ export function PosProductGrid({
         <div className="pos-product-grid">
           {products.map((product) => {
             const outOfStock = product.quantity <= 0
+            const unitLabel = product.unit?.trim()
             return (
               <div
                 key={product.productId}
@@ -94,7 +95,9 @@ export function PosProductGrid({
                 <div className="pos-product-card__head">
                   <Typography.Text strong>{product.name}</Typography.Text>
                   <Tag color={outOfStock ? 'red' : 'blue'}>
-                    {outOfStock ? 'Hết hàng' : `Tồn: ${product.quantity} ${product.unit}`}
+                    {outOfStock
+                      ? 'Hết hàng'
+                      : `Tồn: ${product.quantity}${unitLabel ? ` ${unitLabel}` : ''}`}
                   </Tag>
                 </div>
                 <Typography.Text type="secondary">SKU: {product.sku}</Typography.Text>

@@ -29,10 +29,7 @@ export function PosCart({
   onRemove,
   onCreateInvoice,
 }: PosCartProps) {
-  const estimatedSubtotal = items.reduce(
-    (sum, item) => sum + item.price * item.cartQuantity,
-    0,
-  )
+  const estimatedSubtotal = items.reduce((sum, item) => sum + item.price * item.cartQuantity, 0)
 
   return (
     <Card title={`Giỏ hàng (${items.length}/${POS_MAX_CART_LINES} dòng)`} size="small">
@@ -41,45 +38,46 @@ export function PosCart({
       )}
 
       {!items.length ? (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description="Chưa có sản phẩm nào trong giỏ."
-        />
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có sản phẩm nào trong giỏ." />
       ) : (
         <Space orientation="vertical" style={{ width: '100%' }} size="small">
-          {items.map((item) => (
-            <div key={item.productId} className="pos-cart-row">
-              <div className="pos-cart-row__info">
-                <Typography.Text strong>{item.name}</Typography.Text>
-                <Typography.Text type="secondary">
-                  {formatPosVnd(item.price)} / {item.unit} · Tồn: {item.quantity}
-                </Typography.Text>
+          {items.map((item) => {
+            const unitLabel = item.unit?.trim()
+            return (
+              <div key={item.productId} className="pos-cart-row">
+                <div className="pos-cart-row__info">
+                  <Typography.Text strong>{item.name}</Typography.Text>
+                  <Typography.Text type="secondary">
+                    {formatPosVnd(item.price)}
+                    {unitLabel ? ` / ${unitLabel}` : ''} · Tồn: {item.quantity}
+                  </Typography.Text>
+                </div>
+                <div className="pos-cart-row__actions">
+                  <InputNumber
+                    min={1}
+                    max={POS_MAX_ITEM_QTY}
+                    aria-label={`Số lượng ${item.name}`}
+                    value={item.cartQuantity}
+                    disabled={disabled || creating}
+                    onChange={(val) => {
+                      if (typeof val === 'number' && Number.isInteger(val)) {
+                        const bounded = Math.min(POS_MAX_ITEM_QTY, Math.max(1, val))
+                        onChangeQuantity(item.productId, bounded)
+                      }
+                    }}
+                  />
+                  <Button
+                    size="small"
+                    danger
+                    icon={<DeleteOutlined />}
+                    aria-label={`Xóa ${item.name}`}
+                    disabled={disabled || creating}
+                    onClick={() => onRemove(item.productId)}
+                  />
+                </div>
               </div>
-              <div className="pos-cart-row__actions">
-                <InputNumber
-                  min={1}
-                  max={POS_MAX_ITEM_QTY}
-                  aria-label={`Số lượng ${item.name}`}
-                  value={item.cartQuantity}
-                  disabled={disabled || creating}
-                  onChange={(val) => {
-                    if (typeof val === 'number' && Number.isInteger(val)) {
-                      const bounded = Math.min(POS_MAX_ITEM_QTY, Math.max(1, val))
-                      onChangeQuantity(item.productId, bounded)
-                    }
-                  }}
-                />
-                <Button
-                  size="small"
-                  danger
-                  icon={<DeleteOutlined />}
-                  aria-label={`Xóa ${item.name}`}
-                  disabled={disabled || creating}
-                  onClick={() => onRemove(item.productId)}
-                />
-              </div>
-            </div>
-          ))}
+            )
+          })}
 
           <div className="pos-cart-summary">
             <div>

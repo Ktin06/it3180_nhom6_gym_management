@@ -186,7 +186,6 @@ def main():
         "CORS_ALLOWED_ORIGINS": "http://localhost:5173",
     })
     vite = None
-    created_resources = set()
     print(f"Artifact/log/backup: {artifacts}", flush=True)
     try:
         browser = os.environ.get("GYM_BROWSER_EXECUTABLE")
@@ -203,10 +202,8 @@ def main():
         image = f"gym-auth-tabs-backend:{backend_head[:12]}"
         logged_process(("docker", "build", "-t", image, str(backend_source)), "backend-build.log", 1200)
         command("docker", "network", "create", "--label", f"{LABEL}={run_id}", NETWORK)
-        created_resources.add(NETWORK)
         command("docker", "run", "-d", "--name", DB, "--label", f"{LABEL}={run_id}",
                 "--network", NETWORK, "--env-file", str(db_env), "postgres:16-alpine", timeout=180)
-        created_resources.add(DB)
         # Entry point khởi tạo dùng server tạm chỉ mở Unix socket. Đợi server thật trước khi pg_dump.
         wait_until(
             lambda: subprocess.run(
@@ -220,7 +217,6 @@ def main():
         print("Đã backup DB mới trước migration; khởi động backend.", flush=True)
         command("docker", "run", "-d", "--name", API, "--label", f"{LABEL}={run_id}",
                 "--network", NETWORK, "--env-file", str(api_env), "-p", "127.0.0.1:8081:8080", image)
-        created_resources.add(API)
         wait_until(healthy, 180, "backend health UP")
         baseline = backup("before-session-test.dump")
         email = f"tabs-{run_id}@example.com"
@@ -267,15 +263,14 @@ await server.listen();"""
             except (OSError, subprocess.SubprocessError) as error:
                 cleanup_errors.append(f"Vite PID {vite.pid}: {error}")
         for kind, name in (("container", API), ("container", DB), ("network", NETWORK)):
-            if name not in created_resources:
-                continue
             try:
                 owner = subprocess.run(("docker", kind, "inspect", "--format",
                                         '{{index .Labels "gym.auth-tabs.run"}}' if kind == "network" else
                                         '{{index .Config.Labels "gym.auth-tabs.run"}}', name),
                                        capture_output=True, timeout=15)
                 if owner.returncode != 0:
-                    if b"No such" not in owner.stderr:
+                    message = owner.stderr.lower()
+                    if b"no such" not in message and b"not found" not in message:
                         cleanup_errors.append(f"Không kiểm tra được chủ sở hữu {name}.")
                     continue
                 if owner.stdout.decode().strip() != run_id:

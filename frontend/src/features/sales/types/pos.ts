@@ -10,7 +10,7 @@ export interface PosProductDto {
   productId: number
   sku: string
   name: string
-  unit: string
+  unit: string | null
   price: number
   quantity: number
 }
