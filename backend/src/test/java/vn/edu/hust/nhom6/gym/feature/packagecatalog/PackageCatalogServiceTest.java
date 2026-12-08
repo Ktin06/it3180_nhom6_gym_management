@@ -32,6 +32,7 @@ class PackageCatalogServiceTest {
         staff = mock(StaffService.class);
         service = new PackageCatalogService(packages, staff,
             mock(vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService.class),
+            mock(vn.edu.hust.nhom6.gym.feature.branch.repository.BranchRepository.class),
             mock(jakarta.validation.Validator.class),
             mock(vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService.class));
     }

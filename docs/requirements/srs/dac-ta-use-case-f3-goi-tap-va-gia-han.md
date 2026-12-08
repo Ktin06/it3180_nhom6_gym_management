@@ -250,7 +250,7 @@ F3 quản lý **danh mục gói tập** và **vòng đời gói của hội viê
    - `duration_days > 0`; `price >= 0`.
    - Nếu `type` là `SESSION` hoặc `PT` thì `session_count` bắt buộc và `> 0`.
    - Nếu `type` là `TIME` thì `session_count` phải rỗng.
-3. Hệ thống kiểm tra vai trò Quản lý chi nhánh (S3). Gói được gán `branch_id` của chi nhánh quản lý; request có gửi `branchId` (hoặc `status`, `id`, trường lạ) bị từ chối 400 (AC-F3.2.1-04).
+3. Hệ thống kiểm tra vai trò Quản lý chi nhánh (S3). Gói được gán `branch_id` của chi nhánh quản lý; request có gửi `status`, `id` hoặc trường lạ bị từ chối 400 (AC-F3.2.1-04). Từ F18 (BR-F18-04): quản lý gửi `branchId` thì bị bỏ qua, gói luôn thuộc chi nhánh của quản lý.
 4. Hệ thống kiểm tra `code` chưa tồn tại trong bảng `packages` (UNIQUE).
 5. Hệ thống tạo bản ghi `packages` trong giao dịch `@Transactional` với `status = ACTIVE`.
 6. Hệ thống trả `201 Created` kèm `PackageDetailDto` của gói vừa tạo.
@@ -331,8 +331,8 @@ F3 quản lý **danh mục gói tập** và **vòng đời gói của hội viê
     - **Then** `400 Bad Request` kèm lỗi từng trường, không ghi gì vào CSDL. Ngược lại `price = 0` và chuỗi đúng độ dài tối đa (`code` 30, `name` 255 ký tự) vẫn tạo được
   - **AC-F3.2.1-04: Không nhận trường do server quản lý** (S3)
     - **Given** Quản lý chi nhánh đã đăng nhập
-    - **When** Request có thêm `branchId`, `status`, `id` hoặc một trường lạ
-    - **Then** `400 Bad Request` kèm lỗi ở đúng trường không được phép; không có gói nào được tạo
+    - **When** Request có thêm `status`, `id` hoặc một trường lạ; hoặc quản lý gửi `branchId` của chi nhánh khác
+    - **Then** Với `status`, `id`, trường lạ trả `400 Bad Request` kèm lỗi ở đúng trường không được phép, không có gói nào được tạo. Từ F18 (BR-F18-04): quản lý gửi `branchId` thì bị bỏ qua, gói luôn thuộc chi nhánh của quản lý
   - **AC-F3.2.1-05: Mã gói không trùng**
     - **Given** Đã có gói mã `TIME-1M`, kể cả khi gói đó đã ngừng bán hoặc là gói toàn chuỗi
     - **When** Thêm gói mới cũng mã `TIME-1M`; hoặc hai quản lý gửi cùng một mã mới gần như đồng thời

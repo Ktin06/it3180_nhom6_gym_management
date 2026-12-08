@@ -122,8 +122,8 @@ class PackageCreateIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"id", "branchId", "status", "createdAt", "unknownField"})
-    @DisplayName("TC-F3.2.1-04a: Gửi branchId, status, id hoặc trường lạ bị 400, không tạo gói")
+    @ValueSource(strings = {"id", "status", "createdAt", "unknownField"})
+    @DisplayName("TC-F3.2.1-04a: Gửi status, id hoặc trường lạ bị 400, không tạo gói")
     void rejectsServerManagedAndUnknownFields(String field) throws Exception {
         var body = (tools.jackson.databind.node.ObjectNode) json.readTree(VALID);
         body.put(field, "forged");
@@ -131,6 +131,20 @@ class PackageCreateIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)))
             .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors").isMap());
         assertThat(count()).isZero();
+    }
+
+    @Test
+    @DisplayName("TC-F3.2.1-04b: Quản lý gửi branchId của chi nhánh khác bị bỏ qua, gói vẫn gắn chi nhánh của quản lý")
+    void managerSendingOtherBranchIdIsIgnoredAndUsesStaffBranch() throws Exception {
+        jdbc.update("INSERT INTO branches(code,name,open_time,close_time) VALUES ('CN02','Chi nhánh 2','06:00','22:00') ON CONFLICT(code) DO NOTHING");
+        Long otherBranch = jdbc.queryForObject("SELECT id FROM branches WHERE code='CN02'", Long.class);
+        var body = (tools.jackson.databind.node.ObjectNode) json.readTree(VALID);
+        body.put("branchId", otherBranch);
+        mvc.perform(post("/api/v1/packages").with(bearer("BRANCH_MANAGER"))
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body)))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.branchId").value(branch.intValue()));
+        assertThat(jdbc.queryForObject("SELECT branch_id FROM packages WHERE code='NEW'", Long.class)).isEqualTo(branch);
     }
 
     @Test

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.nullValue;
+import static org.mockito.Mockito.doAnswer;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -12,6 +13,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +27,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
@@ -30,6 +36,7 @@ import vn.edu.hust.nhom6.gym.DatabaseCleaner;
 import vn.edu.hust.nhom6.gym.TestcontainersConfiguration;
 import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 import vn.edu.hust.nhom6.gym.feature.auth.service.JwtTokenService;
+import vn.edu.hust.nhom6.gym.feature.packagecatalog.repository.PackageRepository;
 
 /** Kiểm thử tích hợp gói toàn chuỗi ở danh mục (US-F18.6.1, T029). */
 @SpringBootTest(properties = "app.scheduling.enabled=false")
@@ -40,6 +47,7 @@ class ChainPackageIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired JwtTokenService tokens;
     @Autowired JsonMapper json;
+    @MockitoSpyBean PackageRepository packageRepository;
 
     Long cn01;
     Long cn02;
@@ -109,7 +117,7 @@ class ChainPackageIntegrationTest {
             """.formatted(cn03Inactive);
         mvc.perform(post("/api/v1/packages").with(bearer(ownerId, UserRole.SUPER_ADMIN))
                 .contentType(MediaType.APPLICATION_JSON).content(inactiveBody))
-            .andExpect(status().isUnprocessableEntity());
+            .andExpect(status().isUnprocessableContent());
 
         String missingBody = """
             {"code":"CN99-TIME-30","name":"Gói 99","type":"TIME","durationDays":30,"price":600000,"branchId":999999}
@@ -117,6 +125,42 @@ class ChainPackageIntegrationTest {
         mvc.perform(post("/api/v1/packages").with(bearer(ownerId, UserRole.SUPER_ADMIN))
                 .contentType(MediaType.APPLICATION_JSON).content(missingBody))
             .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("TC-F18.6.1-02b: Tạo gói cho CN02 giữ khóa FOR SHARE chặn ngừng CN02 đồng thời cho tới khi giao dịch tạo gói xong")
+    void createForBranchHoldsShareLockBlockingConcurrentDeactivate() throws Exception {
+        CountDownLatch lockAcquired = new CountDownLatch(1);
+        CountDownLatch proceedCreate = new CountDownLatch(1);
+        doAnswer(inv -> {
+            lockAcquired.countDown();
+            proceedCreate.await(15, TimeUnit.SECONDS);
+            return false;
+        }).when(packageRepository).existsByCode("CN02-LOCK-30");
+
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            String createBody = """
+                {"code":"CN02-LOCK-30","name":"Gói khóa CN02","type":"TIME","durationDays":30,"price":600000,"branchId":%d}
+                """.formatted(cn02);
+            Future<Integer> createFuture = pool.submit(() ->
+                mvc.perform(post("/api/v1/packages").with(bearer(ownerId, UserRole.SUPER_ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON).content(createBody))
+                    .andReturn().getResponse().getStatus());
+
+            assertThat(lockAcquired.await(15, TimeUnit.SECONDS)).isTrue();
+
+            Future<Integer> deactivateFuture = pool.submit(() ->
+                mvc.perform(put("/api/v1/branches/{id}/deactivate", cn02).with(bearer(ownerId, UserRole.SUPER_ADMIN)))
+                    .andReturn().getResponse().getStatus());
+
+            // Ngừng chi nhánh phải chờ FOR SHARE từ giao dịch tạo gói
+            Thread.sleep(250);
+            assertThat(deactivateFuture.isDone()).isFalse();
+
+            proceedCreate.countDown();
+            assertThat(createFuture.get(5, TimeUnit.SECONDS)).isEqualTo(201);
+            assertThat(deactivateFuture.get(5, TimeUnit.SECONDS)).isEqualTo(200);
+        }
     }
 
     @Test

@@ -23,6 +23,8 @@ import vn.edu.hust.nhom6.gym.common.exception.ConflictException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
 import vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService;
+import vn.edu.hust.nhom6.gym.feature.branch.entity.BranchStatus;
+import vn.edu.hust.nhom6.gym.feature.branch.repository.BranchRepository;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.PackageDeactivationDto;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.UpdatePackageRequest;
@@ -49,6 +51,7 @@ public class PackageCatalogService {
     private final PackageRepository packages;
     private final StaffService staff;
     private final BranchLookupService branches;
+    private final BranchRepository branchRepository;
     private final Validator validator;
     private final AuditLogService auditLogService;
 
@@ -129,10 +132,9 @@ public class PackageCatalogService {
         if (me.isOwner()) {
             branchId = request.branchId();
             if (branchId != null) {
-                if (!branches.exists(branchId)) {
-                    throw new NotFoundException("Không tìm thấy chi nhánh.");
-                }
-                if (!branches.isActive(branchId)) {
+                var branch = branchRepository.findForShare(branchId)
+                    .orElseThrow(() -> new NotFoundException("Không tìm thấy chi nhánh."));
+                if (branch.getStatus() != BranchStatus.ACTIVE) {
                     throw new BusinessRuleException("Chi nhánh đã ngừng hoạt động.");
                 }
             }

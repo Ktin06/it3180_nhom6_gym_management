@@ -85,7 +85,7 @@ class ChainPackageSaleIntegrationTest {
             "items", List.of(Map.of("itemType", "PACKAGE", "packageId", cn01TimePkg, "quantity", 1))));
         mvc.perform(post("/api/v1/invoices").with(f.bearer(receptionistCn02, UserRole.RECEPTIONIST))
                 .contentType(MediaType.APPLICATION_JSON).content(body))
-            .andExpect(status().isUnprocessableEntity())
+            .andExpect(status().isUnprocessableContent())
             .andExpect(jsonPath("$.detail").value("Gói tập này không áp dụng tại chi nhánh của bạn."));
     }
 

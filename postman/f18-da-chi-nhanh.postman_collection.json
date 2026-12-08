@@ -434,6 +434,30 @@
           ]
         },
         {
+          "name": "Chuẩn bị AC-F18.6.1-02 – Ngừng CN03 trước khi thử tạo gói cho chi nhánh INACTIVE",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/branches/{{newBranchId}}/deactivate",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('status INACTIVE', () => pm.expect(pm.response.json().status).to.eql('INACTIVE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "AC-F18.6.1-02 422 – Chủ chuỗi tạo gói cho chi nhánh INACTIVE",
           "request": {
             "method": "POST",
@@ -454,6 +478,30 @@
               "script": {
                 "type": "text/javascript",
                 "exec": ["pm.test('422', () => pm.response.to.have.status(422));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dọn dẹp AC-F18.6.1-02 – Mở lại CN03 sau kiểm thử",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/branches/{{newBranchId}}/activate",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('status ACTIVE', () => pm.expect(pm.response.json().status).to.eql('ACTIVE'));"
+                ]
               }
             }
           ]

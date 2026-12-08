@@ -82,8 +82,10 @@ public class PackageController {
     @ApiResponse(responseCode = "201", description = "Tạo gói thành công, trả chi tiết và Location")
     @ApiResponse(responseCode = "400", description = "JSON hoặc dữ liệu không hợp lệ, có errors theo trường")
     @ApiResponse(responseCode = "401", description = "Chưa xác thực hoặc JWT không hợp lệ")
-    @ApiResponse(responseCode = "403", description = "Không phải quản lý hoặc thiếu chi nhánh ACTIVE")
+    @ApiResponse(responseCode = "403", description = "Không phải chủ chuỗi/quản lý hoặc thiếu chi nhánh ACTIVE")
+    @ApiResponse(responseCode = "404", description = "Chủ chuỗi gửi branchId không tồn tại")
     @ApiResponse(responseCode = "409", description = "Mã gói đã tồn tại, kể cả gói INACTIVE")
+    @ApiResponse(responseCode = "422", description = "Chủ chuỗi gửi branchId của chi nhánh đã ngừng hoạt động")
     public ResponseEntity<PackageDetailDto> create(Authentication auth, @Valid @RequestBody CreatePackageRequest request) {
         var result = packages.create(CurrentUser.from(auth), request);
         return ResponseEntity.created(URI.create("/api/v1/packages/" + result.id())).body(result);
