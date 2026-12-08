@@ -269,7 +269,8 @@ await server.listen();"""
                                         '{{index .Config.Labels "gym.auth-tabs.run"}}', name),
                                        capture_output=True, timeout=15)
                 if owner.returncode != 0:
-                    if b"No such" not in owner.stderr:
+                    message = owner.stderr.lower()
+                    if b"no such" not in message and b"not found" not in message:
                         cleanup_errors.append(f"Không kiểm tra được chủ sở hữu {name}.")
                     continue
                 if owner.stdout.decode().strip() != run_id:
