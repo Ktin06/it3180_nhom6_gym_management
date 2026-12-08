@@ -173,6 +173,20 @@ class SeedDataMigrationIntegrationTest {
             """)).isZero();
         assertThat(count(jdbc, "SELECT COUNT(*) FROM shifts WHERE start_at >= '2026-12-01 00:00+07' AND start_at < '2027-01-01 00:00+07'")).isEqualTo(10);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM attendances")).isEqualTo(8);
+        assertThat(count(jdbc, """
+            SELECT COUNT(*) FROM shifts sh JOIN staff s ON s.id = sh.staff_id
+            WHERE s.staff_code = 'NV999002' AND sh.start_at = '2026-11-18 08:00+07'
+              AND sh.deleted_at = '2026-11-17 17:00+07'
+            """)).as("F13 có đúng một ca mẫu đã bỏ trước giờ bắt đầu").isEqualTo(1);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM badges WHERE status = 'ACTIVE'"))
+            .as("F19 giữ đủ bảy huy hiệu ACTIVE từ migration").isEqualTo(7);
+        assertThat(count(jdbc, """
+            SELECT COUNT(*) FROM member_badges mb
+            JOIN badges b ON b.id = mb.badge_id
+            JOIN members m ON m.id = mb.member_id
+            WHERE b.code = 'BADGE_DEMO_DAYS_014' AND b.status = 'INACTIVE'
+              AND m.member_code = 'HV998001'
+            """)).as("F19 có đúng một lần cấp huy hiệu mẫu đã ngừng dùng cho An").isEqualTo(1);
         assertThat(jdbc.queryForList("""
             SELECT a.status FROM attendances a JOIN shifts s ON s.id=a.shift_id
             WHERE s.start_at >= '2026-11-01 00:00+07' AND s.start_at < '2026-12-01 00:00+07'

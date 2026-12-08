@@ -137,12 +137,12 @@ description: "Danh sách việc F15 – Bảo lưu và chuyển nhượng gói"
 
 ## Phase 9: Giao diện M-15 (Hùng Lân, sau khi API gộp)
 
-- [ ] T038 [P] Kiểu dữ liệu trong `FE/membership-changes/types/membership-changes.ts` theo contracts/api.md
-- [ ] T039 [P] Hàm gọi API trong `FE/membership-changes/api/membership-changes-api.ts` qua `services/http.ts`
-- [ ] T040 Thẻ "Bảo lưu": `FreezeTable`, `FreezeForm` trong `FE/membership-changes/components/`; nút Duyệt, Từ chối, Kết thúc chỉ hiện với quản lý
-- [ ] T041 Thẻ "Chuyển nhượng": `TransferForm`, `TransferTable`; sau khi tạo, nút "Thu tiền" mở trang hóa đơn của `FE/invoices`
-- [ ] T042 Thay trang tạm `FE/membership-changes/pages/MembershipChangesPage.tsx` (từ N1) bằng trang hai thẻ; kiểm 360px
-- [ ] T043 [P] Kiểm thử Vitest cho form: thông báo lỗi tiếng Việt, ẩn nút theo vai trò
+- [x] T038 [P] Kiểu dữ liệu trong `FE/membership-changes/types/membership-changes.ts` theo contracts/api.md
+- [x] T039 [P] Hàm gọi API trong `FE/membership-changes/api/membership-changes-api.ts` qua `services/http.ts`
+- [x] T040 Thẻ "Bảo lưu": `FreezeTable`, `FreezeForm` trong `FE/membership-changes/components/`; nút Duyệt, Từ chối, Kết thúc chỉ hiện với quản lý
+- [x] T041 Thẻ "Chuyển nhượng": `TransferForm`, `TransferTable`; sau khi tạo, nút "Thu tiền" mở trang hóa đơn của `FE/invoices`
+- [x] T042 Thay trang tạm `FE/membership-changes/pages/MembershipChangesPage.tsx` (từ N1) bằng trang hai thẻ; kiểm 360px
+- [x] T043 [P] Kiểm thử Vitest cho form: thông báo lỗi tiếng Việt, ẩn nút theo vai trò
 
 ---
 

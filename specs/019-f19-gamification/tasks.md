@@ -127,12 +127,12 @@ Người làm: API (Phase 1–6) Phạm Gia Bảo, 06–07/12; giao diện (Phas
 
 Bắt đầu khi PR API gộp (hoặc dùng dữ liệu giả theo contracts trong lúc chờ). Chỉ sửa trong `FE/gamification/`.
 
-- [ ] T030 [P] `FE/gamification/types/gamification.ts`, `FE/gamification/api/gamification-api.ts` theo contracts (dùng `services/http.ts`)
-- [ ] T031 [P] [US2] `FE/gamification/components/BadgeIcon.tsx` (bảng khóa → biểu tượng `@ant-design/icons`, mặc định khi rỗng hoặc lạ), `StreakCard.tsx` (chuỗi hiện tại, dài nhất, tổng, lời nhắc theo `streakStatus`), `BadgeGrid.tsx` (đã đạt có nhãn "Mới"; chưa đạt có thanh tiến độ `progress/threshold`)
-- [ ] T032 [P] [US3] `FE/gamification/components/LeaderboardTable.tsx`: tối đa 10 dòng, dòng `me` tô nổi và có nhãn "Bạn", dòng "Chưa có hạng tháng này" khi `myRank` rỗng, trạng thái trống đầu tháng
-- [ ] T033 [US2] [US3] Thay trang tạm `FE/gamification/pages/AchievementsPage.tsx` (M-19, `/member/thanh-tich`): hai thẻ Thành tích, Bảng xếp hạng; trạng thái đang tải, lỗi, hội viên chưa tập (spec §3.2 D A1). Vitest `AchievementsPage.test.tsx`: `TC-F19.2.1-07b` nhãn "Mới", `TC-F19.3.1-05b` dòng của mình ngoài top 10
-- [ ] T034 [US4] `FE/gamification/components/BadgeFormModal.tsx` + `FE/gamification/pages/BadgeCatalogPage.tsx` (M-19b): bảng danh mục có `earnedCount`, lọc trạng thái, nút ngừng dùng / dùng lại; ô loại và mốc khóa lại khi `earnedCount > 0`. Vitest `BadgeCatalogPage.test.tsx`: `TC-F19.4.1-05b`. **Cần T036 xong** mới có route
-- [ ] T035 Kiểm M-19 và M-19b ở bề rộng 360px (bảng xếp hạng không tràn ngang)
+- [x] T030 [P] `FE/gamification/types/gamification.ts`, `FE/gamification/api/gamification-api.ts` theo contracts (dùng `services/http.ts`)
+- [x] T031 [P] [US2] `FE/gamification/components/BadgeIcon.tsx` (bảng khóa → biểu tượng `@ant-design/icons`, mặc định khi rỗng hoặc lạ), `StreakCard.tsx` (chuỗi hiện tại, dài nhất, tổng, lời nhắc theo `streakStatus`), `BadgeGrid.tsx` (đã đạt có nhãn "Mới"; chưa đạt có thanh tiến độ `progress/threshold`)
+- [x] T032 [P] [US3] `FE/gamification/components/LeaderboardTable.tsx`: tối đa 10 dòng, dòng `me` tô nổi và có nhãn "Bạn", dòng "Chưa có hạng tháng này" khi `myRank` rỗng, trạng thái trống đầu tháng
+- [x] T033 [US2] [US3] Thay trang tạm `FE/gamification/pages/AchievementsPage.tsx` (M-19, `/member/thanh-tich`): hai thẻ Thành tích, Bảng xếp hạng; trạng thái đang tải, lỗi, hội viên chưa tập (spec §3.2 D A1). Vitest `AchievementsPage.test.tsx`: `TC-F19.2.1-07b` nhãn "Mới", `TC-F19.3.1-05b` dòng của mình ngoài top 10
+- [x] T034 [US4] `FE/gamification/components/BadgeFormModal.tsx` + `FE/gamification/pages/BadgeCatalogPage.tsx` (M-19b): bảng danh mục có `earnedCount`, lọc trạng thái, nút ngừng dùng / dùng lại; ô loại và mốc khóa lại khi `earnedCount > 0`. Vitest `BadgeCatalogPage.test.tsx`: `TC-F19.4.1-05b`. **Cần T036 xong** mới có route
+- [x] T035 Kiểm M-19 và M-19b ở bề rộng 360px (bảng xếp hạng không tràn ngang)
 
 ---
 
@@ -185,3 +185,9 @@ T011 BadgeAward | T015 Achievement API | T020 Leaderboard API | T025 Catalog API
 2. **07/12:** US3 (bảng xếp hạng), US4 (API danh mục). Thêm vào PR API hoặc PR thứ hai nếu PR đầu đã gộp.
 3. **07–08/12:** Phase 7 giao diện, Nguyễn Trọng Việt: M-19 trước, M-19b sau (issue S3-34b).
 4. **Nếu thiếu giờ:** cắt T034 (màn M-19b) trước. Danh mục đã nạp sẵn bằng migration nên hội viên vẫn có đủ 7 huy hiệu; API danh mục vẫn dùng được qua Postman.
+
+---
+
+## Phase 10: Convergence
+
+- [ ] T045 Hiện ngày tập gần nhất trên M-19 (`FE/gamification/components/StreakCard.tsx`) per AC-F19.2.1-01, UC-F19.2 bước 4 (partial)

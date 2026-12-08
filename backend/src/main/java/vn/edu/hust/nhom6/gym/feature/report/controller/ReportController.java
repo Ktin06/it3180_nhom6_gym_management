@@ -3,10 +3,14 @@ package vn.edu.hust.nhom6.gym.feature.report.controller;
 import java.time.LocalDate;
 
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,13 +22,17 @@ import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
 import vn.edu.hust.nhom6.gym.feature.report.dto.ClassReportDto;
+import vn.edu.hust.nhom6.gym.feature.report.dto.ExportFormat;
 import vn.edu.hust.nhom6.gym.feature.report.dto.PackageReportDto;
+import vn.edu.hust.nhom6.gym.feature.report.dto.ReportType;
 import vn.edu.hust.nhom6.gym.feature.report.dto.RetentionReportDto;
 import vn.edu.hust.nhom6.gym.feature.report.dto.TrainerReportDto;
+import vn.edu.hust.nhom6.gym.feature.report.export.ReportExportService;
+import vn.edu.hust.nhom6.gym.feature.report.export.ReportExportService.ExportedReport;
 import vn.edu.hust.nhom6.gym.feature.report.service.ReportService;
 
 /**
- * Bốn API xem báo cáo nâng cao chỉ đọc của F16 (UC-F16.1–UC-F16.4).
+ * Năm API báo cáo nâng cao chỉ đọc của F16: bốn API xem (UC-F16.1–UC-F16.4) và một API xuất file (UC-F16.5).
  * Chỉ {@code BRANCH_MANAGER} và {@code SUPER_ADMIN} được gọi; lễ tân, huấn luyện viên, hội viên bị 403.
  */
 @RestController
@@ -35,6 +43,7 @@ import vn.edu.hust.nhom6.gym.feature.report.service.ReportService;
 @RequiredArgsConstructor
 public class ReportController {
     private final ReportService reports;
+    private final ReportExportService exports;
 
     @GetMapping("/packages")
     @Operation(summary = "Báo cáo doanh thu theo gói tập (UC-F16.1)",
@@ -103,5 +112,35 @@ public class ReportController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam(required = false) @Positive(message = "ID chi nhánh phải lớn hơn 0.") Long branchId) {
         return reports.retention(CurrentUser.from(auth), branchId, from, to);
+    }
+
+    @GetMapping("/{type}/export")
+    @Operation(summary = "Xuất báo cáo nâng cao ra Excel hoặc PDF (UC-F16.5)",
+        description = "Xuất đúng số liệu của báo cáo tương ứng (packages, trainers, classes, retention) "
+            + "sang định dạng xlsx hoặc pdf kèm tên file chuẩn BR-F16-11.")
+    @ApiResponse(responseCode = "200", description = "Nội dung file Excel (.xlsx) hoặc PDF (.pdf)")
+    @ApiResponse(responseCode = "400", description = "Loại báo cáo/định dạng sai, thiếu/sai from, to, branchId hoặc chủ chuỗi thiếu branchId")
+    @ApiResponse(responseCode = "401", description = "Chưa xác thực hoặc JWT sai")
+    @ApiResponse(responseCode = "403", description = "Không phải quản lý chi nhánh hoặc chủ chuỗi")
+    @ApiResponse(responseCode = "404", description = "Chi nhánh không tồn tại")
+    @ApiResponse(responseCode = "422", description = "Kỳ báo cáo không hợp lệ (from > to, to > hôm nay, quá 366 ngày)")
+    public ResponseEntity<byte[]> export(
+            Authentication auth,
+            @PathVariable String type,
+            @RequestParam(required = false) String format,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(required = false) @Positive(message = "ID chi nhánh phải lớn hơn 0.") Long branchId) {
+        ReportType reportType = ReportType.parse(type);
+        ExportFormat exportFormat = ExportFormat.parse(format);
+        ExportedReport file = exports.export(CurrentUser.from(auth), reportType, exportFormat, branchId, from, to);
+        ContentDisposition disposition = ContentDisposition.attachment()
+            .filename(file.filename())
+            .build();
+        return ResponseEntity.ok()
+            .contentType(file.mediaType())
+            .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+            .contentLength(file.content().length)
+            .body(file.content());
     }
 }

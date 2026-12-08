@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "F16 – Báo cáo nâng cao",
-    "description": "Bộ API xem báo cáo nâng cao chỉ đọc (S3-26, #337, UC-F16.1–UC-F16.4). Nhập token tại máy (managerToken, ownerToken, receptionToken), không lưu token lên Git.",
+    "description": "Bộ API xem và xuất báo cáo nâng cao chỉ đọc (S3-26 #337, S3-27a #339, UC-F16.1–UC-F16.5). Nhập token tại máy (managerToken, ownerToken, receptionToken), không lưu token lên Git.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -211,6 +211,178 @@
                   "  const body = pm.response.json();",
                   "  pm.expect(body.rows.map(r => r.packageType)).to.eql(['TIME', 'SESSION', 'PT']);",
                   "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Xuất báo cáo Excel & PDF (UC-F16.5)",
+      "item": [
+        {
+          "name": "200 – Quản lý xuất Excel báo cáo doanh thu theo gói",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/packages/export?format=xlsx&from={{from}}&to={{to}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{managerToken}}", "type": "string" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type là xlsx', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');",
+                  "});",
+                  "pm.test('Content-Disposition đúng tên file theo-goi', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Disposition')).to.include('bao-cao-theo-goi-');",
+                  "  pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.xlsx');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "200 – Quản lý xuất PDF báo cáo theo lớp",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/classes/export?format=pdf&from={{from}}&to={{to}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{managerToken}}", "type": "string" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type là pdf', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf');",
+                  "});",
+                  "pm.test('Content-Disposition đúng tên file theo-lop', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Disposition')).to.include('bao-cao-theo-lop-');",
+                  "  pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.pdf');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "200 – Chủ chuỗi xuất PDF tỷ lệ giữ chân chi nhánh 2",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/retention/export?format=pdf&from={{from}}&to={{to}}&branchId={{branchId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{ownerToken}}", "type": "string" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Disposition đúng tên file giu-chan', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Disposition')).to.include('bao-cao-giu-chan-');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 – Định dạng file không hợp lệ (csv)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/packages/export?format=csv&from={{from}}&to={{to}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{managerToken}}", "type": "string" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('đúng thông báo định dạng', () => {",
+                  "  pm.expect(pm.response.json().detail).to.eql('Định dạng file phải là xlsx hoặc pdf.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 – Loại báo cáo không hợp lệ (products)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/products/export?format=xlsx&from={{from}}&to={{to}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{managerToken}}", "type": "string" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('đúng thông báo loại báo cáo', () => {",
+                  "  pm.expect(pm.response.json().detail).to.eql('Loại báo cáo không hợp lệ.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 – Lễ tân bị từ chối xuất báo cáo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reports/packages/export?format=xlsx&from={{from}}&to={{to}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{receptionToken}}", "type": "string" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
                 ]
               }
             }
