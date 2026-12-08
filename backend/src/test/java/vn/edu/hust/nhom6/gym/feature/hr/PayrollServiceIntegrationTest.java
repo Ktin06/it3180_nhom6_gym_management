@@ -436,13 +436,48 @@ class PayrollServiceIntegrationTest {
         mvc.perform(post("/api/v1/hr/payrolls/mark-paid")
                         .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"month\": \"2026-11\"}"))
+                        .content("{\"month\": \"2026-11\", \"payrollIds\": " + payrollIds() + "}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PAID"))
                 .andExpect(jsonPath("$.rows[0].status").value("PAID"))
                 .andExpect(jsonPath("$.rows[1].status").value("PAID"))
                 .andExpect(jsonPath("$.rows[2].status").value("PAID"))
                 .andExpect(jsonPath("$.totals.total").value(23_000_000));
+    }
+
+    @Test
+    @DisplayName("TC-F13.5.2-10a: Đánh dấu đã trả theo bảng cũ bị từ chối, không dòng nào đổi trạng thái")
+    void markPaidWithStaleRowSetReturns422() throws Exception {
+        calculateAndConfirmNovember();
+        String seen = payrollIds();
+        fx.staff("lt9@gym.vn", UserRole.RECEPTIONIST, fx.cn01, "NV009", "Phạm Văn Mới", "0909999999", 4_000_000, null, "ACTIVE");
+        calculateAndConfirmNovember();
+
+        mvc.perform(post("/api/v1/hr/payrolls/mark-paid")
+                        .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"month\": \"2026-11\", \"payrollIds\": " + seen + "}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value(
+                        "Bảng lương tháng 11/2026 đã thay đổi. Kiểm tra lại bảng rồi đánh dấu đã trả."));
+        org.assertj.core.api.Assertions.assertThat(
+                        jdbc.queryForObject("SELECT count(*) FROM payrolls WHERE status = 'PAID'", Long.class))
+                .isZero();
+    }
+
+    private void calculateAndConfirmNovember() throws Exception {
+        for (String path : new String[]{"/api/v1/hr/payrolls/calculate", "/api/v1/hr/payrolls/confirm"}) {
+            mvc.perform(post(path)
+                            .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"month\": \"2026-11\"}"))
+                    .andExpect(status().isOk());
+        }
+    }
+
+    private String payrollIds() {
+        return jdbc.queryForList("SELECT id FROM payrolls WHERE month = '2026-11' ORDER BY id", Long.class)
+                .toString();
     }
 
     @Test
@@ -457,7 +492,7 @@ class PayrollServiceIntegrationTest {
         mvc.perform(post("/api/v1/hr/payrolls/mark-paid")
                         .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"month\": \"2026-11\"}"))
+                        .content("{\"month\": \"2026-11\", \"payrollIds\": [1]}"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.detail").value("Bảng lương tháng 11/2026 chưa chốt."));
     }
@@ -484,7 +519,7 @@ class PayrollServiceIntegrationTest {
             mvc.perform(post(path)
                             .with(fx.bearer(owner, UserRole.SUPER_ADMIN))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"month\": \"2026-11\"}"))
+                            .content("{\"month\": \"2026-11\", \"payrollIds\": [1]}"))
                     .andExpect(status().isForbidden());
         }
     }

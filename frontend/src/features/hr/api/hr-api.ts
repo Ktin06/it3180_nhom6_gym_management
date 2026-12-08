@@ -48,6 +48,6 @@ export const hrApi = {
   confirmPayroll: async (month: string) =>
     (await http.post<PayrollSheet>('/hr/payrolls/confirm', { month })).data,
 
-  markPayrollPaid: async (month: string) =>
-    (await http.post<PayrollSheet>('/hr/payrolls/mark-paid', { month })).data,
+  markPayrollPaid: async (month: string, payrollIds: number[]) =>
+    (await http.post<PayrollSheet>('/hr/payrolls/mark-paid', { month, payrollIds })).data,
 }

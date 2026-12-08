@@ -55,7 +55,10 @@ describe('API ca làm và nhân viên (F13)', () => {
     expect(http.post).toHaveBeenLastCalledWith('/hr/payrolls/calculate', { month: '2026-11' })
     await hrApi.confirmPayroll('2026-11')
     expect(http.post).toHaveBeenLastCalledWith('/hr/payrolls/confirm', { month: '2026-11' })
-    await hrApi.markPayrollPaid('2026-11')
-    expect(http.post).toHaveBeenLastCalledWith('/hr/payrolls/mark-paid', { month: '2026-11' })
+    await hrApi.markPayrollPaid('2026-11', [31])
+    expect(http.post).toHaveBeenLastCalledWith('/hr/payrolls/mark-paid', {
+      month: '2026-11',
+      payrollIds: [31],
+    })
   })
 })

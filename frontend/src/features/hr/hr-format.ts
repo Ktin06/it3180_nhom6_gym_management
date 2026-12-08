@@ -21,13 +21,13 @@ export const money = (value: number) => `${amount.format(value)} đ`
 /** Thứ Hai của tuần hiện tại theo giờ Việt Nam. */
 export const currentWeekStart = () => startOfIsoWeek(vnDateIso(classNow()))
 
-/** Số tháng cho chọn ở bảng lương. */
-const PAYROLL_MONTH_CHOICES = 24
+/** Năm xa nhất cho chọn ở bảng lương, sớm hơn mọi dữ liệu của hệ thống. */
+const FIRST_PAYROLL_YEAR = 2020
 
 /** Các tháng đã kết thúc theo giờ Việt Nam, mới nhất trước, dạng `YYYY-MM`. */
 export function endedMonths(): string[] {
   const [year, month] = vnDateIso(classNow()).split('-').map(Number)
-  return Array.from({ length: PAYROLL_MONTH_CHOICES }, (_, back) =>
+  return Array.from({ length: (year - FIRST_PAYROLL_YEAR) * 12 + month - 1 }, (_, back) =>
     new Date(Date.UTC(year, month - 2 - back, 1)).toISOString().slice(0, 7),
   )
 }

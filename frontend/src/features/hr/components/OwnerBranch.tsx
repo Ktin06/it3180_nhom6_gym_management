@@ -27,7 +27,11 @@ export function OwnerBranch({ children }: { children: (branchId: number) => Reac
               size="large"
               value={branchId}
               onChange={setSelected}
-              options={branches.data.map(({ id, name }) => ({ value: id, label: name }))}
+              // Tên chi nhánh được trùng nhau, mã thì không.
+              options={branches.data.map(({ id, code, name }) => ({
+                value: id,
+                label: `${code} – ${name}`,
+              }))}
             />
           </div>
           {children(branchId)}

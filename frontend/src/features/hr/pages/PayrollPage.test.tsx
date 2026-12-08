@@ -216,7 +216,7 @@ describe('Bảng lương tháng của chi nhánh (F13, M-13b)', () => {
     vi.mocked(hrApi.payroll).mockResolvedValue(sheet('PAID'))
     await user.click(button('Đánh dấu đã trả'))
 
-    expect(markPaid).toHaveBeenCalledWith('2026-11')
+    expect(markPaid).toHaveBeenCalledWith('2026-11', [31])
     expect(await screen.findByText('Đã trả')).toBeVisible()
     noButton('Đánh dấu đã trả')
     noButton('Chốt bảng lương')
@@ -248,7 +248,7 @@ describe('Bảng lương tháng của chi nhánh (F13, M-13b)', () => {
 
     await pickMonth(user, '10/2026')
     await user.click(screen.getByRole('combobox', { name: 'Chi nhánh' }))
-    await user.click(await screen.findByTitle('Chi nhánh 2'))
+    await user.click(await screen.findByTitle('CN2 – Chi nhánh 2'))
     // Đổi chi nhánh giữ nguyên tháng đang xem.
     await waitFor(() =>
       expect(hrApi.payroll).toHaveBeenLastCalledWith({ month: '2026-10', branchId: 2 }),
@@ -316,7 +316,7 @@ describe('Bảng lương tháng của chi nhánh (F13, M-13b)', () => {
     expect(confirm).not.toHaveBeenCalled()
   })
 
-  it('chốt xong mà tải lại lỗi: bảng cũ còn đó, nút khóa tới khi tải được bảng mới', async () => {
+  it('chốt xong mà tải lại lỗi: bảng hiện kết quả máy chủ trả cùng lượt chốt', async () => {
     vi.spyOn(hrApi, 'confirmPayroll').mockResolvedValue(sheet('CONFIRMED'))
     const user = renderPage()
     await screen.findByText('Trần Văn An')
@@ -324,13 +324,69 @@ describe('Bảng lương tháng của chi nhánh (F13, M-13b)', () => {
     await confirmPayroll(user)
 
     expect(await screen.findByRole('button', { name: 'Thử lại' })).toBeVisible()
-    expect(screen.getByText('Trần Văn An')).toBeVisible()
-    expect(button('Tính lương')).toBeDisabled()
-    expect(button('Chốt bảng lương')).toBeDisabled()
-
-    vi.mocked(hrApi.payroll).mockResolvedValue(sheet('CONFIRMED'))
-    await user.click(screen.getByRole('button', { name: 'Thử lại' }))
-    await waitFor(() => expect(button('Đánh dấu đã trả')).toBeEnabled())
+    expect(screen.getByText('Đã chốt')).toBeVisible()
+    expect(screen.queryByText('Nháp')).not.toBeInTheDocument()
     noButton('Chốt bảng lương')
+    expect(button('Đánh dấu đã trả')).toBeEnabled()
+  })
+
+  it('mất phản hồi nhưng máy chủ đã chốt thì báo đã chốt, không bảo thử lại', async () => {
+    vi.spyOn(hrApi, 'confirmPayroll').mockRejectedValue(new AxiosError('Network Error'))
+    const user = renderPage()
+    await screen.findByText('Trần Văn An')
+    vi.mocked(hrApi.payroll).mockResolvedValue(sheet('CONFIRMED'))
+    await confirmPayroll(user)
+
+    expect(await screen.findByText('Đã chốt bảng lương.')).toBeVisible()
+    expect(screen.queryByText(/Vui lòng thử lại/)).not.toBeInTheDocument()
+    expect(screen.getByText('Đã chốt')).toBeVisible()
+  })
+
+  it('mất phản hồi và không đọc lại được thì nói chưa rõ kết quả, nút khóa', async () => {
+    vi.mocked(hrApi.payroll).mockResolvedValue(sheet('CONFIRMED'))
+    vi.spyOn(hrApi, 'markPayrollPaid').mockRejectedValue(new AxiosError('Network Error'))
+    const user = renderPage()
+    await screen.findByText('Trần Văn An')
+    vi.mocked(hrApi.payroll).mockRejectedValue(new AxiosError('Network Error'))
+    await user.click(button('Đánh dấu đã trả'))
+
+    expect(
+      await screen.findByText('Mất kết nối nên chưa rõ kết quả. Tải lại bảng để kiểm tra.'),
+    ).toBeVisible()
+    expect(button('Đánh dấu đã trả')).toBeDisabled()
+  })
+
+  it('bàn phím: hộp xác nhận giữ tiêu điểm, Tab không sang được Đánh dấu đã trả', async () => {
+    vi.mocked(hrApi.payroll).mockResolvedValue(
+      sheet('DRAFT', [row('CONFIRMED'), row('DRAFT', { payrollId: 32, staffId: 9 })]),
+    )
+    const markPaid = vi.spyOn(hrApi, 'markPayrollPaid')
+    const confirm = vi.spyOn(hrApi, 'confirmPayroll')
+    const user = renderPage()
+    await screen.findAllByText('Trần Văn An')
+
+    const payButton = button('Đánh dấu đã trả')
+    button('Chốt bảng lương').focus()
+    await user.keyboard('{Enter}')
+    const dialog = await screen.findByRole('dialog')
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement))
+    for (let step = 0; step < 6; step++) {
+      await user.tab()
+      expect(payButton).not.toHaveFocus()
+    }
+    expect(markPaid).not.toHaveBeenCalled()
+    expect(confirm).not.toHaveBeenCalled()
+  })
+
+  it('chọn được tháng đã kết thúc của các năm trước', async () => {
+    vi.mocked(classTime.classNow).mockReturnValue(new Date('2028-12-07T01:00:00Z'))
+    const user = renderPage()
+    await screen.findByText('Trần Văn An')
+    await user.type(screen.getByRole('combobox', { name: 'Tháng' }), '11/2026')
+    await user.click(await screen.findByTitle('11/2026'))
+
+    await waitFor(() =>
+      expect(hrApi.payroll).toHaveBeenLastCalledWith({ month: '2026-11', branchId: undefined }),
+    )
   })
 })

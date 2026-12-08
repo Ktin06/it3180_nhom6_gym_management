@@ -91,7 +91,7 @@ class PayrollControllerTest {
                             .with(jwt().jwt(j -> j.subject("1"))
                                     .authorities(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"month\": \"2026-11\"}"))
+                            .content("{\"month\": \"2026-11\", \"payrollIds\": [1]}"))
                     .andExpect(status().isForbidden());
         }
         verifyNoInteractions(payrollService);

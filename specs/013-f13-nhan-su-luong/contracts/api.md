@@ -198,9 +198,11 @@ Lỗi `422`:
 
 ## 12. Đánh dấu đã trả
 
-`POST /api/v1/hr/payrolls/mark-paid` – thân `{ "month": "2026-11" }`. `200 OK`: như API 9.
+`POST /api/v1/hr/payrolls/mark-paid` – thân `{ "month": "2026-11", "payrollIds": [31, 32] }`. `payrollIds` là các dòng `CONFIRMED` người bấm đang thấy. `200 OK`: như API 9.
 
-Lỗi `422`: *"Bảng lương tháng 11/2026 chưa chốt."* (không có dòng `CONFIRMED`).
+Lỗi: `400` thiếu `payrollIds`; `422`:
+- *"Bảng lương tháng 11/2026 chưa chốt."* (không có dòng `CONFIRMED`).
+- *"Bảng lương tháng 11/2026 đã thay đổi. Kiểm tra lại bảng rồi đánh dấu đã trả."* (`payrollIds` khác tập dòng `CONFIRMED` hiện tại).
 
 ## Giao diện
 

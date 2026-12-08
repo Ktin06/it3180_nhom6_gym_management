@@ -45,13 +45,13 @@ Mỗi mục: quyết định, lý do, phương án đã cân nhắc.
 - **Quyết định:**
   - Xếp, sửa ca: khóa dòng `staff` của nhân viên (mới, và cũ khi đổi người, theo thứ tự `id` tăng dần để không tắc nghẽn) bằng `HrStaffRepository.lockById`, rồi mới kiểm trùng (BR-F13-17). Giống F9 khóa dòng cha.
   - Tính, chốt, đánh dấu đã trả: khóa dòng `branches` của chi nhánh (`SELECT id FROM branches WHERE id = :id FOR UPDATE`, đặt trong `HrPayrollLockRepository`) ở đầu giao dịch. Ba thao tác của cùng chi nhánh chạy lần lượt.
-  - Ghi chấm công: khóa dòng `shifts` (`PESSIMISTIC_WRITE`) rồi kiểm bảng lương đã chốt chưa; tính, chốt khóa `branches` trước rồi đọc `attendances`. Chấp nhận khoảng hở nhỏ: ghi chấm công đúng lúc chốt có thể vào trước hoặc sau; cả hai thứ tự đều cho kết quả nhất quán vì chốt tính lại trong giao dịch.
+  - Ghi chấm công: khóa dòng `shifts` (`PESSIMISTIC_WRITE`), rồi khóa chia sẻ dòng `branches` (`FOR SHARE`) trước khi kiểm bảng lương đã chốt chưa. Chấm công xong trước thì được tính vào khấu trừ lúc chốt; chốt trước thì chấm công bị từ chối. Các lượt chấm công không chặn nhau.
 - **Lý do:** tháng đầu tiên chưa có dòng `payrolls` nào để khóa; khóa dòng cha `branches` đơn giản nhất. AC-F13.1.1-08, AC-F13.5.2-07.
 - **Đã cân nhắc:** dựa vào `uq_payrolls_staff_month` và bắt lỗi trùng. Bỏ: trả `500`/`409` khó hiểu cho người dùng.
 
 ## R8. Chốt = tính lại + khóa số trong một giao dịch
 
-- **Quyết định:** `PayrollService.confirm(month)`: khóa chi nhánh → đọc dòng của tháng (không có → 422 "Chưa tính", không có `DRAFT` → 422 "đã chốt") → đếm `BOOKED` của các huấn luyện viên có dòng `DRAFT` (`start_at` trong tháng) → > 0 thì 422 kèm số → tính lại các dòng `DRAFT` → `CONFIRMED`. `markPaid(month)`: khóa chi nhánh → các dòng `CONFIRMED` → `PAID`; không có → 422.
+- **Quyết định:** `PayrollService.confirm(month)`: khóa chi nhánh → đọc dòng của tháng (không có → 422 "Chưa tính", không có `DRAFT` → 422 "đã chốt") → đếm `BOOKED` của các huấn luyện viên có dòng `DRAFT` (`start_at` trong tháng) → > 0 thì 422 kèm số → tính lại các dòng `DRAFT` → `CONFIRMED`. `markPaid(month, payrollIds)`: khóa chi nhánh → các dòng `CONFIRMED`; không có → 422; khác tập `payrollIds` → 422 "đã thay đổi"; còn lại → `PAID`.
 - **Lý do:** BR-F13-15; tránh bảng nháp cũ bị chốt sau khi chấm công đổi (AC-F13.5.2-02).
 - **Đã cân nhắc:** chốt từng dòng. Bỏ (spec BR-F13-14: cả bảng một lần).
 
