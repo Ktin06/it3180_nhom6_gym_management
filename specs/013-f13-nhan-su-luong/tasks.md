@@ -150,18 +150,18 @@ description: "Danh sách việc F13 – Nhân sự và lương"
 
 ### Tests (viết trước)
 
-- [ ] T041 [P] [US6] `BT/hr/PayrollCalculatorTest.java` (đơn vị, research R5): 6.000.000 × 2 ÷ 24 = 500.000; 5.000.000 × 1 ÷ 26 = 192.308 (TC-F13.5.1-03a); `S = 0` → 0 (TC-F13.5.1-04a); vắng hết → `total` = hoa hồng (TC-F13.5.1-05a); lương 1.000.000.000 × 31 ÷ 31 không tràn
-- [ ] T042 [US6] `BT/hr/PayrollServiceIntegrationTest.java` (`VnTime` giả 05/12/2026): TC-F13.5.1-01a (công thức đủ và số đếm hiển thị), TC-F13.5.1-02a (buổi tập 30/11 xác nhận 01/12 vào tháng 11; buổi 00:30 ngày 01/12 giờ Việt Nam không vào), TC-F13.5.1-04b (nhân viên không ca, không buổi PT), TC-F13.5.1-06a (ca đã bỏ, ca 22:00 ngày 30/11, ca 01/12), TC-F13.5.1-07a (tính lại ghi đè `DRAFT`, không trùng dòng), TC-F13.5.1-08a (tính lại không đụng `CONFIRMED`), TC-F13.5.1-09a (tháng 2026-12, 2027-01 → `422`), TC-F13.5.1-10a (`branch_id` chép từ `staff`), TC-F13.5.1-11a (LT, HLV `403`)
-- [ ] T043 [P] [US6] `BT/hr/PayrollControllerTest.java`: `month` sai dạng (`2026-13`, `2026/11`) → `400`; CC thiếu `branchId` → `400`
+- [x] T041 [P] [US6] `BT/hr/PayrollCalculatorTest.java` (đơn vị, research R5): 6.000.000 × 2 ÷ 24 = 500.000; 5.000.000 × 1 ÷ 26 = 192.308 (TC-F13.5.1-03a); `S = 0` → 0 (TC-F13.5.1-04a); vắng hết → `total` = hoa hồng (TC-F13.5.1-05a); lương 1.000.000.000 × 31 ÷ 31 không tràn
+- [x] T042 [US6] `BT/hr/PayrollServiceIntegrationTest.java` (`VnTime` giả 05/12/2026): TC-F13.5.1-01a (công thức đủ và số đếm hiển thị), TC-F13.5.1-02a (buổi tập 30/11 xác nhận 01/12 vào tháng 11; buổi 00:30 ngày 01/12 giờ Việt Nam không vào), TC-F13.5.1-04b (nhân viên không ca, không buổi PT), TC-F13.5.1-06a (ca đã bỏ, ca 22:00 ngày 30/11, ca 01/12), TC-F13.5.1-07a (tính lại ghi đè `DRAFT`, không trùng dòng), TC-F13.5.1-08a (tính lại không đụng `CONFIRMED`), TC-F13.5.1-09a (tháng 2026-12, 2027-01 → `422`), TC-F13.5.1-10a (`branch_id` chép từ `staff`), TC-F13.5.1-11a (LT, HLV `403`)
+- [x] T043 [P] [US6] `BT/hr/PayrollControllerTest.java`: `month` sai dạng (`2026-13`, `2026/11`) → `400`; CC thiếu `branchId` → `400`
 
 ### Implementation
 
-- [ ] T044 [P] [US6] `BE/hr/service/PayrollCalculator.java` (hàm thuần, `long`, research R5)
-- [ ] T045 [P] [US6] `BE/hr/repository/HrPtSessionRepository.java` (SQL native chỉ đọc, research R6): tổng `commission_amount` và số buổi `DONE` theo `trainer_id` + khoảng `start_at`, gộp `GROUP BY trainer_id` cho danh sách nhân viên; đếm `BOOKED` theo danh sách `trainer_id` + khoảng. Không sửa `trainer/…`
-- [ ] T046 [P] [US6] `BE/hr/repository/HrPayrollLockRepository.java`: `lockBranch(branchId)` (`SELECT id FROM branches WHERE id = :id FOR UPDATE`, research R7); truy vấn gộp số ca, vắng, muộn, sớm theo nhân viên trong khoảng (research R13)
-- [ ] T047 [P] [US6] `BE/hr/dto/PayrollMonthRequest.java` (`month` `@Pattern("^[0-9]{4}-(0[1-9]|1[0-2])$")`, data-model.md `Payroll.month`), `PayrollRowDto.java`, `PayrollSheetDto.java` (tổng kiểu `long`, `status` của bảng theo contracts/api.md mục 9)
-- [ ] T048 [US6] `BE/hr/service/PayrollService.calculate`, `get` (BR-F13-12, BR-F13-13, BR-F13-14; khóa chi nhánh trước; chỉ ghi đè `DRAFT`; `payrolls.branch_id` = `staff.branch_id`)
-- [ ] T049 [US6] `BE/hr/controller/PayrollController.java`: `GET /api/v1/hr/payrolls` (QL, CC), `POST /api/v1/hr/payrolls/calculate` (QL) (contracts/api.md mục 9–10); Postman
+- [x] T044 [P] [US6] `BE/hr/service/PayrollCalculator.java` (hàm thuần, `long`, research R5)
+- [x] T045 [P] [US6] `BE/hr/repository/HrPtSessionRepository.java` (SQL native chỉ đọc, research R6): tổng `commission_amount` và số buổi `DONE` theo `trainer_id` + khoảng `start_at`, gộp `GROUP BY trainer_id` cho danh sách nhân viên; đếm `BOOKED` theo danh sách `trainer_id` + khoảng. Không sửa `trainer/…`
+- [x] T046 [P] [US6] `BE/hr/repository/HrPayrollLockRepository.java`: `lockBranch(branchId)` (`SELECT id FROM branches WHERE id = :id FOR UPDATE`, research R7); truy vấn gộp số ca, vắng, muộn, sớm theo nhân viên trong khoảng (research R13)
+- [x] T047 [P] [US6] `BE/hr/dto/PayrollMonthRequest.java` (`month` `@Pattern("^[0-9]{4}-(0[1-9]|1[0-2])$")`, data-model.md `Payroll.month`), `PayrollRowDto.java`, `PayrollSheetDto.java` (tổng kiểu `long`, `status` của bảng theo contracts/api.md mục 9)
+- [x] T048 [US6] `BE/hr/service/PayrollService.calculate`, `get` (BR-F13-12, BR-F13-13, BR-F13-14; khóa chi nhánh trước; chỉ ghi đè `DRAFT`; `payrolls.branch_id` = `staff.branch_id`)
+- [x] T049 [US6] `BE/hr/controller/PayrollController.java`: `GET /api/v1/hr/payrolls` (QL, CC), `POST /api/v1/hr/payrolls/calculate` (QL) (contracts/api.md mục 9–10); Postman
 
 ---
 
@@ -170,10 +170,10 @@ description: "Danh sách việc F13 – Nhân sự và lương"
 **Goal**: khóa số lương; chặn khi còn buổi PT chưa xác nhận; đánh dấu đã trả.
 **Independent Test**: `POST /api/v1/hr/payrolls/confirm`, `/mark-paid` theo các trạng thái.
 
-- [ ] T050 [US7] Thêm vào `BT/hr/PayrollServiceIntegrationTest.java`: TC-F13.5.2-01a (chốt), TC-F13.5.2-02a (chốt tính lại sau khi chấm công đổi), TC-F13.5.2-03a (còn 2 buổi `BOOKED` → `422` đúng chữ, dòng vẫn `DRAFT`), TC-F13.5.2-04a (chưa tính), TC-F13.5.2-05a (đánh dấu đã trả), TC-F13.5.2-06a (chưa chốt), TC-F13.5.2-08a (CC xem cùng số, ba API ghi `403`), TC-F13.5.2-09a (dòng tổng)
-- [ ] T051 [US7] `BT/hr/PayrollConcurrencyIntegrationTest.java`: TC-F13.5.2-07a (hai luồng chốt cùng lúc: một `200`, một `422` "đã chốt"; mỗi nhân viên một dòng)
-- [ ] T052 [US7] `PayrollService.confirm`, `markPaid` (BR-F13-14, BR-F13-15, research R8)
-- [ ] T053 [US7] `POST /api/v1/hr/payrolls/confirm`, `POST /api/v1/hr/payrolls/mark-paid` trong `PayrollController` (QL) (contracts/api.md mục 11–12); Postman
+- [x] T050 [US7] Thêm vào `BT/hr/PayrollServiceIntegrationTest.java`: TC-F13.5.2-01a (chốt), TC-F13.5.2-02a (chốt tính lại sau khi chấm công đổi), TC-F13.5.2-03a (còn 2 buổi `BOOKED` → `422` đúng chữ, dòng vẫn `DRAFT`), TC-F13.5.2-04a (chưa tính), TC-F13.5.2-05a (đánh dấu đã trả), TC-F13.5.2-06a (chưa chốt), TC-F13.5.2-08a (CC xem cùng số, ba API ghi `403`), TC-F13.5.2-09a (dòng tổng)
+- [x] T051 [US7] `BT/hr/PayrollConcurrencyIntegrationTest.java`: TC-F13.5.2-07a (hai luồng chốt cùng lúc: một `200`, một `422` "đã chốt"; mỗi nhân viên một dòng)
+- [x] T052 [US7] `PayrollService.confirm`, `markPaid` (BR-F13-14, BR-F13-15, research R8)
+- [x] T053 [US7] `POST /api/v1/hr/payrolls/confirm`, `POST /api/v1/hr/payrolls/mark-paid` trong `PayrollController` (QL) (contracts/api.md mục 11–12); Postman
 
 ---
 
