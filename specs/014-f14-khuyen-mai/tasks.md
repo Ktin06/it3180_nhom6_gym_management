@@ -134,11 +134,11 @@ description: "Danh sách việc F14 – Khuyến mãi"
 
 ### Màn quản lý mã M-14
 
-- [ ] T038 [P] Hàm gọi API quản lý mã (contracts/api.md mục 1–6) trong `FE/promotions/api/promotions-api.ts`
-- [ ] T039 `FE/promotions/components/PromotionTable.tsx`: cột mã, loại và mức giảm, thời gian (giờ Việt Nam), lượt đã dùng / tối đa, tình trạng (nhãn BR-F14-13), chi nhánh; lọc tình trạng, tìm mã
-- [ ] T040 `FE/promotions/components/PromotionForm.tsx`: tạo, sửa; ẩn "mức giảm tối đa" khi `FIXED`; khóa ô loại, giá trị, mức tối đa, mức tối thiểu khi `usedCount > 0`; chủ chuỗi chọn chi nhánh hoặc "Toàn chuỗi"; gửi `version` khi sửa, `409` thì báo tải lại
-- [ ] T041 Thay trang tạm `FE/promotions/pages/PromotionsPage.tsx` (từ N1); nút Ngừng, Mở lại; quản lý không thấy nút sửa trên mã toàn chuỗi; kiểm 360px
-- [ ] T042 [P] Vitest cho form và bảng: ẩn, khóa trường theo loại và `usedCount`; thông báo lỗi tiếng Việt
+- [x] T038 [P] Hàm gọi API quản lý mã (contracts/api.md mục 1–6) trong `FE/promotions/api/promotions-api.ts`
+- [x] T039 `FE/promotions/components/PromotionTable.tsx`: cột mã, loại và mức giảm, thời gian (giờ Việt Nam), lượt đã dùng / tối đa, tình trạng (nhãn BR-F14-13), chi nhánh; lọc tình trạng, tìm mã
+- [x] T040 `FE/promotions/components/PromotionForm.tsx`: tạo, sửa; ẩn "mức giảm tối đa" khi `FIXED`; khóa ô loại, giá trị, mức tối đa, mức tối thiểu khi `usedCount > 0`; chủ chuỗi chọn chi nhánh hoặc "Toàn chuỗi"; gửi `version` khi sửa, `409` thì báo tải lại
+- [x] T041 Thay trang tạm `FE/promotions/pages/PromotionsPage.tsx` (từ N1); nút Ngừng, Mở lại; quản lý không thấy nút sửa trên mã toàn chuỗi; kiểm 360px
+- [x] T042 [P] Vitest cho form và bảng: ẩn, khóa trường theo loại và `usedCount`; thông báo lỗi tiếng Việt
 
 ---
 

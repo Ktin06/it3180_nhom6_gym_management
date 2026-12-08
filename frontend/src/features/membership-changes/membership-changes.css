@@ -1,0 +1,74 @@
+.membership-change-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.membership-change-fields label {
+  display: grid;
+  gap: 6px;
+  min-width: 160px;
+  flex: 1;
+}
+
+.membership-change-picker {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 210px;
+}
+
+.membership-change-picker label,
+.membership-change-picker select {
+  min-width: 0;
+  width: 100%;
+}
+
+.membership-change-search {
+  display: flex;
+  gap: 6px;
+}
+
+.membership-change-search .ant-input {
+  min-width: 0;
+}
+
+.membership-change-summary {
+  flex-basis: 100%;
+  margin: 0;
+}
+.membership-change-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.membership-change-page {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .membership-change-fields {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .membership-change-receipt {
+    flex-wrap: wrap;
+  }
+
+  .membership-change-receipt p {
+    margin: 0;
+  }
+
+  .membership-change-picker {
+    flex-basis: auto;
+  }
+  .membership-change-grid {
+    grid-template-columns: 1fr;
+  }
+}

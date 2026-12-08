@@ -9,8 +9,12 @@ import { trainerApiDetailMessage } from '../trainer/api/trainer-api'
  * yêu cầu còn chờ, gửi được yêu cầu thứ hai và không hiện kết quả khi yêu cầu đầu xong.
  */
 
-/** Mỗi nhóm một sổ riêng, mỗi lúc một thao tác ghi: buổi học, lịch lặp, gỡ khóa đặt lớp. */
-export type ClassActionScope = 'sessions' | 'schedules' | 'booking-locks'
+/**
+ * Mỗi nhóm một sổ riêng, mỗi lúc một thao tác ghi: buổi học, lịch lặp, gỡ khóa đặt lớp (F8); ca làm, lương (F13);
+ * danh mục huy hiệu (F19).
+ */
+export type ClassActionScope =
+  'sessions' | 'schedules' | 'booking-locks' | 'shifts' | 'salaries' | 'badges'
 
 /** Dòng mà thao tác tác động: id của buổi, lịch hoặc hội viên; `new` là lịch lặp đang tạo. */
 export type RowKey = number | 'new'

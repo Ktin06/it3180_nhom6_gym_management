@@ -157,7 +157,10 @@ Lỗi: `401`, `403`, `404`.
 `POST /api/v1/maintenance-logs/{id}/complete`
 
 ```json
-{ "completedDate": "2026-12-05", "cost": 350000 }
+{ "completedDate": "2026-12-05", "cost": 350000, "falseAlarm": false }
 ```
 
-`200 OK`: phiếu `DONE`, `equipmentStatus = "GOOD"`. Lỗi: `400` thiếu ngày, chi phí âm; `403`; `404`; `409` phiếu đã `DONE`; `422` ngày ngoài khoảng [ngày báo hỏng, hôm nay].
+- `falseAlarm` (`boolean`, không bắt buộc, mặc định `false`): đánh dấu phiếu báo nhầm (máy thật ra không hỏng, spec mục 6 giả định 5). Gửi thiếu trường này thì API chạy như hoàn tất thường.
+- Khi `falseAlarm = true`: chi phí bắt buộc bằng `0` (bỏ trống `cost` được tự đặt về `0`; gửi `cost > 0` trả `422` *"Phiếu báo nhầm phải có chi phí bằng 0."*). Server tự thêm tiền tố `"Báo nhầm: "` vào đầu `issue` nếu `issue` chưa bắt đầu bằng `"Báo nhầm"`.
+
+`200 OK`: phiếu `DONE`, `equipmentStatus = "GOOD"`. Lỗi: `400` thiếu ngày, chi phí âm; `403`; `404`; `409` phiếu đã `DONE`; `422` ngày ngoài khoảng [ngày báo hỏng, hôm nay], hoặc `falseAlarm = true` với `cost > 0`.

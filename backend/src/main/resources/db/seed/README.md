@@ -34,3 +34,9 @@ thư mục gốc trước buổi demo để cập nhật lịch (thay thông tin
 ```sh
 psql -h localhost -U gym -d gym_management -v ON_ERROR_STOP=1 -c "CALL refresh_f19_demo_checkins()"
 ```
+
+Huy hiệu mẫu `BADGE_DEMO_DAYS_014` đã ngừng dùng. An vẫn thấy huy hiệu trong mục **Đã đạt**. Tài khoản hội viên chưa được cấp sẽ không thấy huy hiệu này trong mục đang tiến tới huy hiệu.
+
+## Demo F13
+
+Ca 08:00–16:00 ngày 18/11/2026 (giờ Việt Nam) của lễ tân `NV999002` tại `CN01` đã bị bỏ trước giờ bắt đầu. Ca này còn trong cơ sở dữ liệu để đối chiếu, nhưng không xuất hiện trong lịch ca hay ca của lễ tân.

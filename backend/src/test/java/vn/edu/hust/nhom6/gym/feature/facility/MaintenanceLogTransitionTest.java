@@ -93,4 +93,31 @@ class MaintenanceLogTransitionTest {
         assertThatThrownBy(() -> log.appendBreakdown(LocalDate.of(2026, 12, 6), "NV", "Lỗi"))
             .isInstanceOf(ConflictException.class);
     }
+
+    @Test
+    @DisplayName("S3-58: hoàn tất báo nhầm thêm tiền tố 'Báo nhầm: ' và không thêm lặp nếu đã bắt đầu bằng 'Báo nhầm'")
+    void completeWithFalseAlarmPrefixesOnce() {
+        MaintenanceLog normal = MaintenanceLog.report(1L, 10L, "Băng chạy trượt");
+        normal.complete(LocalDate.of(2026, 12, 5), 0, true);
+        assertThat(normal.getStatus()).isEqualTo(MaintenanceStatus.DONE);
+        assertThat(normal.getCost()).isZero();
+        assertThat(normal.getIssue()).isEqualTo("Báo nhầm: Băng chạy trượt");
+
+        MaintenanceLog alreadyPrefixed = MaintenanceLog.report(1L, 10L, "Báo nhầm: máy không hỏng");
+        alreadyPrefixed.complete(LocalDate.of(2026, 12, 5), 0, true);
+        assertThat(alreadyPrefixed.getIssue()).isEqualTo("Báo nhầm: máy không hỏng");
+
+        MaintenanceLog alreadyShort = MaintenanceLog.report(1L, 10L, "Báo nhầm - bấm nhầm");
+        alreadyShort.complete(LocalDate.of(2026, 12, 5), 0, true);
+        assertThat(alreadyShort.getIssue()).isEqualTo("Báo nhầm - bấm nhầm");
+
+        MaintenanceLog alreadyLower = MaintenanceLog.report(1L, 10L, "báo nhầm: nhấn nhầm nút");
+        alreadyLower.complete(LocalDate.of(2026, 12, 5), 0, true);
+        assertThat(alreadyLower.getIssue()).isEqualTo("báo nhầm: nhấn nhầm nút");
+
+        MaintenanceLog regular = MaintenanceLog.report(1L, 10L, "Hỏng cảm biến");
+        regular.complete(LocalDate.of(2026, 12, 5), 150_000, false);
+        assertThat(regular.getIssue()).isEqualTo("Hỏng cảm biến");
+        assertThat(regular.getCost()).isEqualTo(150_000);
+    }
 }

@@ -90,13 +90,14 @@ public class MaintenanceLogController {
     @PostMapping("/{id}/complete")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER')")
     @Operation(summary = "Hoàn tất phiếu bảo trì (UC-F11.4, BR-F11-05, BR-F11-09)",
-        description = "Chuyển phiếu sang DONE và thiết bị về GOOD; ngày hoàn tất trong [ngày báo hỏng (VN), hôm nay].")
+        description = "Chuyển phiếu sang DONE và thiết bị về GOOD; ngày hoàn tất trong [ngày báo hỏng (VN), hôm nay]. "
+            + "Truyền falseAlarm=true cho phiếu báo nhầm: bắt buộc chi phí bằng 0 và server tự thêm tiền tố 'Báo nhầm: ' vào issue.")
     @ApiResponse(responseCode = "200", description = "Phiếu DONE, thiết bị GOOD")
     @ApiResponse(responseCode = "400", description = "Thiếu ngày hoàn tất hoặc chi phí âm")
     @ApiResponse(responseCode = "403", description = "Không có quyền")
     @ApiResponse(responseCode = "404", description = "Không tìm thấy phiếu hoặc ngoài chi nhánh")
     @ApiResponse(responseCode = "409", description = "Phiếu đã DONE hoặc cập nhật đồng thời")
-    @ApiResponse(responseCode = "422", description = "Ngày hoàn tất ngoài khoảng hợp lệ")
+    @ApiResponse(responseCode = "422", description = "Ngày hoàn tất ngoài khoảng hợp lệ hoặc phiếu báo nhầm có chi phí khác 0")
     public MaintenanceLogDto complete(Authentication auth,
             @PathVariable @Positive(message = "ID phiếu bảo trì phải lớn hơn 0.") Long id,
             @Valid @RequestBody CompleteRequest request) {

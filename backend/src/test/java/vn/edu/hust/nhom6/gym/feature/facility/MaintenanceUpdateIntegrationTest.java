@@ -77,10 +77,14 @@ class MaintenanceUpdateIntegrationTest {
     }
 
     private Long log(Long eqId, Long reporter, String status, String scheduledDate, String createdAtUtc) {
+        return log(eqId, reporter, "Băng chạy trượt", status, scheduledDate, createdAtUtc);
+    }
+
+    private Long log(Long eqId, Long reporter, String issue, String status, String scheduledDate, String createdAtUtc) {
         return jdbc.queryForObject("""
             INSERT INTO maintenance_logs (equipment_id, reported_by, issue, status, scheduled_date, created_at)
-            VALUES (?, ?, 'Băng chạy trượt', ?, ?::date, ?::timestamptz) RETURNING id""",
-            Long.class, eqId, reporter, status, scheduledDate, createdAtUtc);
+            VALUES (?, ?, ?, ?, ?::date, ?::timestamptz) RETURNING id""",
+            Long.class, eqId, reporter, issue, status, scheduledDate, createdAtUtc);
     }
 
     @Test
@@ -348,5 +352,98 @@ class MaintenanceUpdateIntegrationTest {
                 .with(sale.bearer(manager, UserRole.BRANCH_MANAGER)))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.detail").value("Phiếu bảo trì không tồn tại trên hệ thống."));
+    }
+
+    @Test
+    @DisplayName("TC-F11.4.1-11a: hoàn tất phiếu báo nhầm (cost=0 hoặc bỏ trống) → 200 DONE, cost=0, thêm tiền tố Báo nhầm: (không lặp), thiết bị GOOD")
+    void completeFalseAlarmPrefixesIssueAndResetsEquipmentToGood() throws Exception {
+        Long eq1 = equipment(cn01, "MU-11A", "BROKEN");
+        Long log1 = log(eq1, receptionist, "Băng chạy trượt", "REPORTED", null, "2026-12-05T01:00:00Z");
+
+        mvc.perform(post("/api/v1/maintenance-logs/{id}/complete", log1)
+                .with(sale.bearer(manager, UserRole.BRANCH_MANAGER))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"completedDate":"2026-12-05","cost":0,"falseAlarm":true}"""))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("DONE"))
+            .andExpect(jsonPath("$.completedDate").value("2026-12-05"))
+            .andExpect(jsonPath("$.cost").value(0))
+            .andExpect(jsonPath("$.issue").value("Báo nhầm: Băng chạy trượt"))
+            .andExpect(jsonPath("$.equipmentStatus").value("GOOD"));
+
+        assertThat(jdbc.queryForObject("SELECT status FROM equipment WHERE id = ?", String.class, eq1))
+            .isEqualTo("GOOD");
+        assertThat(jdbc.queryForObject("SELECT issue FROM maintenance_logs WHERE id = ?", String.class, log1))
+            .isEqualTo("Báo nhầm: Băng chạy trượt");
+
+        // Bỏ trống cost khi falseAlarm=true cũng đặt về 0 và không lặp tiền tố nếu đã bắt đầu bằng "Báo nhầm"
+        Long eq2 = equipment(cn01, "MU-11B", "BROKEN");
+        Long log2 = log(eq2, receptionist, "Báo nhầm: máy vẫn chạy tốt", "REPORTED", null, "2026-12-05T01:00:00Z");
+
+        mvc.perform(post("/api/v1/maintenance-logs/{id}/complete", log2)
+                .with(sale.bearer(manager, UserRole.BRANCH_MANAGER))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"completedDate":"2026-12-05","falseAlarm":true}"""))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("DONE"))
+            .andExpect(jsonPath("$.cost").value(0))
+            .andExpect(jsonPath("$.issue").value("Báo nhầm: máy vẫn chạy tốt"))
+            .andExpect(jsonPath("$.equipmentStatus").value("GOOD"));
+    }
+
+    @Test
+    @DisplayName("TC-F11.4.1-11b: hoàn tất phiếu báo nhầm với chi phí khác 0 → 422, phiếu và thiết bị không đổi")
+    void completeFalseAlarmWithNonZeroCostReturns422() throws Exception {
+        Long eqId = equipment(cn01, "MU-11C", "BROKEN");
+        Long logId = log(eqId, receptionist, "Băng chạy trượt", "REPORTED", null, "2026-12-05T01:00:00Z");
+
+        mvc.perform(post("/api/v1/maintenance-logs/{id}/complete", logId)
+                .with(sale.bearer(manager, UserRole.BRANCH_MANAGER))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"completedDate":"2026-12-05","cost":50000,"falseAlarm":true}"""))
+            .andExpect(status().isUnprocessableContent())
+            .andExpect(jsonPath("$.detail").value("Phiếu báo nhầm phải có chi phí bằng 0."));
+
+        assertThat(jdbc.queryForObject("SELECT status FROM maintenance_logs WHERE id = ?", String.class, logId))
+            .isEqualTo("REPORTED");
+        assertThat(jdbc.queryForObject("SELECT issue FROM maintenance_logs WHERE id = ?", String.class, logId))
+            .isEqualTo("Băng chạy trượt");
+        assertThat(jdbc.queryForObject("SELECT status FROM equipment WHERE id = ?", String.class, eqId))
+            .isEqualTo("BROKEN");
+    }
+
+    @Test
+    @DisplayName("TC-F11.4.1-11c: hoàn tất không gửi falseAlarm hoặc falseAlarm=false giữ nguyên hành vi cũ, không đổi nội dung phiếu")
+    void completeWithoutFalseAlarmKeepsIssueUnchanged() throws Exception {
+        Long eq1 = equipment(cn01, "MU-11D", "MAINTENANCE");
+        Long log1 = log(eq1, receptionist, "Thay dây cáp", "IN_PROGRESS", null, "2026-12-05T01:00:00Z");
+
+        mvc.perform(post("/api/v1/maintenance-logs/{id}/complete", log1)
+                .with(sale.bearer(manager, UserRole.BRANCH_MANAGER))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"completedDate":"2026-12-05","cost":200000}"""))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("DONE"))
+            .andExpect(jsonPath("$.cost").value(200000))
+            .andExpect(jsonPath("$.issue").value("Thay dây cáp"))
+            .andExpect(jsonPath("$.equipmentStatus").value("GOOD"));
+
+        Long eq2 = equipment(cn01, "MU-11E", "MAINTENANCE");
+        Long log2 = log(eq2, receptionist, "Vệ sinh động cơ", "IN_PROGRESS", null, "2026-12-05T01:00:00Z");
+
+        mvc.perform(post("/api/v1/maintenance-logs/{id}/complete", log2)
+                .with(sale.bearer(manager, UserRole.BRANCH_MANAGER))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"completedDate":"2026-12-05","cost":0,"falseAlarm":false}"""))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("DONE"))
+            .andExpect(jsonPath("$.cost").value(0))
+            .andExpect(jsonPath("$.issue").value("Vệ sinh động cơ"))
+            .andExpect(jsonPath("$.equipmentStatus").value("GOOD"));
     }
 }

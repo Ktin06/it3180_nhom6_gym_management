@@ -202,5 +202,58 @@ class EquipmentAndMaintenanceUnitTest {
         assertThat(validator.validate(new CompleteRequest(LocalDate.of(2026, 12, 5), -1))).isNotEmpty();
         assertThat(validator.validate(new BreakdownRequest("x".repeat(1001)))).isNotEmpty();
         assertThat(validator.validate(new BreakdownRequest("x".repeat(1000)))).isEmpty();
+
+        JsonMapper mapper = JsonMapper.builder().build();
+        CompleteRequest omitted = mapper.readValue("""
+            {"completedDate":"2026-12-05","cost":100000}""", CompleteRequest.class);
+        assertThat(omitted.isFalseAlarm()).isFalse();
+
+        CompleteRequest explicitFalse = mapper.readValue("""
+            {"completedDate":"2026-12-05","cost":0,"falseAlarm":false}""", CompleteRequest.class);
+        assertThat(explicitFalse.isFalseAlarm()).isFalse();
+
+        CompleteRequest explicitTrue = mapper.readValue("""
+            {"completedDate":"2026-12-05","cost":0,"falseAlarm":true}""", CompleteRequest.class);
+        assertThat(explicitTrue.isFalseAlarm()).isTrue();
+    }
+
+    @Test
+    @DisplayName("MaintenanceService.complete: báo nhầm bắt buộc chi phí 0 (khác 0 → 422), thêm tiền tố Báo nhầm: và đưa thiết bị về GOOD")
+    void completeFalseAlarmBusinessRules() {
+        CurrentUser manager = new CurrentUser(10L, UserRole.BRANCH_MANAGER);
+        Equipment eq = eqEntity(15L, 1L, 2L, EquipmentStatus.BROKEN);
+        MaintenanceLog log = MaintenanceLog.report(15L, 20L, "Băng chạy trượt");
+        ReflectionTestUtils.setField(log, "id", 51L);
+        ReflectionTestUtils.setField(log, "createdAt", OffsetDateTime.parse("2026-12-05T01:00:00Z"));
+
+        when(query.findEquipmentIdOfLog(51L)).thenReturn(Optional.of(15L));
+        when(equipmentRepo.findLockedById(15L)).thenReturn(Optional.of(eq));
+        when(logRepo.findById(51L)).thenReturn(Optional.of(log));
+
+        // Chi phí > 0 khi falseAlarm = true -> 422
+        assertThatThrownBy(() -> maintenanceService.complete(manager, 51L,
+                new CompleteRequest(LocalDate.of(2026, 12, 5), 50_000, true)))
+            .isInstanceOf(BusinessRuleException.class)
+            .hasMessage("Phiếu báo nhầm phải có chi phí bằng 0.");
+        assertThat(log.getStatus()).isEqualTo(MaintenanceStatus.REPORTED);
+        assertThat(log.getIssue()).isEqualTo("Băng chạy trượt");
+        assertThat(eq.getStatus()).isEqualTo(EquipmentStatus.BROKEN);
+
+        // Bỏ trống cost khi falseAlarm = true -> chuẩn hóa về 0, thêm tiền tố, thiết bị GOOD
+        MaintenanceLogDto expectedDto = new MaintenanceLogDto(51L, 15L, "Máy 15", "TB-15", "Khu Gym",
+            EquipmentStatus.GOOD, "Báo nhầm: Băng chạy trượt", MaintenanceStatus.DONE, 20L, "LT",
+            LocalDate.of(2026, 12, 5), null, LocalDate.of(2026, 12, 5), 0,
+            OffsetDateTime.parse("2026-12-05T01:00:00Z"));
+        when(query.findMaintenanceLogDto(51L, true)).thenReturn(Optional.of(expectedDto));
+
+        MaintenanceLogDto result = maintenanceService.complete(manager, 51L,
+            new CompleteRequest(LocalDate.of(2026, 12, 5), null, true));
+
+        assertThat(log.getStatus()).isEqualTo(MaintenanceStatus.DONE);
+        assertThat(log.getCost()).isZero();
+        assertThat(log.getIssue()).isEqualTo("Báo nhầm: Băng chạy trượt");
+        assertThat(eq.getStatus()).isEqualTo(EquipmentStatus.GOOD);
+        assertThat(result.issue()).isEqualTo("Báo nhầm: Băng chạy trượt");
+        assertThat(result.cost()).isZero();
     }
 }
