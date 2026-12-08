@@ -49,4 +49,16 @@ public class InvoiceDocumentRepository {
             (String) row[2],
             (String) row[3]));
     }
+
+    /** Chỉ đọc mã khuyến mãi để hiển thị trên chi tiết hóa đơn và PDF (BR-F14-15), không lọc trạng thái. */
+    public Optional<String> findPromotionCode(Long promotionId) {
+        if (promotionId == null) {
+            return Optional.empty();
+        }
+        @SuppressWarnings("unchecked")
+        List<String> rows = entities.createNativeQuery("SELECT code FROM promotions WHERE id = :promotionId")
+            .setParameter("promotionId", promotionId)
+            .getResultList();
+        return rows.isEmpty() ? Optional.empty() : Optional.ofNullable(rows.getFirst());
+    }
 }
