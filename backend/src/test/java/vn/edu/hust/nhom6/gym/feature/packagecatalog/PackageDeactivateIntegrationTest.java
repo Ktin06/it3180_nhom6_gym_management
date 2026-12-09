@@ -106,8 +106,8 @@ class PackageDeactivateIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"SUPER_ADMIN", "RECEPTIONIST", "MEMBER", "TRAINER"})
-    @DisplayName("TC-F3.4.1-06b: Vai trò khác Quản lý chi nhánh ngừng bán bị 403")
+    @ValueSource(strings = {"RECEPTIONIST", "MEMBER", "TRAINER"})
+    @DisplayName("TC-F3.4.1-06b: Vai trò ngoài Quản lý và Chủ chuỗi ngừng bán bị 403")
     void deniedRolesCannotDeactivate(String role) throws Exception {
         var before = row();
         mvc.perform(put(endpoint(item.toString())).with(bearer(role))).andExpect(status().isForbidden());
