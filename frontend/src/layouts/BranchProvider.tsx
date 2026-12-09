@@ -63,7 +63,9 @@ function StaffBranches({
   useEffect(() => subscribeToSessionExpiry(() => saveBranch(storageKey, null)), [storageKey])
   useEffect(() => saveBranch(storageKey, selected), [selected, storageKey])
 
-  const isChain = owner && !branch
+  // Chờ xác định phạm vi cho đến khi tải được danh sách chi nhánh.
+  const loading = branches === undefined
+  const isChain = owner && !loading && !branch
   return (
     <BranchContext.Provider
       value={{
@@ -72,7 +74,7 @@ function StaffBranches({
         branches: branches ?? [],
         owner,
         isChain,
-        loading: query.loading && !branches,
+        loading,
         error: query.error,
         needsSingleBranch: () => isChain,
         selectBranch: (id) => {

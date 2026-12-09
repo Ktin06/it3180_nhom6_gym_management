@@ -5,6 +5,8 @@ import './branch-switcher.css'
 export function BranchSwitcher() {
   const { branchId, branch, branches, owner, loading, error, reload, selectBranch } =
     useSelectedBranch()
+  const hasError = Boolean(error)
+  const emptyLabel = loading ? 'Đang tải chi nhánh…' : 'Toàn chuỗi'
   return (
     <div className="branch-switcher">
       {owner && (
@@ -12,10 +14,10 @@ export function BranchSwitcher() {
           aria-label="Chi nhánh đang xem"
           style={{ width: '100%', minWidth: 0 }}
           value={branchId ?? ''}
-          disabled={loading || (Boolean(error) && !branches.length)}
+          disabled={loading || (hasError && !branches.length)}
           onChange={(event) => selectBranch(event.target.value ? Number(event.target.value) : null)}
         >
-          <option value="">Toàn chuỗi</option>
+          <option value="">{loading && hasError ? 'Không tải được chi nhánh' : emptyLabel}</option>
           {branches.map((item) => (
             <option key={item.id} value={item.id}>
               {item.status === 'INACTIVE'
@@ -30,7 +32,7 @@ export function BranchSwitcher() {
           {branch.name} ({branch.code})
         </span>
       )}
-      {Boolean(error) && (
+      {hasError && (
         <Button size="small" onClick={reload}>
           Tải lại chi nhánh
         </Button>

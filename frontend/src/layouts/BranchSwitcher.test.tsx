@@ -17,8 +17,8 @@ function login(id = '21') {
 }
 
 function Scope() {
-  const { branchId } = useSelectedBranch()
-  return <output aria-label="Phạm vi">{branchId ?? 'Toàn chuỗi'}</output>
+  const { branchId, isChain } = useSelectedBranch()
+  return <output aria-label="Phạm vi">{isChain ? 'Toàn chuỗi' : branchId}</output>
 }
 
 function show(role = 'SUPER_ADMIN', check = false) {
@@ -95,6 +95,24 @@ it('TC-F18.4.1-01b: chi nhánh không còn tồn tại quay về Toàn chuỗi',
   await screen.findByRole('option', { name: /CN01/ })
   expect(screen.getByRole('combobox')).toHaveValue('')
   expect(localStorage.getItem('gym.selectedBranch.21')).toBeNull()
+})
+
+it('TC-F18.4.1-01e: lỗi tải giữ lựa chọn đã lưu và chặn nội dung đến khi tải lại', async () => {
+  localStorage.setItem('gym.selectedBranch.21', '2')
+  vi.mocked(http.get).mockRejectedValueOnce(new Error('Không kết nối được'))
+  show('SUPER_ADMIN', true)
+
+  const retry = await screen.findByRole('button', { name: 'Tải lại chi nhánh' })
+  expect(screen.getByRole('combobox')).toBeDisabled()
+  expect(screen.getByRole('option', { name: 'Không tải được chi nhánh' })).toBeVisible()
+  expect(screen.getByLabelText('Phạm vi')).toBeEmptyDOMElement()
+  expect(screen.queryByText('Nội dung một chi nhánh')).not.toBeInTheDocument()
+  expect(localStorage.getItem('gym.selectedBranch.21')).toBe('2')
+
+  fireEvent.click(retry)
+  expect(await screen.findByText('Nội dung một chi nhánh')).toBeVisible()
+  expect(screen.getByRole('combobox')).toHaveValue('2')
+  expect(screen.getByLabelText('Phạm vi')).toHaveTextContent('2')
 })
 
 it('TC-F18.4.1-05a: bộ chọn dùng được ở chiều rộng 360 px với tên chi nhánh dài', async () => {
