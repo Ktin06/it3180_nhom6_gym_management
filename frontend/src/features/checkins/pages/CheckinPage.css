@@ -16,12 +16,22 @@
   margin-bottom: 6px;
 }
 
+.checkin-member-card .ant-card-head-title {
+  white-space: normal;
+}
+
 .checkin-card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.checkin-visiting-tag {
+  max-width: 100%;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .checkin-member-profile {

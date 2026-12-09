@@ -24,10 +24,11 @@ import vn.edu.hust.nhom6.gym.feature.membership.entity.MembershipStatus;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.entity.PackageType;
 
 /**
- * Truy vấn <b>chỉ đọc</b> các bảng F4 dùng nhưng không sở hữu (giả định G4): {@code members}, {@code member_avatars},
- * {@code memberships} + {@code packages}, {@code pt_sessions}, {@code class_bookings} + {@code class_sessions} +
- * {@code class_types} + {@code rooms}, {@code membership_freezes}. Mọi thao tác ghi vẫn gọi service của chức năng sở
- * hữu. Mọi câu có tham số. Ngày ({@code date}) đọc dạng chữ {@code YYYY-MM-DD} để không qua quy đổi múi giờ.
+ * Truy vấn <b>chỉ đọc</b> các bảng F4 dùng nhưng không sở hữu (giả định G4): {@code members}, {@code branches},
+ * {@code member_avatars}, {@code memberships} + {@code packages}, {@code pt_sessions}, {@code class_bookings} +
+ * {@code class_sessions} + {@code class_types} + {@code rooms}, {@code membership_freezes}. Mọi thao tác ghi vẫn gọi
+ * service của chức năng sở hữu. Mọi câu có tham số. Ngày ({@code date}) đọc dạng chữ {@code YYYY-MM-DD} để không qua
+ * quy đổi múi giờ.
  */
 @Repository
 @RequiredArgsConstructor
@@ -46,14 +47,16 @@ public class CheckinLookupRepository {
 
     /** Thông tin tối thiểu của hồ sơ hội viên phục vụ tra cứu tại quầy (UC-F4.1, BR-F18-07). */
     public record MemberRow(Long id, String memberCode, String fullName, String phone, String gender,
-            MemberStatus status, Long homeBranchId) { }
+            MemberStatus status, Long homeBranchId, String homeBranchName) { }
 
     /** Đọc hồ sơ chưa xóa mềm theo id (chỉ đọc; phạm vi chi nhánh do {@code CheckinService} kiểm theo BR-F18-07). */
     public Optional<MemberRow> findMember(Long memberId) {
         List<Object[]> rows = rows(native_("""
-            SELECT id, member_code, full_name, phone, gender, status, home_branch_id
-            FROM members
-            WHERE id = :id AND deleted_at IS NULL""")
+            SELECT m.id, m.member_code, m.full_name, m.phone, m.gender, m.status, m.home_branch_id,
+                   b.name AS home_branch_name
+            FROM members m
+            JOIN branches b ON b.id = m.home_branch_id
+            WHERE m.id = :id AND m.deleted_at IS NULL""")
             .addScalar("id", StandardBasicTypes.LONG)
             .addScalar("member_code", StandardBasicTypes.STRING)
             .addScalar("full_name", StandardBasicTypes.STRING)
@@ -61,10 +64,11 @@ public class CheckinLookupRepository {
             .addScalar("gender", StandardBasicTypes.STRING)
             .addScalar("status", StandardBasicTypes.STRING)
             .addScalar("home_branch_id", StandardBasicTypes.LONG)
+            .addScalar("home_branch_name", StandardBasicTypes.STRING)
             .setParameter("id", memberId));
         return rows.stream().findFirst().map(r -> new MemberRow(
             (Long) r[0], (String) r[1], (String) r[2], (String) r[3], (String) r[4],
-            MemberStatus.valueOf((String) r[5]), (Long) r[6]));
+            MemberStatus.valueOf((String) r[5]), (Long) r[6], (String) r[7]));
     }
 
     public boolean hasAvatar(Long memberId) {

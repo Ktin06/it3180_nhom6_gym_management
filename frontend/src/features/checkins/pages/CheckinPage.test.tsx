@@ -571,4 +571,29 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
       expect(menuForRole(role).find((m) => m.path === '/checkins'), role).toBeUndefined()
     }
   })
+
+  it('TC-F18.7.2-01d: F18 – hiện nhãn "Hội viên chi nhánh <tên>" khi có homeBranchName và ẩn khi cùng chi nhánh', async () => {
+    const user = userEvent.setup()
+    const searchMember = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ...activeMember,
+        homeBranchName: 'Chi nhánh Bách Khoa',
+      })
+      .mockResolvedValueOnce(activeMember)
+
+    renderPage(createGateway({ searchMember }))
+
+    const input = screen.getByLabelText(/Tìm hội viên/i)
+    await user.type(input, 'HV000012')
+    await user.click(screen.getByRole('button', { name: /Tra cứu/i }))
+
+    const visitingTag = await screen.findByText('Hội viên chi nhánh Chi nhánh Bách Khoa')
+    expect(visitingTag).toBeInTheDocument()
+    expect(visitingTag.closest('.checkin-visiting-tag')).not.toBeNull()
+
+    await user.click(screen.getByRole('button', { name: /Tra cứu/i }))
+    await waitFor(() => expect(searchMember).toHaveBeenCalledTimes(2))
+    expect(screen.queryByText(/Hội viên chi nhánh/i)).not.toBeInTheDocument()
+  })
 })
