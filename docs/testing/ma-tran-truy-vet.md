@@ -10,24 +10,24 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 | 6 | 6 | 31 | 31 | 0 | 145 |
 | F2 | 5 | 6 | 31 | 31 | 0 | 125 |
-| F3 | 5 | 6 | 45 | 45 | 0 | 138 |
+| F3 | 5 | 6 | 45 | 45 | 0 | 139 |
 | F4 | 5 | 5 | 37 | 37 | 0 | 63 |
-| F5 | 5 | 5 | 50 | 50 | 0 | 160 |
+| F5 | 5 | 5 | 51 | 51 | 0 | 164 |
 | F6 | 5 | 5 | 16 | 16 | 0 | 26 |
 | F7 | 5 | 5 | 34 | 33 | 1 | 76 |
-| F8 | 9 | 9 | 55 | 55 | 0 | 83 |
-| F9 | 7 | 7 | 68 | 68 | 0 | 178 |
+| F8 | 9 | 9 | 55 | 55 | 0 | 139 |
+| F9 | 7 | 7 | 68 | 68 | 0 | 255 |
 | F10 | 5 | 4 | 25 | 25 | 0 | 59 |
-| F11 | 6 | 7 | 46 | 3 | 43 | 5 |
-| F12 | 6 | 7 | 53 | 0 | 53 | 0 |
-| F13 | 5 | 7 | 61 | 0 | 61 | 0 |
-| F14 | 5 | 5 | 48 | 0 | 48 | 0 |
-| F15 | 6 | 6 | 41 | 1 | 40 | 2 |
-| F16 | 5 | 6 | 40 | 0 | 40 | 0 |
-| F17 | 3 | 5 | 26 | 8 | 18 | 9 |
-| F18 | 8 | 9 | 50 | 0 | 50 | 0 |
-| F19 | 4 | 4 | 33 | 0 | 33 | 0 |
-| **Tổng** | **105** | **114** | **790** | **403** | **387** | **1069** |
+| F11 | 6 | 7 | 47 | 47 | 0 | 59 |
+| F12 | 6 | 7 | 53 | 53 | 0 | 93 |
+| F13 | 5 | 7 | 63 | 63 | 0 | 107 |
+| F14 | 5 | 5 | 48 | 48 | 0 | 82 |
+| F15 | 6 | 6 | 41 | 41 | 0 | 58 |
+| F16 | 5 | 6 | 40 | 40 | 0 | 61 |
+| F17 | 3 | 5 | 26 | 26 | 0 | 46 |
+| F18 | 8 | 9 | 50 | 45 | 5 | 58 |
+| F19 | 4 | 4 | 33 | 33 | 0 | 53 |
+| **Tổng** | **105** | **114** | **794** | **788** | **6** | **1808** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -52,392 +52,11 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
 | AC | Tên | US |
 | --- | --- | --- |
 | AC-F7.2.1-05 | Tải trang dưới 2 giây | US-F7.2.1 |
-| AC-F11.1.1-01 | Danh sách mặc định | US-F11.1.1 |
-| AC-F11.1.1-02 | Lọc theo phòng, trạng thái, từ khóa | US-F11.1.1 |
-| AC-F11.1.1-03 | Xem thiết bị đã thanh lý | US-F11.1.1 |
-| AC-F11.1.1-04 | Phạm vi chi nhánh và phân quyền | US-F11.1.1 |
-| AC-F11.2.1-01 | Thêm thiết bị hợp lệ | US-F11.2.1 |
-| AC-F11.2.1-02 | Mã tài sản trùng | US-F11.2.1 |
-| AC-F11.2.1-03 | Phòng không hợp lệ | US-F11.2.1 |
-| AC-F11.2.1-04 | Ngày mua ở biên | US-F11.2.1 |
-| AC-F11.2.1-05 | Sửa không đổi trạng thái | US-F11.2.1 |
-| AC-F11.2.1-06 | Thanh lý | US-F11.2.1 |
-| AC-F11.2.1-07 | Không thanh lý khi còn phiếu mở | US-F11.2.1 |
-| AC-F11.2.1-08 | Thiết bị đã thanh lý không sửa được | US-F11.2.1 |
-| AC-F11.2.1-09 | Phân quyền | US-F11.2.1 |
-| AC-F11.2.1-10 | Chủ chuỗi thêm thiết bị phải chọn chi nhánh | US-F11.2.1 |
-| AC-F11.2.1-11 | Giữ phòng đã ngừng khi sửa thông tin khác | US-F11.2.1 |
-| AC-F11.3.1-01 | Báo hỏng hợp lệ | US-F11.3.1 |
-| AC-F11.3.1-02 | Không báo trùng | US-F11.3.1 |
-| AC-F11.3.1-03 | Báo hỏng đồng thời | US-F11.3.1 |
-| AC-F11.3.1-04 | Thiết bị đã thanh lý | US-F11.3.1 |
-| AC-F11.3.1-05 | Thiếu mô tả | US-F11.3.1 |
-| AC-F11.3.1-06 | Phân quyền | US-F11.3.1 |
-| AC-F11.3.1-07 | Huấn luyện viên báo hỏng | US-F11.3.1 |
-| AC-F11.3.1-08 | Máy tốt đã có lịch hẹn thì gộp vào phiếu hẹn | US-F11.3.1 |
-| AC-F11.3.1-09 | Thanh lý và báo hỏng cùng lúc | US-F11.3.1 |
-| AC-F11.4.1-01 | Hẹn ngày sửa | US-F11.4.1 |
-| AC-F11.4.1-02 | Ngày hẹn ở biên | US-F11.4.1 |
-| AC-F11.4.1-03 | Dời ngày hẹn | US-F11.4.1 |
-| AC-F11.4.1-04 | Bắt đầu sửa | US-F11.4.1 |
-| AC-F11.4.1-05 | Hoàn tất | US-F11.4.1 |
-| AC-F11.4.1-06 | Ngày hoàn tất ở biên | US-F11.4.1 |
-| AC-F11.4.1-07 | Chi phí | US-F11.4.1 |
-| AC-F11.4.1-08 | Bước chuyển không hợp lệ | US-F11.4.1 |
-| AC-F11.4.1-09 | Hai người cập nhật cùng lúc | US-F11.4.1 |
-| AC-F11.4.1-10 | Phân quyền | US-F11.4.1 |
-| AC-F11.4.2-01 | Tạo lịch hợp lệ | US-F11.4.2 |
-| AC-F11.4.2-02 | Đã có phiếu mở | US-F11.4.2 |
-| AC-F11.4.2-03 | Ngày hẹn và thiết bị không hợp lệ | US-F11.4.2 |
-| AC-F11.4.2-04 | Bắt đầu và hoàn tất bảo trì đã hẹn | US-F11.4.2 |
-| AC-F11.4.2-05 | Phân quyền | US-F11.4.2 |
-| AC-F11.5.1-01 | Lịch bảo trì xếp theo ngày hẹn | US-F11.5.1 |
-| AC-F11.5.1-02 | Lịch sử một thiết bị | US-F11.5.1 |
-| AC-F11.5.1-03 | Phạm vi chi nhánh | US-F11.5.1 |
-| AC-F11.5.1-04 | Ẩn chi phí với lễ tân, huấn luyện viên | US-F11.5.1 |
-| AC-F12.1.1-01 | Tạo sản phẩm hợp lệ | US-F12.1.1 |
-| AC-F12.1.1-02 | Mã hàng trùng | US-F12.1.1 |
-| AC-F12.1.1-03 | Mã hàng sai định dạng | US-F12.1.1 |
-| AC-F12.1.1-04 | Biên giá bán | US-F12.1.1 |
-| AC-F12.1.1-05 | Đổi giá không làm đổi hóa đơn đã lập | US-F12.1.1 |
-| AC-F12.1.1-06 | Không đổi mã hàng | US-F12.1.1 |
-| AC-F12.1.1-07 | Ngừng bán và mở bán | US-F12.1.1 |
-| AC-F12.1.1-08 | Ngừng hai lần | US-F12.1.1 |
-| AC-F12.1.1-09 | Phân quyền | US-F12.1.1 |
-| AC-F12.1.1-10 | Ghi nhật ký đổi giá | US-F12.1.1 |
-| AC-F12.2.1-01 | Nhập lần đầu tạo dòng tồn | US-F12.2.1 |
-| AC-F12.2.1-02 | Nhập thêm cộng dồn | US-F12.2.1 |
-| AC-F12.2.1-03 | Biên số lượng | US-F12.2.1 |
-| AC-F12.2.1-04 | Sản phẩm ngừng bán | US-F12.2.1 |
-| AC-F12.2.1-05 | Phạm vi chi nhánh | US-F12.2.1 |
-| AC-F12.2.1-06 | Phân quyền | US-F12.2.1 |
-| AC-F12.2.1-07 | Nhập trong lúc đang bán | US-F12.2.1 |
-| AC-F12.3.1-01 | Điều chỉnh giảm | US-F12.3.1 |
-| AC-F12.3.1-02 | Điều chỉnh tăng | US-F12.3.1 |
-| AC-F12.3.1-03 | Biên tồn âm | US-F12.3.1 |
-| AC-F12.3.1-04 | Số chênh lệch bằng 0 và thiếu lý do | US-F12.3.1 |
-| AC-F12.3.1-05 | Điều chỉnh sản phẩm đã ngừng bán | US-F12.3.1 |
-| AC-F12.3.1-06 | Ghi nhật ký | US-F12.3.1 |
-| AC-F12.3.1-07 | Hoàn tiền không tự cộng kho | US-F12.3.1 |
-| AC-F12.3.1-08 | Phân quyền và phạm vi | US-F12.3.1 |
-| AC-F12.3.2-01 | Đặt mức cảnh báo | US-F12.3.2 |
-| AC-F12.3.2-02 | Đặt mức cho sản phẩm chưa có dòng tồn | US-F12.3.2 |
-| AC-F12.3.2-03 | Biên mức cảnh báo | US-F12.3.2 |
-| AC-F12.3.2-04 | Mức cảnh báo riêng từng chi nhánh | US-F12.3.2 |
-| AC-F12.4.1-01 | Tình trạng tồn | US-F12.4.1 |
-| AC-F12.4.1-02 | Số sản phẩm cần nhập | US-F12.4.1 |
-| AC-F12.4.1-03 | Tìm theo mã hoặc tên | US-F12.4.1 |
-| AC-F12.4.1-04 | Lịch sử kho | US-F12.4.1 |
-| AC-F12.4.1-05 | Phạm vi chi nhánh | US-F12.4.1 |
-| AC-F12.4.1-06 | Lễ tân không vào màn kho | US-F12.4.1 |
-| AC-F12.4.1-07 | Lọc lịch sử kho sai | US-F12.4.1 |
-| AC-F12.5.1-01 | Khách lẻ mua hàng | US-F12.5.1 |
-| AC-F12.5.1-02 | Giá lấy từ server | US-F12.5.1 |
-| AC-F12.5.1-03 | Không đủ hàng | US-F12.5.1 |
-| AC-F12.5.1-04 | Lập hóa đơn không giữ hàng | US-F12.5.1 |
-| AC-F12.5.1-05 | Giỏ hàng sai | US-F12.5.1 |
-| AC-F12.5.1-06 | Sản phẩm ngừng bán | US-F12.5.1 |
-| AC-F12.5.1-07 | Phân quyền | US-F12.5.1 |
-| AC-F12.5.1-08 | Màn bán hàng hiện số tồn | US-F12.5.1 |
-| AC-F12.5.1-09 | Áp mã giảm giá lên hóa đơn bán hàng | US-F12.5.1 |
-| AC-F12.5.1-10 | Hủy hóa đơn chờ không đổi kho | US-F12.5.1 |
-| AC-F12.6.1-01 | Thu tiền trừ kho | US-F12.6.1 |
-| AC-F12.6.1-02 | Thu tiền trên trang chi tiết hóa đơn cũng trừ kho | US-F12.6.1 |
-| AC-F12.6.1-03 | Thiếu hàng lúc thu tiền | US-F12.6.1 |
-| AC-F12.6.1-04 | Một dòng thiếu thì không trừ dòng nào | US-F12.6.1 |
-| AC-F12.6.1-05 | Hai quầy thu cùng lúc món cuối | US-F12.6.1 |
-| AC-F12.6.1-06 | Hóa đơn 0 đồng vẫn trừ kho | US-F12.6.1 |
-| AC-F12.6.1-07 | Hóa đơn bán gói không đụng kho | US-F12.6.1 |
-| AC-F13.1.1-01 | Xếp ca thành công | US-F13.1.1 |
-| AC-F13.1.1-02 | Quản lý tự xếp ca cho mình | US-F13.1.1 |
-| AC-F13.1.1-03 | Từ chối nhân viên chi nhánh khác | US-F13.1.1 |
-| AC-F13.1.1-04 | Từ chối ca giờ kết thúc không sau giờ bắt đầu | US-F13.1.1 |
-| AC-F13.1.1-05 | Từ chối ca đã bắt đầu hoặc đã qua | US-F13.1.1 |
-| AC-F13.1.1-06 | Từ chối trùng giờ, chấp nhận ca nối tiếp | US-F13.1.1 |
-| AC-F13.1.1-07 | Ca đã bỏ không tính khi kiểm trùng | US-F13.1.1 |
-| AC-F13.1.1-08 | Hai quản lý xếp trùng cùng lúc chỉ một ca được lưu | US-F13.1.1 |
-| AC-F13.1.1-09 | Lễ tân, huấn luyện viên, chủ chuỗi không xếp được ca | US-F13.1.1 |
-| AC-F13.1.1-10 | Xem lịch ca theo tuần | US-F13.1.1 |
-| AC-F13.1.2-01 | Sửa giờ ca chưa bắt đầu | US-F13.1.2 |
-| AC-F13.1.2-02 | Đổi người, kiểm trùng với người mới | US-F13.1.2 |
-| AC-F13.1.2-03 | Bỏ ca chưa bắt đầu | US-F13.1.2 |
-| AC-F13.1.2-04 | Không sửa, không bỏ ca đã bắt đầu | US-F13.1.2 |
-| AC-F13.1.2-05 | Sửa, bỏ ca đã bỏ trả 404 | US-F13.1.2 |
-| AC-F13.1.2-06 | Không sửa ca chi nhánh khác | US-F13.1.2 |
-| AC-F13.2.1-01 | Ca không ghi gì là có mặt đúng giờ | US-F13.2.1 |
-| AC-F13.2.1-02 | Ghi vắng | US-F13.2.1 |
-| AC-F13.2.1-03 | Ghi đi muộn có giờ vào | US-F13.2.1 |
-| AC-F13.2.1-04 | Từ chối giờ vào ngoài ca | US-F13.2.1 |
-| AC-F13.2.1-05 | Ghi về sớm có giờ ra | US-F13.2.1 |
-| AC-F13.2.1-06 | Sửa ngoại lệ, không thêm dòng | US-F13.2.1 |
-| AC-F13.2.1-07 | Đặt lại đúng giờ | US-F13.2.1 |
-| AC-F13.2.1-08 | Chưa chấm công được ca chưa bắt đầu | US-F13.2.1 |
-| AC-F13.2.1-09 | Ghi được ca đang diễn ra | US-F13.2.1 |
-| AC-F13.2.1-10 | Khóa chấm công khi bảng lương đã chốt | US-F13.2.1 |
-| AC-F13.2.1-11 | Không chấm công ca chi nhánh khác, ca đã bỏ | US-F13.2.1 |
-| AC-F13.3.1-01 | Chỉ thấy ca của mình | US-F13.3.1 |
-| AC-F13.3.1-02 | Hiện trạng thái chấm công | US-F13.3.1 |
-| AC-F13.3.1-03 | Chủ chuỗi, hội viên không dùng được | US-F13.3.1 |
-| AC-F13.3.1-04 | Giới hạn khoảng ngày | US-F13.3.1 |
-| AC-F13.4.1-01 | Danh sách nhân viên chi nhánh | US-F13.4.1 |
-| AC-F13.4.1-02 | Sửa lương cứng và tỷ lệ của huấn luyện viên | US-F13.4.1 |
-| AC-F13.4.1-03 | Biên giá trị | US-F13.4.1 |
-| AC-F13.4.1-04 | Không đặt tỷ lệ hoa hồng cho người không phải huấn luyện viên | US-F13.4.1 |
-| AC-F13.4.1-05 | Quản lý không sửa lương của mình | US-F13.4.1 |
-| AC-F13.4.1-06 | Chủ chuỗi sửa lương quản lý | US-F13.4.1 |
-| AC-F13.4.1-07 | Không sửa nhân viên chi nhánh khác | US-F13.4.1 |
-| AC-F13.4.1-08 | Đổi tỷ lệ không đổi hoa hồng đã chốt | US-F13.4.1 |
-| AC-F13.4.1-09 | Lưu giá trị cũ không ghi nhật ký | US-F13.4.1 |
-| AC-F13.4.1-10 | Lễ tân, huấn luyện viên không xem được danh sách | US-F13.4.1 |
-| AC-F13.5.1-01 | Tính đúng công thức | US-F13.5.1 |
-| AC-F13.5.1-02 | Hoa hồng theo ngày tập, không theo ngày xác nhận | US-F13.5.1 |
-| AC-F13.5.1-03 | Khấu trừ làm tròn đến đồng | US-F13.5.1 |
-| AC-F13.5.1-04 | Nhân viên không có ca, không có buổi PT | US-F13.5.1 |
-| AC-F13.5.1-05 | Vắng hết ca thì tổng bằng hoa hồng | US-F13.5.1 |
-| AC-F13.5.1-06 | Ca đã bỏ, ca tháng khác không tính | US-F13.5.1 |
-| AC-F13.5.1-07 | Tính lại ghi đè bản nháp | US-F13.5.1 |
-| AC-F13.5.1-08 | Tính lại không đụng dòng đã chốt | US-F13.5.1 |
-| AC-F13.5.1-09 | Chỉ tính tháng đã kết thúc | US-F13.5.1 |
-| AC-F13.5.1-10 | Chép chi nhánh vào bảng lương | US-F13.5.1 |
-| AC-F13.5.1-11 | Lễ tân, huấn luyện viên không tính, không xem được | US-F13.5.1 |
-| AC-F13.5.2-01 | Chốt bảng lương | US-F13.5.2 |
-| AC-F13.5.2-02 | Chốt tính lại số mới nhất | US-F13.5.2 |
-| AC-F13.5.2-03 | Chặn chốt khi còn buổi PT chưa xác nhận | US-F13.5.2 |
-| AC-F13.5.2-04 | Chốt khi chưa tính | US-F13.5.2 |
-| AC-F13.5.2-05 | Đánh dấu đã trả | US-F13.5.2 |
-| AC-F13.5.2-06 | Đánh dấu đã trả khi chưa chốt | US-F13.5.2 |
-| AC-F13.5.2-07 | Không chốt hai lần cùng lúc | US-F13.5.2 |
-| AC-F13.5.2-08 | Chủ chuỗi chỉ xem | US-F13.5.2 |
-| AC-F13.5.2-09 | Bảng lương có dòng tổng | US-F13.5.2 |
-| AC-F14.1.1-01 | Tạo mã phần trăm hợp lệ | US-F14.1.1 |
-| AC-F14.1.1-02 | Tạo mã số tiền không giới hạn lượt | US-F14.1.1 |
-| AC-F14.1.1-03 | Mã trùng | US-F14.1.1 |
-| AC-F14.1.1-04 | Biên phần trăm | US-F14.1.1 |
-| AC-F14.1.1-05 | Biên số tiền và mức giảm tối đa | US-F14.1.1 |
-| AC-F14.1.1-06 | Thời gian sai | US-F14.1.1 |
-| AC-F14.1.1-07 | Mã sai định dạng | US-F14.1.1 |
-| AC-F14.1.1-08 | Phạm vi chi nhánh khi tạo | US-F14.1.1 |
-| AC-F14.1.1-09 | Phân quyền | US-F14.1.1 |
-| AC-F14.1.1-10 | Ghi nhật ký | US-F14.1.1 |
-| AC-F14.2.1-01 | Gia hạn và đổi số lượt | US-F14.2.1 |
-| AC-F14.2.1-02 | Số lượt tối đa nhỏ hơn số đã dùng | US-F14.2.1 |
-| AC-F14.2.1-03 | Khóa mức giảm khi mã đã có lượt dùng | US-F14.2.1 |
-| AC-F14.2.1-04 | Ngừng và mở lại | US-F14.2.1 |
-| AC-F14.2.1-05 | Phạm vi sửa | US-F14.2.1 |
-| AC-F14.2.1-06 | Hai người sửa cùng lúc | US-F14.2.1 |
-| AC-F14.2.1-07 | Ghi nhật ký | US-F14.2.1 |
-| AC-F14.2.1-08 | Sửa mã đã hết hạn | US-F14.2.1 |
-| AC-F14.3.1-01 | Phạm vi xem | US-F14.3.1 |
-| AC-F14.3.1-02 | Tình trạng hiển thị | US-F14.3.1 |
-| AC-F14.3.1-03 | Tìm theo mã | US-F14.3.1 |
-| AC-F14.4.1-01 | Phần trăm có mức giảm tối đa | US-F14.4.1 |
-| AC-F14.4.1-02 | Phần trăm làm tròn xuống | US-F14.4.1 |
-| AC-F14.4.1-03 | Số tiền lớn hơn tạm tính | US-F14.4.1 |
-| AC-F14.4.1-04 | Chia số tiền giảm xuống từng dòng | US-F14.4.1 |
-| AC-F14.4.1-05 | Phần lẻ khi chia | US-F14.4.1 |
-| AC-F14.4.1-06 | Biên thời gian | US-F14.4.1 |
-| AC-F14.4.1-07 | Biên giá trị tối thiểu | US-F14.4.1 |
-| AC-F14.4.1-08 | Hết lượt và không giới hạn lượt | US-F14.4.1 |
-| AC-F14.4.1-09 | Phạm vi chi nhánh của mã | US-F14.4.1 |
-| AC-F14.4.1-10 | Mỗi hóa đơn một mã | US-F14.4.1 |
-| AC-F14.4.1-11 | Từ chối hóa đơn phí chuyển nhượng | US-F14.4.1 |
-| AC-F14.4.1-12 | Hóa đơn không còn chờ | US-F14.4.1 |
-| AC-F14.4.1-13 | Số tiền từ trình duyệt bị bỏ qua | US-F14.4.1 |
-| AC-F14.4.1-14 | Phân quyền | US-F14.4.1 |
-| AC-F14.4.1-15 | Hai hóa đơn tranh lượt cuối | US-F14.4.1 |
-| AC-F14.4.1-16 | Nhập chữ thường, có khoảng trắng | US-F14.4.1 |
-| AC-F14.4.1-17 | Số tiền giảm chốt lúc áp | US-F14.4.1 |
-| AC-F14.4.1-18 | Hoa hồng PT dùng giá sau giảm | US-F14.4.1 |
-| AC-F14.4.1-19 | Hiện mã trên hóa đơn | US-F14.4.1 |
-| AC-F14.4.1-20 | Áp mã cho hóa đơn chờ do hội viên tạo ở F7 | US-F14.4.1 |
-| AC-F14.5.1-01 | Gỡ mã | US-F14.5.1 |
-| AC-F14.5.1-02 | Gỡ mã rồi áp mã khác | US-F14.5.1 |
-| AC-F14.5.1-03 | Gỡ mã sai trạng thái | US-F14.5.1 |
-| AC-F14.5.1-04 | Hủy hóa đơn trả lượt | US-F14.5.1 |
-| AC-F14.5.1-05 | Tự hủy hóa đơn cổng hội viên trả lượt | US-F14.5.1 |
-| AC-F14.5.1-06 | Gỡ mã đã ngừng hoặc hết hạn vẫn trả lượt | US-F14.5.1 |
-| AC-F14.5.1-07 | Hoàn tiền hóa đơn có mã | US-F14.5.1 |
-| AC-F15.1.1-01 | Tạo yêu cầu hợp lệ | US-F15.1.1 |
-| AC-F15.1.1-02 | Số ngày ở biên | US-F15.1.1 |
-| AC-F15.1.1-03 | Gói hết buổi bị từ chối | US-F15.1.1 |
-| AC-F15.1.1-04 | Gói không đang dùng bị từ chối | US-F15.1.1 |
-| AC-F15.1.1-05 | Đã bảo lưu đủ số lần | US-F15.1.1 |
-| AC-F15.1.1-06 | Đã có yêu cầu chờ | US-F15.1.1 |
-| AC-F15.1.1-07 | Còn lịch đặt trong khoảng bảo lưu | US-F15.1.1 |
-| AC-F15.1.1-08 | Ngày bắt đầu sai | US-F15.1.1 |
-| AC-F15.1.1-09 | Phân quyền | US-F15.1.1 |
-| AC-F15.1.1-10 | Còn bảo lưu đã duyệt chưa kết thúc | US-F15.1.1 |
-| AC-F15.2.1-01 | Duyệt cộng ngày hết hạn | US-F15.2.1 |
-| AC-F15.2.1-02 | Dời gói nối tiếp | US-F15.2.1 |
-| AC-F15.2.1-03 | Bảo lưu bắt đầu hôm nay thì FROZEN ngay | US-F15.2.1 |
-| AC-F15.2.1-04 | Tác vụ nền đổi trạng thái đúng ngày | US-F15.2.1 |
-| AC-F15.2.1-05 | Kiểm lại lúc duyệt | US-F15.2.1 |
-| AC-F15.2.1-06 | Từ chối | US-F15.2.1 |
-| AC-F15.2.1-07 | Không duyệt hai lần | US-F15.2.1 |
-| AC-F15.2.1-08 | Lễ tân không được duyệt | US-F15.2.1 |
-| AC-F15.2.1-09 | Ghi nhật ký | US-F15.2.1 |
-| AC-F15.2.1-10 | Không đặt lịch mới trong kỳ bảo lưu đã duyệt | US-F15.2.1 |
-| AC-F15.3.1-01 | Lễ tân hủy yêu cầu chờ | US-F15.3.1 |
-| AC-F15.3.1-02 | Kết thúc sớm trả lại ngày chưa dùng | US-F15.3.1 |
-| AC-F15.3.1-03 | Kết thúc trước ngày bắt đầu | US-F15.3.1 |
-| AC-F15.3.1-04 | Lễ tân không kết thúc sớm được | US-F15.3.1 |
-| AC-F15.3.1-05 | Kết thúc đúng ngày bắt đầu không vi phạm ràng buộc ngày | US-F15.3.1 |
-| AC-F15.4.1-01 | Tạo hợp lệ | US-F15.4.1 |
-| AC-F15.4.1-02 | Biên số ngày còn lại | US-F15.4.1 |
-| AC-F15.4.1-03 | Gói hết buổi | US-F15.4.1 |
-| AC-F15.4.1-04 | Gói đang bảo lưu hoặc còn lịch | US-F15.4.1 |
-| AC-F15.4.1-05 | Người nhận không hợp lệ | US-F15.4.1 |
-| AC-F15.4.1-06 | Phí do server tính | US-F15.4.1 |
-| AC-F15.4.1-07 | Đã có chuyển nhượng chờ | US-F15.4.1 |
-| AC-F15.4.1-08 | Không giảm giá phí chuyển nhượng | US-F15.4.1 |
-| AC-F15.4.1-09 | Chủ chuỗi không tạo chuyển nhượng, không thu phí | US-F15.4.1 |
-| AC-F15.5.1-01 | Hoàn tất khi PAID | US-F15.5.1 |
-| AC-F15.5.1-02 | Hết buổi trước khi thu phí | US-F15.5.1 |
-| AC-F15.5.1-03 | Hủy hóa đơn phí | US-F15.5.1 |
-| AC-F15.5.1-05 | Hóa đơn phí tại quầy không tự hủy | US-F15.5.1 |
-| AC-F15.5.1-06 | Người nhận ngừng hoạt động | US-F15.5.1 |
-| AC-F15.6.1-01 | Lọc theo trạng thái và chi nhánh | US-F15.6.1 |
-| AC-F16.1.1-01 | Gộp theo gói, trừ giảm giá | US-F16.1.1 |
-| AC-F16.1.1-02 | Chỉ tính hóa đơn đã thanh toán | US-F16.1.1 |
-| AC-F16.1.1-03 | Tính theo ngày thanh toán, giờ Việt Nam | US-F16.1.1 |
-| AC-F16.1.1-04 | Dòng tổng theo loại, gồm khách lẻ | US-F16.1.1 |
-| AC-F16.1.1-05 | Chỉ chi nhánh mình | US-F16.1.1 |
-| AC-F16.1.1-06 | Gói ngừng bán và hóa đơn 0 đồng vẫn hiện | US-F16.1.1 |
-| AC-F16.1.1-07 | Kỳ rỗng | US-F16.1.1 |
-| AC-F16.1.1-08 | Biểu đồ cột doanh thu theo gói | US-F16.1.1 |
-| AC-F16.1.2-01 | Chủ chuỗi chọn chi nhánh | US-F16.1.2 |
-| AC-F16.1.2-02 | Chủ chuỗi thiếu chi nhánh hoặc chi nhánh không tồn tại | US-F16.1.2 |
-| AC-F16.1.2-03 | Vai trò không được xem | US-F16.1.2 |
-| AC-F16.1.2-04 | Biên kỳ báo cáo | US-F16.1.2 |
-| AC-F16.1.2-05 | Thiếu hoặc sai định dạng ngày | US-F16.1.2 |
-| AC-F16.1.2-06 | Chỉ đọc | US-F16.1.2 |
-| AC-F16.2.1-01 | Đếm buổi PT theo trạng thái và cộng hoa hồng | US-F16.2.1 |
-| AC-F16.2.1-02 | Hoa hồng lấy đúng số đã chốt | US-F16.2.1 |
-| AC-F16.2.1-03 | Buổi lớp và lượt đến lớp | US-F16.2.1 |
-| AC-F16.2.1-04 | Huấn luyện viên không có hoạt động | US-F16.2.1 |
-| AC-F16.2.1-05 | Chỉ tính buổi ở chi nhánh đang xem | US-F16.2.1 |
-| AC-F16.2.1-06 | Buổi PT theo ngày tập, giờ Việt Nam | US-F16.2.1 |
-| AC-F16.2.1-07 | Xác nhận muộn vẫn thuộc kỳ của ngày tập | US-F16.2.1 |
-| AC-F16.3.1-01 | Gộp theo loại lớp và tính tỷ lệ | US-F16.3.1 |
-| AC-F16.3.1-02 | Buổi bị hủy và chỗ đã hủy | US-F16.3.1 |
-| AC-F16.3.1-03 | Buổi chưa kết thúc không tính | US-F16.3.1 |
-| AC-F16.3.1-04 | Không chia cho 0 | US-F16.3.1 |
-| AC-F16.3.1-05 | Buổi có đổi giờ | US-F16.3.1 |
-| AC-F16.4.1-01 | Tính tỷ lệ gia hạn theo loại gói | US-F16.4.1 |
-| AC-F16.4.1-02 | Biên 30 ngày | US-F16.4.1 |
-| AC-F16.4.1-03 | Gia hạn nối tiếp trước khi hết hạn | US-F16.4.1 |
-| AC-F16.4.1-04 | Gói mới khác loại không tính | US-F16.4.1 |
-| AC-F16.4.1-05 | Gói mới chưa thanh toán hoặc nhận chuyển nhượng không tính | US-F16.4.1 |
-| AC-F16.4.1-06 | Gói không tính vào mẫu số | US-F16.4.1 |
-| AC-F16.4.1-07 | Gói bán ở chi nhánh khác | US-F16.4.1 |
-| AC-F16.4.1-08 | Không có gói hết hạn | US-F16.4.1 |
-| AC-F16.4.1-09 | Gói hết hạn chưa đủ 30 ngày | US-F16.4.1 |
-| AC-F16.5.1-01 | Xuất Excel khớp số trên màn hình | US-F16.5.1 |
-| AC-F16.5.1-02 | Xuất PDF tiếng Việt | US-F16.5.1 |
-| AC-F16.5.1-03 | Đủ bốn loại báo cáo | US-F16.5.1 |
-| AC-F16.5.1-04 | Tham số sai | US-F16.5.1 |
-| AC-F16.5.1-05 | Phân quyền và kỳ áp cả khi xuất | US-F16.5.1 |
-| AC-F17.1.2-01 | Đổi giá gói | US-F17.1.2 |
-| AC-F17.1.2-02 | Ngừng bán gói có dấu vết | US-F17.1.2 |
-| AC-F17.1.2-03 | Hủy hóa đơn chờ có dấu vết | US-F17.1.2 |
-| AC-F17.1.2-04 | Nơi cũ chuyển sang hàm chung, giữ tên hành động | US-F17.1.2 |
-| AC-F17.1.2-05 | Nhật ký cũ vẫn đọc được | US-F17.1.2 |
-| AC-F17.2.1-01 | Thấy mọi chi nhánh, mới nhất trước | US-F17.2.1 |
-| AC-F17.2.1-02 | Lọc theo người, bảng, hành động | US-F17.2.1 |
-| AC-F17.2.1-03 | Lọc theo ngày Việt Nam, tính cả hai đầu | US-F17.2.1 |
-| AC-F17.2.1-04 | Khoảng ngày sai | US-F17.2.1 |
-| AC-F17.2.1-05 | Phân trang | US-F17.2.1 |
-| AC-F17.2.1-06 | Hiển thị tên người và nhãn tiếng Việt | US-F17.2.1 |
-| AC-F17.2.2-01 | Chỉ thấy chi nhánh mình | US-F17.2.2 |
-| AC-F17.2.2-02 | Lọc chi nhánh khác bị bỏ qua | US-F17.2.2 |
-| AC-F17.2.2-03 | Vai trò khác bị chặn | US-F17.2.2 |
-| AC-F17.2.2-04 | Không sửa, không xóa được nhật ký | US-F17.2.2 |
-| AC-F17.3.1-01 | So sánh cũ và mới | US-F17.3.1 |
-| AC-F17.3.1-02 | Ngoài phạm vi | US-F17.3.1 |
-| AC-F17.3.1-03 | Dòng tạo mới hoặc xóa | US-F17.3.1 |
-| AC-F18.1.1-01 | Chủ chuỗi xem mọi chi nhánh | US-F18.1.1 |
-| AC-F18.1.1-02 | Nhân viên chỉ thấy chi nhánh mình | US-F18.1.1 |
-| AC-F18.1.1-03 | Nhân viên xem chi tiết chi nhánh khác | US-F18.1.1 |
-| AC-F18.1.1-04 | Phân quyền | US-F18.1.1 |
-| AC-F18.2.1-01 | Thêm chi nhánh hợp lệ | US-F18.2.1 |
-| AC-F18.2.1-02 | Mã trùng | US-F18.2.1 |
-| AC-F18.2.1-03 | Giờ và sức chứa ở biên | US-F18.2.1 |
-| AC-F18.2.1-04 | Sửa không đổi mã | US-F18.2.1 |
-| AC-F18.2.1-05 | Giờ mới áp dụng cho check-in | US-F18.2.1 |
-| AC-F18.2.1-06 | Phân quyền | US-F18.2.1 |
-| AC-F18.3.1-01 | Xem việc dở trước khi ngừng | US-F18.3.1 |
-| AC-F18.3.1-02 | Ngừng dù còn việc dở | US-F18.3.1 |
-| AC-F18.3.1-03 | Không ngừng được chi nhánh mặc định | US-F18.3.1 |
-| AC-F18.3.1-04 | Hậu quả của chi nhánh ngừng | US-F18.3.1 |
-| AC-F18.3.1-05 | Mở lại | US-F18.3.1 |
-| AC-F18.3.1-06 | Trạng thái không hợp lệ | US-F18.3.1 |
-| AC-F18.3.1-07 | Phân quyền | US-F18.3.1 |
 | AC-F18.4.1-01 | Mặc định và đổi chi nhánh | US-F18.4.1 |
 | AC-F18.4.1-02 | Trang cần một chi nhánh | US-F18.4.1 |
 | AC-F18.4.1-03 | Nhân viên không chọn được | US-F18.4.1 |
 | AC-F18.4.1-04 | Đổi tài khoản trên cùng trình duyệt | US-F18.4.1 |
 | AC-F18.4.1-05 | Màn hẹp | US-F18.4.1 |
-| AC-F18.5.1-01 | Danh sách chỉ có dữ liệu chi nhánh mình | US-F18.5.1 |
-| AC-F18.5.1-02 | Đọc, sửa theo id ngoài phạm vi | US-F18.5.1 |
-| AC-F18.5.1-03 | Chủ chuỗi lọc theo chi nhánh | US-F18.5.1 |
-| AC-F18.5.1-04 | Chủ chuỗi gửi chi nhánh không tồn tại hoặc thiếu chi nhánh | US-F18.5.1 |
-| AC-F18.5.1-05 | Gói toàn chuỗi thuộc chi nhánh gốc của hội viên | US-F18.5.1 |
-| AC-F18.5.1-06 | Hội viên chỉ thấy dữ liệu của mình | US-F18.5.1 |
-| AC-F18.6.1-01 | Tạo gói toàn chuỗi | US-F18.6.1 |
-| AC-F18.6.1-02 | Tạo gói cho một chi nhánh | US-F18.6.1 |
-| AC-F18.6.1-03 | Chủ chuỗi sửa giá, ngừng bán gói toàn chuỗi | US-F18.6.1 |
-| AC-F18.6.1-04 | Quản lý không sửa gói toàn chuỗi | US-F18.6.1 |
-| AC-F18.6.1-05 | Phân quyền tạo gói | US-F18.6.1 |
-| AC-F18.7.1-01 | Bán gói toàn chuỗi | US-F18.7.1 |
-| AC-F18.7.1-02 | Không bán gói riêng của chi nhánh khác | US-F18.7.1 |
-| AC-F18.7.1-03 | Một gói mỗi loại trong mỗi phạm vi | US-F18.7.1 |
-| AC-F18.7.1-04 | Gia hạn gói toàn chuỗi | US-F18.7.1 |
-| AC-F18.7.2-01 | Lễ tân chi nhánh khác tìm thấy hội viên | US-F18.7.2 |
-| AC-F18.7.2-02 | Check-in ở chi nhánh khác | US-F18.7.2 |
-| AC-F18.7.2-03 | Không có gói toàn chuỗi thì không tìm thấy | US-F18.7.2 |
-| AC-F18.7.2-04 | Không mở rộng sang hồ sơ, bán gói | US-F18.7.2 |
-| AC-F18.7.2-05 | Gói SESSION toàn chuỗi trừ một buổi mỗi ngày | US-F18.7.2 |
-| AC-F18.7.2-06 | Đặt lớp ở chi nhánh khác | US-F18.7.2 |
-| AC-F18.7.2-07 | Gói toàn chuỗi đang bảo lưu | US-F18.7.2 |
-| AC-F18.7.2-08 | Có cả gói riêng và gói toàn chuỗi cùng loại | US-F18.7.2 |
-| AC-F18.8.1-01 | Doanh thu toàn chuỗi bằng tổng các chi nhánh | US-F18.8.1 |
-| AC-F18.8.1-02 | Gói toàn chuỗi tính theo chi nhánh bán | US-F18.8.1 |
-| AC-F18.8.1-03 | Gói đếm một lần trong tỷ lệ giữ chân | US-F18.8.1 |
-| AC-F18.8.1-04 | Xuất file toàn chuỗi | US-F18.8.1 |
-| AC-F18.8.1-05 | Quản lý không xem được toàn chuỗi | US-F18.8.1 |
-| AC-F19.1.1-01 | Lượt check-in đầu tiên được huy hiệu "Lần đầu đi tập" | US-F19.1.1 |
-| AC-F19.1.1-02 | Đạt chuỗi 7 ngày tập có nghỉ xen kẽ | US-F19.1.1 |
-| AC-F19.1.1-03 | Nghỉ 2 ngày liên tiếp làm đứt chuỗi | US-F19.1.1 |
-| AC-F19.1.1-04 | Check-in hai lần trong ngày chỉ tính một ngày | US-F19.1.1 |
-| AC-F19.1.1-05 | Huy hiệu đã có không cấp lần hai | US-F19.1.1 |
-| AC-F19.1.1-06 | Ngày bảo lưu không có ngoại lệ | US-F19.1.1 |
-| AC-F19.1.1-07 | Huy hiệu ngừng dùng không được cấp | US-F19.1.1 |
-| AC-F19.1.1-08 | Lỗi xét huy hiệu không làm hỏng check-in | US-F19.1.1 |
-| AC-F19.1.1-09 | Check-in bị từ chối không xét huy hiệu | US-F19.1.1 |
-| AC-F19.2.1-01 | Số liệu đúng | US-F19.2.1 |
-| AC-F19.2.1-02 | Chuỗi còn giữ khi hôm nay chưa tập | US-F19.2.1 |
-| AC-F19.2.1-03 | Tiến độ huy hiệu chưa đạt | US-F19.2.1 |
-| AC-F19.2.1-04 | Huy hiệu đã đạt nay ngừng dùng vẫn hiện | US-F19.2.1 |
-| AC-F19.2.1-05 | Cấp bù huy hiệu mới thêm | US-F19.2.1 |
-| AC-F19.2.1-06 | Chỉ xem được của chính mình | US-F19.2.1 |
-| AC-F19.2.1-07 | Nhãn "Mới" cho huy hiệu vừa đạt | US-F19.2.1 |
-| AC-F19.3.1-01 | Xếp theo số ngày tập trong tháng | US-F19.3.1 |
-| AC-F19.3.1-02 | Bằng số ngày thì cùng hạng | US-F19.3.1 |
-| AC-F19.3.1-03 | Chỉ tính hội viên cùng chi nhánh nhà, tính cả lượt tập ở chi nhánh khác | US-F19.3.1 |
-| AC-F19.3.1-04 | Chỉ tính tháng hiện tại theo giờ Việt Nam | US-F19.3.1 |
-| AC-F19.3.1-05 | Tối đa 10 dòng và luôn có dòng của mình | US-F19.3.1 |
-| AC-F19.3.1-06 | Tên rút gọn, không lộ thông tin cá nhân | US-F19.3.1 |
-| AC-F19.3.1-07 | Không tính hội viên ngừng hoạt động hoặc đã xóa | US-F19.3.1 |
-| AC-F19.3.1-08 | Phân quyền | US-F19.3.1 |
-| AC-F19.3.1-09 | Tính cả hội viên chưa có tài khoản | US-F19.3.1 |
-| AC-F19.4.1-01 | Thêm huy hiệu hợp lệ | US-F19.4.1 |
-| AC-F19.4.1-02 | Mốc ở biên | US-F19.4.1 |
-| AC-F19.4.1-03 | Mã trùng | US-F19.4.1 |
-| AC-F19.4.1-04 | Trùng điều kiện với huy hiệu đang dùng | US-F19.4.1 |
-| AC-F19.4.1-05 | Không đổi điều kiện khi đã có người đạt | US-F19.4.1 |
-| AC-F19.4.1-06 | Ngừng dùng giữ huy hiệu đã cấp | US-F19.4.1 |
-| AC-F19.4.1-07 | Phân quyền và không tồn tại | US-F19.4.1 |
-| AC-F19.4.1-08 | Dữ liệu sai | US-F19.4.1 |
 
 ## 4. Cây xuôi: chức năng → UC → US → AC → TC
 
@@ -863,6 +482,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F3.2.1-03d `features/packages/components/PackageFormModal.test.tsx › TC-F3.2.1-03d: Kiểm tra đầu vào, cho phép giá 0 đồng và gán `
     - AC-F3.2.1-04 Không nhận trường do server quản lý
       - TC-F3.2.1-04a `PackageCreateIntegrationTest#rejectsServerManagedAndUnknownFields`
+      - TC-F3.2.1-04b `PackageCreateIntegrationTest#managerSendingOtherBranchIdIsIgnoredAndUsesStaffBranch`
     - AC-F3.2.1-05 Mã gói không trùng
       - TC-F3.2.1-05a `PackageCreateIntegrationTest#duplicateInactiveGlobalCodeIsConflict`
       - TC-F3.2.1-05b `PackageCreateIntegrationTest#concurrentDuplicateCodeCreatesOneAndRollsBackOther`
@@ -1123,6 +743,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F5.1.1-01d `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.1.1-01d: ảnh QR lỗi vẫn giữ thông tin chuyển khoản và `
       - TC-F5.1.1-01e `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.1.1-01e: phản hồi QR cũ không ghi đè yêu cầu tải QR mớ`
       - TC-F5.1.1-01f `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.1.1-01f: thiếu Clipboard API không được báo sao chép t`
+      - TC-F5.1.1-01g `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.1.1-01g: tải lại hóa đơn khi tổng đổi sẽ ẩn QR cũ và c`
     - AC-F5.1.1-02 Chỉ sinh VietQR khi hóa đơn PENDING
       - TC-F5.1.1-02a `InvoiceDocumentIntegrationTest#vietQrForNonPendingInvoiceIs422`
     - AC-F5.1.1-03 Cấu hình ngân hàng ưu tiên theo chi nhánh
@@ -1142,7 +763,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F5.1.1-08 Không sinh VietQR cho hóa đơn cổng hội viên quá hạn (BR-F5-07)
       - TC-F5.1.1-08a `InvoiceExpiryIntegrationTest#paymentAndVietQrRespectPortalDeadline`
       - TC-F5.1.1-08b `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.1.1-08b: hóa đơn portal quá hạn hiện lỗi VietQR và khô`
-    - AC-F5.1.1-09 Không sinh VietQR cho hóa đơn 0 đồng
+    - AC-F5.1.1-09 Không sinh VietQR cho hóa đơn 0 đồng (BR-F5-01)
       - TC-F5.1.1-09a `InvoiceDocumentIntegrationTest#vietQrForZeroTotalInvoiceIs422`
 - **UC-F5.2** Ghi nhận thanh toán tại quầy và kích hoạt dịch vụ
   - **US-F5.2.1** Ghi nhận thanh toán, kích hoạt gói (#141) ✅ mọi AC có TC
@@ -1540,6 +1161,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F8.1.1-01b `ClassApiIntegrationTest#receptionistIsRecordedWhenBookingForMember`
       - TC-F8.1.1-01c `ClassApiIntegrationTest#memberCalendarReturnsOwnBookingAndAvailability`
       - TC-F8.1.1-01d `features/classes/ClassCalendarPages.test.tsx › TC-F8.1.1-01d, TC-F8.1.1-03d: đặt đúng hội viên, làm mới sĩ `
+      - TC-F8.1.1-01e `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.1.1-01e: lễ tân tìm hội viên, chọn buổi sắp tới, đặt h`
     - AC-F8.1.1-02 Gói hoặc quyền đặt không hợp lệ (BR-F8.1-01, BR-F8.3-02)
       - TC-F8.1.1-02a `ClassApiIntegrationTest#rejectsIneligibleMemberships`
       - TC-F8.1.1-02b `features/classes/ClassCalendarPages.test.tsx › TC-F8.1.1-02b: hiển thị nguyên nhân server từ chối đặt chỗ`
@@ -1563,6 +1185,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F8.1.1-09 Phạm vi đặt hộ (BR-F8-01)
       - TC-F8.1.1-09a `ClassApiIntegrationTest#apiAuthorizationValidationAndPersistence`
       - TC-F8.1.1-09b `ClassApiIntegrationTest#staffCannotCrossBranchesAndMemberCannotReadOrCancelOthersBookings`
+      - TC-F8.1.1-09b `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.1.1-09b: quản lý chi nhánh thấy nút Đặt hộ bị khóa cùn`
     - AC-F8.1.1-10 Cấu hình theo chi nhánh (BR-F8.1-02)
       - TC-F8.1.1-10a `ClassApiIntegrationTest#branchCutoffOverridesGlobalValue`
 - **UC-F8.2** Đã bỏ (ADR 0014)
@@ -1572,8 +1195,10 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F8.3.1-01 Hủy sớm hoặc đúng biên (BR-F8.3-01, BR-F8.3-04)
       - TC-F8.3.1-01a `ClassApiIntegrationTest#lateCancellationBoundary`
       - TC-F8.3.1-01b `ClassApiIntegrationTest#receptionistIsRecordedWhenBookingForMember`
+      - TC-F8.3.1-01b `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.3.1-01b, TC-F8.3.1-02b, TC-F8.3.1-08b: tra cứu trước r`
     - AC-F8.3.1-02 Hủy muộn đạt ngưỡng khóa (BR-F8.3-01, BR-F8.3-02)
       - TC-F8.3.1-02a `ClassApiIntegrationTest#violationsLockOnceAndExpiredLockDoesNotReuseOldViolations`
+      - TC-F8.3.1-02b `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.3.1-01b, TC-F8.3.1-02b, TC-F8.3.1-08b: tra cứu trước r`
     - AC-F8.3.1-03 Hủy chỗ buổi đã đổi giờ (BR-F8.3-01, BR-F8-03)
       - TC-F8.3.1-03a `ClassApiIntegrationTest#cancellationAfterRescheduleIsNotLate`
       - TC-F8.3.1-03b `features/classes/ClassCalendarPages.test.tsx › TC-F8.3.1-03b: xác nhận hủy chỗ đã đổi giờ và hiển thị trạng`
@@ -1587,6 +1212,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F8.3.1-07a `ClassApiIntegrationTest#doubleCancellationOnlyRecordsOneViolation`
     - AC-F8.3.1-08 Phạm vi và trạng thái hủy (BR-F8.3-04)
       - TC-F8.3.1-08a `ClassApiIntegrationTest#staffCannotCrossBranchesAndMemberCannotReadOrCancelOthersBookings`
+      - TC-F8.3.1-08b `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.3.1-01b, TC-F8.3.1-02b, TC-F8.3.1-08b: tra cứu trước r`
     - AC-F8.3.1-09 Hủy buổi từ phía quản lý (BR-F8.7-05)
       - TC-F8.3.1-09a `ClassApiIntegrationTest#changesPreserveBookingsUntilCancellationAndPublishRecipientSnapshot`
 - **UC-F8.4** Đã bỏ (ADR 0014)
@@ -1619,6 +1245,12 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F8.6.1-05a `ClassApiIntegrationTest#attendanceHonorsAssignmentAndVietnameseDay`
     - AC-F8.6.1-06 Quản lý sửa sau hạn (BR-F8.6-01, BR-F8.6-05)
       - TC-F8.6.1-06a `ClassApiIntegrationTest#attendanceHonorsAssignmentAndVietnameseDay`
+      - TC-F8.6.1-06b `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.6.1-06b: buổi đã qua ngày có liên kết sửa điểm danh, k`
+      - TC-F8.6.1-06c `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.6.1-06c: buổi COMPLETED đã qua ngày vẫn mở được màn sử`
+      - TC-F8.6.1-06d `ClassApiIntegrationTest#managementCalendarReturnsCompletedSessionsOfOwnBranch`
+      - TC-F8.6.1-06e `ClassApiIntegrationTest#sharedCalendarsKeepHidingCompletedSessions`
+      - TC-F8.6.1-06g `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.6.1-06g: M-04 tải buổi học từ API quản lý có đăng nhập`
+      - TC-F8.6.1-06h `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.6.1-06h: API phòng lỗi (503) thì quản lý vẫn thấy lịch`
     - AC-F8.6.1-07 Sửa NO_SHOW không gỡ khóa (BR-F8.6-01, BR-F8.6-03)
       - TC-F8.6.1-07a `ClassApiIntegrationTest#firstNoShowLocksAndCorrectionDoesNotReevaluateLock`
     - AC-F8.6.1-08 Sửa ATTENDED không tạo hoặc kéo dài khóa (BR-F8.6-01, BR-F8.6-03)
@@ -1627,14 +1259,22 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F8.6.1-09a `ClassApiIntegrationTest#firstNoShowLocksAndCorrectionDoesNotReevaluateLock`
     - AC-F8.6.1-10 Gỡ khóa thủ công có audit (BR-F8-02)
       - TC-F8.6.1-10a `ClassApiIntegrationTest#firstNoShowLocksAndCorrectionDoesNotReevaluateLock`
+      - TC-F8.6.1-10b `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.6.1-10b: tìm hội viên rồi xác nhận mới gỡ khóa đặt lớp`
+      - TC-F8.6.1-10c `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.6.1-10c: đang chờ gỡ khóa mà rời trang rồi quay lại th`
+      - TC-F8.6.1-10d `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05m, TC-F8.6.1-10d: kết quả lưu, ngừng lịch lặp và`
     - AC-F8.6.1-11 Gỡ khóa sai quyền (BR-F8-02)
       - TC-F8.6.1-11a `ClassApiIntegrationTest#firstNoShowLocksAndCorrectionDoesNotReevaluateLock`
 - **UC-F8.7** Quản lý lịch lặp lớp học và phân công huấn luyện viên
   - **US-F8.7.1** Quản lý lịch lặp và buổi riêng lẻ (#162) ✅ mọi AC có TC
     - AC-F8.7.1-01 Tạo lịch lặp hợp lệ (BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04)
       - TC-F8.7.1-01a `ClassApiIntegrationTest#scheduleApiCreatesReadsUpdatesDeactivatesAndChecksNumericFields`
+      - TC-F8.7.1-01b `ClassApiIntegrationTest#managerListsClassTypes`
+      - TC-F8.7.1-01c `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-01c: đang chờ tạo lịch lặp mà rời trang rồi quay l`
     - AC-F8.7.1-02 Sức chứa, giờ hoặc vai trò không hợp lệ (BR-F8.7-02)
       - TC-F8.7.1-02a `ClassApiIntegrationTest#validatesResourcesDatesCapacityAndRole`
+      - TC-F8.7.1-02b `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-02b: thiếu dữ liệu thì không gửi yêu cầu tạo lịch`
+      - TC-F8.7.1-02c `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-02c: giờ kết thúc không sửa là 18:00:00, sửa giờ b`
+      - TC-F8.7.1-02d `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-02d: nhập năm 5 chữ số vào ngày của form lịch lặp `
     - AC-F8.7.1-03 Chặn xung đột thực tế (BR-F8.7-06)
       - TC-F8.7.1-03a `ClassApiIntegrationTest#recurringOverlapUsesActualWeekdaysNotJustIntersectingDateRanges`
       - TC-F8.7.1-03b `ClassApiIntegrationTest#recurringUpdateRejectsConflictWithItsOwnRescheduledSession`
@@ -1645,22 +1285,59 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F8.7.1-05a `ClassApiIntegrationTest#scheduleGenerationIsIdempotentSnapshotsAndDeactivationPreserveSessions`
       - TC-F8.7.1-05b `ClassApiIntegrationTest#calendarsPreserveGeneratedClassTypeAfterScheduleEdit`
       - TC-F8.7.1-05c `ClassSessionTypeMigrationIntegrationTest#migrationBackfillsExistingSessionsAndAcceptsInsertsFromPreviousBackend`
+      - TC-F8.7.1-05d `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05d: sửa lịch lặp giữ loại lớp cũ và báo buổi đã s`
+      - TC-F8.7.1-05e `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05e: mở sửa lịch lặp khác khi đang chờ lưu thì lưu`
+      - TC-F8.7.1-05f `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05f: đang chờ lưu lịch lặp thì các ô của form đó k`
+      - TC-F8.7.1-05g `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05g: lịch lặp có giờ lẻ giây, chỉ sửa sức chứa thì`
+      - TC-F8.7.1-05h `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05h: ngừng lịch xong mà danh sách mới chưa về thì `
+      - TC-F8.7.1-05i `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05i: lưu lịch lặp xong mà danh sách tải lại lỗi th`
+      - TC-F8.7.1-05j `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05j: đang mở form sửa một lịch lặp mà ngừng chính `
+      - TC-F8.7.1-05k `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05k: lịch tải lại trong lúc form sửa lịch lặp đang`
+      - TC-F8.7.1-05l `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05l: sửa giờ bắt đầu rồi nhập lại đúng giờ đang hi`
+      - TC-F8.7.1-05m `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05m, TC-F8.6.1-10d: kết quả lưu, ngừng lịch lặp và`
     - AC-F8.7.1-06 Giảm sức chứa đúng biên (BR-F8.7-02, BR-F8.1-03)
       - TC-F8.7.1-06a `ClassApiIntegrationTest#changeCapacityRespectsOccupiedSeatsAndRoom`
     - AC-F8.7.1-07 Buổi không cho sửa sức chứa (BR-F8.7-02)
       - TC-F8.7.1-07a `ClassApiIntegrationTest#changeCapacityRejectsStartedCancelledOrForeignSessions`
+      - TC-F8.7.1-07b `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07b: sức chứa bị từ chối thì hiện nguyên câu của A`
+      - TC-F8.7.1-07c `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07c: đổi khoảng ngày khi đang chờ lưu thì tải lại `
+      - TC-F8.7.1-07d `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07d: đang chờ lưu sức chứa thì ô nhập của form đó `
+      - TC-F8.7.1-07e `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07e: lưu sức chứa xong mà lịch mới chưa về thì các`
+      - TC-F8.7.1-07f `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07f: sức chứa bị từ chối mà lịch mới chưa về thì f`
+      - TC-F8.7.1-07g `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07g: đang chờ lưu sức chứa mà rời trang rồi quay l`
+      - TC-F8.7.1-07h `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07h: đang chờ lưu sức chứa mà bấm Xem lịch lại thì`
+      - TC-F8.7.1-07i `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07i, TC-F8.7.1-11f: kết quả sửa sức chứa và hủy bu`
     - AC-F8.7.1-08 Quyền lịch lặp và buổi riêng lẻ (BR-F8-04)
       - TC-F8.7.1-08a `ClassApiIntegrationTest#staffCannotCrossBranchesAndMemberCannotReadOrCancelOthersBookings`
       - TC-F8.7.1-08b `ClassApiIntegrationTest#scheduleApiDistinguishesMissingOutOfScopeAndIneligibleResources`
       - TC-F8.7.1-08c `ClassApiIntegrationTest#changesPreserveBookingsUntilCancellationAndPublishRecipientSnapshot`
+      - TC-F8.7.1-08d `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-08d: chủ chuỗi chỉ có phần buổi học, không có lịch`
+      - TC-F8.7.1-08e `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-08e: chủ chuỗi đổi chi nhánh rồi quay lại khi yêu `
+      - TC-F8.7.1-08f `ClassApiIntegrationTest#managementCalendarIsScopedByRoleAndBranch`
     - AC-F8.7.1-09 Đổi phòng giữ chỗ (BR-F8.4-03, BR-F8.7-02, BR-F8.7-06)
       - TC-F8.7.1-09a `ClassApiIntegrationTest#changesPreserveBookingsUntilCancellationAndPublishRecipientSnapshot`
       - TC-F8.7.1-09b `ClassApiIntegrationTest#rejectsRoomCapacityAndActualTimeConflict`
     - AC-F8.7.1-10 Đổi giờ giữ chỗ (BR-F8-03, BR-F8.8-02)
       - TC-F8.7.1-10a `ClassApiIntegrationTest#changesPreserveBookingsUntilCancellationAndPublishRecipientSnapshot`
       - TC-F8.7.1-10b `ClassApiIntegrationTest#rejectsRoomCapacityAndActualTimeConflict`
+      - TC-F8.7.1-10c `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10c: đổi giờ gửi giờ Việt Nam và tải lại lịch`
+      - TC-F8.7.1-10d `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10d: mở form đổi buổi khác khi đang chờ lưu thì lư`
+      - TC-F8.7.1-10e `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10e: tải lại lịch lỗi (503) rồi bấm Thử lại thì fo`
+      - TC-F8.7.1-10f `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10f: buổi qua nửa đêm (23:30 đến 00:30 hôm sau) đổ`
+      - TC-F8.7.1-10g `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10g: buổi có giờ lẻ giây, chỉ sửa giờ kết thúc thì`
+      - TC-F8.7.1-10h `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10h: chỉ đổi ngày của buổi qua nửa đêm thì ngày kế`
+      - TC-F8.7.1-10i `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10i: giờ kết thúc không sau giờ bắt đầu, hoặc ngày`
+      - TC-F8.7.1-10j `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10j: mở form đổi giờ trước giờ bắt đầu nhưng bấm l`
+      - TC-F8.7.1-10k `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10k: lịch tải lại trong lúc form đổi giờ đang mở t`
+      - TC-F8.7.1-10l `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10l: sửa giờ bắt đầu rồi nhập lại đúng giờ đang hi`
+      - TC-F8.7.1-10m `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10m: nhập năm 5 chữ số vào ngày của form đổi giờ t`
     - AC-F8.7.1-11 Hủy buổi không phạt (BR-F8.7-05)
       - TC-F8.7.1-11a `ClassApiIntegrationTest#changesPreserveBookingsUntilCancellationAndPublishRecipientSnapshot`
+      - TC-F8.7.1-11b `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-11b: hủy buổi phải xác nhận trước khi gửi`
+      - TC-F8.7.1-11c `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-11c: hủy buổi xong mà lịch mới chưa về thì buổi đã`
+      - TC-F8.7.1-11d `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-11d: mở hộp thoại hủy trước giờ bắt đầu nhưng bấm `
+      - TC-F8.7.1-11e `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-11e: đang chờ hủy buổi mà rời trang rồi quay lại t`
+      - TC-F8.7.1-11f `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07i, TC-F8.7.1-11f: kết quả sửa sức chứa và hủy bu`
     - AC-F8.7.1-12 Lỗi xử lý thông báo không đảo ngược thay đổi (BR-F8.4-03, BR-F8-03, BR-F8.7-05)
       - TC-F8.7.1-12a `ClassApiIntegrationTest#notificationFailureIsIsolatedAndRollbackDoesNotPublish`
 - **UC-F8.8** Sinh buổi học từ lịch lặp
@@ -1683,12 +1360,17 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F9.1.1-01 Khai báo khung rảnh hợp lệ
       - TC-F9.1.1-01a `TrainerAvailabilityApiIntegrationTest#createAvailabilityTakesTrainerFromTokenAndPreservesVnTime`
       - TC-F9.1.1-01b `TrainerAvailabilityApiIntegrationTest#readSqlSeededTimeColumnWithoutTimezoneShift`
+      - TC-F9.1.1-01c `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-01c: hiện khung rảnh theo thứ, thêm khung hợp lệ g`
+      - TC-F9.1.1-01d `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-01d: đang thêm khung mà chuyển màn rồi quay lại th`
     - AC-F9.1.1-02 Dữ liệu sai bị từ chối
       - TC-F9.1.1-02a `TrainerAvailabilityApiIntegrationTest#invalidInputReturns400`
+      - TC-F9.1.1-02b `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-02b: thiếu thứ hoặc giờ kết thúc không sau giờ bắt`
     - AC-F9.1.1-03 Hai khung của cùng một PT không chồng nhau (BR-F9.14)
       - TC-F9.1.1-03a `TrainerAvailabilityTest#overlapsHalfOpenSameDay`
       - TC-F9.1.1-03b `TrainerAvailabilityApiIntegrationTest#overlapSameTrainerIs422ButAdjacentOrOtherTrainerIs201`
       - TC-F9.1.1-03c `TrainerAvailabilityApiIntegrationTest#updateOverlapSameTrainerIs422`
+      - TC-F9.1.1-03d `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-03d: khung chồng lên khung đã có thì hiện đúng câu`
+      - TC-F9.1.1-03e `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-03e: đang thêm khung mà chuyển màn rồi quay lại, A`
     - AC-F9.1.1-04 Khung liền kề hoặc khác thứ không bị coi là chồng (BR-F9.14)
       - TC-F9.1.1-04a `TrainerAvailabilityTest#overlapsHalfOpenSameDay`
       - TC-F9.1.1-04b `TrainerAvailabilityApiIntegrationTest#overlapSameTrainerIs422ButAdjacentOrOtherTrainerIs201`
@@ -1697,21 +1379,42 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F9.1.1-06 Sửa khung rảnh của mình
       - TC-F9.1.1-06a `TrainerAvailabilityApiIntegrationTest#updateOverlapSameTrainerIs422`
       - TC-F9.1.1-06b `TrainerAvailabilityApiIntegrationTest#updateNarrowBlockedByFutureBookedButWidenAllowed`
+      - TC-F9.1.1-06c `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06c: bấm Sửa điền sẵn khung, lưu gửi PUT đúng mã k`
+      - TC-F9.1.1-06d `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06d: đang lưu khung thì không mở sửa khung khác, đ`
+      - TC-F9.1.1-06e `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06e: đang lưu khung thì không xóa được khung đó`
+      - TC-F9.1.1-06f `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06f: sửa một giờ của khung có phần giây thì giờ kh`
+      - TC-F9.1.1-06g `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06g: khung có hai giờ chỉ lệch nhau phần giây, chỉ`
+      - TC-F9.1.1-06h `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06h: đang lưu khung mà chuyển màn rồi quay lại thì`
+      - TC-F9.1.1-06i `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06i: lưu khung bị API từ chối (422) lúc đang ở màn`
     - AC-F9.1.1-07 Không xóa hoặc thu hẹp khung đang có buổi đã đặt (BR-F9.15)
       - TC-F9.1.1-07a `TrainerAvailabilityTest#vnTimezoneBoundaryAtEarlyMorning`
       - TC-F9.1.1-07b `TrainerAvailabilityTest#adjacentSlotBoundaryDoesNotOverlap`
       - TC-F9.1.1-07c `TrainerAvailabilityApiIntegrationTest#deleteBlockedByFutureBookedOtherwiseHardDeletesAndAudits`
       - TC-F9.1.1-07d `TrainerAvailabilityApiIntegrationTest#updateNarrowBlockedByFutureBookedButWidenAllowed`
       - TC-F9.1.1-07e `TrainerAvailabilityApiIntegrationTest#vnTimezoneEarlyMorningBlocksCorrectVnWeekday`
+      - TC-F9.1.1-07f `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-07f: xóa khung đang có hội viên đặt thì hiện đúng `
+      - TC-F9.1.1-07g `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-07g: đang xóa khung mà chuyển màn rồi quay lại thì`
     - AC-F9.1.1-08 Buổi đã xong hoặc đã hủy không chặn việc xóa khung (BR-F9.15)
       - TC-F9.1.1-08a `TrainerAvailabilityApiIntegrationTest#pastOrNonBookedSessionsDoNotBlockDelete`
+      - TC-F9.1.1-08b `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-08b: xóa khung không còn buổi đã đặt thì gọi DELET`
+      - TC-F9.1.1-08c `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-08c: đang xóa khung thì không mở sửa khung đó, để `
+      - TC-F9.1.1-08d `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-08d: đang xóa khung mà form sửa khung đó còn mở th`
+      - TC-F9.1.1-08e `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-08e: xóa khung đã không còn trên máy chủ (404) thì`
+      - TC-F9.1.1-08f `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-08f: xóa xong mà danh sách mới chưa về thì khung v`
+      - TC-F9.1.1-08g `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-08g: lưu khung bị từ chối rồi xóa chính khung đó t`
     - AC-F9.1.1-09 Xem lịch dạy gồm khung rảnh, buổi PT và lớp nhóm
       - TC-F9.1.1-09a `TrainerAvailabilityApiIntegrationTest#trainerScheduleReturnsAvailabilitiesPtAndAssignedClassSessionsInVnRange`
+      - TC-F9.1.1-09b `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.1.1-09b: xem tuần hiện tại gồm khung rảnh, buổi PT và `
+      - TC-F9.1.1-09c `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.1.1-09c: trang mở sẵn qua 00:00 thứ Hai thì nút Tuần n`
+      - TC-F9.1.1-09d `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.1.1-09d: tải lại lịch lỗi sau khi xác nhận thì vẫn giữ`
+      - TC-F9.1.1-09e `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-09e: khung rảnh lưu xong lúc đang xem Lịch dạy thì`
     - AC-F9.1.1-10 PT chỉ thao tác trên lịch của mình
       - TC-F9.1.1-10a `TrainerAvailabilityApiIntegrationTest#otherTrainerIs403AndMissingSlotIs404`
     - AC-F9.1.1-11 Từ chối người không phải PT
       - TC-F9.1.1-11a `TrainerAvailabilityApiIntegrationTest#nonTrainerCannotAccessPtEndpoints`
       - TC-F9.1.1-11b `TrainerAvailabilityApiIntegrationTest#anonymousIs401AndInactiveTrainerIs403`
+      - TC-F9.1.1-11c `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-11c: người không phải PT mở trang thì hiện đúng câ`
+      - TC-F9.1.1-11d `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.1.1-11d: người không phải PT mở lịch dạy thì hiện đúng`
 - **UC-F9.2** Đặt buổi PT
   - **US-F9.2.1** Đặt buổi PT (#165) ✅ mọi AC có TC
     - AC-F9.2.1-01 Đặt buổi hợp lệ chỉ giữ chỗ, không trừ buổi
@@ -1719,9 +1422,15 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F9.2.1-01b `PtSessionBookingApiIntegrationTest#acceptsSrsDraftFieldNames`
       - TC-F9.2.1-01c `PtSessionBookingApiIntegrationTest#chainWidePtPackageIsUsable`
       - TC-F9.2.1-01d `PtSessionBookingApiIntegrationTest#sessionBranchIsTrainerBranch`
+      - TC-F9.2.1-01e `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-01e: đặt buổi gửi giờ Việt Nam và báo thành công`
+      - TC-F9.2.1-01f `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-01f: đặt xong sau khi đã chuyển tab thì Buổi của t`
+      - TC-F9.2.1-01g `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-01g: đổi giờ khi đang chờ đặt thì đặt xong không x`
+      - TC-F9.2.1-01h `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-01h: đổi ngày khi đang chờ đặt thì đặt xong vẫn gi`
+      - TC-F9.2.1-01i `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-01i: đặt xong lúc đang xem tab Tiến độ thì tab đó `
     - AC-F9.2.1-02 Chỉ đặt trong giờ PT rảnh
       - TC-F9.2.1-02a `TrainerAvailabilityApiIntegrationTest#memberReadsTrainerAvailabilitiesAndInvalidCases`
       - TC-F9.2.1-02b `PtSessionBookingApiIntegrationTest#outsideAvailability`
+      - TC-F9.2.1-02c `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-02c: giờ rảnh có giây lẻ hiện cả giây, để giờ hiện`
     - AC-F9.2.1-03 Đặt sát giờ bị từ chối, đúng mốc thì được
       - TC-F9.2.1-03a `PtSessionBookingApiIntegrationTest#exactlyTwelveHoursAhead`
       - TC-F9.2.1-03b `PtSessionBookingApiIntegrationTest#elevenHoursFiftyNineMinutesAhead`
@@ -1757,10 +1466,17 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F9.2.1-10d `PtSessionConcurrencyIntegrationTest#sameMemberRacesTwoTrainers`
       - TC-F9.2.1-10e `PtSessionConcurrencyIntegrationTest#lastSessionRace`
       - TC-F9.2.1-10f `PtSessionConcurrencyIntegrationTest#bookingRacesClassReschedule`
+      - TC-F9.2.1-10h `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-10h: đang chờ đặt mà chuyển tab rồi quay lại thì f`
+      - TC-F9.2.1-10i `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-10i: đặt bị từ chối (409) lúc đang ở tab khác thì `
+      - TC-F9.2.1-10j `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-10j: đang chờ đặt mà rời trang rồi quay lại thì fo`
+      - TC-F9.2.1-10k `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-10k: đang chờ đặt mà đổi sang huấn luyện viên khác`
+      - TC-F9.2.1-10l `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-10l: đang chờ đặt mà rời trang, quay lại thì danh `
     - AC-F9.2.1-11 Dữ liệu sai, PT không tồn tại
       - TC-F9.2.1-11a `TrainerAvailabilityApiIntegrationTest#memberReadsTrainerAvailabilitiesAndInvalidCases`
       - TC-F9.2.1-11b `PtSessionBookingApiIntegrationTest#invalidInput`
       - TC-F9.2.1-11c `PtSessionBookingApiIntegrationTest#trainerNotFound`
+      - TC-F9.2.1-11d `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-11d: bấm Đặt buổi khi chưa nhập giờ thì nhắc nhập,`
+      - TC-F9.2.1-11e `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-11e: nhập năm 5 chữ số vào ngày tập thì báo ngày k`
     - AC-F9.2.1-12 Từ chối người không được đặt
       - TC-F9.2.1-12a `TrainerAvailabilityApiIntegrationTest#memberReadsTrainerAvailabilitiesAndInvalidCases`
       - TC-F9.2.1-12b `PtSessionBookingApiIntegrationTest#nonMemberIsForbidden`
@@ -1777,6 +1493,11 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F9.3.1-01 Xác nhận buổi đã diễn ra, trừ một buổi
       - TC-F9.3.1-01a `PtSessionCompletionApiIntegrationTest#confirmSuccess`
       - TC-F9.3.1-01b `PtSessionCompletionApiIntegrationTest#notFound`
+      - TC-F9.3.1-01b `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.3.1-11b, TC-F9.3.1-01b, TC-F9.3.1-08b: quản lý mở tab `
+      - TC-F9.3.1-01c `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-01c: buổi PT đã tới giờ trong ngày có nút Đã diễn `
+      - TC-F9.3.1-01e `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-01e: đổi tuần khi đang chờ xác nhận thì tải lại đú`
+      - TC-F9.3.1-01f `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-01f: buổi A đang chờ xác nhận thì vẫn khóa dù buổi`
+      - TC-F9.3.1-01g `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-01g: chuyển màn rồi quay lại khi đang chờ xác nhận`
     - AC-F9.3.1-02 Hoa hồng chốt lúc xác nhận và không đổi về sau
       - TC-F9.3.1-02a `PtCommissionTest#formula`
       - TC-F9.3.1-02b `PtCommissionTest#missingDataGivesZero`
@@ -1787,16 +1508,23 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F9.3.1-02g `PtSessionCompletionApiIntegrationTest#nullRateGivesZeroCommission`
     - AC-F9.3.1-03 Chưa tới giờ bắt đầu thì không xác nhận được
       - TC-F9.3.1-03a `PtSessionCompletionApiIntegrationTest#beforeStartRejected`
+      - TC-F9.3.1-03b `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-03b: buổi PT chưa tới giờ bắt đầu thì không hiện n`
+      - TC-F9.3.1-03c `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-03c: trang mở sẵn tự hiện nút khi tới giờ bắt đầu `
     - AC-F9.3.1-04 Không xác nhận hai lần
       - TC-F9.3.1-04a `PtSessionCompletionApiIntegrationTest#secondTimeRejected`
       - TC-F9.3.1-04b `PtSessionCompletionApiIntegrationTest#cancelledRejected`
       - TC-F9.3.1-04c `PtSessionCompletionApiIntegrationTest#leftoverSessionOnUsedUpPackage`
+      - TC-F9.3.1-04d `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-04d: xác nhận xong mà lịch mới chưa về thì buổi đã`
     - AC-F9.3.1-05 Hai thao tác cùng lúc chỉ trừ một lần
       - TC-F9.3.1-05a `PtSessionCompletionConcurrencyIntegrationTest#sessionCompletedWhileWaitingIs409`
       - TC-F9.3.1-05b `PtSessionCompletionConcurrencyIntegrationTest#doubleConfirmRace`
       - TC-F9.3.1-05c `PtSessionCompletionConcurrencyIntegrationTest#confirmVersusNoShowRace`
       - TC-F9.3.1-05d `PtSessionCompletionConcurrencyIntegrationTest#lastSessionRace`
       - TC-F9.3.1-05e `PtSessionCompletionConcurrencyIntegrationTest#confirmLastRacesMemberCancellingFuture`
+      - TC-F9.3.1-05f `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-05f: thao tác khác vừa cập nhật buổi (409) thì hiệ`
+      - TC-F9.3.1-05g `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-05g: yêu cầu xác nhận bị từ chối (409) lúc đang ở `
+      - TC-F9.3.1-05h `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-05h: xác nhận bị từ chối mà lịch mới chưa về thì b`
+      - TC-F9.3.1-05i `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-05i: hai buổi cùng bị từ chối thì hiện đủ thông bá`
     - AC-F9.3.1-06 Buổi cuối thì gói hết hạn và gói nối tiếp được kích hoạt ngay
       - TC-F9.3.1-06a `PtSessionCompletionApiIntegrationTest#lastSessionExpiresAndPullsNextPackage`
       - TC-F9.3.1-06b `PtSessionCompletionApiIntegrationTest#overdueUpcomingKeepsItsDates`
@@ -1812,13 +1540,19 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F9.3.1-08 Hội viên vắng mặt vẫn bị trừ buổi, không có hoa hồng (BR-F9.18)
       - TC-F9.3.1-08a `PtSessionCompletionApiIntegrationTest#noShowDeductsWithoutCommission`
       - TC-F9.3.1-08b `PtSessionCompletionApiIntegrationTest#noShowOnLastSessionPullsNextPackage`
+      - TC-F9.3.1-08b `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.3.1-11b, TC-F9.3.1-01b, TC-F9.3.1-08b: quản lý mở tab `
       - TC-F9.3.1-08c `PtSessionCompletionApiIntegrationTest#managerNoShowAfterDeadline`
+      - TC-F9.3.1-08d `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-08d: nút Hội viên vắng gọi PATCH no-show và báo đã`
+      - TC-F9.3.1-08e `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-08e: buổi A xong trong lúc hộp thoại ghi vắng của `
     - AC-F9.3.1-09 Hạn xác nhận 23:59 cùng ngày (BR-F9.19)
       - TC-F9.3.1-09a `PtSessionCompletionApiIntegrationTest#trainerAt2359Allowed`
       - TC-F9.3.1-09b `PtSessionCompletionApiIntegrationTest#trainerAtMidnightRejected`
       - TC-F9.3.1-09c `PtSessionCompletionApiIntegrationTest#managerAfterDeadlineAllowedWithAudit`
       - TC-F9.3.1-09d `PtSessionCompletionApiIntegrationTest#managerNoShowAfterDeadline`
       - TC-F9.3.1-09e `PtSessionCompletionApiIntegrationTest#managerConfirmsOnPackageExpiredByDate`
+      - TC-F9.3.1-09f `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-09f: buổi PT BOOKED đã qua 23:59 ngày tập thì ẩn n`
+      - TC-F9.3.1-09g `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-09g: hộp thoại xác nhận mở trước 00:00 mà bấm sau `
+      - TC-F9.3.1-09h `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-09h: hộp thoại ghi vắng mở trước 00:00 mà bấm sau `
     - AC-F9.3.1-10 Chỉ PT được phân công mới xác nhận
       - TC-F9.3.1-10a `PtSessionCompletionApiIntegrationTest#otherTrainerForbidden`
       - TC-F9.3.1-10b `PtSessionCompletionApiIntegrationTest#otherBranchManagerForbidden`
@@ -1826,8 +1560,10 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F9.3.1-11 Quản lý chi nhánh xem danh sách buổi PT quá hạn chưa xác nhận (BR-F9.19)
       - TC-F9.3.1-11a `PtAuxiliaryApiIntegrationTest#managerListsOverdueUnconfirmedPtSessions`
       - TC-F9.3.1-11b `PtAuxiliaryApiIntegrationTest#sameDaySessionBeforeMidnightIsNotOverdue`
+      - TC-F9.3.1-11b `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.3.1-11b, TC-F9.3.1-01b, TC-F9.3.1-08b: quản lý mở tab `
     - AC-F9.3.1-12 Chỉ quản lý chi nhánh được xem buổi PT quá hạn chưa xác nhận (BR-F9.19)
       - TC-F9.3.1-12a `PtAuxiliaryApiIntegrationTest#overdueEndpointRestrictsToBranchManager`
+      - TC-F9.3.1-12b `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.7.1-13b, TC-F9.7.1-04b, TC-F9.3.1-12b: lễ tân xem buổi`
 - **UC-F9.4** Soạn giáo án
   - **US-F9.4.1** Soạn giáo án (#167) ✅ mọi AC có TC
     - AC-F9.4.1-01 Soạn giáo án cho học viên có buổi PT với mình (BR-F9.10)
@@ -1884,6 +1620,7 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
   - **US-F9.6.1** Xem tiến độ học viên (#169) ✅ mọi AC có TC
     - AC-F9.6.1-01 Hội viên xem tiến độ của chính mình (BR-F9.12)
       - TC-F9.6.1-01a `ProgressApiIntegrationTest#memberSeesOnlyOwn`
+      - TC-F9.6.1-01b `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.6.1-01b: tab tiến độ đọc tiến độ của chính hội viên`
     - AC-F9.6.1-02 PT xem tiến độ học viên mình dạy (BR-F9.10)
       - TC-F9.6.1-02a `ProgressApiIntegrationTest#trainerSeesStudentProgress`
       - TC-F9.6.1-02b `ProgressApiIntegrationTest#defaultRange`
@@ -1902,25 +1639,37 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
   - **US-F9.7.1** Hủy buổi PT (*(chưa có, cần trưởng nhóm tạo issue cho US-F9.7.1)*) ✅ mọi AC có TC
     - AC-F9.7.1-01 Hội viên hủy trước hạn, không mất buổi (BR-F9.16)
       - TC-F9.7.1-01a `PtSessionCancelApiIntegrationTest#memberCancelsAtExactlyTwelveHours`
+      - TC-F9.7.1-01b `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-01b: hủy buổi phải xác nhận rồi tải lại danh sách`
+      - TC-F9.7.1-01c `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-01c: đặt và hủy cùng đang chờ, đặt xong trước thì `
+      - TC-F9.7.1-01d `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-01d: rời tab rồi quay lại khi đang chờ hủy thì dan`
+      - TC-F9.7.1-01e `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-01e: buổi A hủy xong trong lúc hộp thoại hủy của b`
+      - TC-F9.7.1-01f `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-01f: hai buổi cùng đang chờ hủy thì mỗi buổi khóa `
     - AC-F9.7.1-02 Hủy sát giờ bị từ chối, đúng mốc thì được (BR-F9.16)
       - TC-F9.7.1-02a `PtSessionCancelApiIntegrationTest#memberCancelsAtExactlyTwelveHours`
       - TC-F9.7.1-02b `PtSessionCancelApiIntegrationTest#memberCancelsTooLate`
       - TC-F9.7.1-02c `PtSessionCancelApiIntegrationTest#lateCancelMessageDependsOnRole`
+      - TC-F9.7.1-02d `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-02d: hủy sát giờ hiện nguyên câu của API`
+      - TC-F9.7.1-02e `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-02e: hủy buổi A bị từ chối rồi gửi hủy buổi B thì `
+      - TC-F9.7.1-02f `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-02f: kết quả hủy của nhiều buổi thì mỗi câu ghi rõ`
     - AC-F9.7.1-03 Mốc hủy đọc từ cấu hình
       - TC-F9.7.1-03a `PtSessionCancelApiIntegrationTest#cancelLeadReadsBranchConfig`
     - AC-F9.7.1-04 Lễ tân hủy hộ theo đúng quy tắc của hội viên (BR-F9.16)
       - TC-F9.7.1-04a `PtSessionCancelApiIntegrationTest#receptionistCancelsOnBehalf`
       - TC-F9.7.1-04b `PtSessionCancelApiIntegrationTest#lateCancelMessageDependsOnRole`
+      - TC-F9.7.1-04b `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.7.1-13b, TC-F9.7.1-04b, TC-F9.3.1-12b: lễ tân xem buổi`
     - AC-F9.7.1-05 Quản lý chi nhánh hủy hộ, có lý do, có dấu vết (BR-F9.17)
       - TC-F9.7.1-05a `PtSessionCancelApiIntegrationTest#managerCancelsWithReason`
+      - TC-F9.7.1-05b `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.7.1-05b, TC-F9.7.1-06b: quản lý chi nhánh hủy hộ bắt b`
     - AC-F9.7.1-06 Quản lý hủy hộ phải nhập lý do (BR-F9.17)
       - TC-F9.7.1-06a `PtSessionCancelApiIntegrationTest#managerBlankReason`
       - TC-F9.7.1-06b `PtSessionCancelApiIntegrationTest#managerNoBody`
+      - TC-F9.7.1-06b `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.7.1-05b, TC-F9.7.1-06b: quản lý chi nhánh hủy hộ bắt b`
       - TC-F9.7.1-06c `PtSessionCancelApiIntegrationTest#managerWithoutReasonGetsNotFoundOrForbiddenFirst`
     - AC-F9.7.1-07 Quản lý không hủy buổi đã tới giờ bắt đầu
       - TC-F9.7.1-07a `PtSessionCancelApiIntegrationTest#managerAtStartTime`
     - AC-F9.7.1-08 Chỉ hủy được buổi đang `BOOKED`
       - TC-F9.7.1-08a `PtSessionCancelApiIntegrationTest#notBooked`
+      - TC-F9.7.1-08b `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-08b: hủy xong mà danh sách mới chưa về thì buổi đã`
     - AC-F9.7.1-09 PT không tự hủy buổi đã có khách (BR-F9.17)
       - TC-F9.7.1-09a `PtSessionCancelApiIntegrationTest#trainerAndOwnerForbidden`
     - AC-F9.7.1-10 Phân quyền theo chủ buổi và chi nhánh
@@ -1931,13 +1680,18 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F9.7.1-10e `PtSessionCancelApiIntegrationTest#managerWithoutReasonGetsNotFoundOrForbiddenFirst`
     - AC-F9.7.1-11 Hai yêu cầu hủy cùng lúc
       - TC-F9.7.1-11a `PtSessionConcurrencyIntegrationTest#doubleCancelRace`
+      - TC-F9.7.1-11b `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-11b: đang chờ hủy mà chuyển tab rồi quay lại thì b`
+      - TC-F9.7.1-11c `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-11c: đang chờ hủy mà rời trang rồi quay lại thì bu`
+      - TC-F9.7.1-11d `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-11d: hủy bị từ chối (409) mà danh sách mới chưa về`
     - AC-F9.7.1-12 Hội viên xem danh sách buổi PT của chính mình theo khoảng ngày
       - TC-F9.7.1-12a `PtAuxiliaryApiIntegrationTest#memberListsOwnPtSessionsWithOptionalDateRange`
       - TC-F9.7.1-12b `PtAuxiliaryApiIntegrationTest#memberPtSessionsValidatesDateRange`
       - TC-F9.7.1-12c `PtAuxiliaryApiIntegrationTest#memberPtSessionsRejectsNonMembers`
+      - TC-F9.7.1-12d `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-12d: tải lại danh sách lỗi sau khi hủy thì vẫn giữ`
     - AC-F9.7.1-13 Nhân viên xem danh sách buổi PT của một hội viên trong chi nhánh
       - TC-F9.7.1-13a `PtAuxiliaryApiIntegrationTest#staffListsMemberPtSessionsInBranch`
       - TC-F9.7.1-13b `PtAuxiliaryApiIntegrationTest#staffMemberPtSessionsChecksBranchAndValidation`
+      - TC-F9.7.1-13b `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.7.1-13b, TC-F9.7.1-04b, TC-F9.3.1-12b: lễ tân xem buổi`
       - TC-F9.7.1-13c `PtAuxiliaryApiIntegrationTest#staffMemberPtSessionsRejectsUnauthorizedRoles`
 
 ### F10
@@ -2039,59 +1793,114 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
 ### F11
 
 - **UC-F11.1** Xem danh sách thiết bị
-  - **US-F11.1.1** Nhân viên xem thiết bị của chi nhánh ((điền sau))
-    - AC-F11.1.1-01 Danh sách mặc định (BR-F11-06) ❌ chưa có TC
-    - AC-F11.1.1-02 Lọc theo phòng, trạng thái, từ khóa (BR-F11-01) ❌ chưa có TC
-    - AC-F11.1.1-03 Xem thiết bị đã thanh lý (BR-F11-06) ❌ chưa có TC
-    - AC-F11.1.1-04 Phạm vi chi nhánh và phân quyền (BR-F11-01) ❌ chưa có TC
+  - **US-F11.1.1** Nhân viên xem thiết bị của chi nhánh ((điền sau)) ✅ mọi AC có TC
+    - AC-F11.1.1-01 Danh sách mặc định (BR-F11-06)
+      - TC-F11.1.1-01a `EquipmentListIntegrationTest#defaultListHidesRetiredAndIncludesOpenLog`
+      - TC-F11.1.1-01b `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.1.1-01b: gửi bộ lọc trạng thái mặc định rỗng và hiển `
+    - AC-F11.1.1-02 Lọc theo phòng, trạng thái, từ khóa (BR-F11-01)
+      - TC-F11.1.1-02a `EquipmentListIntegrationTest#filtersByRoomStatusAndKeyword`
+      - TC-F11.1.1-02b `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.1.1-02b: tìm theo từ khóa, phòng, trạng thái và đưa k`
+    - AC-F11.1.1-03 Xem thiết bị đã thanh lý (BR-F11-06)
+      - TC-F11.1.1-03a `EquipmentListIntegrationTest#filterRetiredReturnsRetiredEquipment`
+    - AC-F11.1.1-04 Phạm vi chi nhánh và phân quyền (BR-F11-01)
+      - TC-F11.1.1-04a `EquipmentListIntegrationTest#branchScopeAndAuthorization`
 - **UC-F11.2** Thêm, sửa, thanh lý thiết bị
-  - **US-F11.2.1** Quản lý khai báo và thanh lý thiết bị
-    - AC-F11.2.1-01 Thêm thiết bị hợp lệ (BR-F11-02) ❌ chưa có TC
-    - AC-F11.2.1-02 Mã tài sản trùng (BR-F11-03) ❌ chưa có TC
-    - AC-F11.2.1-03 Phòng không hợp lệ (BR-F11-04) ❌ chưa có TC
-    - AC-F11.2.1-04 Ngày mua ở biên (BR-F11-03) ❌ chưa có TC
-    - AC-F11.2.1-05 Sửa không đổi trạng thái (BR-F11-05) ❌ chưa có TC
-    - AC-F11.2.1-06 Thanh lý (BR-F11-06, BR-F11-12) ❌ chưa có TC
-    - AC-F11.2.1-07 Không thanh lý khi còn phiếu mở (BR-F11-06) ❌ chưa có TC
-    - AC-F11.2.1-08 Thiết bị đã thanh lý không sửa được (BR-F11-06) ❌ chưa có TC
-    - AC-F11.2.1-09 Phân quyền (BR-F11-01, BR-F11-02) ❌ chưa có TC
-    - AC-F11.2.1-10 Chủ chuỗi thêm thiết bị phải chọn chi nhánh (BR-F11-01) ❌ chưa có TC
-    - AC-F11.2.1-11 Giữ phòng đã ngừng khi sửa thông tin khác (BR-F11-04) ❌ chưa có TC
+  - **US-F11.2.1** Quản lý khai báo và thanh lý thiết bị ✅ mọi AC có TC
+    - AC-F11.2.1-01 Thêm thiết bị hợp lệ (BR-F11-02)
+      - TC-F11.2.1-01a `EquipmentManageIntegrationTest#managerCreatesEquipmentSuccessfully`
+      - TC-F11.2.1-01b `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.2.1-01b: quản lý thêm thiết bị bằng đúng dữ liệu API`
+    - AC-F11.2.1-02 Mã tài sản trùng (BR-F11-03)
+      - TC-F11.2.1-02a `EquipmentManageIntegrationTest#duplicateCodeRejectedAcrossBranchesAndRetiredWhileBlankCodesAllowed`
+    - AC-F11.2.1-03 Phòng không hợp lệ (BR-F11-04)
+      - TC-F11.2.1-03a `EquipmentManageIntegrationTest#invalidOrInactiveRoomRejected`
+    - AC-F11.2.1-04 Ngày mua ở biên (BR-F11-03)
+      - TC-F11.2.1-04a `EquipmentManageIntegrationTest#purchaseDateBoundary`
+    - AC-F11.2.1-05 Sửa không đổi trạng thái (BR-F11-05)
+      - TC-F11.2.1-05a `EquipmentManageIntegrationTest#updateIgnoresStatus`
+    - AC-F11.2.1-06 Thanh lý (BR-F11-06, BR-F11-12)
+      - TC-F11.2.1-06a `EquipmentManageIntegrationTest#retireWritesAuditLogAndKeepsRow`
+    - AC-F11.2.1-07 Không thanh lý khi còn phiếu mở (BR-F11-06)
+      - TC-F11.2.1-07a `EquipmentManageIntegrationTest#cannotRetireWithOpenLog`
+    - AC-F11.2.1-08 Thiết bị đã thanh lý không sửa được (BR-F11-06)
+      - TC-F11.2.1-08a `EquipmentManageIntegrationTest#cannotUpdateOrRetireAlreadyRetiredEquipment`
+    - AC-F11.2.1-09 Phân quyền (BR-F11-01, BR-F11-02)
+      - TC-F11.2.1-09a `EquipmentManageIntegrationTest#authorizationAndBranchBoundary`
+    - AC-F11.2.1-10 Chủ chuỗi thêm thiết bị phải chọn chi nhánh (BR-F11-01)
+      - TC-F11.2.1-10a `EquipmentManageIntegrationTest#superAdminMustChooseActiveBranchOnCreate`
+      - TC-F11.2.1-10b `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.2.1-10b: chủ chuỗi chọn chi nhánh trước khi tạo và tả`
+    - AC-F11.2.1-11 Giữ phòng đã ngừng khi sửa thông tin khác (BR-F11-04)
+      - TC-F11.2.1-11a `EquipmentManageIntegrationTest#updateKeepsExistingInactiveRoomButRejectsSwitchingToInactiveRoom`
 - **UC-F11.3** Báo hỏng thiết bị
-  - **US-F11.3.1** Nhân viên báo hỏng thiết bị
-    - AC-F11.3.1-01 Báo hỏng hợp lệ (BR-F11-05, BR-F11-07) ❌ chưa có TC
-    - AC-F11.3.1-02 Không báo trùng (BR-F11-07) ❌ chưa có TC
-    - AC-F11.3.1-03 Báo hỏng đồng thời (BR-F11-11) ❌ chưa có TC
-    - AC-F11.3.1-04 Thiết bị đã thanh lý (BR-F11-06) ❌ chưa có TC
-    - AC-F11.3.1-05 Thiếu mô tả (BR-F11-07) ❌ chưa có TC
-    - AC-F11.3.1-06 Phân quyền (BR-F11-01, BR-F11-02) ❌ chưa có TC
-    - AC-F11.3.1-07 Huấn luyện viên báo hỏng (BR-F11-02) ❌ chưa có TC
-    - AC-F11.3.1-09 Thanh lý và báo hỏng cùng lúc (BR-F11-11) ❌ chưa có TC
-    - AC-F11.3.1-08 Máy tốt đã có lịch hẹn thì gộp vào phiếu hẹn (BR-F11-07) ❌ chưa có TC
+  - **US-F11.3.1** Nhân viên báo hỏng thiết bị ✅ mọi AC có TC
+    - AC-F11.3.1-01 Báo hỏng hợp lệ (BR-F11-05, BR-F11-07)
+      - TC-F11.3.1-01a `BreakdownIntegrationTest#receptionistReportsBreakdown`
+    - AC-F11.3.1-02 Không báo trùng (BR-F11-07)
+      - TC-F11.3.1-02a `BreakdownIntegrationTest#duplicateBreakdownRejected`
+      - TC-F11.3.1-02b `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.3.1-02b: lễ tân báo hỏng và thấy nguyên thông báo 409`
+    - AC-F11.3.1-03 Báo hỏng đồng thời (BR-F11-11)
+      - TC-F11.3.1-03a `BreakdownIntegrationTest#concurrentBreakdownsCreateSingleOpenLog`
+    - AC-F11.3.1-04 Thiết bị đã thanh lý (BR-F11-06)
+      - TC-F11.3.1-04a `BreakdownIntegrationTest#breakdownOnRetiredRejected`
+    - AC-F11.3.1-05 Thiếu mô tả (BR-F11-07)
+      - TC-F11.3.1-05a `BreakdownIntegrationTest#issueLengthBoundaries`
+    - AC-F11.3.1-06 Phân quyền (BR-F11-01, BR-F11-02)
+      - TC-F11.3.1-06a `BreakdownIntegrationTest#breakdownAuthorizationAndBranchScope`
+    - AC-F11.3.1-07 Huấn luyện viên báo hỏng (BR-F11-02)
+      - TC-F11.3.1-07a `BreakdownIntegrationTest#trainerCanReportBreakdown`
+    - AC-F11.3.1-09 Thanh lý và báo hỏng cùng lúc (BR-F11-11)
+      - TC-F11.3.1-09a `BreakdownIntegrationTest#concurrentRetireAndBreakdownNeverLeavesRetiredWithOpenLog`
+    - AC-F11.3.1-08 Máy tốt đã có lịch hẹn thì gộp vào phiếu hẹn (BR-F11-07)
+      - TC-F11.3.1-08a `BreakdownIntegrationTest#breakdownMergesIntoPlannedScheduleOnGoodEquipment`
 - **UC-F11.4** Lên lịch và cập nhật bảo trì
-  - **US-F11.4.1** Quản lý theo dõi việc sửa thiết bị
-    - AC-F11.4.1-01 Hẹn ngày sửa (BR-F11-08) ❌ chưa có TC
-    - AC-F11.4.1-02 Ngày hẹn ở biên (BR-F11-09) ❌ chưa có TC
-    - AC-F11.4.1-03 Dời ngày hẹn (BR-F11-08) ❌ chưa có TC
-    - AC-F11.4.1-04 Bắt đầu sửa (BR-F11-05, BR-F11-08) ❌ chưa có TC
-    - AC-F11.4.1-05 Hoàn tất (BR-F11-05, BR-F11-09) ❌ chưa có TC
-    - AC-F11.4.1-06 Ngày hoàn tất ở biên (BR-F11-09) ❌ chưa có TC
-    - AC-F11.4.1-07 Chi phí (BR-F11-09) ❌ chưa có TC
-    - AC-F11.4.1-08 Bước chuyển không hợp lệ (BR-F11-08) ❌ chưa có TC
-    - AC-F11.4.1-09 Hai người cập nhật cùng lúc (BR-F11-11) ❌ chưa có TC
-    - AC-F11.4.1-10 Phân quyền (BR-F11-02) ❌ chưa có TC
-  - **US-F11.4.2** Quản lý tạo lịch bảo trì cho máy đang tốt
-    - AC-F11.4.2-01 Tạo lịch hợp lệ (BR-F11-14) ❌ chưa có TC
-    - AC-F11.4.2-02 Đã có phiếu mở (BR-F11-07) ❌ chưa có TC
-    - AC-F11.4.2-03 Ngày hẹn và thiết bị không hợp lệ (BR-F11-06, BR-F11-09) ❌ chưa có TC
-    - AC-F11.4.2-04 Bắt đầu và hoàn tất bảo trì đã hẹn (BR-F11-05) ❌ chưa có TC
-    - AC-F11.4.2-05 Phân quyền (BR-F11-02) ❌ chưa có TC
+  - **US-F11.4.1** Quản lý theo dõi việc sửa thiết bị ✅ mọi AC có TC
+    - AC-F11.4.1-01 Hẹn ngày sửa (BR-F11-08)
+      - TC-F11.4.1-01a `MaintenanceUpdateIntegrationTest#scheduleReportedLogKeepsEquipmentBroken`
+    - AC-F11.4.1-02 Ngày hẹn ở biên (BR-F11-09)
+      - TC-F11.4.1-02a `MaintenanceUpdateIntegrationTest#scheduleDateBoundary`
+    - AC-F11.4.1-03 Dời ngày hẹn (BR-F11-08)
+      - TC-F11.4.1-03a `MaintenanceUpdateIntegrationTest#rescheduleScheduledLog`
+    - AC-F11.4.1-04 Bắt đầu sửa (BR-F11-05, BR-F11-08)
+      - TC-F11.4.1-04a `MaintenanceUpdateIntegrationTest#startTransitionsLogAndEquipment`
+    - AC-F11.4.1-05 Hoàn tất (BR-F11-05, BR-F11-09)
+      - TC-F11.4.1-05a `MaintenanceUpdateIntegrationTest#completeTransitionsToDoneAndGood`
+      - TC-F11.4.1-05b `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.4.1-05b: quản lý hoàn tất phiếu với ngày và chi phí n`
+    - AC-F11.4.1-06 Ngày hoàn tất ở biên (BR-F11-09)
+      - TC-F11.4.1-06a `MaintenanceUpdateIntegrationTest#completedDateBoundaryUsesVietnamTimezone`
+    - AC-F11.4.1-07 Chi phí (BR-F11-09)
+      - TC-F11.4.1-07a `MaintenanceUpdateIntegrationTest#costValidationBoundaries`
+    - AC-F11.4.1-08 Bước chuyển không hợp lệ (BR-F11-08)
+      - TC-F11.4.1-08a `MaintenanceUpdateIntegrationTest#invalidTransitionsReturn409`
+    - AC-F11.4.1-09 Hai người cập nhật cùng lúc (BR-F11-11)
+      - TC-F11.4.1-09a `MaintenanceUpdateIntegrationTest#concurrentCompleteYieldsOne200AndOne409`
+    - AC-F11.4.1-10 Phân quyền (BR-F11-02)
+      - TC-F11.4.1-10a `MaintenanceUpdateIntegrationTest#authorizationAndBranchBoundary`
+    - AC-F11.4.1-11 Hoàn tất phiếu báo nhầm (BR-F11-05, BR-F11-09)
+      - TC-F11.4.1-11a `MaintenanceUpdateIntegrationTest#completeFalseAlarmPrefixesIssueAndResetsEquipmentToGood`
+      - TC-F11.4.1-11b `MaintenanceUpdateIntegrationTest#completeFalseAlarmWithNonZeroCostReturns422`
+      - TC-F11.4.1-11c `MaintenanceUpdateIntegrationTest#completeWithoutFalseAlarmKeepsIssueUnchanged`
+  - **US-F11.4.2** Quản lý tạo lịch bảo trì cho máy đang tốt ✅ mọi AC có TC
+    - AC-F11.4.2-01 Tạo lịch hợp lệ (BR-F11-14)
+      - TC-F11.4.2-01a `PlanMaintenanceIntegrationTest#managerPlansMaintenanceOnGoodEquipment`
+    - AC-F11.4.2-02 Đã có phiếu mở (BR-F11-07)
+      - TC-F11.4.2-02a `PlanMaintenanceIntegrationTest#planRejectedWhenOpenLogExists`
+    - AC-F11.4.2-03 Ngày hẹn và thiết bị không hợp lệ (BR-F11-06, BR-F11-09)
+      - TC-F11.4.2-03a `PlanMaintenanceIntegrationTest#planValidationAndRetiredGuards`
+    - AC-F11.4.2-04 Bắt đầu và hoàn tất bảo trì đã hẹn (BR-F11-05)
+      - TC-F11.4.2-04a `PlanMaintenanceIntegrationTest#startAndCompletePlannedMaintenance`
+    - AC-F11.4.2-05 Phân quyền (BR-F11-02)
+      - TC-F11.4.2-05a `PlanMaintenanceIntegrationTest#receptionistAndTrainerCannotPlanMaintenance`
 - **UC-F11.5** Xem lịch và lịch sử bảo trì
-  - **US-F11.5.1** Xem lịch và lịch sử bảo trì
-    - AC-F11.5.1-01 Lịch bảo trì xếp theo ngày hẹn (BR-F11-10) ❌ chưa có TC
-    - AC-F11.5.1-02 Lịch sử một thiết bị (BR-F11-10) ❌ chưa có TC
-    - AC-F11.5.1-03 Phạm vi chi nhánh (BR-F11-01) ❌ chưa có TC
-    - AC-F11.5.1-04 Ẩn chi phí với lễ tân, huấn luyện viên (BR-F11-15) ❌ chưa có TC
+  - **US-F11.5.1** Xem lịch và lịch sử bảo trì ✅ mọi AC có TC
+    - AC-F11.5.1-01 Lịch bảo trì xếp theo ngày hẹn (BR-F11-10)
+      - TC-F11.5.1-01a `MaintenanceQueryIntegrationTest#scheduleOrdersByScheduledDateNullsLastAndExcludesDone`
+      - TC-F11.5.1-01b `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.5.1-01b: lịch bảo trì giữ bộ lọc khi hoàn tất phiếu c`
+    - AC-F11.5.1-02 Lịch sử một thiết bị (BR-F11-10)
+      - TC-F11.5.1-02a `MaintenanceQueryIntegrationTest#equipmentHistoryNewestFirstWithReporterName`
+    - AC-F11.5.1-03 Phạm vi chi nhánh (BR-F11-01)
+      - TC-F11.5.1-03a `MaintenanceQueryIntegrationTest#historyBranchBoundaryAndMemberForbidden`
+    - AC-F11.5.1-04 Ẩn chi phí với lễ tân, huấn luyện viên (BR-F11-15)
+      - TC-F11.5.1-04a `MaintenanceQueryIntegrationTest#hidesCostForReceptionistAndTrainer`
+      - TC-F11.5.1-04b `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.5.1-04b: lịch sử của huấn luyện viên ẩn chi phí`
 - **UC-F11.6** Xem danh sách phòng
   - **US-F11.6.1** Chọn phòng từ danh sách ✅ mọi AC có TC
     - AC-F11.6.1-01 Danh sách phòng đang dùng (BR-F11-13)
@@ -2106,320 +1915,721 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
 ### F12
 
 - **UC-F12.1** Quản lý danh mục sản phẩm
-  - **US-F12.1.1** Quản lý danh mục hàng bán tại quầy ((điền sau))
-    - AC-F12.1.1-01 Tạo sản phẩm hợp lệ (BR-F12-02) ❌ chưa có TC
-    - AC-F12.1.1-02 Mã hàng trùng (BR-F12-01) ❌ chưa có TC
-    - AC-F12.1.1-03 Mã hàng sai định dạng (BR-F12-01) ❌ chưa có TC
-    - AC-F12.1.1-04 Biên giá bán (BR-F12-02) ❌ chưa có TC
-    - AC-F12.1.1-05 Đổi giá không làm đổi hóa đơn đã lập (BR-F12-03) ❌ chưa có TC
-    - AC-F12.1.1-06 Không đổi mã hàng (BR-F12-01) ❌ chưa có TC
-    - AC-F12.1.1-07 Ngừng bán và mở bán (BR-F12-15) ❌ chưa có TC
-    - AC-F12.1.1-08 Ngừng hai lần (BR-F12-15) ❌ chưa có TC
-    - AC-F12.1.1-09 Phân quyền (BR-F12-13) ❌ chưa có TC
-    - AC-F12.1.1-10 Ghi nhật ký đổi giá (BR-F12-14) ❌ chưa có TC
+  - **US-F12.1.1** Quản lý danh mục hàng bán tại quầy ((điền sau)) ✅ mọi AC có TC
+    - AC-F12.1.1-01 Tạo sản phẩm hợp lệ (BR-F12-02)
+      - TC-F12.1.1-01a `ProductIntegrationTest#tcF12_1_1_01a_createProductValid`
+      - TC-F12.1.1-01b `features/sales/pages/InventoryPage.test.tsx › TC-F12.1.1-01b: chủ chuỗi tạo mới sản phẩm gửi đúng SKU và g`
+    - AC-F12.1.1-02 Mã hàng trùng (BR-F12-01)
+      - TC-F12.1.1-02a `ProductIntegrationTest#tcF12_1_1_02a_duplicateSkuReturns409`
+    - AC-F12.1.1-03 Mã hàng sai định dạng (BR-F12-01)
+      - TC-F12.1.1-03a `ProductIntegrationTest#tcF12_1_1_03a_invalidSkuFormatReturns400`
+    - AC-F12.1.1-04 Biên giá bán (BR-F12-02)
+      - TC-F12.1.1-04a `ProductIntegrationTest#tcF12_1_1_04a_priceBoundaries`
+    - AC-F12.1.1-05 Đổi giá không làm đổi hóa đơn đã lập (BR-F12-03)
+      - TC-F12.1.1-05a `PosPaymentIntegrationTest#tcF12_1_1_05a_priceChangeDoesNotAffectExistingPendingInvoice`
+    - AC-F12.1.1-06 Không đổi mã hàng (BR-F12-01)
+      - TC-F12.1.1-06a `ProductIntegrationTest#tcF12_1_1_06a_updateIgnoresSkuAndStatus`
+      - TC-F12.1.1-06b `features/sales/pages/InventoryPage.test.tsx › TC-F12.1.1-06b: chủ chuỗi sửa sản phẩm khóa ô SKU và không g`
+    - AC-F12.1.1-07 Ngừng bán và mở bán (BR-F12-15)
+      - TC-F12.1.1-07a `ProductIntegrationTest#tcF12_1_1_07a_deactivateAndActivatePreservesInventory`
+      - TC-F12.1.1-07b `features/sales/pages/InventoryPage.test.tsx › TC-F12.1.1-07b: chủ chuỗi xác nhận ngừng bán và mở bán lại s`
+    - AC-F12.1.1-08 Ngừng hai lần (BR-F12-15)
+      - TC-F12.1.1-08a `ProductIntegrationTest#tcF12_1_1_08a_duplicateStatusTransitionReturns422`
+    - AC-F12.1.1-09 Phân quyền (BR-F12-13)
+      - TC-F12.1.1-09a `ProductIntegrationTest#tcF12_1_1_09a_authorizationForProducts`
+      - TC-F12.1.1-09b `features/sales/pages/InventoryPage.test.tsx › TC-F12.1.1-09b, TC-F12.4.1-05b: quản lý chỉ xem danh mục; ch`
+    - AC-F12.1.1-10 Ghi nhật ký đổi giá (BR-F12-14)
+      - TC-F12.1.1-10a `ProductIntegrationTest#tcF12_1_1_10a_auditLogsOnUpdatePriceAndDeactivate`
 - **UC-F12.2** Nhập hàng
-  - **US-F12.2.1** Quản lý ghi hàng nhập về
-    - AC-F12.2.1-01 Nhập lần đầu tạo dòng tồn (BR-F12-04) ❌ chưa có TC
-    - AC-F12.2.1-02 Nhập thêm cộng dồn (BR-F12-04) ❌ chưa có TC
-    - AC-F12.2.1-03 Biên số lượng (BR-F12-04) ❌ chưa có TC
-    - AC-F12.2.1-04 Sản phẩm ngừng bán (BR-F12-04) ❌ chưa có TC
-    - AC-F12.2.1-05 Phạm vi chi nhánh (BR-F12-13) ❌ chưa có TC
-    - AC-F12.2.1-06 Phân quyền (BR-F12-13) ❌ chưa có TC
-    - AC-F12.2.1-07 Nhập trong lúc đang bán (BR-F12-12) ❌ chưa có TC
+  - **US-F12.2.1** Quản lý ghi hàng nhập về ✅ mọi AC có TC
+    - AC-F12.2.1-01 Nhập lần đầu tạo dòng tồn (BR-F12-04)
+      - TC-F12.2.1-01a `StockImportIntegrationTest#tcF12_2_1_01a_firstImportCreatesInventoryAndMovement`
+      - TC-F12.2.1-01b `features/sales/pages/InventoryPage.test.tsx › TC-F12.2.1-01b, TC-F12.2.1-04b: nhập hàng cập nhật tồn và sả`
+    - AC-F12.2.1-02 Nhập thêm cộng dồn (BR-F12-04)
+      - TC-F12.2.1-02a `StockImportIntegrationTest#tcF12_2_1_02a_subsequentImportAccumulatesWithoutUnitCost`
+    - AC-F12.2.1-03 Biên số lượng (BR-F12-04)
+      - TC-F12.2.1-03a `StockImportIntegrationTest#tcF12_2_1_03a_quantityBoundaries`
+    - AC-F12.2.1-04 Sản phẩm ngừng bán (BR-F12-04)
+      - TC-F12.2.1-04a `StockImportIntegrationTest#tcF12_2_1_04a_inactiveProductReturns422`
+      - TC-F12.2.1-04b `features/sales/pages/InventoryPage.test.tsx › TC-F12.2.1-01b, TC-F12.2.1-04b: nhập hàng cập nhật tồn và sả`
+    - AC-F12.2.1-05 Phạm vi chi nhánh (BR-F12-13)
+      - TC-F12.2.1-05a `StockImportIntegrationTest#tcF12_2_1_05a_branchScope`
+    - AC-F12.2.1-06 Phân quyền (BR-F12-13)
+      - TC-F12.2.1-06a `StockImportIntegrationTest#tcF12_2_1_06a_authorization`
+    - AC-F12.2.1-07 Nhập trong lúc đang bán (BR-F12-12)
+      - TC-F12.2.1-07a `StockConcurrencyIntegrationTest#tcF12_2_1_07a_concurrentImportAndDeduction`
 - **UC-F12.3** Điều chỉnh kho và đặt mức cảnh báo
-  - **US-F12.3.1** Quản lý điều chỉnh kho sau kiểm kê
-    - AC-F12.3.1-01 Điều chỉnh giảm (BR-F12-05) ❌ chưa có TC
-    - AC-F12.3.1-02 Điều chỉnh tăng (BR-F12-05) ❌ chưa có TC
-    - AC-F12.3.1-03 Biên tồn âm (BR-F12-05) ❌ chưa có TC
-    - AC-F12.3.1-04 Số chênh lệch bằng 0 và thiếu lý do (BR-F12-05) ❌ chưa có TC
-    - AC-F12.3.1-05 Điều chỉnh sản phẩm đã ngừng bán (BR-F12-05) ❌ chưa có TC
-    - AC-F12.3.1-06 Ghi nhật ký (BR-F12-14) ❌ chưa có TC
-    - AC-F12.3.1-07 Hoàn tiền không tự cộng kho (BR-F12-11) ❌ chưa có TC
-    - AC-F12.3.1-08 Phân quyền và phạm vi (BR-F12-13) ❌ chưa có TC
-  - **US-F12.3.2** Quản lý đặt mức cảnh báo sắp hết
-    - AC-F12.3.2-01 Đặt mức cảnh báo (BR-F12-06) ❌ chưa có TC
-    - AC-F12.3.2-02 Đặt mức cho sản phẩm chưa có dòng tồn (BR-F12-06) ❌ chưa có TC
-    - AC-F12.3.2-03 Biên mức cảnh báo (BR-F12-06) ❌ chưa có TC
-    - AC-F12.3.2-04 Mức cảnh báo riêng từng chi nhánh (BR-F12-06, BR-F12-13) ❌ chưa có TC
+  - **US-F12.3.1** Quản lý điều chỉnh kho sau kiểm kê ✅ mọi AC có TC
+    - AC-F12.3.1-01 Điều chỉnh giảm (BR-F12-05)
+      - TC-F12.3.1-01a `StockAdjustmentIntegrationTest#tcF12_3_1_01a_adjustDecrease`
+      - TC-F12.3.1-01b `features/sales/pages/InventoryPage.test.tsx › TC-F12.3.1-01b, TC-F12.3.1-02b, TC-F12.3.1-04b: ô điều chỉnh`
+    - AC-F12.3.1-02 Điều chỉnh tăng (BR-F12-05)
+      - TC-F12.3.1-02a `StockAdjustmentIntegrationTest#tcF12_3_1_02a_adjustIncrease`
+      - TC-F12.3.1-02b `features/sales/pages/InventoryPage.test.tsx › TC-F12.3.1-01b, TC-F12.3.1-02b, TC-F12.3.1-04b: ô điều chỉnh`
+    - AC-F12.3.1-03 Biên tồn âm (BR-F12-05)
+      - TC-F12.3.1-03a `StockAdjustmentIntegrationTest#tcF12_3_1_03a_negativeResultBoundary`
+      - TC-F12.3.1-03b `features/sales/pages/InventoryPage.test.tsx › TC-F12.3.1-03b: điều chỉnh hiển thị nguyên văn thông báo lỗi`
+    - AC-F12.3.1-04 Số chênh lệch bằng 0 và thiếu lý do (BR-F12-05)
+      - TC-F12.3.1-04a `StockAdjustmentIntegrationTest#tcF12_3_1_04a_zeroChangeAndBlankNote`
+      - TC-F12.3.1-04b `features/sales/pages/InventoryPage.test.tsx › TC-F12.3.1-01b, TC-F12.3.1-02b, TC-F12.3.1-04b: ô điều chỉnh`
+    - AC-F12.3.1-05 Điều chỉnh sản phẩm đã ngừng bán (BR-F12-05)
+      - TC-F12.3.1-05a `StockAdjustmentIntegrationTest#tcF12_3_1_05a_inactiveProductAllowed`
+    - AC-F12.3.1-06 Ghi nhật ký (BR-F12-14)
+      - TC-F12.3.1-06a `StockAdjustmentIntegrationTest#tcF12_3_1_06a_auditLogRecorded`
+    - AC-F12.3.1-07 Hoàn tiền không tự cộng kho (BR-F12-11)
+      - TC-F12.3.1-07a `PosPaymentIntegrationTest#tcF12_3_1_07a_refundPaidPosInvoiceDoesNotRestoreStock`
+    - AC-F12.3.1-08 Phân quyền và phạm vi (BR-F12-13)
+      - TC-F12.3.1-08a `StockAdjustmentIntegrationTest#tcF12_3_1_08a_scopeAndAuthorization`
+  - **US-F12.3.2** Quản lý đặt mức cảnh báo sắp hết ✅ mọi AC có TC
+    - AC-F12.3.2-01 Đặt mức cảnh báo (BR-F12-06)
+      - TC-F12.3.2-01a `MinQuantityIntegrationTest#tcF12_3_2_01a_setMinQuantityUpdatesStockStatus`
+      - TC-F12.3.2-01b `features/sales/pages/InventoryPage.test.tsx › TC-F12.3.2-01b: đặt mức cảnh báo mới và cập nhật tình trạng `
+    - AC-F12.3.2-02 Đặt mức cho sản phẩm chưa có dòng tồn (BR-F12-06)
+      - TC-F12.3.2-02a `MinQuantityIntegrationTest#tcF12_3_2_02a_setMinQuantityWhenInventoryMissing`
+    - AC-F12.3.2-03 Biên mức cảnh báo (BR-F12-06)
+      - TC-F12.3.2-03a `MinQuantityIntegrationTest#tcF12_3_2_03a_minQuantityBoundaries`
+    - AC-F12.3.2-04 Mức cảnh báo riêng từng chi nhánh (BR-F12-06, BR-F12-13)
+      - TC-F12.3.2-04a `MinQuantityIntegrationTest#tcF12_3_2_04a_independentPerBranch`
 - **UC-F12.4** Xem tồn kho, hàng sắp hết, lịch sử kho
-  - **US-F12.4.1** Quản lý theo dõi tồn kho và hàng sắp hết
-    - AC-F12.4.1-01 Tình trạng tồn (BR-F12-07) ❌ chưa có TC
-    - AC-F12.4.1-02 Số sản phẩm cần nhập (BR-F12-07) ❌ chưa có TC
-    - AC-F12.4.1-03 Tìm theo mã hoặc tên (BR-F12-07) ❌ chưa có TC
-    - AC-F12.4.1-04 Lịch sử kho (BR-F12-08) ❌ chưa có TC
-    - AC-F12.4.1-05 Phạm vi chi nhánh (BR-F12-13) ❌ chưa có TC
-    - AC-F12.4.1-06 Lễ tân không vào màn kho (BR-F12-13) ❌ chưa có TC
-    - AC-F12.4.1-07 Lọc lịch sử kho sai (BR-F12-08) ❌ chưa có TC
+  - **US-F12.4.1** Quản lý theo dõi tồn kho và hàng sắp hết ✅ mọi AC có TC
+    - AC-F12.4.1-01 Tình trạng tồn (BR-F12-07)
+      - TC-F12.4.1-01a `InventoryQueryIntegrationTest#tcF12_4_1_01a_stockStatusMappingAndMissingInventory`
+      - TC-F12.4.1-01b `StockStatusTest#tcF12_4_1_01a_stockStatusBoundaries`
+      - TC-F12.4.1-01b `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-01b: hiển thị đúng nhãn tình trạng Còn hàng, Sắp `
+    - AC-F12.4.1-02 Số sản phẩm cần nhập (BR-F12-07)
+      - TC-F12.4.1-02a `InventoryQueryIntegrationTest#tcF12_4_1_02a_summaryExcludesInactiveAndFilterLowOut`
+      - TC-F12.4.1-02b `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-02b, TC-F12.4.1-03b: hiện thẻ Cần nhập: N và gọi `
+    - AC-F12.4.1-03 Tìm theo mã hoặc tên (BR-F12-07)
+      - TC-F12.4.1-03a `InventoryQueryIntegrationTest#tcF12_4_1_03a_searchBySkuOrVietnameseName`
+      - TC-F12.4.1-03b `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-02b, TC-F12.4.1-03b: hiện thẻ Cần nhập: N và gọi `
+    - AC-F12.4.1-04 Lịch sử kho (BR-F12-08)
+      - TC-F12.4.1-04a `InventoryQueryIntegrationTest#tcF12_4_1_04a_movementsHistoryNewestFirst`
+      - TC-F12.4.1-04b `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-04b: mở ngăn kéo lịch sử kho hiện số có dấu, mã h`
+    - AC-F12.4.1-05 Phạm vi chi nhánh (BR-F12-13)
+      - TC-F12.4.1-05a `InventoryQueryIntegrationTest#tcF12_4_1_05a_branchScope`
+      - TC-F12.4.1-05b `features/sales/pages/InventoryPage.test.tsx › TC-F12.1.1-09b, TC-F12.4.1-05b: quản lý chỉ xem danh mục; ch`
+    - AC-F12.4.1-06 Lễ tân không vào màn kho (BR-F12-13)
+      - TC-F12.4.1-06a `InventoryQueryIntegrationTest#tcF12_4_1_06a_receptionistForbidden`
+      - TC-F12.4.1-06b `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-06b: lễ tân không có mục Kho trong menu, không mở`
+    - AC-F12.4.1-07 Lọc lịch sử kho sai (BR-F12-08)
+      - TC-F12.4.1-07a `InventoryQueryIntegrationTest#tcF12_4_1_07a_invalidMovementFiltersReturn400`
 - **UC-F12.5** Lập hóa đơn bán hàng tại quầy
-  - **US-F12.5.1** Lễ tân bán hàng cho khách tại quầy
-    - AC-F12.5.1-01 Khách lẻ mua hàng (BR-F12-16) ❌ chưa có TC
-    - AC-F12.5.1-02 Giá lấy từ server (BR-F12-03) ❌ chưa có TC
-    - AC-F12.5.1-03 Không đủ hàng (BR-F12-10) ❌ chưa có TC
-    - AC-F12.5.1-04 Lập hóa đơn không giữ hàng (BR-F12-09) ❌ chưa có TC
-    - AC-F12.5.1-05 Giỏ hàng sai (BR-F12-17) ❌ chưa có TC
-    - AC-F12.5.1-06 Sản phẩm ngừng bán (BR-F12-15) ❌ chưa có TC
-    - AC-F12.5.1-07 Phân quyền (BR-F12-13) ❌ chưa có TC
-    - AC-F12.5.1-08 Màn bán hàng hiện số tồn (BR-F12-13) ❌ chưa có TC
-    - AC-F12.5.1-09 Áp mã giảm giá lên hóa đơn bán hàng (BR-F14-14) ❌ chưa có TC
-    - AC-F12.5.1-10 Hủy hóa đơn chờ không đổi kho (BR-F12-10) ❌ chưa có TC
+  - **US-F12.5.1** Lễ tân bán hàng cho khách tại quầy ✅ mọi AC có TC
+    - AC-F12.5.1-01 Khách lẻ mua hàng (BR-F12-16)
+      - TC-F12.5.1-01a `PosInvoiceIntegrationTest#tcF12_5_1_01a_createPosInvoiceForWalkInCustomer`
+      - TC-F12.5.1-01b `features/sales/api/pos-api.test.ts › TC-F12.5.1-01b: gọi đúng API hàng bán, lập hóa đơn chỉ gửi p`
+    - AC-F12.5.1-02 Giá lấy từ server (BR-F12-03)
+      - TC-F12.5.1-02a `PosInvoiceIntegrationTest#tcF12_5_1_02a_ignoresClientUnitPriceAndTotal`
+      - TC-F12.5.1-02b `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-08b, TC-F12.5.1-02b: món hết hàng hiện mờ và khôn`
+      - TC-F12.5.1-02c `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-02c: không thêm được món trong lúc đang lập hóa đ`
+    - AC-F12.5.1-03 Không đủ hàng (BR-F12-10)
+      - TC-F12.5.1-03a `PosInvoiceIntegrationTest#tcF12_5_1_03a_insufficientStockReturns422`
+    - AC-F12.5.1-04 Lập hóa đơn không giữ hàng (BR-F12-09)
+      - TC-F12.5.1-04a `PosInvoiceIntegrationTest#tcF12_5_1_04a_creatingPendingInvoiceDoesNotReserveStock`
+    - AC-F12.5.1-05 Giỏ hàng sai (BR-F12-17)
+      - TC-F12.5.1-05a `PosInvoiceIntegrationTest#tcF12_5_1_05a_invalidCartReturns400AndMissingProductReturns404`
+      - TC-F12.5.1-05b `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-05b: chặn thêm quá 30 dòng khác nhau vào giỏ hàng`
+    - AC-F12.5.1-06 Sản phẩm ngừng bán (BR-F12-15)
+      - TC-F12.5.1-06a `PosInvoiceIntegrationTest#tcF12_5_1_06a_inactiveProductReturns422`
+    - AC-F12.5.1-07 Phân quyền (BR-F12-13)
+      - TC-F12.5.1-07a `PosInvoiceIntegrationTest#tcF12_5_1_07a_authorizationForPosApis`
+      - TC-F12.5.1-07b `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-07b: chủ chuỗi và huấn luyện viên không có quyền `
+    - AC-F12.5.1-08 Màn bán hàng hiện số tồn (BR-F12-13)
+      - TC-F12.5.1-08a `PosInvoiceIntegrationTest#tcF12_5_1_08a_listSellableProductsWithBranchStock`
+      - TC-F12.5.1-08b `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-08b, TC-F12.5.1-02b: món hết hàng hiện mờ và khôn`
+      - TC-F12.5.1-08c `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-08c: sản phẩm không có đơn vị tính không hiện chữ`
+    - AC-F12.5.1-09 Áp mã giảm giá lên hóa đơn bán hàng (BR-F14-14)
+      - TC-F12.5.1-09a `PosPaymentIntegrationTest#tcF12_5_1_09a_applyPromotionToPosInvoiceDistributesDiscountAndKeepsStock`
+      - TC-F12.5.1-09b `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-09b, TC-F12.6.1-01b: áp và gỡ mã giảm giá qua M-1`
+      - TC-F12.5.1-09c `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-09c: mã VietQR tự tải lại theo tổng mới khi áp ho`
+      - TC-F12.5.1-09d `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-09d: tổng VietQR lệch tổng đang hiện thì tự tải l`
+      - TC-F12.5.1-09e `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-09e: lấy VietQR bị từ chối vì hóa đơn không còn c`
+      - TC-F12.5.1-09f `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-09f: áp mã bị 409 thì đọc lại hóa đơn`
+    - AC-F12.5.1-10 Hủy hóa đơn chờ không đổi kho (BR-F12-10)
+      - TC-F12.5.1-10a `PosInvoiceIntegrationTest#tcF12_5_1_10a_cancelPendingPosInvoiceDoesNotChangeStock`
+      - TC-F12.5.1-10b `features/sales/pages/PosPage.test.tsx › TC-F12.6.1-03b, TC-F12.5.1-10b: lỗi 422 thiếu hàng hiện nguy`
+      - TC-F12.5.1-10c `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-10c: hủy bị từ chối vì hóa đơn đã thu ở nơi khác `
 - **UC-F12.6** Thu tiền hóa đơn bán hàng và trừ kho
-  - **US-F12.6.1** Lễ tân thu tiền và kho tự trừ
-    - AC-F12.6.1-01 Thu tiền trừ kho (BR-F12-09) ❌ chưa có TC
-    - AC-F12.6.1-02 Thu tiền trên trang chi tiết hóa đơn cũng trừ kho (BR-F12-09) ❌ chưa có TC
-    - AC-F12.6.1-03 Thiếu hàng lúc thu tiền (BR-F12-09) ❌ chưa có TC
-    - AC-F12.6.1-04 Một dòng thiếu thì không trừ dòng nào (BR-F12-09) ❌ chưa có TC
-    - AC-F12.6.1-05 Hai quầy thu cùng lúc món cuối (BR-F12-12) ❌ chưa có TC
-    - AC-F12.6.1-06 Hóa đơn 0 đồng vẫn trừ kho (BR-F12-09) ❌ chưa có TC
-    - AC-F12.6.1-07 Hóa đơn bán gói không đụng kho (BR-F12-09) ❌ chưa có TC
+  - **US-F12.6.1** Lễ tân thu tiền và kho tự trừ ✅ mọi AC có TC
+    - AC-F12.6.1-01 Thu tiền trừ kho (BR-F12-09)
+      - TC-F12.6.1-01a `StockDeductionTest#tcF12_6_1_01a_deductCorrectlyAndRequiresTransaction`
+      - TC-F12.6.1-01b `PosPaymentIntegrationTest#tcF12_6_1_01b_payPosInvoiceDeductsStockAndRecordsOutMovements`
+      - TC-F12.6.1-01b `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-09b, TC-F12.6.1-01b: áp và gỡ mã giảm giá qua M-1`
+      - TC-F12.6.1-01c `features/sales/pages/PosPage.test.tsx › TC-F12.6.1-01c: hóa đơn mới lập sau khi thu tiền không giữ t`
+      - TC-F12.6.1-01d `features/sales/pages/PosPage.test.tsx › TC-F12.6.1-01d: mất phản hồi khi thu tiền thì đọc lại hóa đơ`
+    - AC-F12.6.1-02 Thu tiền trên trang chi tiết hóa đơn cũng trừ kho (BR-F12-09)
+      - TC-F12.6.1-02a `PosPaymentIntegrationTest#tcF12_6_1_02a_payPreviousDayPendingPosInvoiceViaF5DeductsStock`
+    - AC-F12.6.1-03 Thiếu hàng lúc thu tiền (BR-F12-09)
+      - TC-F12.6.1-03a `PosPaymentIntegrationTest#tcF12_6_1_03a_insufficientStockAtPaymentReturns422AndKeepsPending`
+      - TC-F12.6.1-03b `features/sales/pages/PosPage.test.tsx › TC-F12.6.1-03b, TC-F12.5.1-10b: lỗi 422 thiếu hàng hiện nguy`
+      - TC-F12.6.1-03c `features/sales/pages/PosPage.test.tsx › TC-F12.6.1-03c: 422 vì hóa đơn đã bị hủy ở nơi khác thì khôn`
+    - AC-F12.6.1-04 Một dòng thiếu thì không trừ dòng nào (BR-F12-09)
+      - TC-F12.6.1-04a `StockDeductionTest#tcF12_6_1_04a_insufficientLineRollsBackAll`
+      - TC-F12.6.1-04b `PosPaymentIntegrationTest#tcF12_6_1_04b_partialShortageRollsBackAllStockDeductions`
+    - AC-F12.6.1-05 Hai quầy thu cùng lúc món cuối (BR-F12-12)
+      - TC-F12.6.1-05a `StockDeductionTest#tcF12_6_1_05a_concurrentLastItemRace`
+      - TC-F12.6.1-05b `PosPaymentIntegrationTest#tcF12_6_1_05b_concurrentPaymentForLastItemAllowsOnlyOne`
+    - AC-F12.6.1-06 Hóa đơn 0 đồng vẫn trừ kho (BR-F12-09)
+      - TC-F12.6.1-06a `PosPaymentIntegrationTest#tcF12_6_1_06a_zeroTotalPosInvoiceStillDeductsStock`
+    - AC-F12.6.1-07 Hóa đơn bán gói không đụng kho (BR-F12-09)
+      - TC-F12.6.1-07a `PosPaymentIntegrationTest#tcF12_6_1_07a_packageInvoicePaymentDoesNotTouchStock`
 
 ### F13
 
 - **UC-F13.1** Xếp, sửa, bỏ ca làm
-  - **US-F13.1.1** Xếp ca cho nhân viên ((điền sau khi tạo issue))
-    - AC-F13.1.1-01 Xếp ca thành công (BR-F13-02) ❌ chưa có TC
-    - AC-F13.1.1-02 Quản lý tự xếp ca cho mình (BR-F13-02) ❌ chưa có TC
-    - AC-F13.1.1-03 Từ chối nhân viên chi nhánh khác (BR-F13-01, BR-F13-02) ❌ chưa có TC
-    - AC-F13.1.1-04 Từ chối ca giờ kết thúc không sau giờ bắt đầu (BR-F13-02) ❌ chưa có TC
-    - AC-F13.1.1-05 Từ chối ca đã bắt đầu hoặc đã qua (BR-F13-02) ❌ chưa có TC
-    - AC-F13.1.1-06 Từ chối trùng giờ, chấp nhận ca nối tiếp (BR-F13-03) ❌ chưa có TC
-    - AC-F13.1.1-07 Ca đã bỏ không tính khi kiểm trùng (BR-F13-03, BR-F13-04) ❌ chưa có TC
-    - AC-F13.1.1-08 Hai quản lý xếp trùng cùng lúc chỉ một ca được lưu (BR-F13-03, BR-F13-17) ❌ chưa có TC
-    - AC-F13.1.1-09 Lễ tân, huấn luyện viên, chủ chuỗi không xếp được ca (BR-F13-01) ❌ chưa có TC
-    - AC-F13.1.1-10 Xem lịch ca theo tuần (BR-F13-08) ❌ chưa có TC
-  - **US-F13.1.2** Sửa hoặc bỏ ca chưa diễn ra ((điền sau khi tạo issue))
-    - AC-F13.1.2-01 Sửa giờ ca chưa bắt đầu (BR-F13-02) ❌ chưa có TC
-    - AC-F13.1.2-02 Đổi người, kiểm trùng với người mới (BR-F13-03) ❌ chưa có TC
-    - AC-F13.1.2-03 Bỏ ca chưa bắt đầu (BR-F13-04) ❌ chưa có TC
-    - AC-F13.1.2-04 Không sửa, không bỏ ca đã bắt đầu (BR-F13-04) ❌ chưa có TC
-    - AC-F13.1.2-05 Sửa, bỏ ca đã bỏ trả 404 (BR-F13-04) ❌ chưa có TC
-    - AC-F13.1.2-06 Không sửa ca chi nhánh khác (BR-F13-01) ❌ chưa có TC
+  - **US-F13.1.1** Xếp ca cho nhân viên ((điền sau khi tạo issue)) ✅ mọi AC có TC
+    - AC-F13.1.1-01 Xếp ca thành công (BR-F13-02)
+      - TC-F13.1.1-01a `ShiftServiceIntegrationTest#createShiftSavesUtcAndAuditFields`
+      - TC-F13.1.1-01b `features/hr/components/ShiftFormModal.test.tsx › TC-F13.1.1-01b: gửi đúng nhân viên, ngày, giờ bắt đầu và giờ`
+    - AC-F13.1.1-02 Quản lý tự xếp ca cho mình (BR-F13-02)
+      - TC-F13.1.1-02a `ShiftServiceIntegrationTest#managerCanScheduleShiftForSelf`
+    - AC-F13.1.1-03 Từ chối nhân viên chi nhánh khác (BR-F13-01, BR-F13-02)
+      - TC-F13.1.1-03a `ShiftServiceIntegrationTest#rejectsOtherBranchOrInactiveStaff`
+    - AC-F13.1.1-04 Từ chối ca giờ kết thúc không sau giờ bắt đầu (BR-F13-02)
+      - TC-F13.1.1-04a `ShiftServiceIntegrationTest#rejectsNonPositiveDuration`
+      - TC-F13.1.1-04b `features/hr/components/ShiftFormModal.test.tsx › TC-F13.1.1-04b, TC-F13.1.1-05b: không gửi ca ngược giờ hoặc `
+    - AC-F13.1.1-05 Từ chối ca đã bắt đầu hoặc đã qua (BR-F13-02)
+      - TC-F13.1.1-05a `ShiftServiceIntegrationTest#rejectsShiftAlreadyStarted`
+      - TC-F13.1.1-05b `features/hr/components/ShiftFormModal.test.tsx › TC-F13.1.1-04b, TC-F13.1.1-05b: không gửi ca ngược giờ hoặc `
+    - AC-F13.1.1-06 Từ chối trùng giờ, chấp nhận ca nối tiếp (BR-F13-03)
+      - TC-F13.1.1-06a `ShiftServiceIntegrationTest#rejectsOverlappingAllowsAdjacent`
+    - AC-F13.1.1-07 Ca đã bỏ không tính khi kiểm trùng (BR-F13-03, BR-F13-04)
+      - TC-F13.1.1-07a `ShiftServiceIntegrationTest#deletedShiftDoesNotBlockOverlap`
+    - AC-F13.1.1-08 Hai quản lý xếp trùng cùng lúc chỉ một ca được lưu (BR-F13-03, BR-F13-17)
+      - TC-F13.1.1-08a `ShiftConcurrencyIntegrationTest#concurrentShiftCreationPreventsDoubleBooking`
+    - AC-F13.1.1-09 Lễ tân, huấn luyện viên, chủ chuỗi không xếp được ca (BR-F13-01)
+      - TC-F13.1.1-09a `ShiftControllerTest#rejectsForbiddenRolesOnCreateShift`
+      - TC-F13.1.1-09b `features/hr/pages/ShiftsPage.test.tsx › TC-F13.1.1-09b: chủ chuỗi chọn chi nhánh và chỉ xem lịch ca`
+    - AC-F13.1.1-10 Xem lịch ca theo tuần (BR-F13-08)
+      - TC-F13.1.1-10a `ShiftServiceIntegrationTest#listBranchShiftsFiltersAndSorts`
+      - TC-F13.1.1-10b `features/hr/pages/ShiftsPage.test.tsx › TC-F13.1.1-10b: xem tuần hiện tại; nút theo ca đã bắt đầu ha`
+  - **US-F13.1.2** Sửa hoặc bỏ ca chưa diễn ra ((điền sau khi tạo issue)) ✅ mọi AC có TC
+    - AC-F13.1.2-01 Sửa giờ ca chưa bắt đầu (BR-F13-02)
+      - TC-F13.1.2-01a `ShiftServiceIntegrationTest#updateShiftModifiesInPlace`
+    - AC-F13.1.2-02 Đổi người, kiểm trùng với người mới (BR-F13-03)
+      - TC-F13.1.2-02a `ShiftServiceIntegrationTest#updateReassignOverlapPreservesOriginalShift`
+      - TC-F13.1.2-02b `features/hr/pages/ShiftsPage.test.tsx › TC-F13.1.2-02b: server từ chối thì form còn nguyên và hiện đ`
+    - AC-F13.1.2-03 Bỏ ca chưa bắt đầu (BR-F13-04)
+      - TC-F13.1.2-03a `ShiftServiceIntegrationTest#deleteShiftSoftDeletesAndLogsAudit`
+      - TC-F13.1.2-03b `features/hr/pages/ShiftsPage.test.tsx › TC-F13.1.2-03b: bỏ ca phải xác nhận; ca biến khỏi lịch và có`
+    - AC-F13.1.2-04 Không sửa, không bỏ ca đã bắt đầu (BR-F13-04)
+      - TC-F13.1.2-04a `ShiftServiceIntegrationTest#cannotUpdateOrDeleteStartedShift`
+      - TC-F13.1.2-04b `features/hr/pages/ShiftsPage.test.tsx › TC-F13.1.2-04b: ca vừa tới giờ lúc bấm xác nhận thì không gử`
+    - AC-F13.1.2-05 Sửa, bỏ ca đã bỏ trả 404 (BR-F13-04)
+      - TC-F13.1.2-05a `ShiftServiceIntegrationTest#deletedShiftReturns404`
+    - AC-F13.1.2-06 Không sửa ca chi nhánh khác (BR-F13-01)
+      - TC-F13.1.2-06a `ShiftServiceIntegrationTest#crossBranchUpdateOrDeleteReturns403`
 - **UC-F13.2** Ghi ngoại lệ chấm công
-  - **US-F13.2.1** Ghi vắng, đi muộn, về sớm ((điền sau khi tạo issue))
-    - AC-F13.2.1-01 Ca không ghi gì là có mặt đúng giờ (BR-F13-05) ❌ chưa có TC
-    - AC-F13.2.1-02 Ghi vắng (BR-F13-06) ❌ chưa có TC
-    - AC-F13.2.1-03 Ghi đi muộn có giờ vào (BR-F13-06) ❌ chưa có TC
-    - AC-F13.2.1-04 Từ chối giờ vào ngoài ca (BR-F13-06) ❌ chưa có TC
-    - AC-F13.2.1-05 Ghi về sớm có giờ ra (BR-F13-06) ❌ chưa có TC
-    - AC-F13.2.1-06 Sửa ngoại lệ, không thêm dòng (BR-F13-06) ❌ chưa có TC
-    - AC-F13.2.1-07 Đặt lại đúng giờ (BR-F13-06) ❌ chưa có TC
-    - AC-F13.2.1-08 Chưa chấm công được ca chưa bắt đầu (BR-F13-07) ❌ chưa có TC
-    - AC-F13.2.1-09 Ghi được ca đang diễn ra (BR-F13-07) ❌ chưa có TC
-    - AC-F13.2.1-10 Khóa chấm công khi bảng lương đã chốt (BR-F13-15) ❌ chưa có TC
-    - AC-F13.2.1-11 Không chấm công ca chi nhánh khác, ca đã bỏ (BR-F13-01, BR-F13-04) ❌ chưa có TC
+  - **US-F13.2.1** Ghi vắng, đi muộn, về sớm ((điền sau khi tạo issue)) ✅ mọi AC có TC
+    - AC-F13.2.1-01 Ca không ghi gì là có mặt đúng giờ (BR-F13-05)
+      - TC-F13.2.1-01a `ShiftDtoTest#unmarkedAndImplicitOnTime`
+    - AC-F13.2.1-02 Ghi vắng (BR-F13-06)
+      - TC-F13.2.1-02a `AttendanceServiceIntegrationTest#recordAbsentCreatesSingleRow`
+      - TC-F13.2.1-02b `features/hr/pages/ShiftsPage.test.tsx › TC-F13.2.1-02b: ghi vắng xong thì lịch tải lại và hiện trạng`
+    - AC-F13.2.1-03 Ghi đi muộn có giờ vào (BR-F13-06)
+      - TC-F13.2.1-03a `AttendanceServiceIntegrationTest#recordLateStoresUtcTimestamp`
+      - TC-F13.2.1-03b `features/hr/components/AttendanceModal.test.tsx › TC-F13.2.1-03b: ô giờ vào chỉ hiện khi đi muộn, giờ ra chỉ k`
+    - AC-F13.2.1-04 Từ chối giờ vào ngoài ca (BR-F13-06)
+      - TC-F13.2.1-04a `AttendanceServiceIntegrationTest#rejectsInvalidLateCheckInTime`
+      - TC-F13.2.1-04b `features/hr/components/AttendanceModal.test.tsx › TC-F13.2.1-04b: không gửi giờ vào trống hoặc ngoài ca`
+    - AC-F13.2.1-05 Ghi về sớm có giờ ra (BR-F13-06)
+      - TC-F13.2.1-05a `AttendanceServiceIntegrationTest#recordEarlyLeaveAndRejectsBoundaryTimes`
+    - AC-F13.2.1-06 Sửa ngoại lệ, không thêm dòng (BR-F13-06)
+      - TC-F13.2.1-06a `AttendanceServiceIntegrationTest#updateAttendanceKeepsSingleRow`
+      - TC-F13.2.1-06b `features/hr/components/AttendanceModal.test.tsx › TC-F13.2.1-06b: mở lại ca đã ghi thì giữ nguyên giờ đã lưu, `
+    - AC-F13.2.1-07 Đặt lại đúng giờ (BR-F13-06)
+      - TC-F13.2.1-07a `AttendanceServiceIntegrationTest#resetOnTimeClearsCheckTimes`
+    - AC-F13.2.1-08 Chưa chấm công được ca chưa bắt đầu (BR-F13-07)
+      - TC-F13.2.1-08a `AttendanceServiceIntegrationTest#cannotRecordFutureShift`
+    - AC-F13.2.1-09 Ghi được ca đang diễn ra (BR-F13-07)
+      - TC-F13.2.1-09a `AttendanceServiceIntegrationTest#canRecordOngoingShift`
+    - AC-F13.2.1-10 Khóa chấm công khi bảng lương đã chốt (BR-F13-15)
+      - TC-F13.2.1-10a `AttendanceServiceIntegrationTest#confirmedPayrollBlocksOnlyThatStaff`
+    - AC-F13.2.1-11 Không chấm công ca chi nhánh khác, ca đã bỏ (BR-F13-01, BR-F13-04)
+      - TC-F13.2.1-11a `AttendanceServiceIntegrationTest#crossBranchIs403AndDeletedIs404`
 - **UC-F13.3** Xem ca và chấm công của mình
-  - **US-F13.3.1** Nhân viên xem ca của mình ((điền sau khi tạo issue))
-    - AC-F13.3.1-01 Chỉ thấy ca của mình (BR-F13-01, BR-F13-08) ❌ chưa có TC
-    - AC-F13.3.1-02 Hiện trạng thái chấm công (BR-F13-05) ❌ chưa có TC
-    - AC-F13.3.1-03 Chủ chuỗi, hội viên không dùng được (BR-F13-01) ❌ chưa có TC
-    - AC-F13.3.1-04 Giới hạn khoảng ngày (BR-F13-08) ❌ chưa có TC
+  - **US-F13.3.1** Nhân viên xem ca của mình ((điền sau khi tạo issue)) ✅ mọi AC có TC
+    - AC-F13.3.1-01 Chỉ thấy ca của mình (BR-F13-01, BR-F13-08)
+      - TC-F13.3.1-01a `MyShiftIntegrationTest#returnsOnlyOwnNonDeletedShifts`
+      - TC-F13.3.1-01b `features/hr/pages/MyShiftsPage.test.tsx › TC-F13.3.1-01b: chỉ xem, không có nút vào ca, ra ca hay sửa`
+    - AC-F13.3.1-02 Hiện trạng thái chấm công (BR-F13-05)
+      - TC-F13.3.1-02a `ShiftDtoTest#mapsAllAttendanceStatuses`
+      - TC-F13.3.1-02b `MyShiftIntegrationTest#displaysAttendanceStatuses`
+      - TC-F13.3.1-02c `features/hr/pages/MyShiftsPage.test.tsx › TC-F13.3.1-02c: mở tuần hiện tại và hiện đúng trạng thái chấ`
+    - AC-F13.3.1-03 Chủ chuỗi, hội viên không dùng được (BR-F13-01)
+      - TC-F13.3.1-03a `MyShiftIntegrationTest#rejectsOwnerAndMember`
+    - AC-F13.3.1-04 Giới hạn khoảng ngày (BR-F13-08)
+      - TC-F13.3.1-04a `MyShiftIntegrationTest#rejectsInvalidDateRange`
+      - TC-F13.3.1-04b `ShiftControllerTest#propagatesUnprocessableEntityForInvalidRange`
 - **UC-F13.4** Xem nhân viên, sửa lương cứng và tỷ lệ hoa hồng
-  - **US-F13.4.1** Sửa lương cứng và tỷ lệ hoa hồng ((điền sau khi tạo issue))
-    - AC-F13.4.1-01 Danh sách nhân viên chi nhánh (BR-F13-09) ❌ chưa có TC
-    - AC-F13.4.1-02 Sửa lương cứng và tỷ lệ của huấn luyện viên (BR-F13-10, BR-F13-11) ❌ chưa có TC
-    - AC-F13.4.1-03 Biên giá trị (BR-F13-11) ❌ chưa có TC
-    - AC-F13.4.1-04 Không đặt tỷ lệ hoa hồng cho người không phải huấn luyện viên (BR-F13-11) ❌ chưa có TC
-    - AC-F13.4.1-05 Quản lý không sửa lương của mình (BR-F13-10) ❌ chưa có TC
-    - AC-F13.4.1-06 Chủ chuỗi sửa lương quản lý (BR-F13-10) ❌ chưa có TC
-    - AC-F13.4.1-07 Không sửa nhân viên chi nhánh khác (BR-F13-10) ❌ chưa có TC
-    - AC-F13.4.1-08 Đổi tỷ lệ không đổi hoa hồng đã chốt (BR-F13-11) ❌ chưa có TC
-    - AC-F13.4.1-09 Lưu giá trị cũ không ghi nhật ký (BR-F13-11) ❌ chưa có TC
-    - AC-F13.4.1-10 Lễ tân, huấn luyện viên không xem được danh sách (BR-F13-01) ❌ chưa có TC
+  - **US-F13.4.1** Sửa lương cứng và tỷ lệ hoa hồng ((điền sau khi tạo issue)) ✅ mọi AC có TC
+    - AC-F13.4.1-01 Danh sách nhân viên chi nhánh (BR-F13-09)
+      - TC-F13.4.1-01a `StaffSalaryIntegrationTest#listStaffSortedWithEditFlags`
+      - TC-F13.4.1-01b `features/hr/components/StaffSalaryTable.test.tsx › TC-F13.4.1-01b: hiện đủ cột, "—" khi không có hoa hồng, ẩn n`
+    - AC-F13.4.1-02 Sửa lương cứng và tỷ lệ của huấn luyện viên (BR-F13-10, BR-F13-11)
+      - TC-F13.4.1-02a `StaffSalaryIntegrationTest#updateSalaryAndCommissionWritesAuditLog`
+      - TC-F13.4.1-02b `features/hr/components/StaffSalaryTable.test.tsx › TC-F13.4.1-02b: gửi lương cứng và tỷ lệ đúng như đã gõ, nhận`
+    - AC-F13.4.1-03 Biên giá trị (BR-F13-11)
+      - TC-F13.4.1-03a `StaffSalaryControllerTest#acceptsSalaryAndCommissionBoundaries`
+      - TC-F13.4.1-03a `StaffSalaryControllerTest#rejectsInvalidSalaryAndCommissionBoundaries`
+      - TC-F13.4.1-03b `features/hr/components/StaffSalaryTable.test.tsx › TC-F13.4.1-03b: chặn lương và tỷ lệ ngoài biên`
+    - AC-F13.4.1-04 Không đặt tỷ lệ hoa hồng cho người không phải huấn luyện viên (BR-F13-11)
+      - TC-F13.4.1-04a `StaffSalaryIntegrationTest#rejectsCommissionForNonTrainer`
+      - TC-F13.4.1-04b `features/hr/components/StaffSalaryTable.test.tsx › TC-F13.4.1-04b: người không phải huấn luyện viên không có ô `
+    - AC-F13.4.1-05 Quản lý không sửa lương của mình (BR-F13-10)
+      - TC-F13.4.1-05a `StaffSalaryIntegrationTest#managerCannotEditSelfOrPeerManager`
+    - AC-F13.4.1-06 Chủ chuỗi sửa lương quản lý (BR-F13-10)
+      - TC-F13.4.1-06a `StaffSalaryIntegrationTest#ownerCanEditManagerSalary`
+    - AC-F13.4.1-07 Không sửa nhân viên chi nhánh khác (BR-F13-10)
+      - TC-F13.4.1-07a `StaffSalaryIntegrationTest#managerCannotEditOtherBranchStaff`
+    - AC-F13.4.1-08 Đổi tỷ lệ không đổi hoa hồng đã chốt (BR-F13-11)
+      - TC-F13.4.1-08a `StaffSalaryIntegrationTest#updatingCommissionRateDoesNotMutatePastPtSessions`
+    - AC-F13.4.1-09 Lưu giá trị cũ không ghi nhật ký (BR-F13-11)
+      - TC-F13.4.1-09a `StaffSalaryIntegrationTest#noOpSalaryUpdateDoesNotWriteAuditLog`
+      - TC-F13.4.1-09b `features/hr/pages/ShiftsPage.test.tsx › TC-F13.4.1-09b: sửa lương ở tab Nhân viên, bảng tải lại sau `
+    - AC-F13.4.1-10 Lễ tân, huấn luyện viên không xem được danh sách (BR-F13-01)
+      - TC-F13.4.1-10a `StaffSalaryIntegrationTest#rejectsReceptionistAndTrainer`
 - **UC-F13.5** Tính, chốt và đánh dấu đã trả bảng lương tháng
-  - **US-F13.5.1** Tính bảng lương tháng ((điền sau khi tạo issue))
-    - AC-F13.5.1-01 Tính đúng công thức (BR-F13-12, BR-F13-13) ❌ chưa có TC
-    - AC-F13.5.1-02 Hoa hồng theo ngày tập, không theo ngày xác nhận (BR-F13-12) ❌ chưa có TC
-    - AC-F13.5.1-03 Khấu trừ làm tròn đến đồng (BR-F13-13) ❌ chưa có TC
-    - AC-F13.5.1-04 Nhân viên không có ca, không có buổi PT (BR-F13-12, BR-F13-13) ❌ chưa có TC
-    - AC-F13.5.1-05 Vắng hết ca thì tổng bằng hoa hồng (BR-F13-13) ❌ chưa có TC
-    - AC-F13.5.1-06 Ca đã bỏ, ca tháng khác không tính (BR-F13-13) ❌ chưa có TC
-    - AC-F13.5.1-07 Tính lại ghi đè bản nháp (BR-F13-14) ❌ chưa có TC
-    - AC-F13.5.1-08 Tính lại không đụng dòng đã chốt (BR-F13-14) ❌ chưa có TC
-    - AC-F13.5.1-09 Chỉ tính tháng đã kết thúc (BR-F13-12) ❌ chưa có TC
-    - AC-F13.5.1-10 Chép chi nhánh vào bảng lương (BR-F13-12) ❌ chưa có TC
-    - AC-F13.5.1-11 Lễ tân, huấn luyện viên không tính, không xem được (BR-F13-01) ❌ chưa có TC
-  - **US-F13.5.2** Chốt và đánh dấu đã trả ((điền sau khi tạo issue))
-    - AC-F13.5.2-01 Chốt bảng lương (BR-F13-15) ❌ chưa có TC
-    - AC-F13.5.2-02 Chốt tính lại số mới nhất (BR-F13-15) ❌ chưa có TC
-    - AC-F13.5.2-03 Chặn chốt khi còn buổi PT chưa xác nhận (BR-F13-15) ❌ chưa có TC
-    - AC-F13.5.2-04 Chốt khi chưa tính (BR-F13-15) ❌ chưa có TC
-    - AC-F13.5.2-05 Đánh dấu đã trả (BR-F13-14) ❌ chưa có TC
-    - AC-F13.5.2-06 Đánh dấu đã trả khi chưa chốt (BR-F13-14) ❌ chưa có TC
-    - AC-F13.5.2-07 Không chốt hai lần cùng lúc (BR-F13-17) ❌ chưa có TC
-    - AC-F13.5.2-08 Chủ chuỗi chỉ xem (BR-F13-01) ❌ chưa có TC
-    - AC-F13.5.2-09 Bảng lương có dòng tổng (BR-F13-14) ❌ chưa có TC
+  - **US-F13.5.1** Tính bảng lương tháng ((điền sau khi tạo issue)) ✅ mọi AC có TC
+    - AC-F13.5.1-01 Tính đúng công thức (BR-F13-12, BR-F13-13)
+      - TC-F13.5.1-01a `PayrollServiceIntegrationTest#calculatesFullPayrollFormulaAndCounts`
+      - TC-F13.5.1-01b `PayrollCalculatorTest#calculatesStandardFormula`
+      - TC-F13.5.1-01c `features/hr/components/PayrollTable.test.tsx › TC-F13.5.1-01c: mỗi dòng đủ cột theo thứ tự, tiền định dạng `
+      - TC-F13.5.1-01d `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-01d, TC-F13.5.2-04b, TC-F13.5.2-06b: tháng chưa t`
+    - AC-F13.5.1-02 Hoa hồng theo ngày tập, không theo ngày xác nhận (BR-F13-12)
+      - TC-F13.5.1-02a `PayrollServiceIntegrationTest#commissionUsesSessionStartDateInVnTime`
+    - AC-F13.5.1-03 Khấu trừ làm tròn đến đồng (BR-F13-13)
+      - TC-F13.5.1-03a `PayrollCalculatorTest#roundsDeductionHalfUpToIntegerVnd`
+      - TC-F13.5.1-03b `PayrollCalculatorTest#doesNotOverflowAtMaxBaseSalary`
+    - AC-F13.5.1-04 Nhân viên không có ca, không có buổi PT (BR-F13-12, BR-F13-13)
+      - TC-F13.5.1-04a `PayrollCalculatorTest#zeroScheduledShiftsYieldsZeroDeduction`
+      - TC-F13.5.1-04b `PayrollServiceIntegrationTest#staffWithoutShiftsOrPtSessionsGetsBaseSalary`
+    - AC-F13.5.1-05 Vắng hết ca thì tổng bằng hoa hồng (BR-F13-13)
+      - TC-F13.5.1-05a `PayrollCalculatorTest#allShiftsAbsentLeavesOnlyCommission`
+    - AC-F13.5.1-06 Ca đã bỏ, ca tháng khác không tính (BR-F13-13)
+      - TC-F13.5.1-06a `PayrollServiceIntegrationTest#excludesDeletedAndOtherMonthShiftsIncludesLateNightVnShift`
+    - AC-F13.5.1-07 Tính lại ghi đè bản nháp (BR-F13-14)
+      - TC-F13.5.1-07a `PayrollServiceIntegrationTest#recalculateOverwritesDraftWithoutDuplicate`
+      - TC-F13.5.1-07b `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-07b: tính lại bản nháp thì bảng hiện số mới, vẫn `
+    - AC-F13.5.1-08 Tính lại không đụng dòng đã chốt (BR-F13-14)
+      - TC-F13.5.1-08a `PayrollServiceIntegrationTest#recalculateDoesNotTouchConfirmedRows`
+      - TC-F13.5.1-08b `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-08b: bảng đã chốt vẫn tính lại được và nói rõ số `
+    - AC-F13.5.1-09 Chỉ tính tháng đã kết thúc (BR-F13-12)
+      - TC-F13.5.1-09a `PayrollServiceIntegrationTest#rejectsCurrentAndFutureMonths`
+      - TC-F13.5.1-09b `PayrollControllerTest#rejectsInvalidMonthOnGet`
+      - TC-F13.5.1-09c `PayrollControllerTest#rejectsInvalidMonthOnPost`
+      - TC-F13.5.1-09d `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-09d: chỉ chọn được tháng đã kết thúc theo giờ Việ`
+    - AC-F13.5.1-10 Chép chi nhánh vào bảng lương (BR-F13-12)
+      - TC-F13.5.1-10a `PayrollServiceIntegrationTest#copiesBranchIdAndIsolatesByBranch`
+    - AC-F13.5.1-11 Lễ tân, huấn luyện viên không tính, không xem được (BR-F13-01)
+      - TC-F13.5.1-11a `PayrollServiceIntegrationTest#rejectsReceptionistTrainerAndMember`
+      - TC-F13.5.1-11b `PayrollControllerTest#forbidsNonManagerRoles`
+  - **US-F13.5.2** Chốt và đánh dấu đã trả ((điền sau khi tạo issue)) ✅ mọi AC có TC
+    - AC-F13.5.2-01 Chốt bảng lương (BR-F13-15)
+      - TC-F13.5.2-01a `PayrollServiceIntegrationTest#confirmLocksAllDraftRows`
+      - TC-F13.5.2-01b `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.2-01b: chốt phải xác nhận; chốt xong chỉ còn đánh d`
+    - AC-F13.5.2-02 Chốt tính lại số mới nhất (BR-F13-15)
+      - TC-F13.5.2-02a `PayrollServiceIntegrationTest#confirmRecalculatesLatestAttendanceBeforeLocking`
+    - AC-F13.5.2-03 Chặn chốt khi còn buổi PT chưa xác nhận (BR-F13-15)
+      - TC-F13.5.2-03a `PayrollServiceIntegrationTest#confirmBlockedWhenBookedPtSessionsRemain`
+      - TC-F13.5.2-03b `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.2-03b: còn buổi PT chưa xác nhận thì hiện đúng câu `
+    - AC-F13.5.2-04 Chốt khi chưa tính (BR-F13-15)
+      - TC-F13.5.2-04a `PayrollServiceIntegrationTest#confirmWithoutCalculateReturns422`
+      - TC-F13.5.2-04b `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-01d, TC-F13.5.2-04b, TC-F13.5.2-06b: tháng chưa t`
+    - AC-F13.5.2-05 Đánh dấu đã trả (BR-F13-14)
+      - TC-F13.5.2-05a `PayrollServiceIntegrationTest#markPaidTransitionsConfirmedToPaid`
+      - TC-F13.5.2-05b `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.2-05b: đánh dấu đã trả bảng đã chốt`
+      - TC-F13.5.2-05c `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.2-05c: bảng vừa có dòng nháp vừa có dòng đã chốt th`
+    - AC-F13.5.2-06 Đánh dấu đã trả khi chưa chốt (BR-F13-14)
+      - TC-F13.5.2-06a `PayrollServiceIntegrationTest#markPaidWhenNotConfirmedReturns422`
+      - TC-F13.5.2-06b `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-01d, TC-F13.5.2-04b, TC-F13.5.2-06b: tháng chưa t`
+    - AC-F13.5.2-07 Không chốt hai lần cùng lúc (BR-F13-17)
+      - TC-F13.5.2-07a `PayrollConcurrencyIntegrationTest#concurrentConfirmAllowsOnlyOneWinner`
+    - AC-F13.5.2-08 Chủ chuỗi chỉ xem (BR-F13-01)
+      - TC-F13.5.2-08a `PayrollServiceIntegrationTest#ownerCanViewSamePayrollButCannotMutate`
+      - TC-F13.5.2-08b `PayrollControllerTest#rejectsOwnerWithoutBranchId`
+      - TC-F13.5.2-08c `PayrollControllerTest#forbidsOwnerWriteOperations`
+      - TC-F13.5.2-08d `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.2-08d: chủ chuỗi chọn chi nhánh, xem cùng bảng lươn`
+    - AC-F13.5.2-09 Bảng lương có dòng tổng (BR-F13-14)
+      - TC-F13.5.2-09a `PayrollServiceIntegrationTest#sheetTotalsAggregateAllRowsAccurately`
+      - TC-F13.5.2-09b `features/hr/components/PayrollTable.test.tsx › TC-F13.5.2-09b: có dòng tổng cộng bốn cột tiền và nhãn trạng`
+    - AC-F13.5.2-10 Không đánh dấu đã trả theo bảng cũ (BR-F13-17)
+      - TC-F13.5.2-10a `PayrollServiceIntegrationTest#markPaidWithStaleRowSetReturns422`
+    - AC-F13.5.2-11 Chấm công và chốt cùng lúc không lệch số (BR-F13-15, BR-F13-17)
+      - TC-F13.5.2-11a `PayrollConcurrencyIntegrationTest#confirmWaitsForAttendanceInFlight`
+      - TC-F13.5.2-11b `PayrollConcurrencyIntegrationTest#attendanceWaitsForConfirmInFlight`
 
 ### F14
 
 - **UC-F14.1** Tạo mã giảm giá
-  - **US-F14.1.1** Quản lý tạo mã giảm giá ((điền sau))
-    - AC-F14.1.1-01 Tạo mã phần trăm hợp lệ (BR-F14-02) ❌ chưa có TC
-    - AC-F14.1.1-02 Tạo mã số tiền không giới hạn lượt (BR-F14-02) ❌ chưa có TC
-    - AC-F14.1.1-03 Mã trùng (BR-F14-01) ❌ chưa có TC
-    - AC-F14.1.1-04 Biên phần trăm (BR-F14-02) ❌ chưa có TC
-    - AC-F14.1.1-05 Biên số tiền và mức giảm tối đa (BR-F14-02) ❌ chưa có TC
-    - AC-F14.1.1-06 Thời gian sai (BR-F14-02) ❌ chưa có TC
-    - AC-F14.1.1-07 Mã sai định dạng (BR-F14-01) ❌ chưa có TC
-    - AC-F14.1.1-08 Phạm vi chi nhánh khi tạo (BR-F14-09) ❌ chưa có TC
-    - AC-F14.1.1-09 Phân quyền (BR-F14-09) ❌ chưa có TC
-    - AC-F14.1.1-10 Ghi nhật ký (BR-F14-11) ❌ chưa có TC
+  - **US-F14.1.1** Quản lý tạo mã giảm giá ((điền sau)) ✅ mọi AC có TC
+    - AC-F14.1.1-01 Tạo mã phần trăm hợp lệ (BR-F14-02)
+      - TC-F14.1.1-01a `PromotionCreateIntegrationTest#createPercentPromotion`
+      - TC-F14.1.1-01b `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.1.1-01b: tạo mã phần trăm với thời gian giờ Việt Nam `
+    - AC-F14.1.1-02 Tạo mã số tiền không giới hạn lượt (BR-F14-02)
+      - TC-F14.1.1-02a `PromotionCreateIntegrationTest#createFixedUnlimitedPromotion`
+      - TC-F14.1.1-02b `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.1.1-02b: đổi sang giảm tiền cố định ẩn mức giảm tối đ`
+    - AC-F14.1.1-03 Mã trùng (BR-F14-01)
+      - TC-F14.1.1-03a `PromotionCreateIntegrationTest#duplicateCodeCaseInsensitiveRejected`
+      - TC-F14.1.1-03b `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.1.1-03b: mã trùng hiện nguyên văn thông báo tiếng Việ`
+    - AC-F14.1.1-04 Biên phần trăm (BR-F14-02)
+      - TC-F14.1.1-04a `PromotionCreateIntegrationTest#percentValueBoundaries`
+    - AC-F14.1.1-05 Biên số tiền và mức giảm tối đa (BR-F14-02)
+      - TC-F14.1.1-05a `PromotionCreateIntegrationTest#fixedValueAndMaxDiscountBoundaries`
+    - AC-F14.1.1-06 Thời gian sai (BR-F14-02)
+      - TC-F14.1.1-06a `PromotionCreateIntegrationTest#invalidTimeRangeRejected`
+      - TC-F14.1.1-06b `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.1.1-06b: không gửi yêu cầu khi hai mốc thời gian bị đ`
+    - AC-F14.1.1-07 Mã sai định dạng (BR-F14-01)
+      - TC-F14.1.1-07a `PromotionCreateIntegrationTest#invalidCodeFormatReturns400`
+    - AC-F14.1.1-08 Phạm vi chi nhánh khi tạo (BR-F14-09)
+      - TC-F14.1.1-08a `PromotionCreateIntegrationTest#branchScopeOnCreate`
+      - TC-F14.1.1-08b `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.1.1-08b: chủ chuỗi có thể tạo mã cho một chi nhánh ho`
+    - AC-F14.1.1-09 Phân quyền (BR-F14-09)
+      - TC-F14.1.1-09a `PromotionCreateIntegrationTest#createAuthorization`
+    - AC-F14.1.1-10 Ghi nhật ký (BR-F14-11)
+      - TC-F14.1.1-10a `PromotionCreateIntegrationTest#createWritesAuditLog`
 - **UC-F14.2** Sửa, ngừng, mở lại mã giảm giá
-  - **US-F14.2.1** Quản lý sửa hoặc ngừng mã
-    - AC-F14.2.1-01 Gia hạn và đổi số lượt (BR-F14-10) ❌ chưa có TC
-    - AC-F14.2.1-02 Số lượt tối đa nhỏ hơn số đã dùng (BR-F14-10) ❌ chưa có TC
-    - AC-F14.2.1-03 Khóa mức giảm khi mã đã có lượt dùng (BR-F14-10) ❌ chưa có TC
-    - AC-F14.2.1-04 Ngừng và mở lại (BR-F14-10) ❌ chưa có TC
-    - AC-F14.2.1-05 Phạm vi sửa (BR-F14-09) ❌ chưa có TC
-    - AC-F14.2.1-06 Hai người sửa cùng lúc (BR-F14-12) ❌ chưa có TC
-    - AC-F14.2.1-07 Ghi nhật ký (BR-F14-11) ❌ chưa có TC
-    - AC-F14.2.1-08 Sửa mã đã hết hạn (BR-F14-10) ❌ chưa có TC
+  - **US-F14.2.1** Quản lý sửa hoặc ngừng mã ✅ mọi AC có TC
+    - AC-F14.2.1-01 Gia hạn và đổi số lượt (BR-F14-10)
+      - TC-F14.2.1-01a `PromotionUpdateIntegrationTest#extendEndDateAndIncreaseUsageLimit`
+    - AC-F14.2.1-02 Số lượt tối đa nhỏ hơn số đã dùng (BR-F14-10)
+      - TC-F14.2.1-02a `PromotionUpdateIntegrationTest#usageLimitCannotBeLessThanUsedCount`
+      - TC-F14.2.1-02b `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.2.1-02b: giữ form và hiện lỗi 422 khi giới hạn lượt q`
+    - AC-F14.2.1-03 Khóa mức giảm khi mã đã có lượt dùng (BR-F14-10)
+      - TC-F14.2.1-03a `PromotionUpdateIntegrationTest#discountLockedWhenUsedCountPositive`
+      - TC-F14.2.1-03b `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.2.1-03b, TC-F14.2.1-08b: giữ mức giảm và thời điểm ch`
+    - AC-F14.2.1-04 Ngừng và mở lại (BR-F14-10)
+      - TC-F14.2.1-04a `PromotionUpdateIntegrationTest#deactivateAndActivateTransitions`
+      - TC-F14.2.1-04b `InvoicePromotionApplyIntegrationTest#minAmountUsageLimitBranchAndDeactivateGuards`
+      - TC-F14.2.1-04c `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.2.1-04c: ngừng và mở lại sau xác nhận, dựa vào trạng `
+    - AC-F14.2.1-05 Phạm vi sửa (BR-F14-09)
+      - TC-F14.2.1-05a `PromotionUpdateIntegrationTest#editScopeForManagerAndOwner`
+      - TC-F14.2.1-05b `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.2.1-05b: quản lý chỉ xem mã toàn chuỗi, chủ chuỗi có `
+    - AC-F14.2.1-06 Hai người sửa cùng lúc (BR-F14-12)
+      - TC-F14.2.1-06a `PromotionUpdateIntegrationTest#staleVersionReturns409`
+      - TC-F14.2.1-06b `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.2.1-06b: xung đột khóa lưu cho tới khi tải lại bản mớ`
+    - AC-F14.2.1-07 Ghi nhật ký (BR-F14-11)
+      - TC-F14.2.1-07a `PromotionUpdateIntegrationTest#updateAndDeactivateWriteAuditLogs`
+    - AC-F14.2.1-08 Sửa mã đã hết hạn (BR-F14-10)
+      - TC-F14.2.1-08a `PromotionUpdateIntegrationTest#editExpiredPromotionKeepsOldEndAtOrRejectsNewPastEndAt`
+      - TC-F14.2.1-08b `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.2.1-03b, TC-F14.2.1-08b: giữ mức giảm và thời điểm ch`
 - **UC-F14.3** Xem danh sách mã giảm giá
-  - **US-F14.3.1** Quản lý xem mã trong phạm vi
-    - AC-F14.3.1-01 Phạm vi xem (BR-F14-09) ❌ chưa có TC
-    - AC-F14.3.1-02 Tình trạng hiển thị (BR-F14-13) ❌ chưa có TC
-    - AC-F14.3.1-03 Tìm theo mã (BR-F14-13) ❌ chưa có TC
+  - **US-F14.3.1** Quản lý xem mã trong phạm vi ✅ mọi AC có TC
+    - AC-F14.3.1-01 Phạm vi xem (BR-F14-09)
+      - TC-F14.3.1-01a `PromotionListIntegrationTest#listAndDetailScope`
+      - TC-F14.3.1-01b `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.3.1-01b: lỗi tải danh sách hiện tiếng Việt và có thể `
+    - AC-F14.3.1-02 Tình trạng hiển thị (BR-F14-13)
+      - TC-F14.3.1-02a `PromotionDiscountTest#displayStatusPriorityWithFixedClock`
+      - TC-F14.3.1-02b `PromotionListIntegrationTest#filterByDisplayStatusInDatabase`
+      - TC-F14.3.1-02b `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.3.1-02b, TC-F14.3.1-03b: hiển thị trạng thái API, giờ`
+      - TC-F14.3.1-02c `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.3.1-02c: giữ bộ lọc và về trang hợp lệ khi ngừng mã c`
+    - AC-F14.3.1-03 Tìm theo mã (BR-F14-13)
+      - TC-F14.3.1-03a `PromotionListIntegrationTest#searchByPartialCodeCaseInsensitive`
+      - TC-F14.3.1-03b `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.3.1-02b, TC-F14.3.1-03b: hiển thị trạng thái API, giờ`
 - **UC-F14.4** Áp mã vào hóa đơn chờ thanh toán
-  - **US-F14.4.1** Lễ tân áp mã giảm giá cho khách
-    - AC-F14.4.1-01 Phần trăm có mức giảm tối đa (BR-F14-03) ❌ chưa có TC
-    - AC-F14.4.1-02 Phần trăm làm tròn xuống (BR-F14-03) ❌ chưa có TC
-    - AC-F14.4.1-03 Số tiền lớn hơn tạm tính (BR-F14-03) ❌ chưa có TC
-    - AC-F14.4.1-04 Chia số tiền giảm xuống từng dòng (BR-F14-05) ❌ chưa có TC
-    - AC-F14.4.1-05 Phần lẻ khi chia (BR-F14-05) ❌ chưa có TC
-    - AC-F14.4.1-06 Biên thời gian (BR-F14-04) ❌ chưa có TC
-    - AC-F14.4.1-07 Biên giá trị tối thiểu (BR-F14-04) ❌ chưa có TC
-    - AC-F14.4.1-08 Hết lượt và không giới hạn lượt (BR-F14-04, BR-F14-07) ❌ chưa có TC
-    - AC-F14.4.1-09 Phạm vi chi nhánh của mã (BR-F14-04) ❌ chưa có TC
-    - AC-F14.4.1-10 Mỗi hóa đơn một mã (BR-F14-04) ❌ chưa có TC
-    - AC-F14.4.1-11 Từ chối hóa đơn phí chuyển nhượng (BR-F14-04) ❌ chưa có TC
-    - AC-F14.4.1-12 Hóa đơn không còn chờ (BR-F14-04) ❌ chưa có TC
-    - AC-F14.4.1-13 Số tiền từ trình duyệt bị bỏ qua (BR-F14-03) ❌ chưa có TC
-    - AC-F14.4.1-14 Phân quyền (BR-F14-09) ❌ chưa có TC
-    - AC-F14.4.1-15 Hai hóa đơn tranh lượt cuối (BR-F14-12) ❌ chưa có TC
-    - AC-F14.4.1-16 Nhập chữ thường, có khoảng trắng (BR-F14-01) ❌ chưa có TC
-    - AC-F14.4.1-17 Số tiền giảm chốt lúc áp (BR-F14-08) ❌ chưa có TC
-    - AC-F14.4.1-18 Hoa hồng PT dùng giá sau giảm (BR-F14-06) ❌ chưa có TC
-    - AC-F14.4.1-19 Hiện mã trên hóa đơn (BR-F14-15) ❌ chưa có TC
-    - AC-F14.4.1-20 Áp mã cho hóa đơn chờ do hội viên tạo ở F7 (BR-F14-14) ❌ chưa có TC
+  - **US-F14.4.1** Lễ tân áp mã giảm giá cho khách ✅ mọi AC có TC
+    - AC-F14.4.1-01 Phần trăm có mức giảm tối đa (BR-F14-03)
+      - TC-F14.4.1-01a `PromotionDiscountTest#percentCappedByMaxDiscount`
+      - TC-F14.4.1-01b `InvoicePromotionApplyIntegrationTest#applyPercentWithMaxDiscountAndNormalizedInput`
+      - TC-F14.4.1-01b `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.4.1-01b, TC-F14.4.1-16b: gửi mã và dùng tổng do serve`
+      - TC-F14.4.1-01c `features/packages/pages/SellPackagePage.test.tsx › TC-F14.4.1-01c: hóa đơn vừa tạo hiện tổng mới sau khi áp mã`
+    - AC-F14.4.1-02 Phần trăm làm tròn xuống (BR-F14-03)
+      - TC-F14.4.1-02a `PromotionDiscountTest#percentFloorsFractionalVnd`
+      - TC-F14.4.1-02b `InvoicePromotionApplyIntegrationTest#applyFloorAndCapAtSubtotalThenPayZero`
+    - AC-F14.4.1-03 Số tiền lớn hơn tạm tính (BR-F14-03)
+      - TC-F14.4.1-03a `PromotionDiscountTest#fixedCappedAtSubtotal`
+      - TC-F14.4.1-03b `InvoicePromotionApplyIntegrationTest#applyFloorAndCapAtSubtotalThenPayZero`
+    - AC-F14.4.1-04 Chia số tiền giảm xuống từng dòng (BR-F14-05)
+      - TC-F14.4.1-04a `InvoicePromotionApplyIntegrationTest#allocateDiscountAcrossMultipleItemsAndRemainder`
+    - AC-F14.4.1-05 Phần lẻ khi chia (BR-F14-05)
+      - TC-F14.4.1-05a `InvoicePromotionApplyIntegrationTest#allocateDiscountAcrossMultipleItemsAndRemainder`
+    - AC-F14.4.1-06 Biên thời gian (BR-F14-04)
+      - TC-F14.4.1-06a `InvoicePromotionApplyIntegrationTest#timeWindowBoundaries`
+      - TC-F14.4.1-06b `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.4.1-06b: hiện nguyên văn lỗi 422 và cho gửi lại mã`
+    - AC-F14.4.1-07 Biên giá trị tối thiểu (BR-F14-04)
+      - TC-F14.4.1-07a `InvoicePromotionApplyIntegrationTest#minAmountUsageLimitBranchAndDeactivateGuards`
+    - AC-F14.4.1-08 Hết lượt và không giới hạn lượt (BR-F14-04, BR-F14-07)
+      - TC-F14.4.1-08a `InvoicePromotionApplyIntegrationTest#minAmountUsageLimitBranchAndDeactivateGuards`
+    - AC-F14.4.1-09 Phạm vi chi nhánh của mã (BR-F14-04)
+      - TC-F14.4.1-09a `InvoicePromotionApplyIntegrationTest#minAmountUsageLimitBranchAndDeactivateGuards`
+    - AC-F14.4.1-10 Mỗi hóa đơn một mã (BR-F14-04)
+      - TC-F14.4.1-10a `InvoicePromotionApplyIntegrationTest#invoiceStateTransferFeeSinglePromoAndServerPrice`
+    - AC-F14.4.1-11 Từ chối hóa đơn phí chuyển nhượng (BR-F14-04)
+      - TC-F14.4.1-11a `InvoicePromotionApplyIntegrationTest#invoiceStateTransferFeeSinglePromoAndServerPrice`
+    - AC-F14.4.1-12 Hóa đơn không còn chờ (BR-F14-04)
+      - TC-F14.4.1-12a `InvoicePromotionApplyIntegrationTest#invoiceStateTransferFeeSinglePromoAndServerPrice`
+    - AC-F14.4.1-13 Số tiền từ trình duyệt bị bỏ qua (BR-F14-03)
+      - TC-F14.4.1-13a `InvoicePromotionApplyIntegrationTest#invoiceStateTransferFeeSinglePromoAndServerPrice`
+    - AC-F14.4.1-14 Phân quyền (BR-F14-09)
+      - TC-F14.4.1-14a `InvoicePromotionApplyIntegrationTest#applyAuthorizationAndBranchScope`
+    - AC-F14.4.1-15 Hai hóa đơn tranh lượt cuối (BR-F14-12)
+      - TC-F14.4.1-15a `InvoicePromotionConcurrencyIntegrationTest#twoInvoicesRaceForLastPromotionUse`
+      - TC-F14.4.1-15b `InvoicePromotionConcurrencyIntegrationTest#twoDifferentPromotionsRaceOnSameInvoice`
+      - TC-F14.4.1-15d `features/packages/pages/SellPackagePage.test.tsx › TC-F14.4.1-15d: tải lại hóa đơn vừa tạo khi áp mã gặp 409 và`
+    - AC-F14.4.1-16 Nhập chữ thường, có khoảng trắng (BR-F14-01)
+      - TC-F14.4.1-16a `InvoicePromotionApplyIntegrationTest#applyPercentWithMaxDiscountAndNormalizedInput`
+      - TC-F14.4.1-16b `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.4.1-01b, TC-F14.4.1-16b: gửi mã và dùng tổng do serve`
+      - TC-F14.4.1-16c `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.4.1-16c: báo lỗi mã dài 51 ký tự tính cả khoảng trắng`
+    - AC-F14.4.1-17 Số tiền giảm chốt lúc áp (BR-F14-08)
+      - TC-F14.4.1-17a `InvoicePromotionApplyIntegrationTest#lockedDiscountAfterDeactivateAndMemberPortalInvoice`
+    - AC-F14.4.1-18 Hoa hồng PT dùng giá sau giảm (BR-F14-06)
+      - TC-F14.4.1-18a `PromotionPtCommissionTest#ptCommissionUsesNetPriceAfterAllocatedDiscount`
+    - AC-F14.4.1-19 Hiện mã trên hóa đơn (BR-F14-15)
+      - TC-F14.4.1-19a `InvoicePromotionIntegrationTest#invoiceDetailAndPdfShowPromotionCodeWhenApplied`
+      - TC-F14.4.1-19b `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-19b: chủ chuỗi thấy mã đã áp trên hóa đơn chờ`
+      - TC-F14.4.1-19c `InvoicePromotionIntegrationTest#inactivePromotionStillDisplaysOnDetailAndPdfAndReleasesOnCancel`
+    - AC-F14.4.1-20 Áp mã cho hóa đơn chờ do hội viên tạo ở F7 (BR-F14-14)
+      - TC-F14.4.1-20a `InvoicePromotionApplyIntegrationTest#lockedDiscountAfterDeactivateAndMemberPortalInvoice`
+      - TC-F14.4.1-20b `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-20b, TC-F14.5.1-01c: áp và gỡ mã hóa đơn hội viên`
 - **UC-F14.5** Gỡ mã khỏi hóa đơn, trả lượt khi hóa đơn bị hủy
-  - **US-F14.5.1** Lễ tân gỡ mã nhập nhầm
-    - AC-F14.5.1-01 Gỡ mã (BR-F14-07) ❌ chưa có TC
-    - AC-F14.5.1-02 Gỡ mã rồi áp mã khác (BR-F14-07) ❌ chưa có TC
-    - AC-F14.5.1-03 Gỡ mã sai trạng thái (BR-F14-06) ❌ chưa có TC
-    - AC-F14.5.1-04 Hủy hóa đơn trả lượt (BR-F14-07) ❌ chưa có TC
-    - AC-F14.5.1-05 Tự hủy hóa đơn cổng hội viên trả lượt (BR-F14-07) ❌ chưa có TC
-    - AC-F14.5.1-06 Gỡ mã đã ngừng hoặc hết hạn vẫn trả lượt (BR-F14-07) ❌ chưa có TC
-    - AC-F14.5.1-07 Hoàn tiền hóa đơn có mã (BR-F14-07) ❌ chưa có TC
+  - **US-F14.5.1** Lễ tân gỡ mã nhập nhầm ✅ mọi AC có TC
+    - AC-F14.5.1-01 Gỡ mã (BR-F14-07)
+      - TC-F14.5.1-01a `InvoicePromotionRemoveIntegrationTest#removePromotionRestoresTotalsAndAllowsReapply`
+      - TC-F14.5.1-01b `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.5.1-01b: gỡ mã theo hóa đơn và cập nhật tổng từ phản `
+      - TC-F14.5.1-01c `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-20b, TC-F14.5.1-01c: áp và gỡ mã hóa đơn hội viên`
+    - AC-F14.5.1-02 Gỡ mã rồi áp mã khác (BR-F14-07)
+      - TC-F14.5.1-02a `InvoicePromotionRemoveIntegrationTest#removePromotionRestoresTotalsAndAllowsReapply`
+    - AC-F14.5.1-03 Gỡ mã sai trạng thái (BR-F14-06)
+      - TC-F14.5.1-03a `InvoicePromotionRemoveIntegrationTest#removeInvalidStatusOrWithoutPromotionReturns422`
+    - AC-F14.5.1-04 Hủy hóa đơn trả lượt (BR-F14-07)
+      - TC-F14.5.1-04a `InvoicePromotionIntegrationTest#cancelPendingInvoiceAtCounterReleasesPromotionUsage`
+      - TC-F14.5.1-04b `InvoicePromotionIntegrationTest#concurrentCancelOfSamePendingInvoiceReleasesPromotionOnce`
+      - TC-F14.5.1-04c `InvoicePromotionIntegrationTest#inactivePromotionStillDisplaysOnDetailAndPdfAndReleasesOnCancel`
+    - AC-F14.5.1-05 Tự hủy hóa đơn cổng hội viên trả lượt (BR-F14-07)
+      - TC-F14.5.1-05a `InvoicePromotionIntegrationTest#expiredPortalInvoiceCancelReleasesPromotionUsage`
+    - AC-F14.5.1-06 Gỡ mã đã ngừng hoặc hết hạn vẫn trả lượt (BR-F14-07)
+      - TC-F14.5.1-06a `InvoicePromotionRemoveIntegrationTest#removeDeactivatedPromotionStillReleasesUsage`
+    - AC-F14.5.1-07 Hoàn tiền hóa đơn có mã (BR-F14-07)
+      - TC-F14.5.1-07a `InvoicePromotionRemoveIntegrationTest#refundPaidInvoiceDoesNotReleasePromotionUsage`
 
 ### F15
 
 - **UC-F15.1** Tạo yêu cầu bảo lưu gói
-  - **US-F15.1.1** Lễ tân tạo yêu cầu bảo lưu cho hội viên ((điền sau))
-    - AC-F15.1.1-01 Tạo yêu cầu hợp lệ (BR-F15-02) ❌ chưa có TC
-    - AC-F15.1.1-02 Số ngày ở biên (BR-F15-02) ❌ chưa có TC
-    - AC-F15.1.1-03 Gói hết buổi bị từ chối (BR-F15-01) ❌ chưa có TC
-    - AC-F15.1.1-04 Gói không đang dùng bị từ chối (BR-F15-01) ❌ chưa có TC
-    - AC-F15.1.1-05 Đã bảo lưu đủ số lần (BR-F15-03) ❌ chưa có TC
-    - AC-F15.1.1-06 Đã có yêu cầu chờ (BR-F15-03) ❌ chưa có TC
-    - AC-F15.1.1-07 Còn lịch đặt trong khoảng bảo lưu (BR-F15-05) ❌ chưa có TC
-    - AC-F15.1.1-08 Ngày bắt đầu sai (BR-F15-02) ❌ chưa có TC
-    - AC-F15.1.1-09 Phân quyền (BR-F15-12) ❌ chưa có TC
-    - AC-F15.1.1-10 Còn bảo lưu đã duyệt chưa kết thúc (BR-F15-03) ❌ chưa có TC
+  - **US-F15.1.1** Lễ tân tạo yêu cầu bảo lưu cho hội viên ((điền sau)) ✅ mọi AC có TC
+    - AC-F15.1.1-01 Tạo yêu cầu hợp lệ (BR-F15-02)
+      - TC-F15.1.1-01a `MembershipFreezeCreateIntegrationTest#createValidFreezeRequest`
+      - TC-F15.1.1-01b `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.1.1-01b: lễ tân tìm bằng số điện thoại rồi chọn gói đ`
+    - AC-F15.1.1-02 Số ngày ở biên (BR-F15-02)
+      - TC-F15.1.1-02a `MembershipFreezeCreateIntegrationTest#freezeDaysBoundary`
+    - AC-F15.1.1-03 Gói hết buổi bị từ chối (BR-F15-01)
+      - TC-F15.1.1-03a `MembershipFreezeCreateIntegrationTest#rejectSessionPackageWithZeroRemaining`
+    - AC-F15.1.1-04 Gói không đang dùng bị từ chối (BR-F15-01)
+      - TC-F15.1.1-04a `MembershipFreezeCreateIntegrationTest#rejectNonActiveMembership`
+      - TC-F15.1.1-04b `MembershipFreezeCreateIntegrationTest#rejectFreezeWhenPendingTransferExists`
+    - AC-F15.1.1-05 Đã bảo lưu đủ số lần (BR-F15-03)
+      - TC-F15.1.1-05a `MembershipFreezeCreateIntegrationTest#rejectMaxFreezeTimesReached`
+    - AC-F15.1.1-06 Đã có yêu cầu chờ (BR-F15-03)
+      - TC-F15.1.1-06a `MembershipFreezeCreateIntegrationTest#rejectDuplicatePendingFreeze`
+    - AC-F15.1.1-07 Còn lịch đặt trong khoảng bảo lưu (BR-F15-05)
+      - TC-F15.1.1-07a `MembershipFreezeCreateIntegrationTest#rejectWhenBookedScheduleInFreezeRange`
+    - AC-F15.1.1-08 Ngày bắt đầu sai (BR-F15-02)
+      - TC-F15.1.1-08a `MembershipFreezeCreateIntegrationTest#rejectInvalidFromDate`
+      - TC-F15.1.1-08b `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.1.1-08b: chặn ngày kết thúc trước ngày bắt đầu`
+    - AC-F15.1.1-09 Phân quyền (BR-F15-12)
+      - TC-F15.1.1-09a `MembershipFreezeCreateIntegrationTest#authorizationAndScope`
+    - AC-F15.1.1-10 Còn bảo lưu đã duyệt chưa kết thúc (BR-F15-03)
+      - TC-F15.1.1-10a `MembershipFreezeCreateIntegrationTest#rejectWhenApprovedFreezeNotYetEnded`
 - **UC-F15.2** Duyệt hoặc từ chối yêu cầu bảo lưu
-  - **US-F15.2.1** Quản lý duyệt hoặc từ chối bảo lưu
-    - AC-F15.2.1-01 Duyệt cộng ngày hết hạn (BR-F15-04) ❌ chưa có TC
-    - AC-F15.2.1-02 Dời gói nối tiếp (BR-F15-04) ❌ chưa có TC
-    - AC-F15.2.1-03 Bảo lưu bắt đầu hôm nay thì FROZEN ngay (BR-F15-04) ❌ chưa có TC
-    - AC-F15.2.1-04 Tác vụ nền đổi trạng thái đúng ngày (BR-F15-04) ❌ chưa có TC
-    - AC-F15.2.1-05 Kiểm lại lúc duyệt (BR-F15-01) ❌ chưa có TC
-    - AC-F15.2.1-06 Từ chối (BR-F15-12) ❌ chưa có TC
-    - AC-F15.2.1-07 Không duyệt hai lần (BR-F15-04) ❌ chưa có TC
-    - AC-F15.2.1-08 Lễ tân không được duyệt (BR-F15-12) ❌ chưa có TC
-    - AC-F15.2.1-09 Ghi nhật ký (BR-F15-13) ❌ chưa có TC
-    - AC-F15.2.1-10 Không đặt lịch mới trong kỳ bảo lưu đã duyệt (BR-F15-14) ❌ chưa có TC
+  - **US-F15.2.1** Quản lý duyệt hoặc từ chối bảo lưu ✅ mọi AC có TC
+    - AC-F15.2.1-01 Duyệt cộng ngày hết hạn (BR-F15-04)
+      - TC-F15.2.1-01a `MembershipFreezeDecisionIntegrationTest#approveExtendsEndDate`
+      - TC-F15.2.1-01b `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.2.1-01b: quản lý xác nhận duyệt và gửi yêu cầu một lầ`
+    - AC-F15.2.1-02 Dời gói nối tiếp (BR-F15-04)
+      - TC-F15.2.1-02a `MembershipFreezeDecisionIntegrationTest#approveShiftsUpcomingMembership`
+    - AC-F15.2.1-03 Bảo lưu bắt đầu hôm nay thì FROZEN ngay (BR-F15-04)
+      - TC-F15.2.1-03a `MembershipFreezeDecisionIntegrationTest#approveStartingTodayFreezesImmediatelyAndBlocksCheckin`
+    - AC-F15.2.1-04 Tác vụ nền đổi trạng thái đúng ngày (BR-F15-04)
+      - TC-F15.2.1-04a `MembershipLifecycleIntegrationTest#freezeAndUnfreezeDailyLifecycle`
+    - AC-F15.2.1-05 Kiểm lại lúc duyệt (BR-F15-01)
+      - TC-F15.2.1-05a `MembershipFreezeDecisionIntegrationTest#revalidatesOnApprove`
+    - AC-F15.2.1-06 Từ chối (BR-F15-12)
+      - TC-F15.2.1-06a `MembershipFreezeDecisionIntegrationTest#rejectFreezeRequest`
+    - AC-F15.2.1-07 Không duyệt hai lần (BR-F15-04)
+      - TC-F15.2.1-07a `MembershipFreezeDecisionIntegrationTest#cannotDecideTwice`
+      - TC-F15.2.1-07b `MembershipFreezeConcurrencyIntegrationTest#concurrentApproveOnlySucceedsOnce`
+      - TC-F15.2.1-07b `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.2.1-07b: đang chờ duyệt thì chỉ gửi một POST và giữ b`
+      - TC-F15.2.1-07c `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.2.1-07c: rời màn rồi quay lại vẫn khóa thao tác và nh`
+    - AC-F15.2.1-08 Lễ tân không được duyệt (BR-F15-12)
+      - TC-F15.2.1-08a `MembershipFreezeDecisionIntegrationTest#approveRejectAuthorization`
+    - AC-F15.2.1-09 Ghi nhật ký (BR-F15-13)
+      - TC-F15.2.1-09a `MembershipFreezeDecisionIntegrationTest#auditLogRecordedOnApproveAndReject`
+    - AC-F15.2.1-10 Không đặt lịch mới trong kỳ bảo lưu đã duyệt (BR-F15-14)
+      - TC-F15.2.1-10a `MembershipFreezeDecisionIntegrationTest#blocksBookingInsideApprovedFreezePeriod`
 - **UC-F15.3** Hủy yêu cầu bảo lưu, kết thúc bảo lưu sớm
-  - **US-F15.3.1** Quản lý kết thúc bảo lưu sớm
-    - AC-F15.3.1-01 Lễ tân hủy yêu cầu chờ (BR-F15-12) ❌ chưa có TC
-    - AC-F15.3.1-02 Kết thúc sớm trả lại ngày chưa dùng (BR-F15-06) ❌ chưa có TC
-    - AC-F15.3.1-03 Kết thúc trước ngày bắt đầu (BR-F15-06) ❌ chưa có TC
-    - AC-F15.3.1-04 Lễ tân không kết thúc sớm được (BR-F15-12) ❌ chưa có TC
-    - AC-F15.3.1-05 Kết thúc đúng ngày bắt đầu không vi phạm ràng buộc ngày (BR-F15-06) ❌ chưa có TC
+  - **US-F15.3.1** Quản lý kết thúc bảo lưu sớm ✅ mọi AC có TC
+    - AC-F15.3.1-01 Lễ tân hủy yêu cầu chờ (BR-F15-12)
+      - TC-F15.3.1-01a `MembershipFreezeCancelIntegrationTest#receptionistCancelsPendingFreeze`
+    - AC-F15.3.1-02 Kết thúc sớm trả lại ngày chưa dùng (BR-F15-06)
+      - TC-F15.3.1-02a `MembershipFreezeCancelIntegrationTest#managerEndsOngoingFreezeEarly`
+    - AC-F15.3.1-03 Kết thúc trước ngày bắt đầu (BR-F15-06)
+      - TC-F15.3.1-03a `MembershipFreezeCancelIntegrationTest#managerCancelsApprovedFreezeBeforeStart`
+      - TC-F15.3.1-03b `MembershipFreezeCancelIntegrationTest#cancelApprovedFreezeWhenMembershipExpiredReturns409`
+    - AC-F15.3.1-04 Lễ tân không kết thúc sớm được (BR-F15-12)
+      - TC-F15.3.1-04a `MembershipFreezeCancelIntegrationTest#receptionistCannotCancelApprovedFreeze`
+      - TC-F15.3.1-04b `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.3.1-04b: lễ tân không được kết thúc bảo lưu đã duyệt`
+    - AC-F15.3.1-05 Kết thúc đúng ngày bắt đầu không vi phạm ràng buộc ngày (BR-F15-06)
+      - TC-F15.3.1-05a `MembershipFreezeCancelIntegrationTest#managerEndsFreezeOnStartDateWithoutViolatingConstraint`
 - **UC-F15.4** Tạo yêu cầu chuyển nhượng và hóa đơn phí
-  - **US-F15.4.1** Lễ tân tạo chuyển nhượng gói
-    - AC-F15.4.1-01 Tạo hợp lệ (BR-F15-09) ❌ chưa có TC
-    - AC-F15.4.1-02 Biên số ngày còn lại (BR-F15-07) ❌ chưa có TC
-    - AC-F15.4.1-03 Gói hết buổi (BR-F15-07) ❌ chưa có TC
-    - AC-F15.4.1-04 Gói đang bảo lưu hoặc còn lịch (BR-F15-07) ❌ chưa có TC
-    - AC-F15.4.1-05 Người nhận không hợp lệ (BR-F15-08) ❌ chưa có TC
-    - AC-F15.4.1-06 Phí do server tính (BR-F15-09) ❌ chưa có TC
-    - AC-F15.4.1-07 Đã có chuyển nhượng chờ (BR-F15-07) ❌ chưa có TC
-    - AC-F15.4.1-08 Không giảm giá phí chuyển nhượng (BR-F15-09) ❌ chưa có TC
-    - AC-F15.4.1-09 Chủ chuỗi không tạo chuyển nhượng, không thu phí (BR-F15-12, BR-F18-05) ❌ chưa có TC
+  - **US-F15.4.1** Lễ tân tạo chuyển nhượng gói ✅ mọi AC có TC
+    - AC-F15.4.1-01 Tạo hợp lệ (BR-F15-09)
+      - TC-F15.4.1-01a `MembershipTransferCreateIntegrationTest#createValidTransfer`
+      - TC-F15.4.1-01b `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.4.1-01b: chọn người nhận theo mã HV và gửi đúng ID hộ`
+    - AC-F15.4.1-02 Biên số ngày còn lại (BR-F15-07)
+      - TC-F15.4.1-02a `MembershipTransferCreateIntegrationTest#minDaysBoundary`
+    - AC-F15.4.1-03 Gói hết buổi (BR-F15-07)
+      - TC-F15.4.1-03a `MembershipTransferCreateIntegrationTest#rejectZeroRemainingSessions`
+    - AC-F15.4.1-04 Gói đang bảo lưu hoặc còn lịch (BR-F15-07)
+      - TC-F15.4.1-04a `MembershipTransferCreateIntegrationTest#rejectFrozenOrPendingFreezeOrBookedSchedule`
+    - AC-F15.4.1-05 Người nhận không hợp lệ (BR-F15-08)
+      - TC-F15.4.1-05a `MembershipTransferCreateIntegrationTest#rejectInvalidRecipient`
+      - TC-F15.4.1-05b `MembershipTransferCreateIntegrationTest#rejectSecondPendingTransferToSameRecipient`
+      - TC-F15.4.1-05b `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.4.1-05b: đổi hội viên chuyển xóa gói cũ và loại chính`
+    - AC-F15.4.1-06 Phí do server tính (BR-F15-09)
+      - TC-F15.4.1-06a `MembershipTransferCreateIntegrationTest#serverComputesFeeIgnoringClientFee`
+    - AC-F15.4.1-07 Đã có chuyển nhượng chờ (BR-F15-07)
+      - TC-F15.4.1-07a `MembershipTransferCreateIntegrationTest#rejectDuplicatePendingTransfer`
+    - AC-F15.4.1-08 Không giảm giá phí chuyển nhượng (BR-F15-09)
+      - TC-F15.4.1-08a `MembershipTransferCreateIntegrationTest#transferFeeInvoiceRejectsDiscount`
+    - AC-F15.4.1-09 Chủ chuỗi không tạo chuyển nhượng, không thu phí (BR-F15-12, BR-F18-05)
+      - TC-F15.4.1-09a `MembershipTransferCreateIntegrationTest#ownerForbiddenAndOutOfScopeNotFound`
+      - TC-F15.4.1-09b `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.4.1-09b: chủ chuỗi chỉ xem và quyết định, không có fo`
 - **UC-F15.5** Hoàn tất hoặc hủy chuyển nhượng theo hóa đơn phí
-  - **US-F15.5.1** Thu phí xong thì gói chuyển sang người nhận
-    - AC-F15.5.1-01 Hoàn tất khi PAID (BR-F15-10) ❌ chưa có TC
-    - AC-F15.5.1-02 Hết buổi trước khi thu phí (BR-F15-10) ❌ chưa có TC
-    - AC-F15.5.1-03 Hủy hóa đơn phí (BR-F15-11) ❌ chưa có TC
+  - **US-F15.5.1** Thu phí xong thì gói chuyển sang người nhận ✅ mọi AC có TC
+    - AC-F15.5.1-01 Hoàn tất khi PAID (BR-F15-10)
+      - TC-F15.5.1-01a `MembershipTransferCompleteIntegrationTest#completesTransferWhenInvoicePaid`
+    - AC-F15.5.1-02 Hết buổi trước khi thu phí (BR-F15-10)
+      - TC-F15.5.1-02a `MembershipTransferCompleteIntegrationTest#abortsTransferAndCancelsInvoiceInNewTransactionWhenSourceUsedUp`
+      - TC-F15.5.1-02b `MembershipTransferCompleteIntegrationTest#expiredSourceEndDateAbortsTransferOnPay`
+    - AC-F15.5.1-03 Hủy hóa đơn phí (BR-F15-11)
+      - TC-F15.5.1-03a `MembershipTransferCompleteIntegrationTest#cancellingInvoiceCancelsTransfer`
     - AC-F15.5.1-04 Hoa hồng PT của gói nhận (BR-F15-10)
       - TC-F15.5.1-04a `PtSessionCompletionApiIntegrationTest#commissionFollowsMembershipTransferToOriginalInvoiceItem`
       - TC-F15.5.1-04b `PtSessionCompletionApiIntegrationTest#commissionFollowsMultiHopMembershipTransfer`
-    - AC-F15.5.1-05 Hóa đơn phí tại quầy không tự hủy (BR-F15-11) ❌ chưa có TC
-    - AC-F15.5.1-06 Người nhận ngừng hoạt động (BR-F15-11) ❌ chưa có TC
+    - AC-F15.5.1-05 Hóa đơn phí tại quầy không tự hủy (BR-F15-11)
+      - TC-F15.5.1-05a `MembershipTransferCompleteIntegrationTest#counterTransferInvoiceIsNotExpiredByPortalJob`
+    - AC-F15.5.1-06 Người nhận ngừng hoạt động (BR-F15-11)
+      - TC-F15.5.1-06a `MembershipTransferCompleteIntegrationTest#inactiveRecipientBlocksPayThenCancelInvoiceClearsTransfer`
+      - TC-F15.5.1-06b `MembershipTransferCompleteIntegrationTest#recipientAcquiredSameTypeBeforePayReturns422`
 - **UC-F15.6** Xem danh sách yêu cầu bảo lưu, chuyển nhượng
-  - **US-F15.6.1** Xem yêu cầu trong chi nhánh
-    - AC-F15.6.1-01 Lọc theo trạng thái và chi nhánh (BR-F15-12) ❌ chưa có TC
+  - **US-F15.6.1** Xem yêu cầu trong chi nhánh ✅ mọi AC có TC
+    - AC-F15.6.1-01 Lọc theo trạng thái và chi nhánh (BR-F15-12)
+      - TC-F15.6.1-01a `MembershipChangeListIntegrationTest#listFreezesAndTransfersFilteredByScopeAndStatus`
+      - TC-F15.6.1-01b `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.6.1-01b: chủ chuỗi lọc bảo lưu theo hội viên và chi n`
 
 ### F16
 
 - **UC-F16.1** Xem báo cáo doanh thu theo gói
-  - **US-F16.1.1** Quản lý xem doanh thu theo gói ((điền sau))
-    - AC-F16.1.1-01 Gộp theo gói, trừ giảm giá (BR-F16-04) ❌ chưa có TC
-    - AC-F16.1.1-02 Chỉ tính hóa đơn đã thanh toán (BR-F16-03) ❌ chưa có TC
-    - AC-F16.1.1-03 Tính theo ngày thanh toán, giờ Việt Nam (BR-F16-02, BR-F16-03) ❌ chưa có TC
-    - AC-F16.1.1-04 Dòng tổng theo loại, gồm khách lẻ (BR-F16-05) ❌ chưa có TC
-    - AC-F16.1.1-05 Chỉ chi nhánh mình (BR-F16-01) ❌ chưa có TC
-    - AC-F16.1.1-06 Gói ngừng bán và hóa đơn 0 đồng vẫn hiện (BR-F16-04) ❌ chưa có TC
-    - AC-F16.1.1-07 Kỳ rỗng ❌ chưa có TC
-    - AC-F16.1.1-08 Biểu đồ cột doanh thu theo gói (BR-F16-12) ❌ chưa có TC
-  - **US-F16.1.2** Lọc kỳ và chi nhánh dùng chung ((điền sau))
-    - AC-F16.1.2-01 Chủ chuỗi chọn chi nhánh (BR-F16-01) ❌ chưa có TC
-    - AC-F16.1.2-02 Chủ chuỗi thiếu chi nhánh hoặc chi nhánh không tồn tại (BR-F16-01) ❌ chưa có TC
-    - AC-F16.1.2-03 Vai trò không được xem (BR-F16-01) ❌ chưa có TC
-    - AC-F16.1.2-04 Biên kỳ báo cáo (BR-F16-02) ❌ chưa có TC
-    - AC-F16.1.2-05 Thiếu hoặc sai định dạng ngày (BR-F16-02) ❌ chưa có TC
-    - AC-F16.1.2-06 Chỉ đọc (BR-F16-10) ❌ chưa có TC
+  - **US-F16.1.1** Quản lý xem doanh thu theo gói ((điền sau)) ✅ mọi AC có TC
+    - AC-F16.1.1-01 Gộp theo gói, trừ giảm giá (BR-F16-04)
+      - TC-F16.1.1-01a `PackageReportIntegrationTest#aggregatesPackagesSubtractedDiscountSortedDesc`
+    - AC-F16.1.1-02 Chỉ tính hóa đơn đã thanh toán (BR-F16-03)
+      - TC-F16.1.1-02a `PackageReportIntegrationTest#ignoresNonPaidInvoices`
+    - AC-F16.1.1-03 Tính theo ngày thanh toán, giờ Việt Nam (BR-F16-02, BR-F16-03)
+      - TC-F16.1.1-03a `PackageReportIntegrationTest#respectsVietnamMidnightBoundary`
+    - AC-F16.1.1-04 Dòng tổng theo loại, gồm khách lẻ (BR-F16-05)
+      - TC-F16.1.1-04a `PackageReportIntegrationTest#includesWalkInProductAndTransferFeeTotals`
+      - TC-F16.1.1-04b `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.1-04b, TC-F16.1.1-07b: hiển thị bảng theo gói, 3 dò`
+    - AC-F16.1.1-05 Chỉ chi nhánh mình (BR-F16-01)
+      - TC-F16.1.1-05a `ReportAccessIntegrationTest#managerBranchIdIgnored`
+    - AC-F16.1.1-06 Gói ngừng bán và hóa đơn 0 đồng vẫn hiện (BR-F16-04)
+      - TC-F16.1.1-06a `PackageReportIntegrationTest#includesInactiveAndZeroPricePackages`
+    - AC-F16.1.1-07 Kỳ rỗng
+      - TC-F16.1.1-07a `PackageReportIntegrationTest#emptyPeriodReturnsZeroTotals`
+      - TC-F16.1.1-07b `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.1-04b, TC-F16.1.1-07b: hiển thị bảng theo gói, 3 dò`
+    - AC-F16.1.1-08 Biểu đồ cột doanh thu theo gói (BR-F16-12)
+      - TC-F16.1.1-08a `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.1-08a: biểu đồ cột CSS hiển thị đúng thứ tự doanh t`
+  - **US-F16.1.2** Lọc kỳ và chi nhánh dùng chung ((điền sau)) ✅ mọi AC có TC
+    - AC-F16.1.2-01 Chủ chuỗi chọn chi nhánh (BR-F16-01)
+      - TC-F16.1.2-01a `ReportAccessIntegrationTest#ownerCanSelectBranch`
+      - TC-F16.1.2-01b `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-01b: chủ chuỗi chọn chi nhánh và tải lại báo cáo `
+    - AC-F16.1.2-02 Chủ chuỗi thiếu chi nhánh hoặc chi nhánh không tồn tại (BR-F16-01)
+      - TC-F16.1.2-02a `ReportAccessIntegrationTest#ownerMissingOrUnknownBranch`
+    - AC-F16.1.2-03 Vai trò không được xem (BR-F16-01)
+      - TC-F16.1.2-03a `ReportAccessIntegrationTest#forbiddenAndUnauthorizedRoles`
+      - TC-F16.1.2-03b `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-03b: lễ tân không có mục Báo cáo trong menu và bị`
+    - AC-F16.1.2-04 Biên kỳ báo cáo (BR-F16-02)
+      - TC-F16.1.2-04a `ReportScopeResolverTest#periodBoundariesAndMessages`
+      - TC-F16.1.2-04b `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-04b: chặn ngày kết thúc sau hôm nay, ngày bắt đầu`
+      - TC-F16.1.2-04c `ReportScopeResolverTest#multipleViolationsFollowRuleOrder`
+    - AC-F16.1.2-05 Thiếu hoặc sai định dạng ngày (BR-F16-02)
+      - TC-F16.1.2-05a `ReportAccessIntegrationTest#missingOrInvalidParameters`
+    - AC-F16.1.2-06 Chỉ đọc (BR-F16-10)
+      - TC-F16.1.2-06a `ReportReadOnlyIntegrationTest#viewApisAreStrictlyReadOnly`
+      - TC-F16.1.2-06b `ReportExportIntegrationTest#exportApiIsStrictlyReadOnly`
 - **UC-F16.2** Xem báo cáo theo huấn luyện viên
-  - **US-F16.2.1** Quản lý xem hoạt động của huấn luyện viên ((điền sau))
-    - AC-F16.2.1-01 Đếm buổi PT theo trạng thái và cộng hoa hồng (BR-F16-06, BR-F16-07) ❌ chưa có TC
-    - AC-F16.2.1-02 Hoa hồng lấy đúng số đã chốt (BR-F16-07) ❌ chưa có TC
-    - AC-F16.2.1-03 Buổi lớp và lượt đến lớp (BR-F16-06) ❌ chưa có TC
-    - AC-F16.2.1-04 Huấn luyện viên không có hoạt động ❌ chưa có TC
-    - AC-F16.2.1-05 Chỉ tính buổi ở chi nhánh đang xem (BR-F16-01, BR-F16-06) ❌ chưa có TC
-    - AC-F16.2.1-06 Buổi PT theo ngày tập, giờ Việt Nam (BR-F16-02, BR-F16-06) ❌ chưa có TC
-    - AC-F16.2.1-07 Xác nhận muộn vẫn thuộc kỳ của ngày tập (BR-F16-06, BR-F16-07) ❌ chưa có TC
+  - **US-F16.2.1** Quản lý xem hoạt động của huấn luyện viên ((điền sau)) ✅ mọi AC có TC
+    - AC-F16.2.1-01 Đếm buổi PT theo trạng thái và cộng hoa hồng (BR-F16-06, BR-F16-07)
+      - TC-F16.2.1-01a `TrainerReportIntegrationTest#countsPtSessionsAndCommission`
+      - TC-F16.2.1-01b `features/reports/pages/ReportsPage.test.tsx › TC-F16.2.1-01b, TC-F16.3.1-01b, TC-F16.3.1-04b: chuyển tab h`
+    - AC-F16.2.1-02 Hoa hồng lấy đúng số đã chốt (BR-F16-07)
+      - TC-F16.2.1-02a `TrainerReportIntegrationTest#commissionUsesSnapshottedAmount`
+    - AC-F16.2.1-03 Buổi lớp và lượt đến lớp (BR-F16-06)
+      - TC-F16.2.1-03a `TrainerReportIntegrationTest#countsClassSessionsAndAttendances`
+    - AC-F16.2.1-04 Huấn luyện viên không có hoạt động
+      - TC-F16.2.1-04a `TrainerReportIntegrationTest#activeTrainerWithoutActivityAppearsWithZeros`
+    - AC-F16.2.1-05 Chỉ tính buổi ở chi nhánh đang xem (BR-F16-01, BR-F16-06)
+      - TC-F16.2.1-05a `TrainerReportIntegrationTest#excludesSessionsFromOtherBranches`
+    - AC-F16.2.1-06 Buổi PT theo ngày tập, giờ Việt Nam (BR-F16-02, BR-F16-06)
+      - TC-F16.2.1-06a `TrainerReportIntegrationTest#respectsVietnamMidnightForPtStartAt`
+    - AC-F16.2.1-07 Xác nhận muộn vẫn thuộc kỳ của ngày tập (BR-F16-06, BR-F16-07)
+      - TC-F16.2.1-07a `TrainerReportIntegrationTest#lateConfirmationStillBelongsToSessionDate`
 - **UC-F16.3** Xem báo cáo theo lớp
-  - **US-F16.3.1** Quản lý xem mức lấp đầy của lớp ((điền sau))
-    - AC-F16.3.1-01 Gộp theo loại lớp và tính tỷ lệ (BR-F16-08) ❌ chưa có TC
-    - AC-F16.3.1-02 Buổi bị hủy và chỗ đã hủy (BR-F16-08) ❌ chưa có TC
-    - AC-F16.3.1-03 Buổi chưa kết thúc không tính (BR-F16-08) ❌ chưa có TC
-    - AC-F16.3.1-04 Không chia cho 0 (BR-F16-08) ❌ chưa có TC
-    - AC-F16.3.1-05 Buổi có đổi giờ (BR-F16-08) ❌ chưa có TC
+  - **US-F16.3.1** Quản lý xem mức lấp đầy của lớp ((điền sau)) ✅ mọi AC có TC
+    - AC-F16.3.1-01 Gộp theo loại lớp và tính tỷ lệ (BR-F16-08)
+      - TC-F16.3.1-01a `ClassReportIntegrationTest#aggregatesByClassTypeAndComputesRates`
+      - TC-F16.3.1-01b `features/reports/pages/ReportsPage.test.tsx › TC-F16.2.1-01b, TC-F16.3.1-01b, TC-F16.3.1-04b: chuyển tab h`
+    - AC-F16.3.1-02 Buổi bị hủy và chỗ đã hủy (BR-F16-08)
+      - TC-F16.3.1-02a `ClassReportIntegrationTest#cancelledSessionsAndCancelledBookingsHandled`
+    - AC-F16.3.1-03 Buổi chưa kết thúc không tính (BR-F16-08)
+      - TC-F16.3.1-03a `ClassReportIntegrationTest#excludesOngoingOrFutureSessions`
+    - AC-F16.3.1-04 Không chia cho 0 (BR-F16-08)
+      - TC-F16.3.1-04a `ClassReportIntegrationTest#zeroBookingsDoesNotDivideByZero`
+      - TC-F16.3.1-04b `features/reports/pages/ReportsPage.test.tsx › TC-F16.2.1-01b, TC-F16.3.1-01b, TC-F16.3.1-04b: chuyển tab h`
+    - AC-F16.3.1-05 Buổi có đổi giờ (BR-F16-08)
+      - TC-F16.3.1-05a `ClassReportIntegrationTest#rescheduledSessionUsesActualStartAt`
 - **UC-F16.4** Xem tỷ lệ giữ chân (tỷ lệ gia hạn)
-  - **US-F16.4.1** Quản lý xem tỷ lệ gia hạn ((điền sau))
-    - AC-F16.4.1-01 Tính tỷ lệ gia hạn theo loại gói (BR-F16-09) ❌ chưa có TC
-    - AC-F16.4.1-02 Biên 30 ngày (BR-F16-09) ❌ chưa có TC
-    - AC-F16.4.1-03 Gia hạn nối tiếp trước khi hết hạn (BR-F16-09) ❌ chưa có TC
-    - AC-F16.4.1-04 Gói mới khác loại không tính (BR-F16-09) ❌ chưa có TC
-    - AC-F16.4.1-05 Gói mới chưa thanh toán hoặc nhận chuyển nhượng không tính (BR-F16-09) ❌ chưa có TC
-    - AC-F16.4.1-06 Gói không tính vào mẫu số (BR-F16-09) ❌ chưa có TC
-    - AC-F16.4.1-07 Gói bán ở chi nhánh khác (BR-F16-01, BR-F16-09) ❌ chưa có TC
-    - AC-F16.4.1-08 Không có gói hết hạn ❌ chưa có TC
-    - AC-F16.4.1-09 Gói hết hạn chưa đủ 30 ngày (BR-F16-09) ❌ chưa có TC
+  - **US-F16.4.1** Quản lý xem tỷ lệ gia hạn ((điền sau)) ✅ mọi AC có TC
+    - AC-F16.4.1-01 Tính tỷ lệ gia hạn theo loại gói (BR-F16-09)
+      - TC-F16.4.1-01a `RetentionReportIntegrationTest#computesRetentionRateByPackageType`
+    - AC-F16.4.1-02 Biên 30 ngày (BR-F16-09)
+      - TC-F16.4.1-02a `RetentionReportIntegrationTest#boundaryThirtyDays`
+    - AC-F16.4.1-03 Gia hạn nối tiếp trước khi hết hạn (BR-F16-09)
+      - TC-F16.4.1-03a `RetentionReportIntegrationTest#upcomingRenewalCountsAsRenewed`
+    - AC-F16.4.1-04 Gói mới khác loại không tính (BR-F16-09)
+      - TC-F16.4.1-04a `RetentionReportIntegrationTest#differentPackageTypeDoesNotCount`
+    - AC-F16.4.1-05 Gói mới chưa thanh toán hoặc nhận chuyển nhượng không tính (BR-F16-09)
+      - TC-F16.4.1-05a `RetentionReportIntegrationTest#pendingCancelledAndTransferredInDoNotCountAsRenewal`
+    - AC-F16.4.1-06 Gói không tính vào mẫu số (BR-F16-09)
+      - TC-F16.4.1-06a `RetentionReportIntegrationTest#transferredAndCancelledExcludedFromDenominator`
+    - AC-F16.4.1-07 Gói bán ở chi nhánh khác (BR-F16-01, BR-F16-09)
+      - TC-F16.4.1-07a `RetentionReportIntegrationTest#excludesPackagesSoldAtOtherBranch`
+    - AC-F16.4.1-08 Không có gói hết hạn
+      - TC-F16.4.1-08a `RetentionReportIntegrationTest#emptyPeriodReturnsThreeZeroRowsWithNullRate`
+      - TC-F16.4.1-08b `features/reports/pages/ReportsPage.test.tsx › TC-F16.4.1-08b, TC-F16.4.1-09b: bảng giữ chân hiện ghi chú k`
+    - AC-F16.4.1-09 Gói hết hạn chưa đủ 30 ngày (BR-F16-09)
+      - TC-F16.4.1-09a `RetentionReportIntegrationTest#pendingWindowBoundary`
+      - TC-F16.4.1-09b `features/reports/pages/ReportsPage.test.tsx › TC-F16.4.1-08b, TC-F16.4.1-09b: bảng giữ chân hiện ghi chú k`
 - **UC-F16.5** Xuất báo cáo ra Excel và PDF
-  - **US-F16.5.1** Quản lý xuất báo cáo ((điền sau))
-    - AC-F16.5.1-01 Xuất Excel khớp số trên màn hình (BR-F16-11) ❌ chưa có TC
-    - AC-F16.5.1-02 Xuất PDF tiếng Việt (BR-F16-11) ❌ chưa có TC
-    - AC-F16.5.1-03 Đủ bốn loại báo cáo (BR-F16-11) ❌ chưa có TC
-    - AC-F16.5.1-04 Tham số sai ❌ chưa có TC
-    - AC-F16.5.1-05 Phân quyền và kỳ áp cả khi xuất (BR-F16-01, BR-F16-02) ❌ chưa có TC
+  - **US-F16.5.1** Quản lý xuất báo cáo ((điền sau)) ✅ mọi AC có TC
+    - AC-F16.5.1-01 Xuất Excel khớp số trên màn hình (BR-F16-11)
+      - TC-F16.5.1-01a `ReportExportIntegrationTest#exportPackagesXlsxMatchesViewApi`
+      - TC-F16.5.1-01b `features/reports/api/reports-api.test.ts › TC-F16.5.1-01b: exportReport gọi đúng endpoint với responseT`
+      - TC-F16.5.1-01c `ReportTableFactoryTest#excelWriterFormatsNumbersPercentNullAndEmptyReport`
+      - TC-F16.5.1-01c `features/reports/pages/ReportsPage.test.tsx › TC-F16.5.1-01c: nút Xuất Excel và Xuất PDF gọi đúng loại tab`
+    - AC-F16.5.1-02 Xuất PDF tiếng Việt (BR-F16-11)
+      - TC-F16.5.1-02a `ReportExportIntegrationTest#exportClassesPdfRendersVietnameseAndRates`
+      - TC-F16.5.1-02b `ReportTableFactoryTest#pdfWriterEmbedsVietnameseAndNotes`
+    - AC-F16.5.1-03 Đủ bốn loại báo cáo (BR-F16-11)
+      - TC-F16.5.1-03a `ReportExportIntegrationTest#exportsAllFourTypesInBothFormats`
+      - TC-F16.5.1-03b `ReportTableFactoryTest#buildsTablesForAllFourReports`
+      - TC-F16.5.1-03b `features/reports/api/reports-api.test.ts › TC-F16.5.1-03b: gọi đúng 4 API xem và 4 loại xuất báo cáo`
+      - TC-F16.5.1-03c `ReportTableFactoryTest#buildsFilenamesAndRendersAllFourTypesInExcelAndPdf`
+    - AC-F16.5.1-04 Tham số sai
+      - TC-F16.5.1-04a `ReportExportIntegrationTest#invalidTypeOrFormatReturns400`
+      - TC-F16.5.1-04b `ReportTableFactoryTest#parsesAndRejectsInvalidTypeAndFormat`
+    - AC-F16.5.1-05 Phân quyền và kỳ áp cả khi xuất (BR-F16-01, BR-F16-02)
+      - TC-F16.5.1-05a `ReportExportIntegrationTest#accessControlAndPeriodValidationApplyToExport`
+      - TC-F16.5.1-05b `features/reports/api/reports-api.test.ts › TC-F16.5.1-05b: giải mã ProblemDetail JSON khi API xuất file`
 
 ### F17
 
@@ -2442,56 +2652,112 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
       - TC-F17.1.1-07a `AuditLogServiceTest#khongCoHeaderThiDungRemoteAddrVaCatToiDa45KyTu`
     - AC-F17.1.1-08 Không đổi gì thì không ghi (BR-F17-03)
       - TC-F17.1.1-08a `AuditLogServiceTest#cuBangMoiThiKhongGhi`
-  - **US-F17.1.2** Thay đổi S9 đang thiếu được bổ sung ghi nhật ký ((điền sau; mỗi người giữ mã một issue))
-    - AC-F17.1.2-01 Đổi giá gói (BR-F17-04) ❌ chưa có TC
-    - AC-F17.1.2-02 Ngừng bán gói có dấu vết (BR-F17-04) ❌ chưa có TC
-    - AC-F17.1.2-03 Hủy hóa đơn chờ có dấu vết (BR-F17-04) ❌ chưa có TC
-    - AC-F17.1.2-04 Nơi cũ chuyển sang hàm chung, giữ tên hành động (BR-F17-08, BR-F17-09) ❌ chưa có TC
-    - AC-F17.1.2-05 Nhật ký cũ vẫn đọc được (BR-F17-09) ❌ chưa có TC
+  - **US-F17.1.2** Thay đổi S9 đang thiếu được bổ sung ghi nhật ký ((điền sau; mỗi người giữ mã một issue)) ✅ mọi AC có TC
+    - AC-F17.1.2-01 Đổi giá gói (BR-F17-04)
+      - TC-F17.1.2-01a `F17F3F5AuditLogIntegrationTest#updatePackageRecordsChangedFieldsOnly`
+      - TC-F17.1.2-01b `F17F3F5AuditLogIntegrationTest#failedOperationsDoNotRecordAuditLogs`
+    - AC-F17.1.2-02 Ngừng bán gói có dấu vết (BR-F17-04)
+      - TC-F17.1.2-02a `F17F3F5AuditLogIntegrationTest#deactivatePackageRecordsAuditLog`
+    - AC-F17.1.2-03 Hủy hóa đơn chờ có dấu vết (BR-F17-04)
+      - TC-F17.1.2-03a `F17F3F5AuditLogIntegrationTest#cancelInvoiceRecordsAuditLog`
+      - TC-F17.1.2-03b `F17F3F5AuditLogIntegrationTest#portalCancelExpiredDoesNotRecordAuditLog`
+    - AC-F17.1.2-04 Nơi cũ chuyển sang hàm chung, giữ tên hành động (BR-F17-08, BR-F17-09)
+      - TC-F17.1.2-04a `F17F3F5AuditLogIntegrationTest#refundRecordsAuditLogWithForwardedIp`
+    - AC-F17.1.2-05 Nhật ký cũ vẫn đọc được (BR-F17-09)
+      - TC-F17.1.2-05a `AuditLogQueryIntegrationTest#dongChenTheoDinhDangCuVanHienTrongDanhSachVaChiTiet`
 - **UC-F17.2** Xem và lọc nhật ký hoạt động
-  - **US-F17.2.1** Chủ chuỗi xem nhật ký toàn chuỗi ((điền sau, S3-20))
-    - AC-F17.2.1-01 Thấy mọi chi nhánh, mới nhất trước (BR-F17-06) ❌ chưa có TC
-    - AC-F17.2.1-02 Lọc theo người, bảng, hành động (BR-F17-07) ❌ chưa có TC
-    - AC-F17.2.1-03 Lọc theo ngày Việt Nam, tính cả hai đầu (BR-F17-07) ❌ chưa có TC
-    - AC-F17.2.1-04 Khoảng ngày sai (BR-F17-07) ❌ chưa có TC
-    - AC-F17.2.1-05 Phân trang (BR-F17-07) ❌ chưa có TC
-    - AC-F17.2.1-06 Hiển thị tên người và nhãn tiếng Việt (BR-F17-08, BR-F17-10) ❌ chưa có TC
-  - **US-F17.2.2** Quản lý chi nhánh xem nhật ký chi nhánh mình
-    - AC-F17.2.2-01 Chỉ thấy chi nhánh mình (BR-F17-06) ❌ chưa có TC
-    - AC-F17.2.2-02 Lọc chi nhánh khác bị bỏ qua (BR-F17-06) ❌ chưa có TC
-    - AC-F17.2.2-03 Vai trò khác bị chặn (BR-F17-06) ❌ chưa có TC
-    - AC-F17.2.2-04 Không sửa, không xóa được nhật ký (BR-F17-01) ❌ chưa có TC
+  - **US-F17.2.1** Chủ chuỗi xem nhật ký toàn chuỗi ((điền sau, S3-20)) ✅ mọi AC có TC
+    - AC-F17.2.1-01 Thấy mọi chi nhánh, mới nhất trước (BR-F17-06)
+      - TC-F17.2.1-01a `AuditLogQueryIntegrationTest#chuChuoiXemDu6DongMoiNhatTruocVaTacVuNenRongTen`
+    - AC-F17.2.1-02 Lọc theo người, bảng, hành động (BR-F17-07)
+      - TC-F17.2.1-02a `AuditLogQueryIntegrationTest#chuChuoiLocTheoUserIdVaEntity`
+      - TC-F17.2.1-02b `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-02b: phân trang, áp dụng bộ lọc về trang đầu và g`
+      - TC-F17.2.1-02c `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-02c: giữ người đã chọn khi khoảng mới vẫn có ngườ`
+      - TC-F17.2.1-02d `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-02d: chỉ bỏ người đã chọn khi danh sách khoảng mớ`
+      - TC-F17.2.1-02e `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-02e: giữ người đã chọn khi tải danh sách khoảng m`
+      - TC-F17.2.1-02g `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-02g: đổi ngày khi đang chờ người thao tác thì bỏ `
+    - AC-F17.2.1-03 Lọc theo ngày Việt Nam, tính cả hai đầu (BR-F17-07)
+      - TC-F17.2.1-03a `AuditLogQueryIntegrationTest#locTheoNgayVietNamTinhCaHaiDau`
+    - AC-F17.2.1-04 Khoảng ngày sai (BR-F17-07)
+      - TC-F17.2.1-04a `AuditLogControllerTest#khoangNgaySaiTra400Dung31NgayTra200`
+      - TC-F17.2.1-04b `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04b: chặn 32 ngày và cho lọc đúng 31 ngày`
+      - TC-F17.2.1-04c `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04c: bỏ cả hai ngày dùng 7 ngày gần nhất theo giờ`
+      - TC-F17.2.1-04d `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04d: chỉ nhập đến ngày thì hai API lấy từ ngày đó`
+      - TC-F17.2.1-04e `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04e: chỉ nhập từ ngày thì hai API lấy đến hôm nay`
+      - TC-F17.2.1-04f `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04f: kiểm tra giới hạn 31 ngày cả khi suy ra ngày`
+      - TC-F17.2.1-04g `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04g: hai đầu để trống dùng khoảng 7 ngày tại lúc `
+      - TC-F17.2.1-04h `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04h: kiểm tra lại giới hạn 31 ngày khi qua nửa đê`
+    - AC-F17.2.1-05 Phân trang (BR-F17-07)
+      - TC-F17.2.1-05a `AuditLogQueryIntegrationTest#phanTrang45DongTrangThuBaTra5Dong`
+      - TC-F17.2.1-05b `AuditLogControllerTest#thamSoPhanTrangHoacIdKhongHopLeTra400`
+    - AC-F17.2.1-06 Hiển thị tên người và nhãn tiếng Việt (BR-F17-08, BR-F17-10)
+      - TC-F17.2.1-06a `AuditLogControllerTest#actorNameVaChangedFieldsDung`
+      - TC-F17.2.1-06b `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-06b: hiển thị nhãn tiếng Việt, giờ Việt Nam, Hệ t`
+  - **US-F17.2.2** Quản lý chi nhánh xem nhật ký chi nhánh mình ✅ mọi AC có TC
+    - AC-F17.2.2-01 Chỉ thấy chi nhánh mình (BR-F17-06)
+      - TC-F17.2.2-01a `AuditLogQueryIntegrationTest#quanLyChiNhanhAChiThayDongCuaA`
+      - TC-F17.2.2-01b `AuditLogQueryIntegrationTest#actorsCuaQuanLyAKhongCoNguoiOB`
+    - AC-F17.2.2-02 Lọc chi nhánh khác bị bỏ qua (BR-F17-06)
+      - TC-F17.2.2-02a `AuditLogQueryIntegrationTest#quanLyAGuiBranchIdBVanChiTraDongCuaA`
+      - TC-F17.2.2-02b `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.2-02b: quản lý chi nhánh không có ô lọc và không tả`
+    - AC-F17.2.2-03 Vai trò khác bị chặn (BR-F17-06)
+      - TC-F17.2.2-03a `AuditLogControllerTest#vaiTroKhacBi403KhongTokenBi401`
+    - AC-F17.2.2-04 Không sửa, không xóa được nhật ký (BR-F17-01)
+      - TC-F17.2.2-04a `AuditLogControllerTest#putVaDeleteTra405VaDongKhongDoi`
 - **UC-F17.3** Xem chi tiết một dòng nhật ký
-  - **US-F17.3.1** Xem giá trị cũ và mới
-    - AC-F17.3.1-01 So sánh cũ và mới (BR-F17-10) ❌ chưa có TC
-    - AC-F17.3.1-02 Ngoài phạm vi (BR-F17-06) ❌ chưa có TC
-    - AC-F17.3.1-03 Dòng tạo mới hoặc xóa (BR-F17-10) ❌ chưa có TC
+  - **US-F17.3.1** Xem giá trị cũ và mới ✅ mọi AC có TC
+    - AC-F17.3.1-01 So sánh cũ và mới (BR-F17-10)
+      - TC-F17.3.1-01a `AuditLogQueryIntegrationTest#chiTietTraDuOldValueNewValueVaIp`
+      - TC-F17.3.1-01b `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.3.1-01b: tô nổi giá đã đổi, định dạng tiền và hiện dấ`
+    - AC-F17.3.1-02 Ngoài phạm vi (BR-F17-06)
+      - TC-F17.3.1-02a `AuditLogQueryIntegrationTest#quanLyAXemNgoaiPhamViHoacKhongTonTaiTra404`
+    - AC-F17.3.1-03 Dòng tạo mới hoặc xóa (BR-F17-10)
+      - TC-F17.3.1-03a `AuditLogQueryIntegrationTest#dongDeleteCoNewValueRong`
 
 ### F18
 
 - **UC-F18.1** Xem danh sách và chi tiết chi nhánh
-  - **US-F18.1.1** Chủ chuỗi xem các chi nhánh ((điền sau))
-    - AC-F18.1.1-01 Chủ chuỗi xem mọi chi nhánh (BR-F18-05) ❌ chưa có TC
-    - AC-F18.1.1-02 Nhân viên chỉ thấy chi nhánh mình (BR-F18-04) ❌ chưa có TC
-    - AC-F18.1.1-03 Nhân viên xem chi tiết chi nhánh khác (BR-F18-04) ❌ chưa có TC
-    - AC-F18.1.1-04 Phân quyền (BR-F18-04) ❌ chưa có TC
+  - **US-F18.1.1** Chủ chuỗi xem các chi nhánh ((điền sau)) ✅ mọi AC có TC
+    - AC-F18.1.1-01 Chủ chuỗi xem mọi chi nhánh (BR-F18-05)
+      - TC-F18.1.1-01a `BranchQueryIntegrationTest#superAdminListsAllAndFiltersByStatus`
+    - AC-F18.1.1-02 Nhân viên chỉ thấy chi nhánh mình (BR-F18-04)
+      - TC-F18.1.1-02a `BranchQueryIntegrationTest#staffSeesOwnBranchOnlyIgnoringStatus`
+    - AC-F18.1.1-03 Nhân viên xem chi tiết chi nhánh khác (BR-F18-04)
+      - TC-F18.1.1-03a `BranchQueryIntegrationTest#detailChecksBranchScope`
+    - AC-F18.1.1-04 Phân quyền (BR-F18-04)
+      - TC-F18.1.1-04a `BranchQueryIntegrationTest#rejectsMemberAndUnauthenticated`
 - **UC-F18.2** Thêm, sửa chi nhánh
-  - **US-F18.2.1** Chủ chuỗi thêm và sửa chi nhánh ((điền sau))
-    - AC-F18.2.1-01 Thêm chi nhánh hợp lệ (BR-F18-01) ❌ chưa có TC
-    - AC-F18.2.1-02 Mã trùng (BR-F18-01) ❌ chưa có TC
-    - AC-F18.2.1-03 Giờ và sức chứa ở biên (BR-F18-01) ❌ chưa có TC
-    - AC-F18.2.1-04 Sửa không đổi mã (BR-F18-01) ❌ chưa có TC
-    - AC-F18.2.1-05 Giờ mới áp dụng cho check-in (BR-F18-01) ❌ chưa có TC
-    - AC-F18.2.1-06 Phân quyền (BR-F18-01) ❌ chưa có TC
+  - **US-F18.2.1** Chủ chuỗi thêm và sửa chi nhánh ((điền sau)) ✅ mọi AC có TC
+    - AC-F18.2.1-01 Thêm chi nhánh hợp lệ (BR-F18-01)
+      - TC-F18.2.1-01a `BranchCommandIntegrationTest#createBranchSuccessAndAuditLogged`
+    - AC-F18.2.1-02 Mã trùng (BR-F18-01)
+      - TC-F18.2.1-02a `BranchCommandIntegrationTest#duplicateCodeIncludingInactiveReturns409`
+      - TC-F18.2.1-02b `BranchCommandIntegrationTest#concurrentCreateSameCodeYieldsOne201AndOne409`
+    - AC-F18.2.1-03 Giờ và sức chứa ở biên (BR-F18-01)
+      - TC-F18.2.1-03a `BranchCommandIntegrationTest#validationBoundaries`
+    - AC-F18.2.1-04 Sửa không đổi mã (BR-F18-01)
+      - TC-F18.2.1-04a `BranchCommandIntegrationTest#updateIgnoresCodeAndAuditsOnlyChanges`
+    - AC-F18.2.1-05 Giờ mới áp dụng cho check-in (BR-F18-01)
+      - TC-F18.2.1-05a `BranchHoursCheckinTest#updatedCloseTimeAppliesImmediatelyToCheckin`
+    - AC-F18.2.1-06 Phân quyền (BR-F18-01)
+      - TC-F18.2.1-06a `BranchCommandIntegrationTest#rejectsNonSuperAdminAndUnauthenticated`
 - **UC-F18.3** Ngừng, mở lại chi nhánh
-  - **US-F18.3.1** Chủ chuỗi ngừng và mở lại chi nhánh ((điền sau))
-    - AC-F18.3.1-01 Xem việc dở trước khi ngừng (BR-F18-02) ❌ chưa có TC
-    - AC-F18.3.1-02 Ngừng dù còn việc dở (BR-F18-02, BR-F18-03) ❌ chưa có TC
-    - AC-F18.3.1-03 Không ngừng được chi nhánh mặc định (BR-F18-02) ❌ chưa có TC
-    - AC-F18.3.1-04 Hậu quả của chi nhánh ngừng (BR-F18-03) ❌ chưa có TC
-    - AC-F18.3.1-05 Mở lại (BR-F18-03) ❌ chưa có TC
-    - AC-F18.3.1-06 Trạng thái không hợp lệ (BR-F18-02) ❌ chưa có TC
-    - AC-F18.3.1-07 Phân quyền (BR-F18-02) ❌ chưa có TC
+  - **US-F18.3.1** Chủ chuỗi ngừng và mở lại chi nhánh ((điền sau)) ✅ mọi AC có TC
+    - AC-F18.3.1-01 Xem việc dở trước khi ngừng (BR-F18-02)
+      - TC-F18.3.1-01a `BranchOpenItemsIntegrationTest#countsFiveOpenItemsAccurately`
+    - AC-F18.3.1-02 Ngừng dù còn việc dở (BR-F18-02, BR-F18-03)
+      - TC-F18.3.1-02a `BranchStatusIntegrationTest#deactivateKeepsExistingDataAndAudits`
+    - AC-F18.3.1-03 Không ngừng được chi nhánh mặc định (BR-F18-02)
+      - TC-F18.3.1-03a `BranchStatusIntegrationTest#cannotDeactivateDefaultBranch`
+    - AC-F18.3.1-04 Hậu quả của chi nhánh ngừng (BR-F18-03)
+      - TC-F18.3.1-04a `BranchStatusIntegrationTest#deactivateConsequencesAndReactivate`
+    - AC-F18.3.1-05 Mở lại (BR-F18-03)
+      - TC-F18.3.1-05a `BranchStatusIntegrationTest#deactivateConsequencesAndReactivate`
+    - AC-F18.3.1-06 Trạng thái không hợp lệ (BR-F18-02)
+      - TC-F18.3.1-06a `BranchStatusIntegrationTest#invalidStatusTransitionsReturn422`
+      - TC-F18.3.1-06b `BranchStatusIntegrationTest#concurrentDeactivateYieldsOne200AndOne422`
+    - AC-F18.3.1-07 Phân quyền (BR-F18-02)
+      - TC-F18.3.1-07a `BranchStatusIntegrationTest#rejectsNonSuperAdminAndUnauthenticated`
 - **UC-F18.4** Chọn chi nhánh đang xem (M-18b)
   - **US-F18.4.1** Chủ chuỗi chọn chi nhánh đang xem ((điền sau))
     - AC-F18.4.1-01 Mặc định và đổi chi nhánh (BR-F18-14) ❌ chưa có TC
@@ -2500,86 +2766,178 @@ Một US chỉ đủ điều kiện nghiệm thu và đóng khi không còn AC n
     - AC-F18.4.1-04 Đổi tài khoản trên cùng trình duyệt (BR-F18-14) ❌ chưa có TC
     - AC-F18.4.1-05 Màn hẹp (BR-F18-14) ❌ chưa có TC
 - **UC-F18.5** Kiểm phạm vi chi nhánh trên mọi API
-  - **US-F18.5.1** Nhân viên chỉ làm việc trong chi nhánh mình ((điền sau; kiểm thử trên mọi API là S3-55))
-    - AC-F18.5.1-01 Danh sách chỉ có dữ liệu chi nhánh mình (BR-F18-04) ❌ chưa có TC
-    - AC-F18.5.1-02 Đọc, sửa theo id ngoài phạm vi (BR-F18-04) ❌ chưa có TC
-    - AC-F18.5.1-03 Chủ chuỗi lọc theo chi nhánh (BR-F18-05) ❌ chưa có TC
-    - AC-F18.5.1-04 Chủ chuỗi gửi chi nhánh không tồn tại hoặc thiếu chi nhánh (BR-F18-05) ❌ chưa có TC
-    - AC-F18.5.1-05 Gói toàn chuỗi thuộc chi nhánh gốc của hội viên (BR-F18-06) ❌ chưa có TC
-    - AC-F18.5.1-06 Hội viên chỉ thấy dữ liệu của mình (BR-F18-04) ❌ chưa có TC
+  - **US-F18.5.1** Nhân viên chỉ làm việc trong chi nhánh mình ((điền sau; kiểm thử trên mọi API là S3-55)) ✅ mọi AC có TC
+    - AC-F18.5.1-01 Danh sách chỉ có dữ liệu chi nhánh mình (BR-F18-04)
+      - TC-F18.5.1-01a `BranchScopeSampleIntegrationTest#branchStaffListsOnlyOwnBranchData`
+    - AC-F18.5.1-02 Đọc, sửa theo id ngoài phạm vi (BR-F18-04)
+      - TC-F18.5.1-02a `BranchScopeSampleIntegrationTest#crossBranchReadOrWriteByIdRejected`
+    - AC-F18.5.1-03 Chủ chuỗi lọc theo chi nhánh (BR-F18-05)
+      - TC-F18.5.1-03a `BranchScopeSampleIntegrationTest#superAdminFiltersInvoicesByBranchOrAll`
+      - TC-F18.5.1-03b `VisitingMemberAvatarTest#ownerFiltersMembersByBranchIdAndStaffIgnored`
+      - TC-F18.5.1-03c `MemberServiceTest#searchBranchFilterForOwnerAndStaff`
+    - AC-F18.5.1-04 Chủ chuỗi gửi chi nhánh không tồn tại hoặc thiếu chi nhánh (BR-F18-05)
+      - TC-F18.5.1-04a `BranchScopeSampleIntegrationTest#superAdminDashboardMissingOrUnknownBranch`
+    - AC-F18.5.1-05 Gói toàn chuỗi thuộc chi nhánh gốc của hội viên (BR-F18-06)
+      - TC-F18.5.1-05a `BranchScopeSampleIntegrationTest#chainMembershipScopedToMemberHomeBranch`
+    - AC-F18.5.1-06 Hội viên chỉ thấy dữ liệu của mình (BR-F18-04)
+      - TC-F18.5.1-06a `BranchScopeSampleIntegrationTest#memberCannotReadOtherMember`
 - **UC-F18.6** Quản lý gói toàn chuỗi
-  - **US-F18.6.1** Chủ chuỗi tạo gói dùng toàn chuỗi ((điền sau))
-    - AC-F18.6.1-01 Tạo gói toàn chuỗi (BR-F18-08) ❌ chưa có TC
-    - AC-F18.6.1-02 Tạo gói cho một chi nhánh (BR-F18-08) ❌ chưa có TC
-    - AC-F18.6.1-03 Chủ chuỗi sửa giá, ngừng bán gói toàn chuỗi (BR-F18-08, BR-F18-13) ❌ chưa có TC
-    - AC-F18.6.1-04 Quản lý không sửa gói toàn chuỗi (BR-F18-08) ❌ chưa có TC
-    - AC-F18.6.1-05 Phân quyền tạo gói (BR-F18-08) ❌ chưa có TC
+  - **US-F18.6.1** Chủ chuỗi tạo gói dùng toàn chuỗi ((điền sau)) ✅ mọi AC có TC
+    - AC-F18.6.1-01 Tạo gói toàn chuỗi (BR-F18-08)
+      - TC-F18.6.1-01a `ChainPackageIntegrationTest#ownerCreatesChainPackageVisibleToAllBranches`
+    - AC-F18.6.1-02 Tạo gói cho một chi nhánh (BR-F18-08)
+      - TC-F18.6.1-02a `ChainPackageIntegrationTest#ownerCreatesBranchPackageValidatesActiveBranch`
+      - TC-F18.6.1-02b `ChainPackageIntegrationTest#createForBranchHoldsShareLockBlockingConcurrentDeactivate`
+    - AC-F18.6.1-03 Chủ chuỗi sửa giá, ngừng bán gói toàn chuỗi (BR-F18-08, BR-F18-13)
+      - TC-F18.6.1-03a `ChainPackageIntegrationTest#ownerUpdatesAndDeactivatesChainPackagePreservingSoldHistoryAndAudit`
+    - AC-F18.6.1-04 Quản lý không sửa gói toàn chuỗi (BR-F18-08)
+      - TC-F18.6.1-04a `ChainPackageIntegrationTest#managerCanViewChainPackageButCannotModifyOrDeactivate`
+    - AC-F18.6.1-05 Phân quyền tạo gói (BR-F18-08)
+      - TC-F18.6.1-05a `ChainPackageIntegrationTest#receptionistAndUnauthenticatedCreateRejectedAndOwnerFiltersByBranch`
 - **UC-F18.7** Bán và dùng gói toàn chuỗi ở mọi chi nhánh
-  - **US-F18.7.1** Lễ tân bán gói toàn chuỗi ((điền sau))
-    - AC-F18.7.1-01 Bán gói toàn chuỗi (BR-F18-09) ❌ chưa có TC
-    - AC-F18.7.1-02 Không bán gói riêng của chi nhánh khác (BR-F18-09) ❌ chưa có TC
-    - AC-F18.7.1-03 Một gói mỗi loại trong mỗi phạm vi (BR-F18-10) ❌ chưa có TC
-    - AC-F18.7.1-04 Gia hạn gói toàn chuỗi (BR-F18-10) ❌ chưa có TC
-  - **US-F18.7.2** Hội viên dùng gói toàn chuỗi ở chi nhánh khác ((điền sau))
-    - AC-F18.7.2-01 Lễ tân chi nhánh khác tìm thấy hội viên (BR-F18-07) ❌ chưa có TC
-    - AC-F18.7.2-02 Check-in ở chi nhánh khác (BR-F18-07, BR-F18-11) ❌ chưa có TC
-    - AC-F18.7.2-03 Không có gói toàn chuỗi thì không tìm thấy (BR-F18-07) ❌ chưa có TC
-    - AC-F18.7.2-04 Không mở rộng sang hồ sơ, bán gói (BR-F18-07) ❌ chưa có TC
-    - AC-F18.7.2-05 Gói SESSION toàn chuỗi trừ một buổi mỗi ngày (BR-F18-11) ❌ chưa có TC
-    - AC-F18.7.2-06 Đặt lớp ở chi nhánh khác (BR-F18-07, BR-F18-11) ❌ chưa có TC
-    - AC-F18.7.2-07 Gói toàn chuỗi đang bảo lưu (BR-F18-07) ❌ chưa có TC
-    - AC-F18.7.2-08 Có cả gói riêng và gói toàn chuỗi cùng loại (BR-F18-11) ❌ chưa có TC
+  - **US-F18.7.1** Lễ tân bán gói toàn chuỗi ((điền sau)) ✅ mọi AC có TC
+    - AC-F18.7.1-01 Bán gói toàn chuỗi (BR-F18-09)
+      - TC-F18.7.1-01a `ChainPackageSaleIntegrationTest#receptionistSellsChainPackageWithNullBranchAndCn02SoldBranch`
+    - AC-F18.7.1-02 Không bán gói riêng của chi nhánh khác (BR-F18-09)
+      - TC-F18.7.1-02a `ChainPackageSaleIntegrationTest#receptionistCannotSellOtherBranchPrivatePackage`
+    - AC-F18.7.1-03 Một gói mỗi loại trong mỗi phạm vi (BR-F18-10)
+      - TC-F18.7.1-03a `ChainPackageSaleIntegrationTest#memberCanHoldActiveBranchPackageAndActiveChainPackageSimultaneously`
+    - AC-F18.7.1-04 Gia hạn gói toàn chuỗi (BR-F18-10)
+      - TC-F18.7.1-04a `ChainPackageSaleIntegrationTest#renewingChainPackageCreatesUpcomingAfterEndDate`
+  - **US-F18.7.2** Hội viên dùng gói toàn chuỗi ở chi nhánh khác ((điền sau)) ✅ mọi AC có TC
+    - AC-F18.7.2-01 Lễ tân chi nhánh khác tìm thấy hội viên (BR-F18-07)
+      - TC-F18.7.2-01a `BranchAccessServiceTest#activeChainTimeOrSessionAllowed`
+      - TC-F18.7.2-01b `VisitingMemberCheckinIntegrationTest#searchVisitingMemberReturnsOnlyChainPackages`
+    - AC-F18.7.2-02 Check-in ở chi nhánh khác (BR-F18-07, BR-F18-11)
+      - TC-F18.7.2-02a `VisitingMemberCheckinIntegrationTest#checkinAndCheckoutVisitingMemberAtOtherBranch`
+    - AC-F18.7.2-03 Không có gói toàn chuỗi thì không tìm thấy (BR-F18-07)
+      - TC-F18.7.2-03a `BranchAccessServiceTest#branchOnlyOrNonActiveOrPtChainDenied`
+      - TC-F18.7.2-03b `VisitingMemberCheckinIntegrationTest#visitingMemberWithoutActiveOrFrozenChainTimeOrSessionGets404`
+    - AC-F18.7.2-04 Không mở rộng sang hồ sơ, bán gói (BR-F18-07)
+      - TC-F18.7.2-04a `VisitingMemberAvatarTest#visitingMemberAvatarAllowedButProfileAndMetricsIsolated`
+      - TC-F18.7.2-04b `MemberServiceTest#requireServableForCheckinAllowsVisitingMemberOnly`
+    - AC-F18.7.2-05 Gói SESSION toàn chuỗi trừ một buổi mỗi ngày (BR-F18-11)
+      - TC-F18.7.2-05a `ChainSessionDeductionTest#chainSessionDeductsOncePerDayAcrossBranches`
+    - AC-F18.7.2-06 Đặt lớp ở chi nhánh khác (BR-F18-07, BR-F18-11)
+      - TC-F18.7.2-06a `VisitingMemberBookingIntegrationTest#visitingMemberBookViewAndCancelAtOtherBranch`
+      - TC-F18.7.2-06b `VisitingMemberBookingIntegrationTest#receptionistCannotBookOtherBranchSessionAndSessionOnlyMemberRejected`
+    - AC-F18.7.2-07 Gói toàn chuỗi đang bảo lưu (BR-F18-07)
+      - TC-F18.7.2-07a `BranchAccessServiceTest#frozenChainTimeOrSessionAllowed`
+      - TC-F18.7.2-07b `VisitingMemberCheckinIntegrationTest#frozenChainPackageFoundAndRejectedWithFreezeMessage`
+    - AC-F18.7.2-08 Có cả gói riêng và gói toàn chuỗi cùng loại (BR-F18-11)
+      - TC-F18.7.2-08a `ChainSessionDeductionTest#deductsEarlierExpiringSessionPackageBetweenBranchAndChain`
 - **UC-F18.8** Xem báo cáo toàn chuỗi
-  - **US-F18.8.1** Chủ chuỗi xem báo cáo cộng mọi chi nhánh ((điền sau))
-    - AC-F18.8.1-01 Doanh thu toàn chuỗi bằng tổng các chi nhánh (BR-F18-12) ❌ chưa có TC
-    - AC-F18.8.1-02 Gói toàn chuỗi tính theo chi nhánh bán (BR-F18-12) ❌ chưa có TC
-    - AC-F18.8.1-03 Gói đếm một lần trong tỷ lệ giữ chân (BR-F18-12) ❌ chưa có TC
-    - AC-F18.8.1-04 Xuất file toàn chuỗi (BR-F18-12) ❌ chưa có TC
-    - AC-F18.8.1-05 Quản lý không xem được toàn chuỗi (BR-F18-12) ❌ chưa có TC
+  - **US-F18.8.1** Chủ chuỗi xem báo cáo cộng mọi chi nhánh ((điền sau)) ✅ mọi AC có TC
+    - AC-F18.8.1-01 Doanh thu toàn chuỗi bằng tổng các chi nhánh (BR-F18-12)
+      - TC-F18.8.1-01a `ChainReportIntegrationTest#chainPackageRevenueEqualsSumOfAllBranchesIncludingInactiveAndWalkIn`
+      - TC-F18.8.1-01b `ReportScopeResolverTest#ownerWithoutBranchIdResolvesChainScope`
+    - AC-F18.8.1-02 Gói toàn chuỗi tính theo chi nhánh bán (BR-F18-12)
+      - TC-F18.8.1-02a `ChainReportIntegrationTest#chainPackageCountedOncePerSaleBranchAndSummedInChain`
+    - AC-F18.8.1-03 Gói đếm một lần trong tỷ lệ giữ chân (BR-F18-12)
+      - TC-F18.8.1-03a `ChainReportIntegrationTest#chainRetentionSumsExpiredAndCountsCrossBranchRenewal`
+    - AC-F18.8.1-04 Xuất file toàn chuỗi (BR-F18-12)
+      - TC-F18.8.1-04a `ChainReportIntegrationTest#chainTrainerAndClassReportsSumBranchesAndUseChainDisplayLabel`
+      - TC-F18.8.1-04b `ReportScopeResolverTest#displayBranchHelpersReturnChainLabelWhenNull`
+    - AC-F18.8.1-05 Quản lý không xem được toàn chuỗi (BR-F18-12)
+      - TC-F18.8.1-05a `ChainReportIntegrationTest#managerCannotViewChainScope`
+      - TC-F18.8.1-05b `ReportScopeResolverTest#managerAlwaysLockedToOwnBranch`
 
 ### F19
 
 - **UC-F19.1** Xét và cấp huy hiệu sau lượt check-in
-  - **US-F19.1.1** Hệ thống tự cấp huy hiệu khi hội viên đạt điều kiện ((điền sau))
-    - AC-F19.1.1-01 Lượt check-in đầu tiên được huy hiệu "Lần đầu đi tập" (BR-F19-04) ❌ chưa có TC
-    - AC-F19.1.1-02 Đạt chuỗi 7 ngày tập có nghỉ xen kẽ (BR-F19-02, BR-F19-04) ❌ chưa có TC
-    - AC-F19.1.1-03 Nghỉ 2 ngày liên tiếp làm đứt chuỗi (BR-F19-02) ❌ chưa có TC
-    - AC-F19.1.1-04 Check-in hai lần trong ngày chỉ tính một ngày (BR-F19-01, BR-F19-03) ❌ chưa có TC
-    - AC-F19.1.1-05 Huy hiệu đã có không cấp lần hai (BR-F19-06) ❌ chưa có TC
-    - AC-F19.1.1-06 Ngày bảo lưu không có ngoại lệ (BR-F19-02) ❌ chưa có TC
-    - AC-F19.1.1-07 Huy hiệu ngừng dùng không được cấp (BR-F19-04) ❌ chưa có TC
-    - AC-F19.1.1-08 Lỗi xét huy hiệu không làm hỏng check-in (BR-F19-06) ❌ chưa có TC
-    - AC-F19.1.1-09 Check-in bị từ chối không xét huy hiệu (BR-F19-01) ❌ chưa có TC
+  - **US-F19.1.1** Hệ thống tự cấp huy hiệu khi hội viên đạt điều kiện ((điền sau)) ✅ mọi AC có TC
+    - AC-F19.1.1-01 Lượt check-in đầu tiên được huy hiệu "Lần đầu đi tập" (BR-F19-04)
+      - TC-F19.1.1-01a `BadgeAwardServiceIntegrationTest#firstCheckinAwardsFirstBadgeWithCheckinTimestamp`
+      - TC-F19.1.1-01b `BadgeAwardListenerIntegrationTest#successfulCheckinAutomaticallyAwardsFirstBadge`
+    - AC-F19.1.1-02 Đạt chuỗi 7 ngày tập có nghỉ xen kẽ (BR-F19-02, BR-F19-04)
+      - TC-F19.1.1-02a `StreakCalculatorTest#streakWithOneDayRestGapsCountsOnlyWorkoutDays`
+      - TC-F19.1.1-02b `BadgeAwardServiceIntegrationTest#sevenDayStreakWithOneDayGapsAwardsStreakBadge`
+    - AC-F19.1.1-03 Nghỉ 2 ngày liên tiếp làm đứt chuỗi (BR-F19-02)
+      - TC-F19.1.1-03a `StreakCalculatorTest#twoConsecutiveRestDaysBreaksStreak`
+      - TC-F19.1.1-03b `BadgeAwardServiceIntegrationTest#twoRestDaysBreaksStreakAndDoesNotAwardStreak7`
+    - AC-F19.1.1-04 Check-in hai lần trong ngày chỉ tính một ngày (BR-F19-01, BR-F19-03)
+      - TC-F19.1.1-04a `BadgeAwardServiceIntegrationTest#duplicateSameDayCheckinAcrossBranchesCountsAsOneDay`
+    - AC-F19.1.1-05 Huy hiệu đã có không cấp lần hai (BR-F19-06)
+      - TC-F19.1.1-05a `BadgeAwardServiceIntegrationTest#alreadyEarnedBadgeIsNotAwardedTwice`
+    - AC-F19.1.1-06 Ngày bảo lưu không có ngoại lệ (BR-F19-02)
+      - TC-F19.1.1-06a `StreakCalculatorTest#freezePeriodDoesNotPreserveStreak`
+      - TC-F19.1.1-06b `BadgeAwardServiceIntegrationTest#freezePeriodBreaksStreakWhenEvaluatingBadges`
+    - AC-F19.1.1-07 Huy hiệu ngừng dùng không được cấp (BR-F19-04)
+      - TC-F19.1.1-07a `BadgeAwardServiceIntegrationTest#inactiveBadgeIsNotAwarded`
+    - AC-F19.1.1-08 Lỗi xét huy hiệu không làm hỏng check-in (BR-F19-06)
+      - TC-F19.1.1-08a `BadgeAwardListenerIntegrationTest#listenerExceptionDoesNotBreakCheckin`
+    - AC-F19.1.1-09 Check-in bị từ chối không xét huy hiệu (BR-F19-01)
+      - TC-F19.1.1-09a `BadgeAwardListenerIntegrationTest#rejectedCheckinDoesNotAwardAnyBadge`
 - **UC-F19.2** Xem thành tích của tôi
-  - **US-F19.2.1** Hội viên xem chuỗi ngày tập và huy hiệu ((điền sau))
-    - AC-F19.2.1-01 Số liệu đúng (BR-F19-02, BR-F19-03) ❌ chưa có TC
-    - AC-F19.2.1-02 Chuỗi còn giữ khi hôm nay chưa tập (BR-F19-02) ❌ chưa có TC
-    - AC-F19.2.1-03 Tiến độ huy hiệu chưa đạt (BR-F19-07) ❌ chưa có TC
-    - AC-F19.2.1-04 Huy hiệu đã đạt nay ngừng dùng vẫn hiện (BR-F19-07) ❌ chưa có TC
-    - AC-F19.2.1-05 Cấp bù huy hiệu mới thêm (BR-F19-05) ❌ chưa có TC
-    - AC-F19.2.1-06 Chỉ xem được của chính mình (BR-F19-09) ❌ chưa có TC
-    - AC-F19.2.1-07 Nhãn "Mới" cho huy hiệu vừa đạt (BR-F19-07) ❌ chưa có TC
+  - **US-F19.2.1** Hội viên xem chuỗi ngày tập và huy hiệu ((điền sau)) ✅ mọi AC có TC
+    - AC-F19.2.1-01 Số liệu đúng (BR-F19-02, BR-F19-03)
+      - TC-F19.2.1-01a `StreakCalculatorTest#calculatesCurrentLongestTotalAndLastCheckinDate`
+      - TC-F19.2.1-01b `AchievementApiIntegrationTest#returnsAccurateStreakAndTotals`
+      - TC-F19.2.1-01c `features/gamification/pages/AchievementsPage.test.tsx › TC-F19.2.1-01c: hiện chuỗi hiện tại, chuỗi dài nhất và tổng `
+    - AC-F19.2.1-02 Chuỗi còn giữ khi hôm nay chưa tập (BR-F19-02)
+      - TC-F19.2.1-02a `StreakCalculatorTest#handlesAtRiskExpiredAndEmptyDates`
+      - TC-F19.2.1-02b `AchievementApiIntegrationTest#returnsAtRiskAndExpiredStreakStatus`
+    - AC-F19.2.1-03 Tiến độ huy hiệu chưa đạt (BR-F19-07)
+      - TC-F19.2.1-03a `AchievementApiIntegrationTest#returnsInProgressBadgesSortedByCompletionDescending`
+      - TC-F19.2.1-03b `features/gamification/pages/AchievementsPage.test.tsx › TC-F19.2.1-03b: huy hiệu chưa đạt có tiến độ hiện có trên cầ`
+    - AC-F19.2.1-04 Huy hiệu đã đạt nay ngừng dùng vẫn hiện (BR-F19-07)
+      - TC-F19.2.1-04a `AchievementApiIntegrationTest#inactiveBadgesShownIfEarnedAndHiddenIfUnearned`
+    - AC-F19.2.1-05 Cấp bù huy hiệu mới thêm (BR-F19-05)
+      - TC-F19.2.1-05a `AchievementApiIntegrationTest#catchUpAwardsNewlyAddedBadgeBasedOnLongestStreak`
+    - AC-F19.2.1-06 Chỉ xem được của chính mình (BR-F19-09)
+      - TC-F19.2.1-06a `AchievementApiIntegrationTest#enforcesMemberOnlyAuthorization`
+    - AC-F19.2.1-07 Nhãn "Mới" cho huy hiệu vừa đạt (BR-F19-07)
+      - TC-F19.2.1-07a `AchievementApiIntegrationTest#marksIsNewWithinSevenDaysAndCreatesNoNotifications`
+      - TC-F19.2.1-07b `features/gamification/pages/AchievementsPage.test.tsx › TC-F19.2.1-07b: chỉ huy hiệu vừa đạt có nhãn "Mới"`
 - **UC-F19.3** Xem bảng xếp hạng chi nhánh
-  - **US-F19.3.1** Hội viên xem bảng xếp hạng chi nhánh trong tháng ((điền sau))
-    - AC-F19.3.1-01 Xếp theo số ngày tập trong tháng (BR-F19-08) ❌ chưa có TC
-    - AC-F19.3.1-02 Bằng số ngày thì cùng hạng (BR-F19-08) ❌ chưa có TC
-    - AC-F19.3.1-03 Chỉ tính hội viên cùng chi nhánh nhà, tính cả lượt tập ở chi nhánh khác (BR-F19-08) ❌ chưa có TC
-    - AC-F19.3.1-04 Chỉ tính tháng hiện tại theo giờ Việt Nam (BR-F19-08) ❌ chưa có TC
-    - AC-F19.3.1-05 Tối đa 10 dòng và luôn có dòng của mình (BR-F19-08) ❌ chưa có TC
-    - AC-F19.3.1-06 Tên rút gọn, không lộ thông tin cá nhân (BR-F19-09) ❌ chưa có TC
-    - AC-F19.3.1-07 Không tính hội viên ngừng hoạt động hoặc đã xóa (BR-F19-08) ❌ chưa có TC
-    - AC-F19.3.1-08 Phân quyền (BR-F19-09) ❌ chưa có TC
-    - AC-F19.3.1-09 Tính cả hội viên chưa có tài khoản (BR-F19-08) ❌ chưa có TC
+  - **US-F19.3.1** Hội viên xem bảng xếp hạng chi nhánh trong tháng ((điền sau)) ✅ mọi AC có TC
+    - AC-F19.3.1-01 Xếp theo số ngày tập trong tháng (BR-F19-08)
+      - TC-F19.3.1-01a `LeaderboardApiIntegrationTest#ranksMembersByMonthlyWorkoutDaysDescending`
+      - TC-F19.3.1-01b `features/gamification/pages/AchievementsPage.test.tsx › TC-F19.3.1-01b: dòng của mình trong top có nhãn "Bạn", không`
+    - AC-F19.3.1-02 Bằng số ngày thì cùng hạng (BR-F19-08)
+      - TC-F19.3.1-02a `LeaderboardApiIntegrationTest#tiesShareRankAndSkipNextRank`
+    - AC-F19.3.1-03 Chỉ tính hội viên cùng chi nhánh nhà, tính cả lượt tập ở chi nhánh khác (BR-F19-08)
+      - TC-F19.3.1-03a `LeaderboardApiIntegrationTest#filtersByHomeBranchAndIncludesCrossBranchCheckins`
+    - AC-F19.3.1-04 Chỉ tính tháng hiện tại theo giờ Việt Nam (BR-F19-08)
+      - TC-F19.3.1-04a `LeaderboardApiIntegrationTest#countsOnlyCurrentVietnamCalendarMonth`
+    - AC-F19.3.1-05 Tối đa 10 dòng và luôn có dòng của mình (BR-F19-08)
+      - TC-F19.3.1-05a `LeaderboardApiIntegrationTest#limitsTopToTenAndReturnsMyRankOutsideTopOrNullWhenZeroDays`
+      - TC-F19.3.1-05b `features/gamification/pages/AchievementsPage.test.tsx › TC-F19.3.1-05b: đứng ngoài 10 dòng đầu vẫn thấy hạng của mìn`
+    - AC-F19.3.1-06 Tên rút gọn, không lộ thông tin cá nhân (BR-F19-09)
+      - TC-F19.3.1-06a `DisplayNamesTest#shortensVietnameseNamesCorrectly`
+      - TC-F19.3.1-06b `LeaderboardApiIntegrationTest#hidesPersonalIdentifiersAndShortensNames`
+    - AC-F19.3.1-07 Không tính hội viên ngừng hoạt động hoặc đã xóa (BR-F19-08)
+      - TC-F19.3.1-07a `LeaderboardApiIntegrationTest#excludesInactiveAndSoftDeletedMembers`
+    - AC-F19.3.1-08 Phân quyền (BR-F19-09)
+      - TC-F19.3.1-08a `LeaderboardApiIntegrationTest#enforcesMemberOnlyAuthorizationOnLeaderboard`
+    - AC-F19.3.1-09 Tính cả hội viên chưa có tài khoản (BR-F19-08)
+      - TC-F19.3.1-09a `LeaderboardApiIntegrationTest#includesMembersWithoutLoginAccount`
 - **UC-F19.4** Quản lý danh mục huy hiệu
-  - **US-F19.4.1** Chủ chuỗi quản lý danh mục huy hiệu ((điền sau))
-    - AC-F19.4.1-01 Thêm huy hiệu hợp lệ (BR-F19-10) ❌ chưa có TC
-    - AC-F19.4.1-02 Mốc ở biên (BR-F19-10) ❌ chưa có TC
-    - AC-F19.4.1-03 Mã trùng (BR-F19-10) ❌ chưa có TC
-    - AC-F19.4.1-04 Trùng điều kiện với huy hiệu đang dùng (BR-F19-10) ❌ chưa có TC
-    - AC-F19.4.1-05 Không đổi điều kiện khi đã có người đạt (BR-F19-11) ❌ chưa có TC
-    - AC-F19.4.1-06 Ngừng dùng giữ huy hiệu đã cấp (BR-F19-12) ❌ chưa có TC
-    - AC-F19.4.1-07 Phân quyền và không tồn tại (BR-F19-12) ❌ chưa có TC
-    - AC-F19.4.1-08 Dữ liệu sai (BR-F19-10) ❌ chưa có TC
+  - **US-F19.4.1** Chủ chuỗi quản lý danh mục huy hiệu ((điền sau)) ✅ mọi AC có TC
+    - AC-F19.4.1-01 Thêm huy hiệu hợp lệ (BR-F19-10)
+      - TC-F19.4.1-01a `BadgeCatalogApiIntegrationTest#superAdminCreatesBadgeAndListsCatalog`
+      - TC-F19.4.1-01b `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-01b: thêm huy hiệu gửi đúng các trường`
+    - AC-F19.4.1-02 Mốc ở biên (BR-F19-10)
+      - TC-F19.4.1-02a `BadgeCatalogApiIntegrationTest#enforcesThresholdBounds`
+      - TC-F19.4.1-02b `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-02b, TC-F19.4.1-08b: chặn mã sai dạng và mốc ngoà`
+    - AC-F19.4.1-03 Mã trùng (BR-F19-10)
+      - TC-F19.4.1-03a `BadgeCatalogApiIntegrationTest#rejectsDuplicateBadgeCode`
+      - TC-F19.4.1-03b `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-03b: mã trùng thì form thêm còn nguyên và hiện câ`
+    - AC-F19.4.1-04 Trùng điều kiện với huy hiệu đang dùng (BR-F19-10)
+      - TC-F19.4.1-04a `BadgeCatalogApiIntegrationTest#rejectsDuplicateActiveRuleOnCreateAndActivate`
+      - TC-F19.4.1-04b `BadgeCatalogApiIntegrationTest#concurrentCreateWithSameActiveRuleAllowsOnlyOne`
+      - TC-F19.4.1-04c `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-04c: trùng điều kiện thì form còn nguyên và hiện `
+    - AC-F19.4.1-05 Không đổi điều kiện khi đã có người đạt (BR-F19-11)
+      - TC-F19.4.1-05a `BadgeCatalogApiIntegrationTest#locksRuleWhenEarnedAllowsMetadataUpdate`
+      - TC-F19.4.1-05b `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-05b: đã có người đạt thì khóa loại và mốc, vẫn sử`
+    - AC-F19.4.1-06 Ngừng dùng giữ huy hiệu đã cấp (BR-F19-12)
+      - TC-F19.4.1-06a `BadgeCatalogApiIntegrationTest#deactivatePreservesEarnedBadgesAndIsIdempotent`
+      - TC-F19.4.1-06b `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-06b: ngừng dùng phải xác nhận; rời trang khi đang`
+    - AC-F19.4.1-07 Phân quyền và không tồn tại (BR-F19-12)
+      - TC-F19.4.1-07a `BadgeCatalogApiIntegrationTest#enforcesSuperAdminAuthorizationAndNotFound`
+    - AC-F19.4.1-08 Dữ liệu sai (BR-F19-10)
+      - TC-F19.4.1-08a `BadgeCatalogApiIntegrationTest#validatesBadgeRequestFields`
+      - TC-F19.4.1-08b `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-02b, TC-F19.4.1-08b: chặn mã sai dạng và mốc ngoà`
 
 ## 5. Bảng ngược: TC → AC → US → UC → BR
 
@@ -2895,6 +3253,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F3.2.1-03c | AC-F3.2.1-03 | US-F3.2.1 | UC-F3.2 | BR-F3-02, BR-F3-03, BR-F3-04 | `PackageCreateIntegrationTest#acceptsZeroPriceAndMaximumLengthsAndIntegers` |
 | TC-F3.2.1-03d | AC-F3.2.1-03 | US-F3.2.1 | UC-F3.2 | BR-F3-02, BR-F3-03, BR-F3-04 | `features/packages/components/PackageFormModal.test.tsx › TC-F3.2.1-03d: Kiểm tra đầu vào, cho phép giá 0 đồng và gán ` |
 | TC-F3.2.1-04a | AC-F3.2.1-04 | US-F3.2.1 | UC-F3.2 | BR-F3-02, BR-F3-03, BR-F3-04 | `PackageCreateIntegrationTest#rejectsServerManagedAndUnknownFields` |
+| TC-F3.2.1-04b | AC-F3.2.1-04 | US-F3.2.1 | UC-F3.2 | BR-F3-02, BR-F3-03, BR-F3-04 | `PackageCreateIntegrationTest#managerSendingOtherBranchIdIsIgnoredAndUsesStaffBranch` |
 | TC-F3.2.1-05a | AC-F3.2.1-05 | US-F3.2.1 | UC-F3.2 | BR-F3-02, BR-F3-03, BR-F3-04 | `PackageCreateIntegrationTest#duplicateInactiveGlobalCodeIsConflict` |
 | TC-F3.2.1-05b | AC-F3.2.1-05 | US-F3.2.1 | UC-F3.2 | BR-F3-02, BR-F3-03, BR-F3-04 | `PackageCreateIntegrationTest#concurrentDuplicateCodeCreatesOneAndRollsBackOther` |
 | TC-F3.2.1-05c | AC-F3.2.1-05 | US-F3.2.1 | UC-F3.2 | BR-F3-02, BR-F3-03, BR-F3-04 | `features/packages/components/PackageFormModal.test.tsx › TC-F3.2.1-05c: Lỗi 409 trùng mã gói hiển thị thông báo tiếng` |
@@ -3064,6 +3423,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F5.1.1-01d | AC-F5.1.1-01 | US-F5.1.1 | UC-F5.1 | BR-F5-01, BR-F5-02, BR-F5-07 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.1.1-01d: ảnh QR lỗi vẫn giữ thông tin chuyển khoản và ` |
 | TC-F5.1.1-01e | AC-F5.1.1-01 | US-F5.1.1 | UC-F5.1 | BR-F5-01, BR-F5-02, BR-F5-07 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.1.1-01e: phản hồi QR cũ không ghi đè yêu cầu tải QR mớ` |
 | TC-F5.1.1-01f | AC-F5.1.1-01 | US-F5.1.1 | UC-F5.1 | BR-F5-01, BR-F5-02, BR-F5-07 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.1.1-01f: thiếu Clipboard API không được báo sao chép t` |
+| TC-F5.1.1-01g | AC-F5.1.1-01 | US-F5.1.1 | UC-F5.1 | BR-F5-01, BR-F5-02, BR-F5-07 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F5.1.1-01g: tải lại hóa đơn khi tổng đổi sẽ ẩn QR cũ và c` |
 | TC-F5.1.1-02a | AC-F5.1.1-02 | US-F5.1.1 | UC-F5.1 | BR-F5-01, BR-F5-02, BR-F5-07 | `InvoiceDocumentIntegrationTest#vietQrForNonPendingInvoiceIs422` |
 | TC-F5.1.1-03a | AC-F5.1.1-03 | US-F5.1.1 | UC-F5.1 | BR-F5-01, BR-F5-02, BR-F5-07 | `InvoiceDocumentIntegrationTest#vietQrBranchBankConfigOverridesChainConfig` |
 | TC-F5.1.1-03b | AC-F5.1.1-03 | US-F5.1.1 | UC-F5.1 | BR-F5-01, BR-F5-02, BR-F5-07 | `InvoiceDocumentIntegrationTest#vietQrFallsBackForEachMissingBranchKey` |
@@ -3335,6 +3695,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F8.1.1-01b | AC-F8.1.1-01 | US-F8.1.1 | UC-F8.1 | BR-F8.1-01, BR-F8.1-02, BR-F8.1-03, BR-F8-01, BR-F8.3-02, BR-F8.1-04 | `ClassApiIntegrationTest#receptionistIsRecordedWhenBookingForMember` |
 | TC-F8.1.1-01c | AC-F8.1.1-01 | US-F8.1.1 | UC-F8.1 | BR-F8.1-01, BR-F8.1-02, BR-F8.1-03, BR-F8-01, BR-F8.3-02, BR-F8.1-04 | `ClassApiIntegrationTest#memberCalendarReturnsOwnBookingAndAvailability` |
 | TC-F8.1.1-01d | AC-F8.1.1-01 | US-F8.1.1 | UC-F8.1 | BR-F8.1-01, BR-F8.1-02, BR-F8.1-03, BR-F8-01, BR-F8.3-02, BR-F8.1-04 | `features/classes/ClassCalendarPages.test.tsx › TC-F8.1.1-01d, TC-F8.1.1-03d: đặt đúng hội viên, làm mới sĩ ` |
+| TC-F8.1.1-01e | AC-F8.1.1-01 | US-F8.1.1 | UC-F8.1 | BR-F8.1-01, BR-F8.1-02, BR-F8.1-03, BR-F8-01, BR-F8.3-02, BR-F8.1-04 | `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.1.1-01e: lễ tân tìm hội viên, chọn buổi sắp tới, đặt h` |
 | TC-F8.1.1-02a | AC-F8.1.1-02 | US-F8.1.1 | UC-F8.1 | BR-F8.1-01, BR-F8.3-02, BR-F8.1-02, BR-F8.1-03, BR-F8-01, BR-F8.1-04 | `ClassApiIntegrationTest#rejectsIneligibleMemberships` |
 | TC-F8.1.1-02b | AC-F8.1.1-02 | US-F8.1.1 | UC-F8.1 | BR-F8.1-01, BR-F8.3-02, BR-F8.1-02, BR-F8.1-03, BR-F8-01, BR-F8.1-04 | `features/classes/ClassCalendarPages.test.tsx › TC-F8.1.1-02b: hiển thị nguyên nhân server từ chối đặt chỗ` |
 | TC-F8.1.1-03a | AC-F8.1.1-03 | US-F8.1.1 | UC-F8.1 | BR-F8.1-03, BR-F8-01, BR-F8.1-01, BR-F8.1-02, BR-F8.3-02, BR-F8.1-04 | `ClassApiIntegrationTest#fullClassRejectsBookingAndCancellationReleasesSeat` |
@@ -3350,10 +3711,13 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F8.1.1-08b | AC-F8.1.1-08 | US-F8.1.1 | UC-F8.1 | BR-F8.1-02, BR-F8-01, BR-F8.1-01, BR-F8.1-03, BR-F8.3-02, BR-F8.1-04 | `ClassApiIntegrationTest#afterCutoffCancellationReleasesSeatWithoutReopeningBooking` |
 | TC-F8.1.1-09a | AC-F8.1.1-09 | US-F8.1.1 | UC-F8.1 | BR-F8-01, BR-F8.1-01, BR-F8.1-02, BR-F8.1-03, BR-F8.3-02, BR-F8.1-04 | `ClassApiIntegrationTest#apiAuthorizationValidationAndPersistence` |
 | TC-F8.1.1-09b | AC-F8.1.1-09 | US-F8.1.1 | UC-F8.1 | BR-F8-01, BR-F8.1-01, BR-F8.1-02, BR-F8.1-03, BR-F8.3-02, BR-F8.1-04 | `ClassApiIntegrationTest#staffCannotCrossBranchesAndMemberCannotReadOrCancelOthersBookings` |
+| TC-F8.1.1-09b | AC-F8.1.1-09 | US-F8.1.1 | UC-F8.1 | BR-F8-01, BR-F8.1-01, BR-F8.1-02, BR-F8.1-03, BR-F8.3-02, BR-F8.1-04 | `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.1.1-09b: quản lý chi nhánh thấy nút Đặt hộ bị khóa cùn` |
 | TC-F8.1.1-10a | AC-F8.1.1-10 | US-F8.1.1 | UC-F8.1 | BR-F8.1-02, BR-F8.1-01, BR-F8.1-03, BR-F8-01, BR-F8.3-02, BR-F8.1-04 | `ClassApiIntegrationTest#branchCutoffOverridesGlobalValue` |
 | TC-F8.3.1-01a | AC-F8.3.1-01 | US-F8.3.1 | UC-F8.3 | BR-F8.3-01, BR-F8.3-04, BR-F8.3-02, BR-F8-03, BR-F8.1-03, BR-F8.7-05 | `ClassApiIntegrationTest#lateCancellationBoundary` |
 | TC-F8.3.1-01b | AC-F8.3.1-01 | US-F8.3.1 | UC-F8.3 | BR-F8.3-01, BR-F8.3-04, BR-F8.3-02, BR-F8-03, BR-F8.1-03, BR-F8.7-05 | `ClassApiIntegrationTest#receptionistIsRecordedWhenBookingForMember` |
+| TC-F8.3.1-01b | AC-F8.3.1-01 | US-F8.3.1 | UC-F8.3 | BR-F8.3-01, BR-F8.3-04, BR-F8.3-02, BR-F8-03, BR-F8.1-03, BR-F8.7-05 | `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.3.1-01b, TC-F8.3.1-02b, TC-F8.3.1-08b: tra cứu trước r` |
 | TC-F8.3.1-02a | AC-F8.3.1-02 | US-F8.3.1 | UC-F8.3 | BR-F8.3-01, BR-F8.3-02, BR-F8.3-04, BR-F8-03, BR-F8.1-03, BR-F8.7-05 | `ClassApiIntegrationTest#violationsLockOnceAndExpiredLockDoesNotReuseOldViolations` |
+| TC-F8.3.1-02b | AC-F8.3.1-02 | US-F8.3.1 | UC-F8.3 | BR-F8.3-01, BR-F8.3-02, BR-F8.3-04, BR-F8-03, BR-F8.1-03, BR-F8.7-05 | `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.3.1-01b, TC-F8.3.1-02b, TC-F8.3.1-08b: tra cứu trước r` |
 | TC-F8.3.1-03a | AC-F8.3.1-03 | US-F8.3.1 | UC-F8.3 | BR-F8.3-01, BR-F8-03, BR-F8.3-04, BR-F8.3-02, BR-F8.1-03, BR-F8.7-05 | `ClassApiIntegrationTest#cancellationAfterRescheduleIsNotLate` |
 | TC-F8.3.1-03b | AC-F8.3.1-03 | US-F8.3.1 | UC-F8.3 | BR-F8.3-01, BR-F8-03, BR-F8.3-04, BR-F8.3-02, BR-F8.1-03, BR-F8.7-05 | `features/classes/ClassCalendarPages.test.tsx › TC-F8.3.1-03b: xác nhận hủy chỗ đã đổi giờ và hiển thị trạng` |
 | TC-F8.3.1-04a | AC-F8.3.1-04 | US-F8.3.1 | UC-F8.3 | BR-F8.3-04, BR-F8.1-03, BR-F8.3-01, BR-F8.3-02, BR-F8-03, BR-F8.7-05 | `ClassApiIntegrationTest#fullClassRejectsBookingAndCancellationReleasesSeat` |
@@ -3361,6 +3725,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F8.3.1-06a | AC-F8.3.1-06 | US-F8.3.1 | UC-F8.3 | BR-F8.3-02, BR-F8.3-01, BR-F8.3-04, BR-F8-03, BR-F8.1-03, BR-F8.7-05 | `ClassApiIntegrationTest#violationsLockOnceAndExpiredLockDoesNotReuseOldViolations` |
 | TC-F8.3.1-07a | AC-F8.3.1-07 | US-F8.3.1 | UC-F8.3 | BR-F8.3-02, BR-F8.3-04, BR-F8.3-01, BR-F8-03, BR-F8.1-03, BR-F8.7-05 | `ClassApiIntegrationTest#doubleCancellationOnlyRecordsOneViolation` |
 | TC-F8.3.1-08a | AC-F8.3.1-08 | US-F8.3.1 | UC-F8.3 | BR-F8.3-04, BR-F8.3-01, BR-F8.3-02, BR-F8-03, BR-F8.1-03, BR-F8.7-05 | `ClassApiIntegrationTest#staffCannotCrossBranchesAndMemberCannotReadOrCancelOthersBookings` |
+| TC-F8.3.1-08b | AC-F8.3.1-08 | US-F8.3.1 | UC-F8.3 | BR-F8.3-04, BR-F8.3-01, BR-F8.3-02, BR-F8-03, BR-F8.1-03, BR-F8.7-05 | `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.3.1-01b, TC-F8.3.1-02b, TC-F8.3.1-08b: tra cứu trước r` |
 | TC-F8.3.1-09a | AC-F8.3.1-09 | US-F8.3.1 | UC-F8.3 | BR-F8.7-05, BR-F8.3-01, BR-F8.3-04, BR-F8.3-02, BR-F8-03, BR-F8.1-03 | `ClassApiIntegrationTest#changesPreserveBookingsUntilCancellationAndPublishRecipientSnapshot` |
 | TC-F8.5.1-01a | AC-F8.5.1-01 | US-F8.5.1 | UC-F8.5 | BR-F8.5-01, BR-F8.5-02, BR-F8.5-03 | `ClassApiIntegrationTest#trainerCalendarUsesActualSessionAssignment` |
 | TC-F8.5.1-01b | AC-F8.5.1-01 | US-F8.5.1 | UC-F8.5 | BR-F8.5-01, BR-F8.5-02, BR-F8.5-03 | `features/classes/ClassCalendarPages.test.tsx › TC-F8.5.1-01b, TC-F8.6.1-01b, TC-F8.6.1-03b: đi vào buổi đượ` |
@@ -3376,13 +3741,27 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F8.6.1-04a | AC-F8.6.1-04 | US-F8.6.1 | UC-F8.6 | BR-F8.6-01, BR-F8.6-04, BR-F8.6-05, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06, BR-F8-02 | `ClassApiIntegrationTest#attendanceHonorsAssignmentAndVietnameseDay` |
 | TC-F8.6.1-05a | AC-F8.6.1-05 | US-F8.6.1 | UC-F8.6 | BR-F8.6-01, BR-F8.6-05, BR-F8.6-04, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06, BR-F8-02 | `ClassApiIntegrationTest#attendanceHonorsAssignmentAndVietnameseDay` |
 | TC-F8.6.1-06a | AC-F8.6.1-06 | US-F8.6.1 | UC-F8.6 | BR-F8.6-01, BR-F8.6-05, BR-F8.6-04, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06, BR-F8-02 | `ClassApiIntegrationTest#attendanceHonorsAssignmentAndVietnameseDay` |
+| TC-F8.6.1-06b | AC-F8.6.1-06 | US-F8.6.1 | UC-F8.6 | BR-F8.6-01, BR-F8.6-05, BR-F8.6-04, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06, BR-F8-02 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.6.1-06b: buổi đã qua ngày có liên kết sửa điểm danh, k` |
+| TC-F8.6.1-06c | AC-F8.6.1-06 | US-F8.6.1 | UC-F8.6 | BR-F8.6-01, BR-F8.6-05, BR-F8.6-04, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06, BR-F8-02 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.6.1-06c: buổi COMPLETED đã qua ngày vẫn mở được màn sử` |
+| TC-F8.6.1-06d | AC-F8.6.1-06 | US-F8.6.1 | UC-F8.6 | BR-F8.6-01, BR-F8.6-05, BR-F8.6-04, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06, BR-F8-02 | `ClassApiIntegrationTest#managementCalendarReturnsCompletedSessionsOfOwnBranch` |
+| TC-F8.6.1-06e | AC-F8.6.1-06 | US-F8.6.1 | UC-F8.6 | BR-F8.6-01, BR-F8.6-05, BR-F8.6-04, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06, BR-F8-02 | `ClassApiIntegrationTest#sharedCalendarsKeepHidingCompletedSessions` |
+| TC-F8.6.1-06g | AC-F8.6.1-06 | US-F8.6.1 | UC-F8.6 | BR-F8.6-01, BR-F8.6-05, BR-F8.6-04, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06, BR-F8-02 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.6.1-06g: M-04 tải buổi học từ API quản lý có đăng nhập` |
+| TC-F8.6.1-06h | AC-F8.6.1-06 | US-F8.6.1 | UC-F8.6 | BR-F8.6-01, BR-F8.6-05, BR-F8.6-04, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06, BR-F8-02 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.6.1-06h: API phòng lỗi (503) thì quản lý vẫn thấy lịch` |
 | TC-F8.6.1-07a | AC-F8.6.1-07 | US-F8.6.1 | UC-F8.6 | BR-F8.6-01, BR-F8.6-03, BR-F8.6-04, BR-F8.6-05, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06, BR-F8-02 | `ClassApiIntegrationTest#firstNoShowLocksAndCorrectionDoesNotReevaluateLock` |
 | TC-F8.6.1-08a | AC-F8.6.1-08 | US-F8.6.1 | UC-F8.6 | BR-F8.6-01, BR-F8.6-03, BR-F8.6-04, BR-F8.6-05, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06, BR-F8-02 | `ClassApiIntegrationTest#firstNoShowLocksAndCorrectionDoesNotReevaluateLock` |
 | TC-F8.6.1-09a | AC-F8.6.1-09 | US-F8.6.1 | UC-F8.6 | BR-F8.6-05, BR-F8.6-06, BR-F8.6-01, BR-F8.6-04, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8-02 | `ClassApiIntegrationTest#firstNoShowLocksAndCorrectionDoesNotReevaluateLock` |
 | TC-F8.6.1-10a | AC-F8.6.1-10 | US-F8.6.1 | UC-F8.6 | BR-F8-02, BR-F8.6-01, BR-F8.6-04, BR-F8.6-05, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06 | `ClassApiIntegrationTest#firstNoShowLocksAndCorrectionDoesNotReevaluateLock` |
+| TC-F8.6.1-10b | AC-F8.6.1-10 | US-F8.6.1 | UC-F8.6 | BR-F8-02, BR-F8.6-01, BR-F8.6-04, BR-F8.6-05, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.6.1-10b: tìm hội viên rồi xác nhận mới gỡ khóa đặt lớp` |
+| TC-F8.6.1-10c | AC-F8.6.1-10 | US-F8.6.1 | UC-F8.6 | BR-F8-02, BR-F8.6-01, BR-F8.6-04, BR-F8.6-05, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.6.1-10c: đang chờ gỡ khóa mà rời trang rồi quay lại th` |
+| TC-F8.6.1-10d | AC-F8.6.1-10 | US-F8.6.1 | UC-F8.6 | BR-F8-02, BR-F8.6-01, BR-F8.6-04, BR-F8.6-05, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05m, TC-F8.6.1-10d: kết quả lưu, ngừng lịch lặp và` |
 | TC-F8.6.1-11a | AC-F8.6.1-11 | US-F8.6.1 | UC-F8.6 | BR-F8-02, BR-F8.6-01, BR-F8.6-04, BR-F8.6-05, BR-F8.6-03, BR-F8.3-02, BR-F8.6-02, BR-F8.6-06 | `ClassApiIntegrationTest#firstNoShowLocksAndCorrectionDoesNotReevaluateLock` |
 | TC-F8.7.1-01a | AC-F8.7.1-01 | US-F8.7.1 | UC-F8.7 | BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#scheduleApiCreatesReadsUpdatesDeactivatesAndChecksNumericFields` |
+| TC-F8.7.1-01b | AC-F8.7.1-01 | US-F8.7.1 | UC-F8.7 | BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#managerListsClassTypes` |
+| TC-F8.7.1-01c | AC-F8.7.1-01 | US-F8.7.1 | UC-F8.7 | BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-01c: đang chờ tạo lịch lặp mà rời trang rồi quay l` |
 | TC-F8.7.1-02a | AC-F8.7.1-02 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#validatesResourcesDatesCapacityAndRole` |
+| TC-F8.7.1-02b | AC-F8.7.1-02 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-02b: thiếu dữ liệu thì không gửi yêu cầu tạo lịch` |
+| TC-F8.7.1-02c | AC-F8.7.1-02 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-02c: giờ kết thúc không sửa là 18:00:00, sửa giờ b` |
+| TC-F8.7.1-02d | AC-F8.7.1-02 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-02d: nhập năm 5 chữ số vào ngày của form lịch lặp ` |
 | TC-F8.7.1-03a | AC-F8.7.1-03 | US-F8.7.1 | UC-F8.7 | BR-F8.7-06, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#recurringOverlapUsesActualWeekdaysNotJustIntersectingDateRanges` |
 | TC-F8.7.1-03b | AC-F8.7.1-03 | US-F8.7.1 | UC-F8.7 | BR-F8.7-06, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#recurringUpdateRejectsConflictWithItsOwnRescheduledSession` |
 | TC-F8.7.1-03c | AC-F8.7.1-03 | US-F8.7.1 | UC-F8.7 | BR-F8.7-06, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#scheduleRejectsConcreteRoomTrainerAndPtConflicts` |
@@ -3390,16 +3769,53 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F8.7.1-05a | AC-F8.7.1-05 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-04, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#scheduleGenerationIsIdempotentSnapshotsAndDeactivationPreserveSessions` |
 | TC-F8.7.1-05b | AC-F8.7.1-05 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-04, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#calendarsPreserveGeneratedClassTypeAfterScheduleEdit` |
 | TC-F8.7.1-05c | AC-F8.7.1-05 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-04, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassSessionTypeMigrationIntegrationTest#migrationBackfillsExistingSessionsAndAcceptsInsertsFromPreviousBackend` |
+| TC-F8.7.1-05d | AC-F8.7.1-05 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-04, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05d: sửa lịch lặp giữ loại lớp cũ và báo buổi đã s` |
+| TC-F8.7.1-05e | AC-F8.7.1-05 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-04, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05e: mở sửa lịch lặp khác khi đang chờ lưu thì lưu` |
+| TC-F8.7.1-05f | AC-F8.7.1-05 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-04, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05f: đang chờ lưu lịch lặp thì các ô của form đó k` |
+| TC-F8.7.1-05g | AC-F8.7.1-05 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-04, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05g: lịch lặp có giờ lẻ giây, chỉ sửa sức chứa thì` |
+| TC-F8.7.1-05h | AC-F8.7.1-05 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-04, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05h: ngừng lịch xong mà danh sách mới chưa về thì ` |
+| TC-F8.7.1-05i | AC-F8.7.1-05 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-04, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05i: lưu lịch lặp xong mà danh sách tải lại lỗi th` |
+| TC-F8.7.1-05j | AC-F8.7.1-05 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-04, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05j: đang mở form sửa một lịch lặp mà ngừng chính ` |
+| TC-F8.7.1-05k | AC-F8.7.1-05 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-04, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05k: lịch tải lại trong lúc form sửa lịch lặp đang` |
+| TC-F8.7.1-05l | AC-F8.7.1-05 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-04, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05l: sửa giờ bắt đầu rồi nhập lại đúng giờ đang hi` |
+| TC-F8.7.1-05m | AC-F8.7.1-05 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-04, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-05m, TC-F8.6.1-10d: kết quả lưu, ngừng lịch lặp và` |
 | TC-F8.7.1-06a | AC-F8.7.1-06 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.1-03, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#changeCapacityRespectsOccupiedSeatsAndRoom` |
 | TC-F8.7.1-07a | AC-F8.7.1-07 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#changeCapacityRejectsStartedCancelledOrForeignSessions` |
+| TC-F8.7.1-07b | AC-F8.7.1-07 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07b: sức chứa bị từ chối thì hiện nguyên câu của A` |
+| TC-F8.7.1-07c | AC-F8.7.1-07 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07c: đổi khoảng ngày khi đang chờ lưu thì tải lại ` |
+| TC-F8.7.1-07d | AC-F8.7.1-07 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07d: đang chờ lưu sức chứa thì ô nhập của form đó ` |
+| TC-F8.7.1-07e | AC-F8.7.1-07 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07e: lưu sức chứa xong mà lịch mới chưa về thì các` |
+| TC-F8.7.1-07f | AC-F8.7.1-07 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07f: sức chứa bị từ chối mà lịch mới chưa về thì f` |
+| TC-F8.7.1-07g | AC-F8.7.1-07 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07g: đang chờ lưu sức chứa mà rời trang rồi quay l` |
+| TC-F8.7.1-07h | AC-F8.7.1-07 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07h: đang chờ lưu sức chứa mà bấm Xem lịch lại thì` |
+| TC-F8.7.1-07i | AC-F8.7.1-07 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07i, TC-F8.7.1-11f: kết quả sửa sức chứa và hủy bu` |
 | TC-F8.7.1-08a | AC-F8.7.1-08 | US-F8.7.1 | UC-F8.7 | BR-F8-04, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#staffCannotCrossBranchesAndMemberCannotReadOrCancelOthersBookings` |
 | TC-F8.7.1-08b | AC-F8.7.1-08 | US-F8.7.1 | UC-F8.7 | BR-F8-04, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#scheduleApiDistinguishesMissingOutOfScopeAndIneligibleResources` |
 | TC-F8.7.1-08c | AC-F8.7.1-08 | US-F8.7.1 | UC-F8.7 | BR-F8-04, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#changesPreserveBookingsUntilCancellationAndPublishRecipientSnapshot` |
+| TC-F8.7.1-08d | AC-F8.7.1-08 | US-F8.7.1 | UC-F8.7 | BR-F8-04, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-08d: chủ chuỗi chỉ có phần buổi học, không có lịch` |
+| TC-F8.7.1-08e | AC-F8.7.1-08 | US-F8.7.1 | UC-F8.7 | BR-F8-04, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-08e: chủ chuỗi đổi chi nhánh rồi quay lại khi yêu ` |
+| TC-F8.7.1-08f | AC-F8.7.1-08 | US-F8.7.1 | UC-F8.7 | BR-F8-04, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#managementCalendarIsScopedByRoleAndBranch` |
 | TC-F8.7.1-09a | AC-F8.7.1-09 | US-F8.7.1 | UC-F8.7 | BR-F8.4-03, BR-F8.7-02, BR-F8.7-06, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-04, BR-F8.1-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#changesPreserveBookingsUntilCancellationAndPublishRecipientSnapshot` |
 | TC-F8.7.1-09b | AC-F8.7.1-09 | US-F8.7.1 | UC-F8.7 | BR-F8.4-03, BR-F8.7-02, BR-F8.7-06, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-04, BR-F8.1-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#rejectsRoomCapacityAndActualTimeConflict` |
 | TC-F8.7.1-10a | AC-F8.7.1-10 | US-F8.7.1 | UC-F8.7 | BR-F8-03, BR-F8.8-02, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8.7-05 | `ClassApiIntegrationTest#changesPreserveBookingsUntilCancellationAndPublishRecipientSnapshot` |
 | TC-F8.7.1-10b | AC-F8.7.1-10 | US-F8.7.1 | UC-F8.7 | BR-F8-03, BR-F8.8-02, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8.7-05 | `ClassApiIntegrationTest#rejectsRoomCapacityAndActualTimeConflict` |
+| TC-F8.7.1-10c | AC-F8.7.1-10 | US-F8.7.1 | UC-F8.7 | BR-F8-03, BR-F8.8-02, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10c: đổi giờ gửi giờ Việt Nam và tải lại lịch` |
+| TC-F8.7.1-10d | AC-F8.7.1-10 | US-F8.7.1 | UC-F8.7 | BR-F8-03, BR-F8.8-02, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10d: mở form đổi buổi khác khi đang chờ lưu thì lư` |
+| TC-F8.7.1-10e | AC-F8.7.1-10 | US-F8.7.1 | UC-F8.7 | BR-F8-03, BR-F8.8-02, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10e: tải lại lịch lỗi (503) rồi bấm Thử lại thì fo` |
+| TC-F8.7.1-10f | AC-F8.7.1-10 | US-F8.7.1 | UC-F8.7 | BR-F8-03, BR-F8.8-02, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10f: buổi qua nửa đêm (23:30 đến 00:30 hôm sau) đổ` |
+| TC-F8.7.1-10g | AC-F8.7.1-10 | US-F8.7.1 | UC-F8.7 | BR-F8-03, BR-F8.8-02, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10g: buổi có giờ lẻ giây, chỉ sửa giờ kết thúc thì` |
+| TC-F8.7.1-10h | AC-F8.7.1-10 | US-F8.7.1 | UC-F8.7 | BR-F8-03, BR-F8.8-02, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10h: chỉ đổi ngày của buổi qua nửa đêm thì ngày kế` |
+| TC-F8.7.1-10i | AC-F8.7.1-10 | US-F8.7.1 | UC-F8.7 | BR-F8-03, BR-F8.8-02, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10i: giờ kết thúc không sau giờ bắt đầu, hoặc ngày` |
+| TC-F8.7.1-10j | AC-F8.7.1-10 | US-F8.7.1 | UC-F8.7 | BR-F8-03, BR-F8.8-02, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10j: mở form đổi giờ trước giờ bắt đầu nhưng bấm l` |
+| TC-F8.7.1-10k | AC-F8.7.1-10 | US-F8.7.1 | UC-F8.7 | BR-F8-03, BR-F8.8-02, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10k: lịch tải lại trong lúc form đổi giờ đang mở t` |
+| TC-F8.7.1-10l | AC-F8.7.1-10 | US-F8.7.1 | UC-F8.7 | BR-F8-03, BR-F8.8-02, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10l: sửa giờ bắt đầu rồi nhập lại đúng giờ đang hi` |
+| TC-F8.7.1-10m | AC-F8.7.1-10 | US-F8.7.1 | UC-F8.7 | BR-F8-03, BR-F8.8-02, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-10m: nhập năm 5 chữ số vào ngày của form đổi giờ t` |
 | TC-F8.7.1-11a | AC-F8.7.1-11 | US-F8.7.1 | UC-F8.7 | BR-F8.7-05, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02 | `ClassApiIntegrationTest#changesPreserveBookingsUntilCancellationAndPublishRecipientSnapshot` |
+| TC-F8.7.1-11b | AC-F8.7.1-11 | US-F8.7.1 | UC-F8.7 | BR-F8.7-05, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-11b: hủy buổi phải xác nhận trước khi gửi` |
+| TC-F8.7.1-11c | AC-F8.7.1-11 | US-F8.7.1 | UC-F8.7 | BR-F8.7-05, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-11c: hủy buổi xong mà lịch mới chưa về thì buổi đã` |
+| TC-F8.7.1-11d | AC-F8.7.1-11 | US-F8.7.1 | UC-F8.7 | BR-F8.7-05, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-11d: mở hộp thoại hủy trước giờ bắt đầu nhưng bấm ` |
+| TC-F8.7.1-11e | AC-F8.7.1-11 | US-F8.7.1 | UC-F8.7 | BR-F8.7-05, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-11e: đang chờ hủy buổi mà rời trang rồi quay lại t` |
+| TC-F8.7.1-11f | AC-F8.7.1-11 | US-F8.7.1 | UC-F8.7 | BR-F8.7-05, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07i, TC-F8.7.1-11f: kết quả sửa sức chứa và hủy bu` |
 | TC-F8.7.1-12a | AC-F8.7.1-12 | US-F8.7.1 | UC-F8.7 | BR-F8.4-03, BR-F8-03, BR-F8.7-05, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.8-02 | `ClassApiIntegrationTest#notificationFailureIsIsolatedAndRollbackDoesNotPublish` |
 | TC-F8.8.1-01a | AC-F8.8.1-01 | US-F8.8.1 | UC-F8.8 | BR-F8.8-01, BR-F8.8-03, BR-F8.8-02, BR-F8.7-06 | `ClassApiIntegrationTest#scheduleGenerationIsIdempotentSnapshotsAndDeactivationPreserveSessions` |
 | TC-F8.8.1-02a | AC-F8.8.1-02 | US-F8.8.1 | UC-F8.8 | BR-F8.8-02, BR-F8.8-01, BR-F8.8-03, BR-F8.7-06 | `ClassApiIntegrationTest#concurrentGenerationAndChangedSessionDoNotCreateDuplicates` |
@@ -3408,31 +3824,63 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F8.8.1-05a | AC-F8.8.1-05 | US-F8.8.1 | UC-F8.8 | BR-F8.8-01, BR-F8.8-03, BR-F8.7-06, BR-F8.8-02 | `ClassApiIntegrationTest#generationRejectsInactiveRoomOrConflictingSession` |
 | TC-F9.1.1-01a | AC-F9.1.1-01 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityApiIntegrationTest#createAvailabilityTakesTrainerFromTokenAndPreservesVnTime` |
 | TC-F9.1.1-01b | AC-F9.1.1-01 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityApiIntegrationTest#readSqlSeededTimeColumnWithoutTimezoneShift` |
+| TC-F9.1.1-01c | AC-F9.1.1-01 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-01c: hiện khung rảnh theo thứ, thêm khung hợp lệ g` |
+| TC-F9.1.1-01d | AC-F9.1.1-01 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-01d: đang thêm khung mà chuyển màn rồi quay lại th` |
 | TC-F9.1.1-02a | AC-F9.1.1-02 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityApiIntegrationTest#invalidInputReturns400` |
+| TC-F9.1.1-02b | AC-F9.1.1-02 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-02b: thiếu thứ hoặc giờ kết thúc không sau giờ bắt` |
 | TC-F9.1.1-03a | AC-F9.1.1-03 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityTest#overlapsHalfOpenSameDay` |
 | TC-F9.1.1-03b | AC-F9.1.1-03 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityApiIntegrationTest#overlapSameTrainerIs422ButAdjacentOrOtherTrainerIs201` |
 | TC-F9.1.1-03c | AC-F9.1.1-03 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityApiIntegrationTest#updateOverlapSameTrainerIs422` |
+| TC-F9.1.1-03d | AC-F9.1.1-03 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-03d: khung chồng lên khung đã có thì hiện đúng câu` |
+| TC-F9.1.1-03e | AC-F9.1.1-03 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-03e: đang thêm khung mà chuyển màn rồi quay lại, A` |
 | TC-F9.1.1-04a | AC-F9.1.1-04 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityTest#overlapsHalfOpenSameDay` |
 | TC-F9.1.1-04b | AC-F9.1.1-04 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityApiIntegrationTest#overlapSameTrainerIs422ButAdjacentOrOtherTrainerIs201` |
 | TC-F9.1.1-05a | AC-F9.1.1-05 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityApiIntegrationTest#overlapSameTrainerIs422ButAdjacentOrOtherTrainerIs201` |
 | TC-F9.1.1-06a | AC-F9.1.1-06 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityApiIntegrationTest#updateOverlapSameTrainerIs422` |
 | TC-F9.1.1-06b | AC-F9.1.1-06 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityApiIntegrationTest#updateNarrowBlockedByFutureBookedButWidenAllowed` |
+| TC-F9.1.1-06c | AC-F9.1.1-06 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06c: bấm Sửa điền sẵn khung, lưu gửi PUT đúng mã k` |
+| TC-F9.1.1-06d | AC-F9.1.1-06 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06d: đang lưu khung thì không mở sửa khung khác, đ` |
+| TC-F9.1.1-06e | AC-F9.1.1-06 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06e: đang lưu khung thì không xóa được khung đó` |
+| TC-F9.1.1-06f | AC-F9.1.1-06 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06f: sửa một giờ của khung có phần giây thì giờ kh` |
+| TC-F9.1.1-06g | AC-F9.1.1-06 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06g: khung có hai giờ chỉ lệch nhau phần giây, chỉ` |
+| TC-F9.1.1-06h | AC-F9.1.1-06 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06h: đang lưu khung mà chuyển màn rồi quay lại thì` |
+| TC-F9.1.1-06i | AC-F9.1.1-06 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-06i: lưu khung bị API từ chối (422) lúc đang ở màn` |
 | TC-F9.1.1-07a | AC-F9.1.1-07 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `TrainerAvailabilityTest#vnTimezoneBoundaryAtEarlyMorning` |
 | TC-F9.1.1-07b | AC-F9.1.1-07 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `TrainerAvailabilityTest#adjacentSlotBoundaryDoesNotOverlap` |
 | TC-F9.1.1-07c | AC-F9.1.1-07 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `TrainerAvailabilityApiIntegrationTest#deleteBlockedByFutureBookedOtherwiseHardDeletesAndAudits` |
 | TC-F9.1.1-07d | AC-F9.1.1-07 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `TrainerAvailabilityApiIntegrationTest#updateNarrowBlockedByFutureBookedButWidenAllowed` |
 | TC-F9.1.1-07e | AC-F9.1.1-07 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `TrainerAvailabilityApiIntegrationTest#vnTimezoneEarlyMorningBlocksCorrectVnWeekday` |
+| TC-F9.1.1-07f | AC-F9.1.1-07 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-07f: xóa khung đang có hội viên đặt thì hiện đúng ` |
+| TC-F9.1.1-07g | AC-F9.1.1-07 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-07g: đang xóa khung mà chuyển màn rồi quay lại thì` |
 | TC-F9.1.1-08a | AC-F9.1.1-08 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `TrainerAvailabilityApiIntegrationTest#pastOrNonBookedSessionsDoNotBlockDelete` |
+| TC-F9.1.1-08b | AC-F9.1.1-08 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-08b: xóa khung không còn buổi đã đặt thì gọi DELET` |
+| TC-F9.1.1-08c | AC-F9.1.1-08 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-08c: đang xóa khung thì không mở sửa khung đó, để ` |
+| TC-F9.1.1-08d | AC-F9.1.1-08 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-08d: đang xóa khung mà form sửa khung đó còn mở th` |
+| TC-F9.1.1-08e | AC-F9.1.1-08 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-08e: xóa khung đã không còn trên máy chủ (404) thì` |
+| TC-F9.1.1-08f | AC-F9.1.1-08 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-08f: xóa xong mà danh sách mới chưa về thì khung v` |
+| TC-F9.1.1-08g | AC-F9.1.1-08 | US-F9.1.1 | UC-F9.1 | BR-F9.15, BR-F9.14 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-08g: lưu khung bị từ chối rồi xóa chính khung đó t` |
 | TC-F9.1.1-09a | AC-F9.1.1-09 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityApiIntegrationTest#trainerScheduleReturnsAvailabilitiesPtAndAssignedClassSessionsInVnRange` |
+| TC-F9.1.1-09b | AC-F9.1.1-09 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.1.1-09b: xem tuần hiện tại gồm khung rảnh, buổi PT và ` |
+| TC-F9.1.1-09c | AC-F9.1.1-09 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.1.1-09c: trang mở sẵn qua 00:00 thứ Hai thì nút Tuần n` |
+| TC-F9.1.1-09d | AC-F9.1.1-09 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.1.1-09d: tải lại lịch lỗi sau khi xác nhận thì vẫn giữ` |
+| TC-F9.1.1-09e | AC-F9.1.1-09 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-09e: khung rảnh lưu xong lúc đang xem Lịch dạy thì` |
 | TC-F9.1.1-10a | AC-F9.1.1-10 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityApiIntegrationTest#otherTrainerIs403AndMissingSlotIs404` |
 | TC-F9.1.1-11a | AC-F9.1.1-11 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityApiIntegrationTest#nonTrainerCannotAccessPtEndpoints` |
 | TC-F9.1.1-11b | AC-F9.1.1-11 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `TrainerAvailabilityApiIntegrationTest#anonymousIs401AndInactiveTrainerIs403` |
+| TC-F9.1.1-11c | AC-F9.1.1-11 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerAvailabilityPage.test.tsx › TC-F9.1.1-11c: người không phải PT mở trang thì hiện đúng câ` |
+| TC-F9.1.1-11d | AC-F9.1.1-11 | US-F9.1.1 | UC-F9.1 | BR-F9.14, BR-F9.15 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.1.1-11d: người không phải PT mở lịch dạy thì hiện đúng` |
 | TC-F9.2.1-01a | AC-F9.2.1-01 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#bookSuccess` |
 | TC-F9.2.1-01b | AC-F9.2.1-01 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#acceptsSrsDraftFieldNames` |
 | TC-F9.2.1-01c | AC-F9.2.1-01 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#chainWidePtPackageIsUsable` |
 | TC-F9.2.1-01d | AC-F9.2.1-01 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#sessionBranchIsTrainerBranch` |
+| TC-F9.2.1-01e | AC-F9.2.1-01 | US-F9.2.1 | UC-F9.2 |  | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-01e: đặt buổi gửi giờ Việt Nam và báo thành công` |
+| TC-F9.2.1-01f | AC-F9.2.1-01 | US-F9.2.1 | UC-F9.2 |  | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-01f: đặt xong sau khi đã chuyển tab thì Buổi của t` |
+| TC-F9.2.1-01g | AC-F9.2.1-01 | US-F9.2.1 | UC-F9.2 |  | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-01g: đổi giờ khi đang chờ đặt thì đặt xong không x` |
+| TC-F9.2.1-01h | AC-F9.2.1-01 | US-F9.2.1 | UC-F9.2 |  | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-01h: đổi ngày khi đang chờ đặt thì đặt xong vẫn gi` |
+| TC-F9.2.1-01i | AC-F9.2.1-01 | US-F9.2.1 | UC-F9.2 |  | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-01i: đặt xong lúc đang xem tab Tiến độ thì tab đó ` |
 | TC-F9.2.1-02a | AC-F9.2.1-02 | US-F9.2.1 | UC-F9.2 |  | `TrainerAvailabilityApiIntegrationTest#memberReadsTrainerAvailabilitiesAndInvalidCases` |
 | TC-F9.2.1-02b | AC-F9.2.1-02 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#outsideAvailability` |
+| TC-F9.2.1-02c | AC-F9.2.1-02 | US-F9.2.1 | UC-F9.2 |  | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-02c: giờ rảnh có giây lẻ hiện cả giây, để giờ hiện` |
 | TC-F9.2.1-03a | AC-F9.2.1-03 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#exactlyTwelveHoursAhead` |
 | TC-F9.2.1-03b | AC-F9.2.1-03 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#elevenHoursFiftyNineMinutesAhead` |
 | TC-F9.2.1-04a | AC-F9.2.1-04 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#leadHoursReadFromConfig` |
@@ -3460,9 +3908,16 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.2.1-10d | AC-F9.2.1-10 | US-F9.2.1 | UC-F9.2 |  | `PtSessionConcurrencyIntegrationTest#sameMemberRacesTwoTrainers` |
 | TC-F9.2.1-10e | AC-F9.2.1-10 | US-F9.2.1 | UC-F9.2 |  | `PtSessionConcurrencyIntegrationTest#lastSessionRace` |
 | TC-F9.2.1-10f | AC-F9.2.1-10 | US-F9.2.1 | UC-F9.2 |  | `PtSessionConcurrencyIntegrationTest#bookingRacesClassReschedule` |
+| TC-F9.2.1-10h | AC-F9.2.1-10 | US-F9.2.1 | UC-F9.2 |  | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-10h: đang chờ đặt mà chuyển tab rồi quay lại thì f` |
+| TC-F9.2.1-10i | AC-F9.2.1-10 | US-F9.2.1 | UC-F9.2 |  | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-10i: đặt bị từ chối (409) lúc đang ở tab khác thì ` |
+| TC-F9.2.1-10j | AC-F9.2.1-10 | US-F9.2.1 | UC-F9.2 |  | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-10j: đang chờ đặt mà rời trang rồi quay lại thì fo` |
+| TC-F9.2.1-10k | AC-F9.2.1-10 | US-F9.2.1 | UC-F9.2 |  | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-10k: đang chờ đặt mà đổi sang huấn luyện viên khác` |
+| TC-F9.2.1-10l | AC-F9.2.1-10 | US-F9.2.1 | UC-F9.2 |  | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-10l: đang chờ đặt mà rời trang, quay lại thì danh ` |
 | TC-F9.2.1-11a | AC-F9.2.1-11 | US-F9.2.1 | UC-F9.2 |  | `TrainerAvailabilityApiIntegrationTest#memberReadsTrainerAvailabilitiesAndInvalidCases` |
 | TC-F9.2.1-11b | AC-F9.2.1-11 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#invalidInput` |
 | TC-F9.2.1-11c | AC-F9.2.1-11 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#trainerNotFound` |
+| TC-F9.2.1-11d | AC-F9.2.1-11 | US-F9.2.1 | UC-F9.2 |  | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-11d: bấm Đặt buổi khi chưa nhập giờ thì nhắc nhập,` |
+| TC-F9.2.1-11e | AC-F9.2.1-11 | US-F9.2.1 | UC-F9.2 |  | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-11e: nhập năm 5 chữ số vào ngày tập thì báo ngày k` |
 | TC-F9.2.1-12a | AC-F9.2.1-12 | US-F9.2.1 | UC-F9.2 |  | `TrainerAvailabilityApiIntegrationTest#memberReadsTrainerAvailabilitiesAndInvalidCases` |
 | TC-F9.2.1-12b | AC-F9.2.1-12 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#nonMemberIsForbidden` |
 | TC-F9.2.1-12c | AC-F9.2.1-12 | US-F9.2.1 | UC-F9.2 |  | `PtSessionBookingApiIntegrationTest#anonymousIs401` |
@@ -3473,6 +3928,11 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.2.1-14b | AC-F9.2.1-14 | US-F9.2.1 | UC-F9.2 |  | `PtAuxiliaryApiIntegrationTest#trainersEndpointValidatesBranchId` |
 | TC-F9.3.1-01a | AC-F9.3.1-01 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#confirmSuccess` |
 | TC-F9.3.1-01b | AC-F9.3.1-01 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#notFound` |
+| TC-F9.3.1-01b | AC-F9.3.1-01 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.3.1-11b, TC-F9.3.1-01b, TC-F9.3.1-08b: quản lý mở tab ` |
+| TC-F9.3.1-01c | AC-F9.3.1-01 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-01c: buổi PT đã tới giờ trong ngày có nút Đã diễn ` |
+| TC-F9.3.1-01e | AC-F9.3.1-01 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-01e: đổi tuần khi đang chờ xác nhận thì tải lại đú` |
+| TC-F9.3.1-01f | AC-F9.3.1-01 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-01f: buổi A đang chờ xác nhận thì vẫn khóa dù buổi` |
+| TC-F9.3.1-01g | AC-F9.3.1-01 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-01g: chuyển màn rồi quay lại khi đang chờ xác nhận` |
 | TC-F9.3.1-02a | AC-F9.3.1-02 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtCommissionTest#formula` |
 | TC-F9.3.1-02b | AC-F9.3.1-02 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtCommissionTest#missingDataGivesZero` |
 | TC-F9.3.1-02c | AC-F9.3.1-02 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtCommissionTest#invalidTotalSessions` |
@@ -3481,14 +3941,21 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.3.1-02f | AC-F9.3.1-02 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#commissionUsesNetPrice` |
 | TC-F9.3.1-02g | AC-F9.3.1-02 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#nullRateGivesZeroCommission` |
 | TC-F9.3.1-03a | AC-F9.3.1-03 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#beforeStartRejected` |
+| TC-F9.3.1-03b | AC-F9.3.1-03 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-03b: buổi PT chưa tới giờ bắt đầu thì không hiện n` |
+| TC-F9.3.1-03c | AC-F9.3.1-03 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-03c: trang mở sẵn tự hiện nút khi tới giờ bắt đầu ` |
 | TC-F9.3.1-04a | AC-F9.3.1-04 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#secondTimeRejected` |
 | TC-F9.3.1-04b | AC-F9.3.1-04 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#cancelledRejected` |
 | TC-F9.3.1-04c | AC-F9.3.1-04 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#leftoverSessionOnUsedUpPackage` |
+| TC-F9.3.1-04d | AC-F9.3.1-04 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-04d: xác nhận xong mà lịch mới chưa về thì buổi đã` |
 | TC-F9.3.1-05a | AC-F9.3.1-05 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionConcurrencyIntegrationTest#sessionCompletedWhileWaitingIs409` |
 | TC-F9.3.1-05b | AC-F9.3.1-05 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionConcurrencyIntegrationTest#doubleConfirmRace` |
 | TC-F9.3.1-05c | AC-F9.3.1-05 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionConcurrencyIntegrationTest#confirmVersusNoShowRace` |
 | TC-F9.3.1-05d | AC-F9.3.1-05 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionConcurrencyIntegrationTest#lastSessionRace` |
 | TC-F9.3.1-05e | AC-F9.3.1-05 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionConcurrencyIntegrationTest#confirmLastRacesMemberCancellingFuture` |
+| TC-F9.3.1-05f | AC-F9.3.1-05 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-05f: thao tác khác vừa cập nhật buổi (409) thì hiệ` |
+| TC-F9.3.1-05g | AC-F9.3.1-05 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-05g: yêu cầu xác nhận bị từ chối (409) lúc đang ở ` |
+| TC-F9.3.1-05h | AC-F9.3.1-05 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-05h: xác nhận bị từ chối mà lịch mới chưa về thì b` |
+| TC-F9.3.1-05i | AC-F9.3.1-05 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-05i: hai buổi cùng bị từ chối thì hiện đủ thông bá` |
 | TC-F9.3.1-06a | AC-F9.3.1-06 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#lastSessionExpiresAndPullsNextPackage` |
 | TC-F9.3.1-06b | AC-F9.3.1-06 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#overdueUpcomingKeepsItsDates` |
 | TC-F9.3.1-06c | AC-F9.3.1-06 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#noShowOnLastSessionPullsNextPackage` |
@@ -3501,18 +3968,26 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.3.1-07b | AC-F9.3.1-07 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#futureSessionsCancelledWithoutNextPackage` |
 | TC-F9.3.1-08a | AC-F9.3.1-08 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#noShowDeductsWithoutCommission` |
 | TC-F9.3.1-08b | AC-F9.3.1-08 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#noShowOnLastSessionPullsNextPackage` |
+| TC-F9.3.1-08b | AC-F9.3.1-08 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.3.1-11b, TC-F9.3.1-01b, TC-F9.3.1-08b: quản lý mở tab ` |
 | TC-F9.3.1-08c | AC-F9.3.1-08 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#managerNoShowAfterDeadline` |
+| TC-F9.3.1-08d | AC-F9.3.1-08 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-08d: nút Hội viên vắng gọi PATCH no-show và báo đã` |
+| TC-F9.3.1-08e | AC-F9.3.1-08 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-08e: buổi A xong trong lúc hộp thoại ghi vắng của ` |
 | TC-F9.3.1-09a | AC-F9.3.1-09 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `PtSessionCompletionApiIntegrationTest#trainerAt2359Allowed` |
 | TC-F9.3.1-09b | AC-F9.3.1-09 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `PtSessionCompletionApiIntegrationTest#trainerAtMidnightRejected` |
 | TC-F9.3.1-09c | AC-F9.3.1-09 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `PtSessionCompletionApiIntegrationTest#managerAfterDeadlineAllowedWithAudit` |
 | TC-F9.3.1-09d | AC-F9.3.1-09 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `PtSessionCompletionApiIntegrationTest#managerNoShowAfterDeadline` |
 | TC-F9.3.1-09e | AC-F9.3.1-09 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `PtSessionCompletionApiIntegrationTest#managerConfirmsOnPackageExpiredByDate` |
+| TC-F9.3.1-09f | AC-F9.3.1-09 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-09f: buổi PT BOOKED đã qua 23:59 ngày tập thì ẩn n` |
+| TC-F9.3.1-09g | AC-F9.3.1-09 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-09g: hộp thoại xác nhận mở trước 00:00 mà bấm sau ` |
+| TC-F9.3.1-09h | AC-F9.3.1-09 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `features/trainer/pages/TrainerSchedulePage.test.tsx › TC-F9.3.1-09h: hộp thoại ghi vắng mở trước 00:00 mà bấm sau ` |
 | TC-F9.3.1-10a | AC-F9.3.1-10 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#otherTrainerForbidden` |
 | TC-F9.3.1-10b | AC-F9.3.1-10 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#otherBranchManagerForbidden` |
 | TC-F9.3.1-10c | AC-F9.3.1-10 | US-F9.3.1 | UC-F9.3 | BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#otherRolesForbidden` |
 | TC-F9.3.1-11a | AC-F9.3.1-11 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `PtAuxiliaryApiIntegrationTest#managerListsOverdueUnconfirmedPtSessions` |
 | TC-F9.3.1-11b | AC-F9.3.1-11 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `PtAuxiliaryApiIntegrationTest#sameDaySessionBeforeMidnightIsNotOverdue` |
+| TC-F9.3.1-11b | AC-F9.3.1-11 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.3.1-11b, TC-F9.3.1-01b, TC-F9.3.1-08b: quản lý mở tab ` |
 | TC-F9.3.1-12a | AC-F9.3.1-12 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `PtAuxiliaryApiIntegrationTest#overdueEndpointRestrictsToBranchManager` |
+| TC-F9.3.1-12b | AC-F9.3.1-12 | US-F9.3.1 | UC-F9.3 | BR-F9.19, BR-F9.18 | `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.7.1-13b, TC-F9.7.1-04b, TC-F9.3.1-12b: lễ tân xem buổi` |
 | TC-F9.4.1-01a | AC-F9.4.1-01 | US-F9.4.1 | UC-F9.4 | BR-F9.10 | `WorkoutPlanApiIntegrationTest#createSuccess` |
 | TC-F9.4.1-01b | AC-F9.4.1-01 | US-F9.4.1 | UC-F9.4 | BR-F9.10 | `WorkoutPlanApiIntegrationTest#datesAreOptional` |
 | TC-F9.4.1-01c | AC-F9.4.1-01 | US-F9.4.1 | UC-F9.4 | BR-F9.10 | `WorkoutPlanApiIntegrationTest#listPlans` |
@@ -3550,6 +4025,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.5.1-05a | AC-F9.5.1-05 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `WorkoutLogApiIntegrationTest#forbiddenAndNotFound` |
 | TC-F9.5.1-06a | AC-F9.5.1-06 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `WorkoutLogApiIntegrationTest#otherRolesForbidden` |
 | TC-F9.6.1-01a | AC-F9.6.1-01 | US-F9.6.1 | UC-F9.6 | BR-F9.12, BR-F9.10, BR-F9.13 | `ProgressApiIntegrationTest#memberSeesOnlyOwn` |
+| TC-F9.6.1-01b | AC-F9.6.1-01 | US-F9.6.1 | UC-F9.6 | BR-F9.12, BR-F9.10, BR-F9.13 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.6.1-01b: tab tiến độ đọc tiến độ của chính hội viên` |
 | TC-F9.6.1-02a | AC-F9.6.1-02 | US-F9.6.1 | UC-F9.6 | BR-F9.10, BR-F9.12, BR-F9.13 | `ProgressApiIntegrationTest#trainerSeesStudentProgress` |
 | TC-F9.6.1-02b | AC-F9.6.1-02 | US-F9.6.1 | UC-F9.6 | BR-F9.10, BR-F9.12, BR-F9.13 | `ProgressApiIntegrationTest#defaultRange` |
 | TC-F9.6.1-03a | AC-F9.6.1-03 | US-F9.6.1 | UC-F9.6 | BR-F9.10, BR-F9.12, BR-F9.13 | `ProgressApiIntegrationTest#trainerScope` |
@@ -3559,18 +4035,30 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.6.1-06a | AC-F9.6.1-06 | US-F9.6.1 | UC-F9.6 | BR-F9.13, BR-F9.10, BR-F9.12 | `ProgressApiIntegrationTest#rawDataOnly` |
 | TC-F9.6.1-07a | AC-F9.6.1-07 | US-F9.6.1 | UC-F9.6 | BR-F9.10, BR-F9.12, BR-F9.13 | `ProgressApiIntegrationTest#otherRoles` |
 | TC-F9.7.1-01a | AC-F9.7.1-01 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#memberCancelsAtExactlyTwelveHours` |
+| TC-F9.7.1-01b | AC-F9.7.1-01 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-01b: hủy buổi phải xác nhận rồi tải lại danh sách` |
+| TC-F9.7.1-01c | AC-F9.7.1-01 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-01c: đặt và hủy cùng đang chờ, đặt xong trước thì ` |
+| TC-F9.7.1-01d | AC-F9.7.1-01 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-01d: rời tab rồi quay lại khi đang chờ hủy thì dan` |
+| TC-F9.7.1-01e | AC-F9.7.1-01 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-01e: buổi A hủy xong trong lúc hộp thoại hủy của b` |
+| TC-F9.7.1-01f | AC-F9.7.1-01 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-01f: hai buổi cùng đang chờ hủy thì mỗi buổi khóa ` |
 | TC-F9.7.1-02a | AC-F9.7.1-02 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#memberCancelsAtExactlyTwelveHours` |
 | TC-F9.7.1-02b | AC-F9.7.1-02 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#memberCancelsTooLate` |
 | TC-F9.7.1-02c | AC-F9.7.1-02 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#lateCancelMessageDependsOnRole` |
+| TC-F9.7.1-02d | AC-F9.7.1-02 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-02d: hủy sát giờ hiện nguyên câu của API` |
+| TC-F9.7.1-02e | AC-F9.7.1-02 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-02e: hủy buổi A bị từ chối rồi gửi hủy buổi B thì ` |
+| TC-F9.7.1-02f | AC-F9.7.1-02 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-02f: kết quả hủy của nhiều buổi thì mỗi câu ghi rõ` |
 | TC-F9.7.1-03a | AC-F9.7.1-03 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#cancelLeadReadsBranchConfig` |
 | TC-F9.7.1-04a | AC-F9.7.1-04 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#receptionistCancelsOnBehalf` |
 | TC-F9.7.1-04b | AC-F9.7.1-04 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#lateCancelMessageDependsOnRole` |
+| TC-F9.7.1-04b | AC-F9.7.1-04 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.7.1-13b, TC-F9.7.1-04b, TC-F9.3.1-12b: lễ tân xem buổi` |
 | TC-F9.7.1-05a | AC-F9.7.1-05 | US-F9.7.1 | UC-F9.7 | BR-F9.17, BR-F9.16 | `PtSessionCancelApiIntegrationTest#managerCancelsWithReason` |
+| TC-F9.7.1-05b | AC-F9.7.1-05 | US-F9.7.1 | UC-F9.7 | BR-F9.17, BR-F9.16 | `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.7.1-05b, TC-F9.7.1-06b: quản lý chi nhánh hủy hộ bắt b` |
 | TC-F9.7.1-06a | AC-F9.7.1-06 | US-F9.7.1 | UC-F9.7 | BR-F9.17, BR-F9.16 | `PtSessionCancelApiIntegrationTest#managerBlankReason` |
 | TC-F9.7.1-06b | AC-F9.7.1-06 | US-F9.7.1 | UC-F9.7 | BR-F9.17, BR-F9.16 | `PtSessionCancelApiIntegrationTest#managerNoBody` |
+| TC-F9.7.1-06b | AC-F9.7.1-06 | US-F9.7.1 | UC-F9.7 | BR-F9.17, BR-F9.16 | `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.7.1-05b, TC-F9.7.1-06b: quản lý chi nhánh hủy hộ bắt b` |
 | TC-F9.7.1-06c | AC-F9.7.1-06 | US-F9.7.1 | UC-F9.7 | BR-F9.17, BR-F9.16 | `PtSessionCancelApiIntegrationTest#managerWithoutReasonGetsNotFoundOrForbiddenFirst` |
 | TC-F9.7.1-07a | AC-F9.7.1-07 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#managerAtStartTime` |
 | TC-F9.7.1-08a | AC-F9.7.1-08 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#notBooked` |
+| TC-F9.7.1-08b | AC-F9.7.1-08 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-08b: hủy xong mà danh sách mới chưa về thì buổi đã` |
 | TC-F9.7.1-09a | AC-F9.7.1-09 | US-F9.7.1 | UC-F9.7 | BR-F9.17, BR-F9.16 | `PtSessionCancelApiIntegrationTest#trainerAndOwnerForbidden` |
 | TC-F9.7.1-10a | AC-F9.7.1-10 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#trainerAndOwnerForbidden` |
 | TC-F9.7.1-10b | AC-F9.7.1-10 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#memberCannotCancelOthers` |
@@ -3578,11 +4066,16 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.7.1-10d | AC-F9.7.1-10 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#notFound` |
 | TC-F9.7.1-10e | AC-F9.7.1-10 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#managerWithoutReasonGetsNotFoundOrForbiddenFirst` |
 | TC-F9.7.1-11a | AC-F9.7.1-11 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionConcurrencyIntegrationTest#doubleCancelRace` |
+| TC-F9.7.1-11b | AC-F9.7.1-11 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-11b: đang chờ hủy mà chuyển tab rồi quay lại thì b` |
+| TC-F9.7.1-11c | AC-F9.7.1-11 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-11c: đang chờ hủy mà rời trang rồi quay lại thì bu` |
+| TC-F9.7.1-11d | AC-F9.7.1-11 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-11d: hủy bị từ chối (409) mà danh sách mới chưa về` |
 | TC-F9.7.1-12a | AC-F9.7.1-12 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtAuxiliaryApiIntegrationTest#memberListsOwnPtSessionsWithOptionalDateRange` |
 | TC-F9.7.1-12b | AC-F9.7.1-12 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtAuxiliaryApiIntegrationTest#memberPtSessionsValidatesDateRange` |
 | TC-F9.7.1-12c | AC-F9.7.1-12 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtAuxiliaryApiIntegrationTest#memberPtSessionsRejectsNonMembers` |
+| TC-F9.7.1-12d | AC-F9.7.1-12 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.7.1-12d: tải lại danh sách lỗi sau khi hủy thì vẫn giữ` |
 | TC-F9.7.1-13a | AC-F9.7.1-13 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtAuxiliaryApiIntegrationTest#staffListsMemberPtSessionsInBranch` |
 | TC-F9.7.1-13b | AC-F9.7.1-13 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtAuxiliaryApiIntegrationTest#staffMemberPtSessionsChecksBranchAndValidation` |
+| TC-F9.7.1-13b | AC-F9.7.1-13 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.7.1-13b, TC-F9.7.1-04b, TC-F9.3.1-12b: lễ tân xem buổi` |
 | TC-F9.7.1-13c | AC-F9.7.1-13 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtAuxiliaryApiIntegrationTest#staffMemberPtSessionsRejectsUnauthorizedRoles` |
 | TC-F10.1.1-01b | AC-F10.1.1-01 | US-F10.1.1 | UC-F10.1 |  | `NotificationReminderIntegrationTest#chainWideMembershipUsesHomeBranch` |
 | TC-F10.1.1-01c | AC-F10.1.1-01 | US-F10.1.1 | UC-F10.1 |  | `MembershipExpiryReminderJobTest#annotationsAndCatchUp` |
@@ -3643,13 +4136,466 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F10.5.1-06a | AC-F10.5.1-06 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#markReadNotFoundOrEmailChannelReturns404` |
 | TC-F10.5.1-06b | AC-F10.5.1-06 | US-F10.5.1 | UC-F10.5 |  | `NotificationApiIntegrationTest#authAndValidationChecks` |
 | TC-F10.5.1-06f | AC-F10.5.1-06 | US-F10.5.1 | UC-F10.5 |  | `features/notifications/components/NotificationBell.test.tsx › TC-F10.5.1-06f: cho tải lại sau lỗi và chỉ hiện danh sách rỗ` |
+| TC-F11.1.1-01a | AC-F11.1.1-01 | US-F11.1.1 | UC-F11.1 | BR-F11-06, BR-F11-01 | `EquipmentListIntegrationTest#defaultListHidesRetiredAndIncludesOpenLog` |
+| TC-F11.1.1-01b | AC-F11.1.1-01 | US-F11.1.1 | UC-F11.1 | BR-F11-06, BR-F11-01 | `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.1.1-01b: gửi bộ lọc trạng thái mặc định rỗng và hiển ` |
+| TC-F11.1.1-02a | AC-F11.1.1-02 | US-F11.1.1 | UC-F11.1 | BR-F11-01, BR-F11-06 | `EquipmentListIntegrationTest#filtersByRoomStatusAndKeyword` |
+| TC-F11.1.1-02b | AC-F11.1.1-02 | US-F11.1.1 | UC-F11.1 | BR-F11-01, BR-F11-06 | `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.1.1-02b: tìm theo từ khóa, phòng, trạng thái và đưa k` |
+| TC-F11.1.1-03a | AC-F11.1.1-03 | US-F11.1.1 | UC-F11.1 | BR-F11-06, BR-F11-01 | `EquipmentListIntegrationTest#filterRetiredReturnsRetiredEquipment` |
+| TC-F11.1.1-04a | AC-F11.1.1-04 | US-F11.1.1 | UC-F11.1 | BR-F11-01, BR-F11-06 | `EquipmentListIntegrationTest#branchScopeAndAuthorization` |
+| TC-F11.2.1-01a | AC-F11.2.1-01 | US-F11.2.1 | UC-F11.2 | BR-F11-02, BR-F11-06, BR-F11-12 | `EquipmentManageIntegrationTest#managerCreatesEquipmentSuccessfully` |
+| TC-F11.2.1-01b | AC-F11.2.1-01 | US-F11.2.1 | UC-F11.2 | BR-F11-02, BR-F11-06, BR-F11-12 | `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.2.1-01b: quản lý thêm thiết bị bằng đúng dữ liệu API` |
+| TC-F11.2.1-02a | AC-F11.2.1-02 | US-F11.2.1 | UC-F11.2 | BR-F11-03, BR-F11-02, BR-F11-06, BR-F11-12 | `EquipmentManageIntegrationTest#duplicateCodeRejectedAcrossBranchesAndRetiredWhileBlankCodesAllowed` |
+| TC-F11.2.1-03a | AC-F11.2.1-03 | US-F11.2.1 | UC-F11.2 | BR-F11-04, BR-F11-02, BR-F11-06, BR-F11-12 | `EquipmentManageIntegrationTest#invalidOrInactiveRoomRejected` |
+| TC-F11.2.1-04a | AC-F11.2.1-04 | US-F11.2.1 | UC-F11.2 | BR-F11-03, BR-F11-02, BR-F11-06, BR-F11-12 | `EquipmentManageIntegrationTest#purchaseDateBoundary` |
+| TC-F11.2.1-05a | AC-F11.2.1-05 | US-F11.2.1 | UC-F11.2 | BR-F11-05, BR-F11-02, BR-F11-06, BR-F11-12 | `EquipmentManageIntegrationTest#updateIgnoresStatus` |
+| TC-F11.2.1-06a | AC-F11.2.1-06 | US-F11.2.1 | UC-F11.2 | BR-F11-06, BR-F11-12, BR-F11-02 | `EquipmentManageIntegrationTest#retireWritesAuditLogAndKeepsRow` |
+| TC-F11.2.1-07a | AC-F11.2.1-07 | US-F11.2.1 | UC-F11.2 | BR-F11-06, BR-F11-02, BR-F11-12 | `EquipmentManageIntegrationTest#cannotRetireWithOpenLog` |
+| TC-F11.2.1-08a | AC-F11.2.1-08 | US-F11.2.1 | UC-F11.2 | BR-F11-06, BR-F11-02, BR-F11-12 | `EquipmentManageIntegrationTest#cannotUpdateOrRetireAlreadyRetiredEquipment` |
+| TC-F11.2.1-09a | AC-F11.2.1-09 | US-F11.2.1 | UC-F11.2 | BR-F11-01, BR-F11-02, BR-F11-06, BR-F11-12 | `EquipmentManageIntegrationTest#authorizationAndBranchBoundary` |
+| TC-F11.2.1-10a | AC-F11.2.1-10 | US-F11.2.1 | UC-F11.2 | BR-F11-01, BR-F11-02, BR-F11-06, BR-F11-12 | `EquipmentManageIntegrationTest#superAdminMustChooseActiveBranchOnCreate` |
+| TC-F11.2.1-10b | AC-F11.2.1-10 | US-F11.2.1 | UC-F11.2 | BR-F11-01, BR-F11-02, BR-F11-06, BR-F11-12 | `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.2.1-10b: chủ chuỗi chọn chi nhánh trước khi tạo và tả` |
+| TC-F11.2.1-11a | AC-F11.2.1-11 | US-F11.2.1 | UC-F11.2 | BR-F11-04, BR-F11-02, BR-F11-06, BR-F11-12 | `EquipmentManageIntegrationTest#updateKeepsExistingInactiveRoomButRejectsSwitchingToInactiveRoom` |
+| TC-F11.3.1-01a | AC-F11.3.1-01 | US-F11.3.1 | UC-F11.3 | BR-F11-05, BR-F11-07, BR-F11-06, BR-F11-11 | `BreakdownIntegrationTest#receptionistReportsBreakdown` |
+| TC-F11.3.1-02a | AC-F11.3.1-02 | US-F11.3.1 | UC-F11.3 | BR-F11-07, BR-F11-05, BR-F11-06, BR-F11-11 | `BreakdownIntegrationTest#duplicateBreakdownRejected` |
+| TC-F11.3.1-02b | AC-F11.3.1-02 | US-F11.3.1 | UC-F11.3 | BR-F11-07, BR-F11-05, BR-F11-06, BR-F11-11 | `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.3.1-02b: lễ tân báo hỏng và thấy nguyên thông báo 409` |
+| TC-F11.3.1-03a | AC-F11.3.1-03 | US-F11.3.1 | UC-F11.3 | BR-F11-11, BR-F11-05, BR-F11-06, BR-F11-07 | `BreakdownIntegrationTest#concurrentBreakdownsCreateSingleOpenLog` |
+| TC-F11.3.1-04a | AC-F11.3.1-04 | US-F11.3.1 | UC-F11.3 | BR-F11-06, BR-F11-05, BR-F11-07, BR-F11-11 | `BreakdownIntegrationTest#breakdownOnRetiredRejected` |
+| TC-F11.3.1-05a | AC-F11.3.1-05 | US-F11.3.1 | UC-F11.3 | BR-F11-07, BR-F11-05, BR-F11-06, BR-F11-11 | `BreakdownIntegrationTest#issueLengthBoundaries` |
+| TC-F11.3.1-06a | AC-F11.3.1-06 | US-F11.3.1 | UC-F11.3 | BR-F11-01, BR-F11-02, BR-F11-05, BR-F11-06, BR-F11-07, BR-F11-11 | `BreakdownIntegrationTest#breakdownAuthorizationAndBranchScope` |
+| TC-F11.3.1-07a | AC-F11.3.1-07 | US-F11.3.1 | UC-F11.3 | BR-F11-02, BR-F11-05, BR-F11-06, BR-F11-07, BR-F11-11 | `BreakdownIntegrationTest#trainerCanReportBreakdown` |
+| TC-F11.3.1-08a | AC-F11.3.1-08 | US-F11.3.1 | UC-F11.3 | BR-F11-07, BR-F11-05, BR-F11-06, BR-F11-11 | `BreakdownIntegrationTest#breakdownMergesIntoPlannedScheduleOnGoodEquipment` |
+| TC-F11.3.1-09a | AC-F11.3.1-09 | US-F11.3.1 | UC-F11.3 | BR-F11-11, BR-F11-05, BR-F11-06, BR-F11-07 | `BreakdownIntegrationTest#concurrentRetireAndBreakdownNeverLeavesRetiredWithOpenLog` |
+| TC-F11.4.1-01a | AC-F11.4.1-01 | US-F11.4.1 | UC-F11.4 | BR-F11-08, BR-F11-05, BR-F11-09, BR-F11-11 | `MaintenanceUpdateIntegrationTest#scheduleReportedLogKeepsEquipmentBroken` |
+| TC-F11.4.1-02a | AC-F11.4.1-02 | US-F11.4.1 | UC-F11.4 | BR-F11-09, BR-F11-05, BR-F11-08, BR-F11-11 | `MaintenanceUpdateIntegrationTest#scheduleDateBoundary` |
+| TC-F11.4.1-03a | AC-F11.4.1-03 | US-F11.4.1 | UC-F11.4 | BR-F11-08, BR-F11-05, BR-F11-09, BR-F11-11 | `MaintenanceUpdateIntegrationTest#rescheduleScheduledLog` |
+| TC-F11.4.1-04a | AC-F11.4.1-04 | US-F11.4.1 | UC-F11.4 | BR-F11-05, BR-F11-08, BR-F11-09, BR-F11-11 | `MaintenanceUpdateIntegrationTest#startTransitionsLogAndEquipment` |
+| TC-F11.4.1-05a | AC-F11.4.1-05 | US-F11.4.1 | UC-F11.4 | BR-F11-05, BR-F11-09, BR-F11-08, BR-F11-11 | `MaintenanceUpdateIntegrationTest#completeTransitionsToDoneAndGood` |
+| TC-F11.4.1-05b | AC-F11.4.1-05 | US-F11.4.1 | UC-F11.4 | BR-F11-05, BR-F11-09, BR-F11-08, BR-F11-11 | `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.4.1-05b: quản lý hoàn tất phiếu với ngày và chi phí n` |
+| TC-F11.4.1-06a | AC-F11.4.1-06 | US-F11.4.1 | UC-F11.4 | BR-F11-09, BR-F11-05, BR-F11-08, BR-F11-11 | `MaintenanceUpdateIntegrationTest#completedDateBoundaryUsesVietnamTimezone` |
+| TC-F11.4.1-07a | AC-F11.4.1-07 | US-F11.4.1 | UC-F11.4 | BR-F11-09, BR-F11-05, BR-F11-08, BR-F11-11 | `MaintenanceUpdateIntegrationTest#costValidationBoundaries` |
+| TC-F11.4.1-08a | AC-F11.4.1-08 | US-F11.4.1 | UC-F11.4 | BR-F11-08, BR-F11-05, BR-F11-09, BR-F11-11 | `MaintenanceUpdateIntegrationTest#invalidTransitionsReturn409` |
+| TC-F11.4.1-09a | AC-F11.4.1-09 | US-F11.4.1 | UC-F11.4 | BR-F11-11, BR-F11-05, BR-F11-08, BR-F11-09 | `MaintenanceUpdateIntegrationTest#concurrentCompleteYieldsOne200AndOne409` |
+| TC-F11.4.1-10a | AC-F11.4.1-10 | US-F11.4.1 | UC-F11.4 | BR-F11-02, BR-F11-05, BR-F11-08, BR-F11-09, BR-F11-11 | `MaintenanceUpdateIntegrationTest#authorizationAndBranchBoundary` |
+| TC-F11.4.1-11a | AC-F11.4.1-11 | US-F11.4.1 | UC-F11.4 | BR-F11-05, BR-F11-09, BR-F11-08, BR-F11-11 | `MaintenanceUpdateIntegrationTest#completeFalseAlarmPrefixesIssueAndResetsEquipmentToGood` |
+| TC-F11.4.1-11b | AC-F11.4.1-11 | US-F11.4.1 | UC-F11.4 | BR-F11-05, BR-F11-09, BR-F11-08, BR-F11-11 | `MaintenanceUpdateIntegrationTest#completeFalseAlarmWithNonZeroCostReturns422` |
+| TC-F11.4.1-11c | AC-F11.4.1-11 | US-F11.4.1 | UC-F11.4 | BR-F11-05, BR-F11-09, BR-F11-08, BR-F11-11 | `MaintenanceUpdateIntegrationTest#completeWithoutFalseAlarmKeepsIssueUnchanged` |
+| TC-F11.4.2-01a | AC-F11.4.2-01 | US-F11.4.2 | UC-F11.4 | BR-F11-14, BR-F11-06, BR-F11-07, BR-F11-09 | `PlanMaintenanceIntegrationTest#managerPlansMaintenanceOnGoodEquipment` |
+| TC-F11.4.2-02a | AC-F11.4.2-02 | US-F11.4.2 | UC-F11.4 | BR-F11-07, BR-F11-06, BR-F11-09, BR-F11-14 | `PlanMaintenanceIntegrationTest#planRejectedWhenOpenLogExists` |
+| TC-F11.4.2-03a | AC-F11.4.2-03 | US-F11.4.2 | UC-F11.4 | BR-F11-06, BR-F11-09, BR-F11-07, BR-F11-14 | `PlanMaintenanceIntegrationTest#planValidationAndRetiredGuards` |
+| TC-F11.4.2-04a | AC-F11.4.2-04 | US-F11.4.2 | UC-F11.4 | BR-F11-05, BR-F11-06, BR-F11-07, BR-F11-09, BR-F11-14 | `PlanMaintenanceIntegrationTest#startAndCompletePlannedMaintenance` |
+| TC-F11.4.2-05a | AC-F11.4.2-05 | US-F11.4.2 | UC-F11.4 | BR-F11-02, BR-F11-06, BR-F11-07, BR-F11-09, BR-F11-14 | `PlanMaintenanceIntegrationTest#receptionistAndTrainerCannotPlanMaintenance` |
+| TC-F11.5.1-01a | AC-F11.5.1-01 | US-F11.5.1 | UC-F11.5 | BR-F11-10, BR-F11-01 | `MaintenanceQueryIntegrationTest#scheduleOrdersByScheduledDateNullsLastAndExcludesDone` |
+| TC-F11.5.1-01b | AC-F11.5.1-01 | US-F11.5.1 | UC-F11.5 | BR-F11-10, BR-F11-01 | `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.5.1-01b: lịch bảo trì giữ bộ lọc khi hoàn tất phiếu c` |
+| TC-F11.5.1-02a | AC-F11.5.1-02 | US-F11.5.1 | UC-F11.5 | BR-F11-10, BR-F11-01 | `MaintenanceQueryIntegrationTest#equipmentHistoryNewestFirstWithReporterName` |
+| TC-F11.5.1-03a | AC-F11.5.1-03 | US-F11.5.1 | UC-F11.5 | BR-F11-01, BR-F11-10 | `MaintenanceQueryIntegrationTest#historyBranchBoundaryAndMemberForbidden` |
+| TC-F11.5.1-04a | AC-F11.5.1-04 | US-F11.5.1 | UC-F11.5 | BR-F11-15, BR-F11-01, BR-F11-10 | `MaintenanceQueryIntegrationTest#hidesCostForReceptionistAndTrainer` |
+| TC-F11.5.1-04b | AC-F11.5.1-04 | US-F11.5.1 | UC-F11.5 | BR-F11-15, BR-F11-01, BR-F11-10 | `features/equipment/pages/EquipmentPage.test.tsx › TC-F11.5.1-04b: lịch sử của huấn luyện viên ẩn chi phí` |
 | TC-F11.6.1-01a | AC-F11.6.1-01 | US-F11.6.1 | UC-F11.6 | BR-F11-13, BR-F11-01 | `RoomListIntegrationTest#managerSeesOnlyActiveRoomsOrderedByName` |
 | TC-F11.6.1-01b | AC-F11.6.1-01 | US-F11.6.1 | UC-F11.6 | BR-F11-13, BR-F11-01 | `RoomListIntegrationTest#includeInactiveReturnsInactiveRoomsToo` |
 | TC-F11.6.1-02a | AC-F11.6.1-02 | US-F11.6.1 | UC-F11.6 | BR-F11-01, BR-F11-13 | `RoomListIntegrationTest#branchStaffIgnoresOtherBranchIdParam` |
 | TC-F11.6.1-02b | AC-F11.6.1-02 | US-F11.6.1 | UC-F11.6 | BR-F11-01, BR-F11-13 | `RoomListIntegrationTest#superAdminFiltersByBranchIdOrListsAll` |
 | TC-F11.6.1-03a | AC-F11.6.1-03 | US-F11.6.1 | UC-F11.6 | BR-F11-01, BR-F11-13 | `RoomListIntegrationTest#rejectsMemberUnauthenticatedAndInactiveStaff` |
+| TC-F12.1.1-01a | AC-F12.1.1-01 | US-F12.1.1 | UC-F12.1 | BR-F12-02, BR-F12-01, BR-F12-03, BR-F12-13, BR-F12-14, BR-F12-15 | `ProductIntegrationTest#tcF12_1_1_01a_createProductValid` |
+| TC-F12.1.1-01b | AC-F12.1.1-01 | US-F12.1.1 | UC-F12.1 | BR-F12-02, BR-F12-01, BR-F12-03, BR-F12-13, BR-F12-14, BR-F12-15 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.1.1-01b: chủ chuỗi tạo mới sản phẩm gửi đúng SKU và g` |
+| TC-F12.1.1-02a | AC-F12.1.1-02 | US-F12.1.1 | UC-F12.1 | BR-F12-01, BR-F12-02, BR-F12-03, BR-F12-13, BR-F12-14, BR-F12-15 | `ProductIntegrationTest#tcF12_1_1_02a_duplicateSkuReturns409` |
+| TC-F12.1.1-03a | AC-F12.1.1-03 | US-F12.1.1 | UC-F12.1 | BR-F12-01, BR-F12-02, BR-F12-03, BR-F12-13, BR-F12-14, BR-F12-15 | `ProductIntegrationTest#tcF12_1_1_03a_invalidSkuFormatReturns400` |
+| TC-F12.1.1-04a | AC-F12.1.1-04 | US-F12.1.1 | UC-F12.1 | BR-F12-02, BR-F12-01, BR-F12-03, BR-F12-13, BR-F12-14, BR-F12-15 | `ProductIntegrationTest#tcF12_1_1_04a_priceBoundaries` |
+| TC-F12.1.1-05a | AC-F12.1.1-05 | US-F12.1.1 | UC-F12.1 | BR-F12-03, BR-F12-01, BR-F12-02, BR-F12-13, BR-F12-14, BR-F12-15 | `PosPaymentIntegrationTest#tcF12_1_1_05a_priceChangeDoesNotAffectExistingPendingInvoice` |
+| TC-F12.1.1-06a | AC-F12.1.1-06 | US-F12.1.1 | UC-F12.1 | BR-F12-01, BR-F12-02, BR-F12-03, BR-F12-13, BR-F12-14, BR-F12-15 | `ProductIntegrationTest#tcF12_1_1_06a_updateIgnoresSkuAndStatus` |
+| TC-F12.1.1-06b | AC-F12.1.1-06 | US-F12.1.1 | UC-F12.1 | BR-F12-01, BR-F12-02, BR-F12-03, BR-F12-13, BR-F12-14, BR-F12-15 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.1.1-06b: chủ chuỗi sửa sản phẩm khóa ô SKU và không g` |
+| TC-F12.1.1-07a | AC-F12.1.1-07 | US-F12.1.1 | UC-F12.1 | BR-F12-15, BR-F12-01, BR-F12-02, BR-F12-03, BR-F12-13, BR-F12-14 | `ProductIntegrationTest#tcF12_1_1_07a_deactivateAndActivatePreservesInventory` |
+| TC-F12.1.1-07b | AC-F12.1.1-07 | US-F12.1.1 | UC-F12.1 | BR-F12-15, BR-F12-01, BR-F12-02, BR-F12-03, BR-F12-13, BR-F12-14 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.1.1-07b: chủ chuỗi xác nhận ngừng bán và mở bán lại s` |
+| TC-F12.1.1-08a | AC-F12.1.1-08 | US-F12.1.1 | UC-F12.1 | BR-F12-15, BR-F12-01, BR-F12-02, BR-F12-03, BR-F12-13, BR-F12-14 | `ProductIntegrationTest#tcF12_1_1_08a_duplicateStatusTransitionReturns422` |
+| TC-F12.1.1-09a | AC-F12.1.1-09 | US-F12.1.1 | UC-F12.1 | BR-F12-13, BR-F12-01, BR-F12-02, BR-F12-03, BR-F12-14, BR-F12-15 | `ProductIntegrationTest#tcF12_1_1_09a_authorizationForProducts` |
+| TC-F12.1.1-09b | AC-F12.1.1-09 | US-F12.1.1 | UC-F12.1 | BR-F12-13, BR-F12-01, BR-F12-02, BR-F12-03, BR-F12-14, BR-F12-15 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.1.1-09b, TC-F12.4.1-05b: quản lý chỉ xem danh mục; ch` |
+| TC-F12.1.1-10a | AC-F12.1.1-10 | US-F12.1.1 | UC-F12.1 | BR-F12-14, BR-F12-01, BR-F12-02, BR-F12-03, BR-F12-13, BR-F12-15 | `ProductIntegrationTest#tcF12_1_1_10a_auditLogsOnUpdatePriceAndDeactivate` |
+| TC-F12.2.1-01a | AC-F12.2.1-01 | US-F12.2.1 | UC-F12.2 | BR-F12-04, BR-F12-12, BR-F12-13 | `StockImportIntegrationTest#tcF12_2_1_01a_firstImportCreatesInventoryAndMovement` |
+| TC-F12.2.1-01b | AC-F12.2.1-01 | US-F12.2.1 | UC-F12.2 | BR-F12-04, BR-F12-12, BR-F12-13 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.2.1-01b, TC-F12.2.1-04b: nhập hàng cập nhật tồn và sả` |
+| TC-F12.2.1-02a | AC-F12.2.1-02 | US-F12.2.1 | UC-F12.2 | BR-F12-04, BR-F12-12, BR-F12-13 | `StockImportIntegrationTest#tcF12_2_1_02a_subsequentImportAccumulatesWithoutUnitCost` |
+| TC-F12.2.1-03a | AC-F12.2.1-03 | US-F12.2.1 | UC-F12.2 | BR-F12-04, BR-F12-12, BR-F12-13 | `StockImportIntegrationTest#tcF12_2_1_03a_quantityBoundaries` |
+| TC-F12.2.1-04a | AC-F12.2.1-04 | US-F12.2.1 | UC-F12.2 | BR-F12-04, BR-F12-12, BR-F12-13 | `StockImportIntegrationTest#tcF12_2_1_04a_inactiveProductReturns422` |
+| TC-F12.2.1-04b | AC-F12.2.1-04 | US-F12.2.1 | UC-F12.2 | BR-F12-04, BR-F12-12, BR-F12-13 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.2.1-01b, TC-F12.2.1-04b: nhập hàng cập nhật tồn và sả` |
+| TC-F12.2.1-05a | AC-F12.2.1-05 | US-F12.2.1 | UC-F12.2 | BR-F12-13, BR-F12-04, BR-F12-12 | `StockImportIntegrationTest#tcF12_2_1_05a_branchScope` |
+| TC-F12.2.1-06a | AC-F12.2.1-06 | US-F12.2.1 | UC-F12.2 | BR-F12-13, BR-F12-04, BR-F12-12 | `StockImportIntegrationTest#tcF12_2_1_06a_authorization` |
+| TC-F12.2.1-07a | AC-F12.2.1-07 | US-F12.2.1 | UC-F12.2 | BR-F12-12, BR-F12-04, BR-F12-13 | `StockConcurrencyIntegrationTest#tcF12_2_1_07a_concurrentImportAndDeduction` |
+| TC-F12.3.1-01a | AC-F12.3.1-01 | US-F12.3.1 | UC-F12.3 | BR-F12-05, BR-F12-11, BR-F12-12, BR-F12-13, BR-F12-14 | `StockAdjustmentIntegrationTest#tcF12_3_1_01a_adjustDecrease` |
+| TC-F12.3.1-01b | AC-F12.3.1-01 | US-F12.3.1 | UC-F12.3 | BR-F12-05, BR-F12-11, BR-F12-12, BR-F12-13, BR-F12-14 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.3.1-01b, TC-F12.3.1-02b, TC-F12.3.1-04b: ô điều chỉnh` |
+| TC-F12.3.1-02a | AC-F12.3.1-02 | US-F12.3.1 | UC-F12.3 | BR-F12-05, BR-F12-11, BR-F12-12, BR-F12-13, BR-F12-14 | `StockAdjustmentIntegrationTest#tcF12_3_1_02a_adjustIncrease` |
+| TC-F12.3.1-02b | AC-F12.3.1-02 | US-F12.3.1 | UC-F12.3 | BR-F12-05, BR-F12-11, BR-F12-12, BR-F12-13, BR-F12-14 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.3.1-01b, TC-F12.3.1-02b, TC-F12.3.1-04b: ô điều chỉnh` |
+| TC-F12.3.1-03a | AC-F12.3.1-03 | US-F12.3.1 | UC-F12.3 | BR-F12-05, BR-F12-11, BR-F12-12, BR-F12-13, BR-F12-14 | `StockAdjustmentIntegrationTest#tcF12_3_1_03a_negativeResultBoundary` |
+| TC-F12.3.1-03b | AC-F12.3.1-03 | US-F12.3.1 | UC-F12.3 | BR-F12-05, BR-F12-11, BR-F12-12, BR-F12-13, BR-F12-14 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.3.1-03b: điều chỉnh hiển thị nguyên văn thông báo lỗi` |
+| TC-F12.3.1-04a | AC-F12.3.1-04 | US-F12.3.1 | UC-F12.3 | BR-F12-05, BR-F12-11, BR-F12-12, BR-F12-13, BR-F12-14 | `StockAdjustmentIntegrationTest#tcF12_3_1_04a_zeroChangeAndBlankNote` |
+| TC-F12.3.1-04b | AC-F12.3.1-04 | US-F12.3.1 | UC-F12.3 | BR-F12-05, BR-F12-11, BR-F12-12, BR-F12-13, BR-F12-14 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.3.1-01b, TC-F12.3.1-02b, TC-F12.3.1-04b: ô điều chỉnh` |
+| TC-F12.3.1-05a | AC-F12.3.1-05 | US-F12.3.1 | UC-F12.3 | BR-F12-05, BR-F12-11, BR-F12-12, BR-F12-13, BR-F12-14 | `StockAdjustmentIntegrationTest#tcF12_3_1_05a_inactiveProductAllowed` |
+| TC-F12.3.1-06a | AC-F12.3.1-06 | US-F12.3.1 | UC-F12.3 | BR-F12-14, BR-F12-05, BR-F12-11, BR-F12-12, BR-F12-13 | `StockAdjustmentIntegrationTest#tcF12_3_1_06a_auditLogRecorded` |
+| TC-F12.3.1-07a | AC-F12.3.1-07 | US-F12.3.1 | UC-F12.3 | BR-F12-11, BR-F12-05, BR-F12-12, BR-F12-13, BR-F12-14 | `PosPaymentIntegrationTest#tcF12_3_1_07a_refundPaidPosInvoiceDoesNotRestoreStock` |
+| TC-F12.3.1-08a | AC-F12.3.1-08 | US-F12.3.1 | UC-F12.3 | BR-F12-13, BR-F12-05, BR-F12-11, BR-F12-12, BR-F12-14 | `StockAdjustmentIntegrationTest#tcF12_3_1_08a_scopeAndAuthorization` |
+| TC-F12.3.2-01a | AC-F12.3.2-01 | US-F12.3.2 | UC-F12.3 | BR-F12-06, BR-F12-13 | `MinQuantityIntegrationTest#tcF12_3_2_01a_setMinQuantityUpdatesStockStatus` |
+| TC-F12.3.2-01b | AC-F12.3.2-01 | US-F12.3.2 | UC-F12.3 | BR-F12-06, BR-F12-13 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.3.2-01b: đặt mức cảnh báo mới và cập nhật tình trạng ` |
+| TC-F12.3.2-02a | AC-F12.3.2-02 | US-F12.3.2 | UC-F12.3 | BR-F12-06, BR-F12-13 | `MinQuantityIntegrationTest#tcF12_3_2_02a_setMinQuantityWhenInventoryMissing` |
+| TC-F12.3.2-03a | AC-F12.3.2-03 | US-F12.3.2 | UC-F12.3 | BR-F12-06, BR-F12-13 | `MinQuantityIntegrationTest#tcF12_3_2_03a_minQuantityBoundaries` |
+| TC-F12.3.2-04a | AC-F12.3.2-04 | US-F12.3.2 | UC-F12.3 | BR-F12-06, BR-F12-13 | `MinQuantityIntegrationTest#tcF12_3_2_04a_independentPerBranch` |
+| TC-F12.4.1-01a | AC-F12.4.1-01 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `InventoryQueryIntegrationTest#tcF12_4_1_01a_stockStatusMappingAndMissingInventory` |
+| TC-F12.4.1-01b | AC-F12.4.1-01 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `StockStatusTest#tcF12_4_1_01a_stockStatusBoundaries` |
+| TC-F12.4.1-01b | AC-F12.4.1-01 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-01b: hiển thị đúng nhãn tình trạng Còn hàng, Sắp ` |
+| TC-F12.4.1-02a | AC-F12.4.1-02 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `InventoryQueryIntegrationTest#tcF12_4_1_02a_summaryExcludesInactiveAndFilterLowOut` |
+| TC-F12.4.1-02b | AC-F12.4.1-02 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-02b, TC-F12.4.1-03b: hiện thẻ Cần nhập: N và gọi ` |
+| TC-F12.4.1-03a | AC-F12.4.1-03 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `InventoryQueryIntegrationTest#tcF12_4_1_03a_searchBySkuOrVietnameseName` |
+| TC-F12.4.1-03b | AC-F12.4.1-03 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-02b, TC-F12.4.1-03b: hiện thẻ Cần nhập: N và gọi ` |
+| TC-F12.4.1-04a | AC-F12.4.1-04 | US-F12.4.1 | UC-F12.4 | BR-F12-08, BR-F12-07, BR-F12-13 | `InventoryQueryIntegrationTest#tcF12_4_1_04a_movementsHistoryNewestFirst` |
+| TC-F12.4.1-04b | AC-F12.4.1-04 | US-F12.4.1 | UC-F12.4 | BR-F12-08, BR-F12-07, BR-F12-13 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-04b: mở ngăn kéo lịch sử kho hiện số có dấu, mã h` |
+| TC-F12.4.1-05a | AC-F12.4.1-05 | US-F12.4.1 | UC-F12.4 | BR-F12-13, BR-F12-07, BR-F12-08 | `InventoryQueryIntegrationTest#tcF12_4_1_05a_branchScope` |
+| TC-F12.4.1-05b | AC-F12.4.1-05 | US-F12.4.1 | UC-F12.4 | BR-F12-13, BR-F12-07, BR-F12-08 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.1.1-09b, TC-F12.4.1-05b: quản lý chỉ xem danh mục; ch` |
+| TC-F12.4.1-06a | AC-F12.4.1-06 | US-F12.4.1 | UC-F12.4 | BR-F12-13, BR-F12-07, BR-F12-08 | `InventoryQueryIntegrationTest#tcF12_4_1_06a_receptionistForbidden` |
+| TC-F12.4.1-06b | AC-F12.4.1-06 | US-F12.4.1 | UC-F12.4 | BR-F12-13, BR-F12-07, BR-F12-08 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-06b: lễ tân không có mục Kho trong menu, không mở` |
+| TC-F12.4.1-07a | AC-F12.4.1-07 | US-F12.4.1 | UC-F12.4 | BR-F12-08, BR-F12-07, BR-F12-13 | `InventoryQueryIntegrationTest#tcF12_4_1_07a_invalidMovementFiltersReturn400` |
+| TC-F12.5.1-01a | AC-F12.5.1-01 | US-F12.5.1 | UC-F12.5 | BR-F12-16, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-17 | `PosInvoiceIntegrationTest#tcF12_5_1_01a_createPosInvoiceForWalkInCustomer` |
+| TC-F12.5.1-01b | AC-F12.5.1-01 | US-F12.5.1 | UC-F12.5 | BR-F12-16, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-17 | `features/sales/api/pos-api.test.ts › TC-F12.5.1-01b: gọi đúng API hàng bán, lập hóa đơn chỉ gửi p` |
+| TC-F12.5.1-02a | AC-F12.5.1-02 | US-F12.5.1 | UC-F12.5 | BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-16, BR-F12-17 | `PosInvoiceIntegrationTest#tcF12_5_1_02a_ignoresClientUnitPriceAndTotal` |
+| TC-F12.5.1-02b | AC-F12.5.1-02 | US-F12.5.1 | UC-F12.5 | BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-16, BR-F12-17 | `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-08b, TC-F12.5.1-02b: món hết hàng hiện mờ và khôn` |
+| TC-F12.5.1-02c | AC-F12.5.1-02 | US-F12.5.1 | UC-F12.5 | BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-16, BR-F12-17 | `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-02c: không thêm được món trong lúc đang lập hóa đ` |
+| TC-F12.5.1-03a | AC-F12.5.1-03 | US-F12.5.1 | UC-F12.5 | BR-F12-10, BR-F12-03, BR-F12-09, BR-F12-13, BR-F12-16, BR-F12-17 | `PosInvoiceIntegrationTest#tcF12_5_1_03a_insufficientStockReturns422` |
+| TC-F12.5.1-04a | AC-F12.5.1-04 | US-F12.5.1 | UC-F12.5 | BR-F12-09, BR-F12-03, BR-F12-10, BR-F12-13, BR-F12-16, BR-F12-17 | `PosInvoiceIntegrationTest#tcF12_5_1_04a_creatingPendingInvoiceDoesNotReserveStock` |
+| TC-F12.5.1-05a | AC-F12.5.1-05 | US-F12.5.1 | UC-F12.5 | BR-F12-17, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-16 | `PosInvoiceIntegrationTest#tcF12_5_1_05a_invalidCartReturns400AndMissingProductReturns404` |
+| TC-F12.5.1-05b | AC-F12.5.1-05 | US-F12.5.1 | UC-F12.5 | BR-F12-17, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-16 | `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-05b: chặn thêm quá 30 dòng khác nhau vào giỏ hàng` |
+| TC-F12.5.1-06a | AC-F12.5.1-06 | US-F12.5.1 | UC-F12.5 | BR-F12-15, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-16, BR-F12-17 | `PosInvoiceIntegrationTest#tcF12_5_1_06a_inactiveProductReturns422` |
+| TC-F12.5.1-07a | AC-F12.5.1-07 | US-F12.5.1 | UC-F12.5 | BR-F12-13, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-16, BR-F12-17 | `PosInvoiceIntegrationTest#tcF12_5_1_07a_authorizationForPosApis` |
+| TC-F12.5.1-07b | AC-F12.5.1-07 | US-F12.5.1 | UC-F12.5 | BR-F12-13, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-16, BR-F12-17 | `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-07b: chủ chuỗi và huấn luyện viên không có quyền ` |
+| TC-F12.5.1-08a | AC-F12.5.1-08 | US-F12.5.1 | UC-F12.5 | BR-F12-13, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-16, BR-F12-17 | `PosInvoiceIntegrationTest#tcF12_5_1_08a_listSellableProductsWithBranchStock` |
+| TC-F12.5.1-08b | AC-F12.5.1-08 | US-F12.5.1 | UC-F12.5 | BR-F12-13, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-16, BR-F12-17 | `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-08b, TC-F12.5.1-02b: món hết hàng hiện mờ và khôn` |
+| TC-F12.5.1-08c | AC-F12.5.1-08 | US-F12.5.1 | UC-F12.5 | BR-F12-13, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-16, BR-F12-17 | `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-08c: sản phẩm không có đơn vị tính không hiện chữ` |
+| TC-F12.5.1-09a | AC-F12.5.1-09 | US-F12.5.1 | UC-F12.5 | BR-F14-14, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-16, BR-F12-17 | `PosPaymentIntegrationTest#tcF12_5_1_09a_applyPromotionToPosInvoiceDistributesDiscountAndKeepsStock` |
+| TC-F12.5.1-09b | AC-F12.5.1-09 | US-F12.5.1 | UC-F12.5 | BR-F14-14, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-16, BR-F12-17 | `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-09b, TC-F12.6.1-01b: áp và gỡ mã giảm giá qua M-1` |
+| TC-F12.5.1-09c | AC-F12.5.1-09 | US-F12.5.1 | UC-F12.5 | BR-F14-14, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-16, BR-F12-17 | `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-09c: mã VietQR tự tải lại theo tổng mới khi áp ho` |
+| TC-F12.5.1-09d | AC-F12.5.1-09 | US-F12.5.1 | UC-F12.5 | BR-F14-14, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-16, BR-F12-17 | `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-09d: tổng VietQR lệch tổng đang hiện thì tự tải l` |
+| TC-F12.5.1-09e | AC-F12.5.1-09 | US-F12.5.1 | UC-F12.5 | BR-F14-14, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-16, BR-F12-17 | `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-09e: lấy VietQR bị từ chối vì hóa đơn không còn c` |
+| TC-F12.5.1-09f | AC-F12.5.1-09 | US-F12.5.1 | UC-F12.5 | BR-F14-14, BR-F12-03, BR-F12-09, BR-F12-10, BR-F12-13, BR-F12-16, BR-F12-17 | `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-09f: áp mã bị 409 thì đọc lại hóa đơn` |
+| TC-F12.5.1-10a | AC-F12.5.1-10 | US-F12.5.1 | UC-F12.5 | BR-F12-10, BR-F12-03, BR-F12-09, BR-F12-13, BR-F12-16, BR-F12-17 | `PosInvoiceIntegrationTest#tcF12_5_1_10a_cancelPendingPosInvoiceDoesNotChangeStock` |
+| TC-F12.5.1-10b | AC-F12.5.1-10 | US-F12.5.1 | UC-F12.5 | BR-F12-10, BR-F12-03, BR-F12-09, BR-F12-13, BR-F12-16, BR-F12-17 | `features/sales/pages/PosPage.test.tsx › TC-F12.6.1-03b, TC-F12.5.1-10b: lỗi 422 thiếu hàng hiện nguy` |
+| TC-F12.5.1-10c | AC-F12.5.1-10 | US-F12.5.1 | UC-F12.5 | BR-F12-10, BR-F12-03, BR-F12-09, BR-F12-13, BR-F12-16, BR-F12-17 | `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-10c: hủy bị từ chối vì hóa đơn đã thu ở nơi khác ` |
+| TC-F12.6.1-01a | AC-F12.6.1-01 | US-F12.6.1 | UC-F12.6 | BR-F12-09, BR-F12-10, BR-F12-11, BR-F12-12 | `StockDeductionTest#tcF12_6_1_01a_deductCorrectlyAndRequiresTransaction` |
+| TC-F12.6.1-01b | AC-F12.6.1-01 | US-F12.6.1 | UC-F12.6 | BR-F12-09, BR-F12-10, BR-F12-11, BR-F12-12 | `PosPaymentIntegrationTest#tcF12_6_1_01b_payPosInvoiceDeductsStockAndRecordsOutMovements` |
+| TC-F12.6.1-01b | AC-F12.6.1-01 | US-F12.6.1 | UC-F12.6 | BR-F12-09, BR-F12-10, BR-F12-11, BR-F12-12 | `features/sales/pages/PosPage.test.tsx › TC-F12.5.1-09b, TC-F12.6.1-01b: áp và gỡ mã giảm giá qua M-1` |
+| TC-F12.6.1-01c | AC-F12.6.1-01 | US-F12.6.1 | UC-F12.6 | BR-F12-09, BR-F12-10, BR-F12-11, BR-F12-12 | `features/sales/pages/PosPage.test.tsx › TC-F12.6.1-01c: hóa đơn mới lập sau khi thu tiền không giữ t` |
+| TC-F12.6.1-01d | AC-F12.6.1-01 | US-F12.6.1 | UC-F12.6 | BR-F12-09, BR-F12-10, BR-F12-11, BR-F12-12 | `features/sales/pages/PosPage.test.tsx › TC-F12.6.1-01d: mất phản hồi khi thu tiền thì đọc lại hóa đơ` |
+| TC-F12.6.1-02a | AC-F12.6.1-02 | US-F12.6.1 | UC-F12.6 | BR-F12-09, BR-F12-10, BR-F12-11, BR-F12-12 | `PosPaymentIntegrationTest#tcF12_6_1_02a_payPreviousDayPendingPosInvoiceViaF5DeductsStock` |
+| TC-F12.6.1-03a | AC-F12.6.1-03 | US-F12.6.1 | UC-F12.6 | BR-F12-09, BR-F12-10, BR-F12-11, BR-F12-12 | `PosPaymentIntegrationTest#tcF12_6_1_03a_insufficientStockAtPaymentReturns422AndKeepsPending` |
+| TC-F12.6.1-03b | AC-F12.6.1-03 | US-F12.6.1 | UC-F12.6 | BR-F12-09, BR-F12-10, BR-F12-11, BR-F12-12 | `features/sales/pages/PosPage.test.tsx › TC-F12.6.1-03b, TC-F12.5.1-10b: lỗi 422 thiếu hàng hiện nguy` |
+| TC-F12.6.1-03c | AC-F12.6.1-03 | US-F12.6.1 | UC-F12.6 | BR-F12-09, BR-F12-10, BR-F12-11, BR-F12-12 | `features/sales/pages/PosPage.test.tsx › TC-F12.6.1-03c: 422 vì hóa đơn đã bị hủy ở nơi khác thì khôn` |
+| TC-F12.6.1-04a | AC-F12.6.1-04 | US-F12.6.1 | UC-F12.6 | BR-F12-09, BR-F12-10, BR-F12-11, BR-F12-12 | `StockDeductionTest#tcF12_6_1_04a_insufficientLineRollsBackAll` |
+| TC-F12.6.1-04b | AC-F12.6.1-04 | US-F12.6.1 | UC-F12.6 | BR-F12-09, BR-F12-10, BR-F12-11, BR-F12-12 | `PosPaymentIntegrationTest#tcF12_6_1_04b_partialShortageRollsBackAllStockDeductions` |
+| TC-F12.6.1-05a | AC-F12.6.1-05 | US-F12.6.1 | UC-F12.6 | BR-F12-12, BR-F12-09, BR-F12-10, BR-F12-11 | `StockDeductionTest#tcF12_6_1_05a_concurrentLastItemRace` |
+| TC-F12.6.1-05b | AC-F12.6.1-05 | US-F12.6.1 | UC-F12.6 | BR-F12-12, BR-F12-09, BR-F12-10, BR-F12-11 | `PosPaymentIntegrationTest#tcF12_6_1_05b_concurrentPaymentForLastItemAllowsOnlyOne` |
+| TC-F12.6.1-06a | AC-F12.6.1-06 | US-F12.6.1 | UC-F12.6 | BR-F12-09, BR-F12-10, BR-F12-11, BR-F12-12 | `PosPaymentIntegrationTest#tcF12_6_1_06a_zeroTotalPosInvoiceStillDeductsStock` |
+| TC-F12.6.1-07a | AC-F12.6.1-07 | US-F12.6.1 | UC-F12.6 | BR-F12-09, BR-F12-10, BR-F12-11, BR-F12-12 | `PosPaymentIntegrationTest#tcF12_6_1_07a_packageInvoicePaymentDoesNotTouchStock` |
+| TC-F13.1.1-01a | AC-F13.1.1-01 | US-F13.1.1 | UC-F13.1 | BR-F13-02, BR-F13-01, BR-F13-03, BR-F13-08 | `ShiftServiceIntegrationTest#createShiftSavesUtcAndAuditFields` |
+| TC-F13.1.1-01b | AC-F13.1.1-01 | US-F13.1.1 | UC-F13.1 | BR-F13-02, BR-F13-01, BR-F13-03, BR-F13-08 | `features/hr/components/ShiftFormModal.test.tsx › TC-F13.1.1-01b: gửi đúng nhân viên, ngày, giờ bắt đầu và giờ` |
+| TC-F13.1.1-02a | AC-F13.1.1-02 | US-F13.1.1 | UC-F13.1 | BR-F13-02, BR-F13-01, BR-F13-03, BR-F13-08 | `ShiftServiceIntegrationTest#managerCanScheduleShiftForSelf` |
+| TC-F13.1.1-03a | AC-F13.1.1-03 | US-F13.1.1 | UC-F13.1 | BR-F13-01, BR-F13-02, BR-F13-03, BR-F13-08 | `ShiftServiceIntegrationTest#rejectsOtherBranchOrInactiveStaff` |
+| TC-F13.1.1-04a | AC-F13.1.1-04 | US-F13.1.1 | UC-F13.1 | BR-F13-02, BR-F13-01, BR-F13-03, BR-F13-08 | `ShiftServiceIntegrationTest#rejectsNonPositiveDuration` |
+| TC-F13.1.1-04b | AC-F13.1.1-04 | US-F13.1.1 | UC-F13.1 | BR-F13-02, BR-F13-01, BR-F13-03, BR-F13-08 | `features/hr/components/ShiftFormModal.test.tsx › TC-F13.1.1-04b, TC-F13.1.1-05b: không gửi ca ngược giờ hoặc ` |
+| TC-F13.1.1-05a | AC-F13.1.1-05 | US-F13.1.1 | UC-F13.1 | BR-F13-02, BR-F13-01, BR-F13-03, BR-F13-08 | `ShiftServiceIntegrationTest#rejectsShiftAlreadyStarted` |
+| TC-F13.1.1-05b | AC-F13.1.1-05 | US-F13.1.1 | UC-F13.1 | BR-F13-02, BR-F13-01, BR-F13-03, BR-F13-08 | `features/hr/components/ShiftFormModal.test.tsx › TC-F13.1.1-04b, TC-F13.1.1-05b: không gửi ca ngược giờ hoặc ` |
+| TC-F13.1.1-06a | AC-F13.1.1-06 | US-F13.1.1 | UC-F13.1 | BR-F13-03, BR-F13-01, BR-F13-02, BR-F13-08 | `ShiftServiceIntegrationTest#rejectsOverlappingAllowsAdjacent` |
+| TC-F13.1.1-07a | AC-F13.1.1-07 | US-F13.1.1 | UC-F13.1 | BR-F13-03, BR-F13-04, BR-F13-01, BR-F13-02, BR-F13-08 | `ShiftServiceIntegrationTest#deletedShiftDoesNotBlockOverlap` |
+| TC-F13.1.1-08a | AC-F13.1.1-08 | US-F13.1.1 | UC-F13.1 | BR-F13-03, BR-F13-17, BR-F13-01, BR-F13-02, BR-F13-08 | `ShiftConcurrencyIntegrationTest#concurrentShiftCreationPreventsDoubleBooking` |
+| TC-F13.1.1-09a | AC-F13.1.1-09 | US-F13.1.1 | UC-F13.1 | BR-F13-01, BR-F13-02, BR-F13-03, BR-F13-08 | `ShiftControllerTest#rejectsForbiddenRolesOnCreateShift` |
+| TC-F13.1.1-09b | AC-F13.1.1-09 | US-F13.1.1 | UC-F13.1 | BR-F13-01, BR-F13-02, BR-F13-03, BR-F13-08 | `features/hr/pages/ShiftsPage.test.tsx › TC-F13.1.1-09b: chủ chuỗi chọn chi nhánh và chỉ xem lịch ca` |
+| TC-F13.1.1-10a | AC-F13.1.1-10 | US-F13.1.1 | UC-F13.1 | BR-F13-08, BR-F13-01, BR-F13-02, BR-F13-03 | `ShiftServiceIntegrationTest#listBranchShiftsFiltersAndSorts` |
+| TC-F13.1.1-10b | AC-F13.1.1-10 | US-F13.1.1 | UC-F13.1 | BR-F13-08, BR-F13-01, BR-F13-02, BR-F13-03 | `features/hr/pages/ShiftsPage.test.tsx › TC-F13.1.1-10b: xem tuần hiện tại; nút theo ca đã bắt đầu ha` |
+| TC-F13.1.2-01a | AC-F13.1.2-01 | US-F13.1.2 | UC-F13.1 | BR-F13-02, BR-F13-03, BR-F13-04 | `ShiftServiceIntegrationTest#updateShiftModifiesInPlace` |
+| TC-F13.1.2-02a | AC-F13.1.2-02 | US-F13.1.2 | UC-F13.1 | BR-F13-03, BR-F13-02, BR-F13-04 | `ShiftServiceIntegrationTest#updateReassignOverlapPreservesOriginalShift` |
+| TC-F13.1.2-02b | AC-F13.1.2-02 | US-F13.1.2 | UC-F13.1 | BR-F13-03, BR-F13-02, BR-F13-04 | `features/hr/pages/ShiftsPage.test.tsx › TC-F13.1.2-02b: server từ chối thì form còn nguyên và hiện đ` |
+| TC-F13.1.2-03a | AC-F13.1.2-03 | US-F13.1.2 | UC-F13.1 | BR-F13-04, BR-F13-02, BR-F13-03 | `ShiftServiceIntegrationTest#deleteShiftSoftDeletesAndLogsAudit` |
+| TC-F13.1.2-03b | AC-F13.1.2-03 | US-F13.1.2 | UC-F13.1 | BR-F13-04, BR-F13-02, BR-F13-03 | `features/hr/pages/ShiftsPage.test.tsx › TC-F13.1.2-03b: bỏ ca phải xác nhận; ca biến khỏi lịch và có` |
+| TC-F13.1.2-04a | AC-F13.1.2-04 | US-F13.1.2 | UC-F13.1 | BR-F13-04, BR-F13-02, BR-F13-03 | `ShiftServiceIntegrationTest#cannotUpdateOrDeleteStartedShift` |
+| TC-F13.1.2-04b | AC-F13.1.2-04 | US-F13.1.2 | UC-F13.1 | BR-F13-04, BR-F13-02, BR-F13-03 | `features/hr/pages/ShiftsPage.test.tsx › TC-F13.1.2-04b: ca vừa tới giờ lúc bấm xác nhận thì không gử` |
+| TC-F13.1.2-05a | AC-F13.1.2-05 | US-F13.1.2 | UC-F13.1 | BR-F13-04, BR-F13-02, BR-F13-03 | `ShiftServiceIntegrationTest#deletedShiftReturns404` |
+| TC-F13.1.2-06a | AC-F13.1.2-06 | US-F13.1.2 | UC-F13.1 | BR-F13-01, BR-F13-02, BR-F13-03, BR-F13-04 | `ShiftServiceIntegrationTest#crossBranchUpdateOrDeleteReturns403` |
+| TC-F13.2.1-01a | AC-F13.2.1-01 | US-F13.2.1 | UC-F13.2 | BR-F13-05, BR-F13-06, BR-F13-07, BR-F13-15 | `ShiftDtoTest#unmarkedAndImplicitOnTime` |
+| TC-F13.2.1-02a | AC-F13.2.1-02 | US-F13.2.1 | UC-F13.2 | BR-F13-06, BR-F13-05, BR-F13-07, BR-F13-15 | `AttendanceServiceIntegrationTest#recordAbsentCreatesSingleRow` |
+| TC-F13.2.1-02b | AC-F13.2.1-02 | US-F13.2.1 | UC-F13.2 | BR-F13-06, BR-F13-05, BR-F13-07, BR-F13-15 | `features/hr/pages/ShiftsPage.test.tsx › TC-F13.2.1-02b: ghi vắng xong thì lịch tải lại và hiện trạng` |
+| TC-F13.2.1-03a | AC-F13.2.1-03 | US-F13.2.1 | UC-F13.2 | BR-F13-06, BR-F13-05, BR-F13-07, BR-F13-15 | `AttendanceServiceIntegrationTest#recordLateStoresUtcTimestamp` |
+| TC-F13.2.1-03b | AC-F13.2.1-03 | US-F13.2.1 | UC-F13.2 | BR-F13-06, BR-F13-05, BR-F13-07, BR-F13-15 | `features/hr/components/AttendanceModal.test.tsx › TC-F13.2.1-03b: ô giờ vào chỉ hiện khi đi muộn, giờ ra chỉ k` |
+| TC-F13.2.1-04a | AC-F13.2.1-04 | US-F13.2.1 | UC-F13.2 | BR-F13-06, BR-F13-05, BR-F13-07, BR-F13-15 | `AttendanceServiceIntegrationTest#rejectsInvalidLateCheckInTime` |
+| TC-F13.2.1-04b | AC-F13.2.1-04 | US-F13.2.1 | UC-F13.2 | BR-F13-06, BR-F13-05, BR-F13-07, BR-F13-15 | `features/hr/components/AttendanceModal.test.tsx › TC-F13.2.1-04b: không gửi giờ vào trống hoặc ngoài ca` |
+| TC-F13.2.1-05a | AC-F13.2.1-05 | US-F13.2.1 | UC-F13.2 | BR-F13-06, BR-F13-05, BR-F13-07, BR-F13-15 | `AttendanceServiceIntegrationTest#recordEarlyLeaveAndRejectsBoundaryTimes` |
+| TC-F13.2.1-06a | AC-F13.2.1-06 | US-F13.2.1 | UC-F13.2 | BR-F13-06, BR-F13-05, BR-F13-07, BR-F13-15 | `AttendanceServiceIntegrationTest#updateAttendanceKeepsSingleRow` |
+| TC-F13.2.1-06b | AC-F13.2.1-06 | US-F13.2.1 | UC-F13.2 | BR-F13-06, BR-F13-05, BR-F13-07, BR-F13-15 | `features/hr/components/AttendanceModal.test.tsx › TC-F13.2.1-06b: mở lại ca đã ghi thì giữ nguyên giờ đã lưu, ` |
+| TC-F13.2.1-07a | AC-F13.2.1-07 | US-F13.2.1 | UC-F13.2 | BR-F13-06, BR-F13-05, BR-F13-07, BR-F13-15 | `AttendanceServiceIntegrationTest#resetOnTimeClearsCheckTimes` |
+| TC-F13.2.1-08a | AC-F13.2.1-08 | US-F13.2.1 | UC-F13.2 | BR-F13-07, BR-F13-05, BR-F13-06, BR-F13-15 | `AttendanceServiceIntegrationTest#cannotRecordFutureShift` |
+| TC-F13.2.1-09a | AC-F13.2.1-09 | US-F13.2.1 | UC-F13.2 | BR-F13-07, BR-F13-05, BR-F13-06, BR-F13-15 | `AttendanceServiceIntegrationTest#canRecordOngoingShift` |
+| TC-F13.2.1-10a | AC-F13.2.1-10 | US-F13.2.1 | UC-F13.2 | BR-F13-15, BR-F13-05, BR-F13-06, BR-F13-07 | `AttendanceServiceIntegrationTest#confirmedPayrollBlocksOnlyThatStaff` |
+| TC-F13.2.1-11a | AC-F13.2.1-11 | US-F13.2.1 | UC-F13.2 | BR-F13-01, BR-F13-04, BR-F13-05, BR-F13-06, BR-F13-07, BR-F13-15 | `AttendanceServiceIntegrationTest#crossBranchIs403AndDeletedIs404` |
+| TC-F13.3.1-01a | AC-F13.3.1-01 | US-F13.3.1 | UC-F13.3 | BR-F13-01, BR-F13-08, BR-F13-05 | `MyShiftIntegrationTest#returnsOnlyOwnNonDeletedShifts` |
+| TC-F13.3.1-01b | AC-F13.3.1-01 | US-F13.3.1 | UC-F13.3 | BR-F13-01, BR-F13-08, BR-F13-05 | `features/hr/pages/MyShiftsPage.test.tsx › TC-F13.3.1-01b: chỉ xem, không có nút vào ca, ra ca hay sửa` |
+| TC-F13.3.1-02a | AC-F13.3.1-02 | US-F13.3.1 | UC-F13.3 | BR-F13-05, BR-F13-01, BR-F13-08 | `ShiftDtoTest#mapsAllAttendanceStatuses` |
+| TC-F13.3.1-02b | AC-F13.3.1-02 | US-F13.3.1 | UC-F13.3 | BR-F13-05, BR-F13-01, BR-F13-08 | `MyShiftIntegrationTest#displaysAttendanceStatuses` |
+| TC-F13.3.1-02c | AC-F13.3.1-02 | US-F13.3.1 | UC-F13.3 | BR-F13-05, BR-F13-01, BR-F13-08 | `features/hr/pages/MyShiftsPage.test.tsx › TC-F13.3.1-02c: mở tuần hiện tại và hiện đúng trạng thái chấ` |
+| TC-F13.3.1-03a | AC-F13.3.1-03 | US-F13.3.1 | UC-F13.3 | BR-F13-01, BR-F13-05, BR-F13-08 | `MyShiftIntegrationTest#rejectsOwnerAndMember` |
+| TC-F13.3.1-04a | AC-F13.3.1-04 | US-F13.3.1 | UC-F13.3 | BR-F13-08, BR-F13-01, BR-F13-05 | `MyShiftIntegrationTest#rejectsInvalidDateRange` |
+| TC-F13.3.1-04b | AC-F13.3.1-04 | US-F13.3.1 | UC-F13.3 | BR-F13-08, BR-F13-01, BR-F13-05 | `ShiftControllerTest#propagatesUnprocessableEntityForInvalidRange` |
+| TC-F13.4.1-01a | AC-F13.4.1-01 | US-F13.4.1 | UC-F13.4 | BR-F13-09, BR-F13-10, BR-F13-11 | `StaffSalaryIntegrationTest#listStaffSortedWithEditFlags` |
+| TC-F13.4.1-01b | AC-F13.4.1-01 | US-F13.4.1 | UC-F13.4 | BR-F13-09, BR-F13-10, BR-F13-11 | `features/hr/components/StaffSalaryTable.test.tsx › TC-F13.4.1-01b: hiện đủ cột, "—" khi không có hoa hồng, ẩn n` |
+| TC-F13.4.1-02a | AC-F13.4.1-02 | US-F13.4.1 | UC-F13.4 | BR-F13-10, BR-F13-11, BR-F13-09 | `StaffSalaryIntegrationTest#updateSalaryAndCommissionWritesAuditLog` |
+| TC-F13.4.1-02b | AC-F13.4.1-02 | US-F13.4.1 | UC-F13.4 | BR-F13-10, BR-F13-11, BR-F13-09 | `features/hr/components/StaffSalaryTable.test.tsx › TC-F13.4.1-02b: gửi lương cứng và tỷ lệ đúng như đã gõ, nhận` |
+| TC-F13.4.1-03a | AC-F13.4.1-03 | US-F13.4.1 | UC-F13.4 | BR-F13-11, BR-F13-09, BR-F13-10 | `StaffSalaryControllerTest#acceptsSalaryAndCommissionBoundaries` |
+| TC-F13.4.1-03a | AC-F13.4.1-03 | US-F13.4.1 | UC-F13.4 | BR-F13-11, BR-F13-09, BR-F13-10 | `StaffSalaryControllerTest#rejectsInvalidSalaryAndCommissionBoundaries` |
+| TC-F13.4.1-03b | AC-F13.4.1-03 | US-F13.4.1 | UC-F13.4 | BR-F13-11, BR-F13-09, BR-F13-10 | `features/hr/components/StaffSalaryTable.test.tsx › TC-F13.4.1-03b: chặn lương và tỷ lệ ngoài biên` |
+| TC-F13.4.1-04a | AC-F13.4.1-04 | US-F13.4.1 | UC-F13.4 | BR-F13-11, BR-F13-09, BR-F13-10 | `StaffSalaryIntegrationTest#rejectsCommissionForNonTrainer` |
+| TC-F13.4.1-04b | AC-F13.4.1-04 | US-F13.4.1 | UC-F13.4 | BR-F13-11, BR-F13-09, BR-F13-10 | `features/hr/components/StaffSalaryTable.test.tsx › TC-F13.4.1-04b: người không phải huấn luyện viên không có ô ` |
+| TC-F13.4.1-05a | AC-F13.4.1-05 | US-F13.4.1 | UC-F13.4 | BR-F13-10, BR-F13-09, BR-F13-11 | `StaffSalaryIntegrationTest#managerCannotEditSelfOrPeerManager` |
+| TC-F13.4.1-06a | AC-F13.4.1-06 | US-F13.4.1 | UC-F13.4 | BR-F13-10, BR-F13-09, BR-F13-11 | `StaffSalaryIntegrationTest#ownerCanEditManagerSalary` |
+| TC-F13.4.1-07a | AC-F13.4.1-07 | US-F13.4.1 | UC-F13.4 | BR-F13-10, BR-F13-09, BR-F13-11 | `StaffSalaryIntegrationTest#managerCannotEditOtherBranchStaff` |
+| TC-F13.4.1-08a | AC-F13.4.1-08 | US-F13.4.1 | UC-F13.4 | BR-F13-11, BR-F13-09, BR-F13-10 | `StaffSalaryIntegrationTest#updatingCommissionRateDoesNotMutatePastPtSessions` |
+| TC-F13.4.1-09a | AC-F13.4.1-09 | US-F13.4.1 | UC-F13.4 | BR-F13-11, BR-F13-09, BR-F13-10 | `StaffSalaryIntegrationTest#noOpSalaryUpdateDoesNotWriteAuditLog` |
+| TC-F13.4.1-09b | AC-F13.4.1-09 | US-F13.4.1 | UC-F13.4 | BR-F13-11, BR-F13-09, BR-F13-10 | `features/hr/pages/ShiftsPage.test.tsx › TC-F13.4.1-09b: sửa lương ở tab Nhân viên, bảng tải lại sau ` |
+| TC-F13.4.1-10a | AC-F13.4.1-10 | US-F13.4.1 | UC-F13.4 | BR-F13-01, BR-F13-09, BR-F13-10, BR-F13-11 | `StaffSalaryIntegrationTest#rejectsReceptionistAndTrainer` |
+| TC-F13.5.1-01a | AC-F13.5.1-01 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollServiceIntegrationTest#calculatesFullPayrollFormulaAndCounts` |
+| TC-F13.5.1-01b | AC-F13.5.1-01 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollCalculatorTest#calculatesStandardFormula` |
+| TC-F13.5.1-01c | AC-F13.5.1-01 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `features/hr/components/PayrollTable.test.tsx › TC-F13.5.1-01c: mỗi dòng đủ cột theo thứ tự, tiền định dạng ` |
+| TC-F13.5.1-01d | AC-F13.5.1-01 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-01d, TC-F13.5.2-04b, TC-F13.5.2-06b: tháng chưa t` |
+| TC-F13.5.1-02a | AC-F13.5.1-02 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollServiceIntegrationTest#commissionUsesSessionStartDateInVnTime` |
+| TC-F13.5.1-03a | AC-F13.5.1-03 | US-F13.5.1 | UC-F13.5 | BR-F13-13, BR-F13-12, BR-F13-14 | `PayrollCalculatorTest#roundsDeductionHalfUpToIntegerVnd` |
+| TC-F13.5.1-03b | AC-F13.5.1-03 | US-F13.5.1 | UC-F13.5 | BR-F13-13, BR-F13-12, BR-F13-14 | `PayrollCalculatorTest#doesNotOverflowAtMaxBaseSalary` |
+| TC-F13.5.1-04a | AC-F13.5.1-04 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollCalculatorTest#zeroScheduledShiftsYieldsZeroDeduction` |
+| TC-F13.5.1-04b | AC-F13.5.1-04 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollServiceIntegrationTest#staffWithoutShiftsOrPtSessionsGetsBaseSalary` |
+| TC-F13.5.1-05a | AC-F13.5.1-05 | US-F13.5.1 | UC-F13.5 | BR-F13-13, BR-F13-12, BR-F13-14 | `PayrollCalculatorTest#allShiftsAbsentLeavesOnlyCommission` |
+| TC-F13.5.1-06a | AC-F13.5.1-06 | US-F13.5.1 | UC-F13.5 | BR-F13-13, BR-F13-12, BR-F13-14 | `PayrollServiceIntegrationTest#excludesDeletedAndOtherMonthShiftsIncludesLateNightVnShift` |
+| TC-F13.5.1-07a | AC-F13.5.1-07 | US-F13.5.1 | UC-F13.5 | BR-F13-14, BR-F13-12, BR-F13-13 | `PayrollServiceIntegrationTest#recalculateOverwritesDraftWithoutDuplicate` |
+| TC-F13.5.1-07b | AC-F13.5.1-07 | US-F13.5.1 | UC-F13.5 | BR-F13-14, BR-F13-12, BR-F13-13 | `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-07b: tính lại bản nháp thì bảng hiện số mới, vẫn ` |
+| TC-F13.5.1-08a | AC-F13.5.1-08 | US-F13.5.1 | UC-F13.5 | BR-F13-14, BR-F13-12, BR-F13-13 | `PayrollServiceIntegrationTest#recalculateDoesNotTouchConfirmedRows` |
+| TC-F13.5.1-08b | AC-F13.5.1-08 | US-F13.5.1 | UC-F13.5 | BR-F13-14, BR-F13-12, BR-F13-13 | `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-08b: bảng đã chốt vẫn tính lại được và nói rõ số ` |
+| TC-F13.5.1-09a | AC-F13.5.1-09 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollServiceIntegrationTest#rejectsCurrentAndFutureMonths` |
+| TC-F13.5.1-09b | AC-F13.5.1-09 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollControllerTest#rejectsInvalidMonthOnGet` |
+| TC-F13.5.1-09c | AC-F13.5.1-09 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollControllerTest#rejectsInvalidMonthOnPost` |
+| TC-F13.5.1-09d | AC-F13.5.1-09 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-09d: chỉ chọn được tháng đã kết thúc theo giờ Việ` |
+| TC-F13.5.1-10a | AC-F13.5.1-10 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollServiceIntegrationTest#copiesBranchIdAndIsolatesByBranch` |
+| TC-F13.5.1-11a | AC-F13.5.1-11 | US-F13.5.1 | UC-F13.5 | BR-F13-01, BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollServiceIntegrationTest#rejectsReceptionistTrainerAndMember` |
+| TC-F13.5.1-11b | AC-F13.5.1-11 | US-F13.5.1 | UC-F13.5 | BR-F13-01, BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollControllerTest#forbidsNonManagerRoles` |
+| TC-F13.5.2-01a | AC-F13.5.2-01 | US-F13.5.2 | UC-F13.5 | BR-F13-15, BR-F13-14 | `PayrollServiceIntegrationTest#confirmLocksAllDraftRows` |
+| TC-F13.5.2-01b | AC-F13.5.2-01 | US-F13.5.2 | UC-F13.5 | BR-F13-15, BR-F13-14 | `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.2-01b: chốt phải xác nhận; chốt xong chỉ còn đánh d` |
+| TC-F13.5.2-02a | AC-F13.5.2-02 | US-F13.5.2 | UC-F13.5 | BR-F13-15, BR-F13-14 | `PayrollServiceIntegrationTest#confirmRecalculatesLatestAttendanceBeforeLocking` |
+| TC-F13.5.2-03a | AC-F13.5.2-03 | US-F13.5.2 | UC-F13.5 | BR-F13-15, BR-F13-14 | `PayrollServiceIntegrationTest#confirmBlockedWhenBookedPtSessionsRemain` |
+| TC-F13.5.2-03b | AC-F13.5.2-03 | US-F13.5.2 | UC-F13.5 | BR-F13-15, BR-F13-14 | `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.2-03b: còn buổi PT chưa xác nhận thì hiện đúng câu ` |
+| TC-F13.5.2-04a | AC-F13.5.2-04 | US-F13.5.2 | UC-F13.5 | BR-F13-15, BR-F13-14 | `PayrollServiceIntegrationTest#confirmWithoutCalculateReturns422` |
+| TC-F13.5.2-04b | AC-F13.5.2-04 | US-F13.5.2 | UC-F13.5 | BR-F13-15, BR-F13-14 | `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-01d, TC-F13.5.2-04b, TC-F13.5.2-06b: tháng chưa t` |
+| TC-F13.5.2-05a | AC-F13.5.2-05 | US-F13.5.2 | UC-F13.5 | BR-F13-14, BR-F13-15 | `PayrollServiceIntegrationTest#markPaidTransitionsConfirmedToPaid` |
+| TC-F13.5.2-05b | AC-F13.5.2-05 | US-F13.5.2 | UC-F13.5 | BR-F13-14, BR-F13-15 | `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.2-05b: đánh dấu đã trả bảng đã chốt` |
+| TC-F13.5.2-05c | AC-F13.5.2-05 | US-F13.5.2 | UC-F13.5 | BR-F13-14, BR-F13-15 | `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.2-05c: bảng vừa có dòng nháp vừa có dòng đã chốt th` |
+| TC-F13.5.2-06a | AC-F13.5.2-06 | US-F13.5.2 | UC-F13.5 | BR-F13-14, BR-F13-15 | `PayrollServiceIntegrationTest#markPaidWhenNotConfirmedReturns422` |
+| TC-F13.5.2-06b | AC-F13.5.2-06 | US-F13.5.2 | UC-F13.5 | BR-F13-14, BR-F13-15 | `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-01d, TC-F13.5.2-04b, TC-F13.5.2-06b: tháng chưa t` |
+| TC-F13.5.2-07a | AC-F13.5.2-07 | US-F13.5.2 | UC-F13.5 | BR-F13-17, BR-F13-14, BR-F13-15 | `PayrollConcurrencyIntegrationTest#concurrentConfirmAllowsOnlyOneWinner` |
+| TC-F13.5.2-08a | AC-F13.5.2-08 | US-F13.5.2 | UC-F13.5 | BR-F13-01, BR-F13-14, BR-F13-15 | `PayrollServiceIntegrationTest#ownerCanViewSamePayrollButCannotMutate` |
+| TC-F13.5.2-08b | AC-F13.5.2-08 | US-F13.5.2 | UC-F13.5 | BR-F13-01, BR-F13-14, BR-F13-15 | `PayrollControllerTest#rejectsOwnerWithoutBranchId` |
+| TC-F13.5.2-08c | AC-F13.5.2-08 | US-F13.5.2 | UC-F13.5 | BR-F13-01, BR-F13-14, BR-F13-15 | `PayrollControllerTest#forbidsOwnerWriteOperations` |
+| TC-F13.5.2-08d | AC-F13.5.2-08 | US-F13.5.2 | UC-F13.5 | BR-F13-01, BR-F13-14, BR-F13-15 | `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.2-08d: chủ chuỗi chọn chi nhánh, xem cùng bảng lươn` |
+| TC-F13.5.2-09a | AC-F13.5.2-09 | US-F13.5.2 | UC-F13.5 | BR-F13-14, BR-F13-15 | `PayrollServiceIntegrationTest#sheetTotalsAggregateAllRowsAccurately` |
+| TC-F13.5.2-09b | AC-F13.5.2-09 | US-F13.5.2 | UC-F13.5 | BR-F13-14, BR-F13-15 | `features/hr/components/PayrollTable.test.tsx › TC-F13.5.2-09b: có dòng tổng cộng bốn cột tiền và nhãn trạng` |
+| TC-F13.5.2-10a | AC-F13.5.2-10 | US-F13.5.2 | UC-F13.5 | BR-F13-17, BR-F13-14, BR-F13-15 | `PayrollServiceIntegrationTest#markPaidWithStaleRowSetReturns422` |
+| TC-F13.5.2-11a | AC-F13.5.2-11 | US-F13.5.2 | UC-F13.5 | BR-F13-15, BR-F13-17, BR-F13-14 | `PayrollConcurrencyIntegrationTest#confirmWaitsForAttendanceInFlight` |
+| TC-F13.5.2-11b | AC-F13.5.2-11 | US-F13.5.2 | UC-F13.5 | BR-F13-15, BR-F13-17, BR-F13-14 | `PayrollConcurrencyIntegrationTest#attendanceWaitsForConfirmInFlight` |
+| TC-F14.1.1-01a | AC-F14.1.1-01 | US-F14.1.1 | UC-F14.1 | BR-F14-02, BR-F14-01, BR-F14-09, BR-F14-11 | `PromotionCreateIntegrationTest#createPercentPromotion` |
+| TC-F14.1.1-01b | AC-F14.1.1-01 | US-F14.1.1 | UC-F14.1 | BR-F14-02, BR-F14-01, BR-F14-09, BR-F14-11 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.1.1-01b: tạo mã phần trăm với thời gian giờ Việt Nam ` |
+| TC-F14.1.1-02a | AC-F14.1.1-02 | US-F14.1.1 | UC-F14.1 | BR-F14-02, BR-F14-01, BR-F14-09, BR-F14-11 | `PromotionCreateIntegrationTest#createFixedUnlimitedPromotion` |
+| TC-F14.1.1-02b | AC-F14.1.1-02 | US-F14.1.1 | UC-F14.1 | BR-F14-02, BR-F14-01, BR-F14-09, BR-F14-11 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.1.1-02b: đổi sang giảm tiền cố định ẩn mức giảm tối đ` |
+| TC-F14.1.1-03a | AC-F14.1.1-03 | US-F14.1.1 | UC-F14.1 | BR-F14-01, BR-F14-02, BR-F14-09, BR-F14-11 | `PromotionCreateIntegrationTest#duplicateCodeCaseInsensitiveRejected` |
+| TC-F14.1.1-03b | AC-F14.1.1-03 | US-F14.1.1 | UC-F14.1 | BR-F14-01, BR-F14-02, BR-F14-09, BR-F14-11 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.1.1-03b: mã trùng hiện nguyên văn thông báo tiếng Việ` |
+| TC-F14.1.1-04a | AC-F14.1.1-04 | US-F14.1.1 | UC-F14.1 | BR-F14-02, BR-F14-01, BR-F14-09, BR-F14-11 | `PromotionCreateIntegrationTest#percentValueBoundaries` |
+| TC-F14.1.1-05a | AC-F14.1.1-05 | US-F14.1.1 | UC-F14.1 | BR-F14-02, BR-F14-01, BR-F14-09, BR-F14-11 | `PromotionCreateIntegrationTest#fixedValueAndMaxDiscountBoundaries` |
+| TC-F14.1.1-06a | AC-F14.1.1-06 | US-F14.1.1 | UC-F14.1 | BR-F14-02, BR-F14-01, BR-F14-09, BR-F14-11 | `PromotionCreateIntegrationTest#invalidTimeRangeRejected` |
+| TC-F14.1.1-06b | AC-F14.1.1-06 | US-F14.1.1 | UC-F14.1 | BR-F14-02, BR-F14-01, BR-F14-09, BR-F14-11 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.1.1-06b: không gửi yêu cầu khi hai mốc thời gian bị đ` |
+| TC-F14.1.1-07a | AC-F14.1.1-07 | US-F14.1.1 | UC-F14.1 | BR-F14-01, BR-F14-02, BR-F14-09, BR-F14-11 | `PromotionCreateIntegrationTest#invalidCodeFormatReturns400` |
+| TC-F14.1.1-08a | AC-F14.1.1-08 | US-F14.1.1 | UC-F14.1 | BR-F14-09, BR-F14-01, BR-F14-02, BR-F14-11 | `PromotionCreateIntegrationTest#branchScopeOnCreate` |
+| TC-F14.1.1-08b | AC-F14.1.1-08 | US-F14.1.1 | UC-F14.1 | BR-F14-09, BR-F14-01, BR-F14-02, BR-F14-11 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.1.1-08b: chủ chuỗi có thể tạo mã cho một chi nhánh ho` |
+| TC-F14.1.1-09a | AC-F14.1.1-09 | US-F14.1.1 | UC-F14.1 | BR-F14-09, BR-F14-01, BR-F14-02, BR-F14-11 | `PromotionCreateIntegrationTest#createAuthorization` |
+| TC-F14.1.1-10a | AC-F14.1.1-10 | US-F14.1.1 | UC-F14.1 | BR-F14-11, BR-F14-01, BR-F14-02, BR-F14-09 | `PromotionCreateIntegrationTest#createWritesAuditLog` |
+| TC-F14.2.1-01a | AC-F14.2.1-01 | US-F14.2.1 | UC-F14.2 | BR-F14-10, BR-F14-02, BR-F14-08, BR-F14-09, BR-F14-11 | `PromotionUpdateIntegrationTest#extendEndDateAndIncreaseUsageLimit` |
+| TC-F14.2.1-02a | AC-F14.2.1-02 | US-F14.2.1 | UC-F14.2 | BR-F14-10, BR-F14-02, BR-F14-08, BR-F14-09, BR-F14-11 | `PromotionUpdateIntegrationTest#usageLimitCannotBeLessThanUsedCount` |
+| TC-F14.2.1-02b | AC-F14.2.1-02 | US-F14.2.1 | UC-F14.2 | BR-F14-10, BR-F14-02, BR-F14-08, BR-F14-09, BR-F14-11 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.2.1-02b: giữ form và hiện lỗi 422 khi giới hạn lượt q` |
+| TC-F14.2.1-03a | AC-F14.2.1-03 | US-F14.2.1 | UC-F14.2 | BR-F14-10, BR-F14-02, BR-F14-08, BR-F14-09, BR-F14-11 | `PromotionUpdateIntegrationTest#discountLockedWhenUsedCountPositive` |
+| TC-F14.2.1-03b | AC-F14.2.1-03 | US-F14.2.1 | UC-F14.2 | BR-F14-10, BR-F14-02, BR-F14-08, BR-F14-09, BR-F14-11 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.2.1-03b, TC-F14.2.1-08b: giữ mức giảm và thời điểm ch` |
+| TC-F14.2.1-04a | AC-F14.2.1-04 | US-F14.2.1 | UC-F14.2 | BR-F14-10, BR-F14-02, BR-F14-08, BR-F14-09, BR-F14-11 | `PromotionUpdateIntegrationTest#deactivateAndActivateTransitions` |
+| TC-F14.2.1-04b | AC-F14.2.1-04 | US-F14.2.1 | UC-F14.2 | BR-F14-10, BR-F14-02, BR-F14-08, BR-F14-09, BR-F14-11 | `InvoicePromotionApplyIntegrationTest#minAmountUsageLimitBranchAndDeactivateGuards` |
+| TC-F14.2.1-04c | AC-F14.2.1-04 | US-F14.2.1 | UC-F14.2 | BR-F14-10, BR-F14-02, BR-F14-08, BR-F14-09, BR-F14-11 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.2.1-04c: ngừng và mở lại sau xác nhận, dựa vào trạng ` |
+| TC-F14.2.1-05a | AC-F14.2.1-05 | US-F14.2.1 | UC-F14.2 | BR-F14-09, BR-F14-02, BR-F14-08, BR-F14-10, BR-F14-11 | `PromotionUpdateIntegrationTest#editScopeForManagerAndOwner` |
+| TC-F14.2.1-05b | AC-F14.2.1-05 | US-F14.2.1 | UC-F14.2 | BR-F14-09, BR-F14-02, BR-F14-08, BR-F14-10, BR-F14-11 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.2.1-05b: quản lý chỉ xem mã toàn chuỗi, chủ chuỗi có ` |
+| TC-F14.2.1-06a | AC-F14.2.1-06 | US-F14.2.1 | UC-F14.2 | BR-F14-12, BR-F14-02, BR-F14-08, BR-F14-09, BR-F14-10, BR-F14-11 | `PromotionUpdateIntegrationTest#staleVersionReturns409` |
+| TC-F14.2.1-06b | AC-F14.2.1-06 | US-F14.2.1 | UC-F14.2 | BR-F14-12, BR-F14-02, BR-F14-08, BR-F14-09, BR-F14-10, BR-F14-11 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.2.1-06b: xung đột khóa lưu cho tới khi tải lại bản mớ` |
+| TC-F14.2.1-07a | AC-F14.2.1-07 | US-F14.2.1 | UC-F14.2 | BR-F14-11, BR-F14-02, BR-F14-08, BR-F14-09, BR-F14-10 | `PromotionUpdateIntegrationTest#updateAndDeactivateWriteAuditLogs` |
+| TC-F14.2.1-08a | AC-F14.2.1-08 | US-F14.2.1 | UC-F14.2 | BR-F14-10, BR-F14-02, BR-F14-08, BR-F14-09, BR-F14-11 | `PromotionUpdateIntegrationTest#editExpiredPromotionKeepsOldEndAtOrRejectsNewPastEndAt` |
+| TC-F14.2.1-08b | AC-F14.2.1-08 | US-F14.2.1 | UC-F14.2 | BR-F14-10, BR-F14-02, BR-F14-08, BR-F14-09, BR-F14-11 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.2.1-03b, TC-F14.2.1-08b: giữ mức giảm và thời điểm ch` |
+| TC-F14.3.1-01a | AC-F14.3.1-01 | US-F14.3.1 | UC-F14.3 | BR-F14-09, BR-F14-13 | `PromotionListIntegrationTest#listAndDetailScope` |
+| TC-F14.3.1-01b | AC-F14.3.1-01 | US-F14.3.1 | UC-F14.3 | BR-F14-09, BR-F14-13 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.3.1-01b: lỗi tải danh sách hiện tiếng Việt và có thể ` |
+| TC-F14.3.1-02a | AC-F14.3.1-02 | US-F14.3.1 | UC-F14.3 | BR-F14-13, BR-F14-09 | `PromotionDiscountTest#displayStatusPriorityWithFixedClock` |
+| TC-F14.3.1-02b | AC-F14.3.1-02 | US-F14.3.1 | UC-F14.3 | BR-F14-13, BR-F14-09 | `PromotionListIntegrationTest#filterByDisplayStatusInDatabase` |
+| TC-F14.3.1-02b | AC-F14.3.1-02 | US-F14.3.1 | UC-F14.3 | BR-F14-13, BR-F14-09 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.3.1-02b, TC-F14.3.1-03b: hiển thị trạng thái API, giờ` |
+| TC-F14.3.1-02c | AC-F14.3.1-02 | US-F14.3.1 | UC-F14.3 | BR-F14-13, BR-F14-09 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.3.1-02c: giữ bộ lọc và về trang hợp lệ khi ngừng mã c` |
+| TC-F14.3.1-03a | AC-F14.3.1-03 | US-F14.3.1 | UC-F14.3 | BR-F14-13, BR-F14-09 | `PromotionListIntegrationTest#searchByPartialCodeCaseInsensitive` |
+| TC-F14.3.1-03b | AC-F14.3.1-03 | US-F14.3.1 | UC-F14.3 | BR-F14-13, BR-F14-09 | `features/promotions/pages/PromotionsPage.test.tsx › TC-F14.3.1-02b, TC-F14.3.1-03b: hiển thị trạng thái API, giờ` |
+| TC-F14.4.1-01a | AC-F14.4.1-01 | US-F14.4.1 | UC-F14.4 | BR-F14-03, BR-F14-01, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `PromotionDiscountTest#percentCappedByMaxDiscount` |
+| TC-F14.4.1-01b | AC-F14.4.1-01 | US-F14.4.1 | UC-F14.4 | BR-F14-03, BR-F14-01, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#applyPercentWithMaxDiscountAndNormalizedInput` |
+| TC-F14.4.1-01b | AC-F14.4.1-01 | US-F14.4.1 | UC-F14.4 | BR-F14-03, BR-F14-01, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.4.1-01b, TC-F14.4.1-16b: gửi mã và dùng tổng do serve` |
+| TC-F14.4.1-01c | AC-F14.4.1-01 | US-F14.4.1 | UC-F14.4 | BR-F14-03, BR-F14-01, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `features/packages/pages/SellPackagePage.test.tsx › TC-F14.4.1-01c: hóa đơn vừa tạo hiện tổng mới sau khi áp mã` |
+| TC-F14.4.1-02a | AC-F14.4.1-02 | US-F14.4.1 | UC-F14.4 | BR-F14-03, BR-F14-01, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `PromotionDiscountTest#percentFloorsFractionalVnd` |
+| TC-F14.4.1-02b | AC-F14.4.1-02 | US-F14.4.1 | UC-F14.4 | BR-F14-03, BR-F14-01, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#applyFloorAndCapAtSubtotalThenPayZero` |
+| TC-F14.4.1-03a | AC-F14.4.1-03 | US-F14.4.1 | UC-F14.4 | BR-F14-03, BR-F14-01, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `PromotionDiscountTest#fixedCappedAtSubtotal` |
+| TC-F14.4.1-03b | AC-F14.4.1-03 | US-F14.4.1 | UC-F14.4 | BR-F14-03, BR-F14-01, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#applyFloorAndCapAtSubtotalThenPayZero` |
+| TC-F14.4.1-04a | AC-F14.4.1-04 | US-F14.4.1 | UC-F14.4 | BR-F14-05, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#allocateDiscountAcrossMultipleItemsAndRemainder` |
+| TC-F14.4.1-05a | AC-F14.4.1-05 | US-F14.4.1 | UC-F14.4 | BR-F14-05, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#allocateDiscountAcrossMultipleItemsAndRemainder` |
+| TC-F14.4.1-06a | AC-F14.4.1-06 | US-F14.4.1 | UC-F14.4 | BR-F14-04, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#timeWindowBoundaries` |
+| TC-F14.4.1-06b | AC-F14.4.1-06 | US-F14.4.1 | UC-F14.4 | BR-F14-04, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.4.1-06b: hiện nguyên văn lỗi 422 và cho gửi lại mã` |
+| TC-F14.4.1-07a | AC-F14.4.1-07 | US-F14.4.1 | UC-F14.4 | BR-F14-04, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#minAmountUsageLimitBranchAndDeactivateGuards` |
+| TC-F14.4.1-08a | AC-F14.4.1-08 | US-F14.4.1 | UC-F14.4 | BR-F14-04, BR-F14-07, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#minAmountUsageLimitBranchAndDeactivateGuards` |
+| TC-F14.4.1-09a | AC-F14.4.1-09 | US-F14.4.1 | UC-F14.4 | BR-F14-04, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#minAmountUsageLimitBranchAndDeactivateGuards` |
+| TC-F14.4.1-10a | AC-F14.4.1-10 | US-F14.4.1 | UC-F14.4 | BR-F14-04, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#invoiceStateTransferFeeSinglePromoAndServerPrice` |
+| TC-F14.4.1-11a | AC-F14.4.1-11 | US-F14.4.1 | UC-F14.4 | BR-F14-04, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#invoiceStateTransferFeeSinglePromoAndServerPrice` |
+| TC-F14.4.1-12a | AC-F14.4.1-12 | US-F14.4.1 | UC-F14.4 | BR-F14-04, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#invoiceStateTransferFeeSinglePromoAndServerPrice` |
+| TC-F14.4.1-13a | AC-F14.4.1-13 | US-F14.4.1 | UC-F14.4 | BR-F14-03, BR-F14-01, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#invoiceStateTransferFeeSinglePromoAndServerPrice` |
+| TC-F14.4.1-14a | AC-F14.4.1-14 | US-F14.4.1 | UC-F14.4 | BR-F14-09, BR-F14-01, BR-F14-03, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#applyAuthorizationAndBranchScope` |
+| TC-F14.4.1-15a | AC-F14.4.1-15 | US-F14.4.1 | UC-F14.4 | BR-F14-12, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-14, BR-F14-15 | `InvoicePromotionConcurrencyIntegrationTest#twoInvoicesRaceForLastPromotionUse` |
+| TC-F14.4.1-15b | AC-F14.4.1-15 | US-F14.4.1 | UC-F14.4 | BR-F14-12, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-14, BR-F14-15 | `InvoicePromotionConcurrencyIntegrationTest#twoDifferentPromotionsRaceOnSameInvoice` |
+| TC-F14.4.1-15d | AC-F14.4.1-15 | US-F14.4.1 | UC-F14.4 | BR-F14-12, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-14, BR-F14-15 | `features/packages/pages/SellPackagePage.test.tsx › TC-F14.4.1-15d: tải lại hóa đơn vừa tạo khi áp mã gặp 409 và` |
+| TC-F14.4.1-16a | AC-F14.4.1-16 | US-F14.4.1 | UC-F14.4 | BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#applyPercentWithMaxDiscountAndNormalizedInput` |
+| TC-F14.4.1-16b | AC-F14.4.1-16 | US-F14.4.1 | UC-F14.4 | BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.4.1-01b, TC-F14.4.1-16b: gửi mã và dùng tổng do serve` |
+| TC-F14.4.1-16c | AC-F14.4.1-16 | US-F14.4.1 | UC-F14.4 | BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.4.1-16c: báo lỗi mã dài 51 ký tự tính cả khoảng trắng` |
+| TC-F14.4.1-17a | AC-F14.4.1-17 | US-F14.4.1 | UC-F14.4 | BR-F14-08, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#lockedDiscountAfterDeactivateAndMemberPortalInvoice` |
+| TC-F14.4.1-18a | AC-F14.4.1-18 | US-F14.4.1 | UC-F14.4 | BR-F14-06, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `PromotionPtCommissionTest#ptCommissionUsesNetPriceAfterAllocatedDiscount` |
+| TC-F14.4.1-19a | AC-F14.4.1-19 | US-F14.4.1 | UC-F14.4 | BR-F14-15, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14 | `InvoicePromotionIntegrationTest#invoiceDetailAndPdfShowPromotionCodeWhenApplied` |
+| TC-F14.4.1-19b | AC-F14.4.1-19 | US-F14.4.1 | UC-F14.4 | BR-F14-15, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-19b: chủ chuỗi thấy mã đã áp trên hóa đơn chờ` |
+| TC-F14.4.1-19c | AC-F14.4.1-19 | US-F14.4.1 | UC-F14.4 | BR-F14-15, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14 | `InvoicePromotionIntegrationTest#inactivePromotionStillDisplaysOnDetailAndPdfAndReleasesOnCancel` |
+| TC-F14.4.1-20a | AC-F14.4.1-20 | US-F14.4.1 | UC-F14.4 | BR-F14-14, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#lockedDiscountAfterDeactivateAndMemberPortalInvoice` |
+| TC-F14.4.1-20b | AC-F14.4.1-20 | US-F14.4.1 | UC-F14.4 | BR-F14-14, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-15 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-20b, TC-F14.5.1-01c: áp và gỡ mã hóa đơn hội viên` |
+| TC-F14.5.1-01a | AC-F14.5.1-01 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionRemoveIntegrationTest#removePromotionRestoresTotalsAndAllowsReapply` |
+| TC-F14.5.1-01b | AC-F14.5.1-01 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.5.1-01b: gỡ mã theo hóa đơn và cập nhật tổng từ phản ` |
+| TC-F14.5.1-01c | AC-F14.5.1-01 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-20b, TC-F14.5.1-01c: áp và gỡ mã hóa đơn hội viên` |
+| TC-F14.5.1-02a | AC-F14.5.1-02 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionRemoveIntegrationTest#removePromotionRestoresTotalsAndAllowsReapply` |
+| TC-F14.5.1-03a | AC-F14.5.1-03 | US-F14.5.1 | UC-F14.5 | BR-F14-06, BR-F14-07, BR-F14-09, BR-F14-11 | `InvoicePromotionRemoveIntegrationTest#removeInvalidStatusOrWithoutPromotionReturns422` |
+| TC-F14.5.1-04a | AC-F14.5.1-04 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionIntegrationTest#cancelPendingInvoiceAtCounterReleasesPromotionUsage` |
+| TC-F14.5.1-04b | AC-F14.5.1-04 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionIntegrationTest#concurrentCancelOfSamePendingInvoiceReleasesPromotionOnce` |
+| TC-F14.5.1-04c | AC-F14.5.1-04 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionIntegrationTest#inactivePromotionStillDisplaysOnDetailAndPdfAndReleasesOnCancel` |
+| TC-F14.5.1-05a | AC-F14.5.1-05 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionIntegrationTest#expiredPortalInvoiceCancelReleasesPromotionUsage` |
+| TC-F14.5.1-06a | AC-F14.5.1-06 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionRemoveIntegrationTest#removeDeactivatedPromotionStillReleasesUsage` |
+| TC-F14.5.1-07a | AC-F14.5.1-07 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionRemoveIntegrationTest#refundPaidInvoiceDoesNotReleasePromotionUsage` |
+| TC-F15.1.1-01a | AC-F15.1.1-01 | US-F15.1.1 | UC-F15.1 | BR-F15-02, BR-F15-01, BR-F15-03, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#createValidFreezeRequest` |
+| TC-F15.1.1-01b | AC-F15.1.1-01 | US-F15.1.1 | UC-F15.1 | BR-F15-02, BR-F15-01, BR-F15-03, BR-F15-05, BR-F15-12 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.1.1-01b: lễ tân tìm bằng số điện thoại rồi chọn gói đ` |
+| TC-F15.1.1-02a | AC-F15.1.1-02 | US-F15.1.1 | UC-F15.1 | BR-F15-02, BR-F15-01, BR-F15-03, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#freezeDaysBoundary` |
+| TC-F15.1.1-03a | AC-F15.1.1-03 | US-F15.1.1 | UC-F15.1 | BR-F15-01, BR-F15-02, BR-F15-03, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectSessionPackageWithZeroRemaining` |
+| TC-F15.1.1-04a | AC-F15.1.1-04 | US-F15.1.1 | UC-F15.1 | BR-F15-01, BR-F15-02, BR-F15-03, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectNonActiveMembership` |
+| TC-F15.1.1-04b | AC-F15.1.1-04 | US-F15.1.1 | UC-F15.1 | BR-F15-01, BR-F15-02, BR-F15-03, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectFreezeWhenPendingTransferExists` |
+| TC-F15.1.1-05a | AC-F15.1.1-05 | US-F15.1.1 | UC-F15.1 | BR-F15-03, BR-F15-01, BR-F15-02, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectMaxFreezeTimesReached` |
+| TC-F15.1.1-06a | AC-F15.1.1-06 | US-F15.1.1 | UC-F15.1 | BR-F15-03, BR-F15-01, BR-F15-02, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectDuplicatePendingFreeze` |
+| TC-F15.1.1-07a | AC-F15.1.1-07 | US-F15.1.1 | UC-F15.1 | BR-F15-05, BR-F15-01, BR-F15-02, BR-F15-03, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectWhenBookedScheduleInFreezeRange` |
+| TC-F15.1.1-08a | AC-F15.1.1-08 | US-F15.1.1 | UC-F15.1 | BR-F15-02, BR-F15-01, BR-F15-03, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectInvalidFromDate` |
+| TC-F15.1.1-08b | AC-F15.1.1-08 | US-F15.1.1 | UC-F15.1 | BR-F15-02, BR-F15-01, BR-F15-03, BR-F15-05, BR-F15-12 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.1.1-08b: chặn ngày kết thúc trước ngày bắt đầu` |
+| TC-F15.1.1-09a | AC-F15.1.1-09 | US-F15.1.1 | UC-F15.1 | BR-F15-12, BR-F15-01, BR-F15-02, BR-F15-03, BR-F15-05 | `MembershipFreezeCreateIntegrationTest#authorizationAndScope` |
+| TC-F15.1.1-10a | AC-F15.1.1-10 | US-F15.1.1 | UC-F15.1 | BR-F15-03, BR-F15-01, BR-F15-02, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectWhenApprovedFreezeNotYetEnded` |
+| TC-F15.2.1-01a | AC-F15.2.1-01 | US-F15.2.1 | UC-F15.2 | BR-F15-04, BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `MembershipFreezeDecisionIntegrationTest#approveExtendsEndDate` |
+| TC-F15.2.1-01b | AC-F15.2.1-01 | US-F15.2.1 | UC-F15.2 | BR-F15-04, BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.2.1-01b: quản lý xác nhận duyệt và gửi yêu cầu một lầ` |
+| TC-F15.2.1-02a | AC-F15.2.1-02 | US-F15.2.1 | UC-F15.2 | BR-F15-04, BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `MembershipFreezeDecisionIntegrationTest#approveShiftsUpcomingMembership` |
+| TC-F15.2.1-03a | AC-F15.2.1-03 | US-F15.2.1 | UC-F15.2 | BR-F15-04, BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `MembershipFreezeDecisionIntegrationTest#approveStartingTodayFreezesImmediatelyAndBlocksCheckin` |
+| TC-F15.2.1-04a | AC-F15.2.1-04 | US-F15.2.1 | UC-F15.2 | BR-F15-04, BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `MembershipLifecycleIntegrationTest#freezeAndUnfreezeDailyLifecycle` |
+| TC-F15.2.1-05a | AC-F15.2.1-05 | US-F15.2.1 | UC-F15.2 | BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `MembershipFreezeDecisionIntegrationTest#revalidatesOnApprove` |
+| TC-F15.2.1-06a | AC-F15.2.1-06 | US-F15.2.1 | UC-F15.2 | BR-F15-12, BR-F15-01, BR-F15-05, BR-F15-13 | `MembershipFreezeDecisionIntegrationTest#rejectFreezeRequest` |
+| TC-F15.2.1-07a | AC-F15.2.1-07 | US-F15.2.1 | UC-F15.2 | BR-F15-04, BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `MembershipFreezeDecisionIntegrationTest#cannotDecideTwice` |
+| TC-F15.2.1-07b | AC-F15.2.1-07 | US-F15.2.1 | UC-F15.2 | BR-F15-04, BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `MembershipFreezeConcurrencyIntegrationTest#concurrentApproveOnlySucceedsOnce` |
+| TC-F15.2.1-07b | AC-F15.2.1-07 | US-F15.2.1 | UC-F15.2 | BR-F15-04, BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.2.1-07b: đang chờ duyệt thì chỉ gửi một POST và giữ b` |
+| TC-F15.2.1-07c | AC-F15.2.1-07 | US-F15.2.1 | UC-F15.2 | BR-F15-04, BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.2.1-07c: rời màn rồi quay lại vẫn khóa thao tác và nh` |
+| TC-F15.2.1-08a | AC-F15.2.1-08 | US-F15.2.1 | UC-F15.2 | BR-F15-12, BR-F15-01, BR-F15-05, BR-F15-13 | `MembershipFreezeDecisionIntegrationTest#approveRejectAuthorization` |
+| TC-F15.2.1-09a | AC-F15.2.1-09 | US-F15.2.1 | UC-F15.2 | BR-F15-13, BR-F15-01, BR-F15-05, BR-F15-12 | `MembershipFreezeDecisionIntegrationTest#auditLogRecordedOnApproveAndReject` |
+| TC-F15.2.1-10a | AC-F15.2.1-10 | US-F15.2.1 | UC-F15.2 | BR-F15-14, BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `MembershipFreezeDecisionIntegrationTest#blocksBookingInsideApprovedFreezePeriod` |
+| TC-F15.3.1-01a | AC-F15.3.1-01 | US-F15.3.1 | UC-F15.3 | BR-F15-12, BR-F15-06, BR-F15-13 | `MembershipFreezeCancelIntegrationTest#receptionistCancelsPendingFreeze` |
+| TC-F15.3.1-02a | AC-F15.3.1-02 | US-F15.3.1 | UC-F15.3 | BR-F15-06, BR-F15-12, BR-F15-13 | `MembershipFreezeCancelIntegrationTest#managerEndsOngoingFreezeEarly` |
+| TC-F15.3.1-03a | AC-F15.3.1-03 | US-F15.3.1 | UC-F15.3 | BR-F15-06, BR-F15-12, BR-F15-13 | `MembershipFreezeCancelIntegrationTest#managerCancelsApprovedFreezeBeforeStart` |
+| TC-F15.3.1-03b | AC-F15.3.1-03 | US-F15.3.1 | UC-F15.3 | BR-F15-06, BR-F15-12, BR-F15-13 | `MembershipFreezeCancelIntegrationTest#cancelApprovedFreezeWhenMembershipExpiredReturns409` |
+| TC-F15.3.1-04a | AC-F15.3.1-04 | US-F15.3.1 | UC-F15.3 | BR-F15-12, BR-F15-06, BR-F15-13 | `MembershipFreezeCancelIntegrationTest#receptionistCannotCancelApprovedFreeze` |
+| TC-F15.3.1-04b | AC-F15.3.1-04 | US-F15.3.1 | UC-F15.3 | BR-F15-12, BR-F15-06, BR-F15-13 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.3.1-04b: lễ tân không được kết thúc bảo lưu đã duyệt` |
+| TC-F15.3.1-05a | AC-F15.3.1-05 | US-F15.3.1 | UC-F15.3 | BR-F15-06, BR-F15-12, BR-F15-13 | `MembershipFreezeCancelIntegrationTest#managerEndsFreezeOnStartDateWithoutViolatingConstraint` |
+| TC-F15.4.1-01a | AC-F15.4.1-01 | US-F15.4.1 | UC-F15.4 | BR-F15-09, BR-F15-07, BR-F15-08, BR-F15-12 | `MembershipTransferCreateIntegrationTest#createValidTransfer` |
+| TC-F15.4.1-01b | AC-F15.4.1-01 | US-F15.4.1 | UC-F15.4 | BR-F15-09, BR-F15-07, BR-F15-08, BR-F15-12 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.4.1-01b: chọn người nhận theo mã HV và gửi đúng ID hộ` |
+| TC-F15.4.1-02a | AC-F15.4.1-02 | US-F15.4.1 | UC-F15.4 | BR-F15-07, BR-F15-08, BR-F15-09, BR-F15-12 | `MembershipTransferCreateIntegrationTest#minDaysBoundary` |
+| TC-F15.4.1-03a | AC-F15.4.1-03 | US-F15.4.1 | UC-F15.4 | BR-F15-07, BR-F15-08, BR-F15-09, BR-F15-12 | `MembershipTransferCreateIntegrationTest#rejectZeroRemainingSessions` |
+| TC-F15.4.1-04a | AC-F15.4.1-04 | US-F15.4.1 | UC-F15.4 | BR-F15-07, BR-F15-08, BR-F15-09, BR-F15-12 | `MembershipTransferCreateIntegrationTest#rejectFrozenOrPendingFreezeOrBookedSchedule` |
+| TC-F15.4.1-05a | AC-F15.4.1-05 | US-F15.4.1 | UC-F15.4 | BR-F15-08, BR-F15-07, BR-F15-09, BR-F15-12 | `MembershipTransferCreateIntegrationTest#rejectInvalidRecipient` |
+| TC-F15.4.1-05b | AC-F15.4.1-05 | US-F15.4.1 | UC-F15.4 | BR-F15-08, BR-F15-07, BR-F15-09, BR-F15-12 | `MembershipTransferCreateIntegrationTest#rejectSecondPendingTransferToSameRecipient` |
+| TC-F15.4.1-05b | AC-F15.4.1-05 | US-F15.4.1 | UC-F15.4 | BR-F15-08, BR-F15-07, BR-F15-09, BR-F15-12 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.4.1-05b: đổi hội viên chuyển xóa gói cũ và loại chính` |
+| TC-F15.4.1-06a | AC-F15.4.1-06 | US-F15.4.1 | UC-F15.4 | BR-F15-09, BR-F15-07, BR-F15-08, BR-F15-12 | `MembershipTransferCreateIntegrationTest#serverComputesFeeIgnoringClientFee` |
+| TC-F15.4.1-07a | AC-F15.4.1-07 | US-F15.4.1 | UC-F15.4 | BR-F15-07, BR-F15-08, BR-F15-09, BR-F15-12 | `MembershipTransferCreateIntegrationTest#rejectDuplicatePendingTransfer` |
+| TC-F15.4.1-08a | AC-F15.4.1-08 | US-F15.4.1 | UC-F15.4 | BR-F15-09, BR-F15-07, BR-F15-08, BR-F15-12 | `MembershipTransferCreateIntegrationTest#transferFeeInvoiceRejectsDiscount` |
+| TC-F15.4.1-09a | AC-F15.4.1-09 | US-F15.4.1 | UC-F15.4 | BR-F15-12, BR-F18-05, BR-F15-07, BR-F15-08, BR-F15-09 | `MembershipTransferCreateIntegrationTest#ownerForbiddenAndOutOfScopeNotFound` |
+| TC-F15.4.1-09b | AC-F15.4.1-09 | US-F15.4.1 | UC-F15.4 | BR-F15-12, BR-F18-05, BR-F15-07, BR-F15-08, BR-F15-09 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.4.1-09b: chủ chuỗi chỉ xem và quyết định, không có fo` |
+| TC-F15.5.1-01a | AC-F15.5.1-01 | US-F15.5.1 | UC-F15.5 | BR-F15-10, BR-F15-11, BR-F15-13 | `MembershipTransferCompleteIntegrationTest#completesTransferWhenInvoicePaid` |
+| TC-F15.5.1-02a | AC-F15.5.1-02 | US-F15.5.1 | UC-F15.5 | BR-F15-10, BR-F15-11, BR-F15-13 | `MembershipTransferCompleteIntegrationTest#abortsTransferAndCancelsInvoiceInNewTransactionWhenSourceUsedUp` |
+| TC-F15.5.1-02b | AC-F15.5.1-02 | US-F15.5.1 | UC-F15.5 | BR-F15-10, BR-F15-11, BR-F15-13 | `MembershipTransferCompleteIntegrationTest#expiredSourceEndDateAbortsTransferOnPay` |
+| TC-F15.5.1-03a | AC-F15.5.1-03 | US-F15.5.1 | UC-F15.5 | BR-F15-11, BR-F15-10, BR-F15-13 | `MembershipTransferCompleteIntegrationTest#cancellingInvoiceCancelsTransfer` |
 | TC-F15.5.1-04a | AC-F15.5.1-04 | US-F15.5.1 | UC-F15.5 | BR-F15-10, BR-F15-11, BR-F15-13 | `PtSessionCompletionApiIntegrationTest#commissionFollowsMembershipTransferToOriginalInvoiceItem` |
 | TC-F15.5.1-04b | AC-F15.5.1-04 | US-F15.5.1 | UC-F15.5 | BR-F15-10, BR-F15-11, BR-F15-13 | `PtSessionCompletionApiIntegrationTest#commissionFollowsMultiHopMembershipTransfer` |
+| TC-F15.5.1-05a | AC-F15.5.1-05 | US-F15.5.1 | UC-F15.5 | BR-F15-11, BR-F15-10, BR-F15-13 | `MembershipTransferCompleteIntegrationTest#counterTransferInvoiceIsNotExpiredByPortalJob` |
+| TC-F15.5.1-06a | AC-F15.5.1-06 | US-F15.5.1 | UC-F15.5 | BR-F15-11, BR-F15-10, BR-F15-13 | `MembershipTransferCompleteIntegrationTest#inactiveRecipientBlocksPayThenCancelInvoiceClearsTransfer` |
+| TC-F15.5.1-06b | AC-F15.5.1-06 | US-F15.5.1 | UC-F15.5 | BR-F15-11, BR-F15-10, BR-F15-13 | `MembershipTransferCompleteIntegrationTest#recipientAcquiredSameTypeBeforePayReturns422` |
+| TC-F15.6.1-01a | AC-F15.6.1-01 | US-F15.6.1 | UC-F15.6 | BR-F15-12 | `MembershipChangeListIntegrationTest#listFreezesAndTransfersFilteredByScopeAndStatus` |
+| TC-F15.6.1-01b | AC-F15.6.1-01 | US-F15.6.1 | UC-F15.6 | BR-F15-12 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.6.1-01b: chủ chuỗi lọc bảo lưu theo hội viên và chi n` |
+| TC-F16.1.1-01a | AC-F16.1.1-01 | US-F16.1.1 | UC-F16.1 | BR-F16-04, BR-F16-01, BR-F16-05, BR-F16-10, BR-F16-12 | `PackageReportIntegrationTest#aggregatesPackagesSubtractedDiscountSortedDesc` |
+| TC-F16.1.1-02a | AC-F16.1.1-02 | US-F16.1.1 | UC-F16.1 | BR-F16-03, BR-F16-01, BR-F16-05, BR-F16-10, BR-F16-12 | `PackageReportIntegrationTest#ignoresNonPaidInvoices` |
+| TC-F16.1.1-03a | AC-F16.1.1-03 | US-F16.1.1 | UC-F16.1 | BR-F16-02, BR-F16-03, BR-F16-01, BR-F16-05, BR-F16-10, BR-F16-12 | `PackageReportIntegrationTest#respectsVietnamMidnightBoundary` |
+| TC-F16.1.1-04a | AC-F16.1.1-04 | US-F16.1.1 | UC-F16.1 | BR-F16-05, BR-F16-01, BR-F16-10, BR-F16-12 | `PackageReportIntegrationTest#includesWalkInProductAndTransferFeeTotals` |
+| TC-F16.1.1-04b | AC-F16.1.1-04 | US-F16.1.1 | UC-F16.1 | BR-F16-05, BR-F16-01, BR-F16-10, BR-F16-12 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.1-04b, TC-F16.1.1-07b: hiển thị bảng theo gói, 3 dò` |
+| TC-F16.1.1-05a | AC-F16.1.1-05 | US-F16.1.1 | UC-F16.1 | BR-F16-01, BR-F16-05, BR-F16-10, BR-F16-12 | `ReportAccessIntegrationTest#managerBranchIdIgnored` |
+| TC-F16.1.1-06a | AC-F16.1.1-06 | US-F16.1.1 | UC-F16.1 | BR-F16-04, BR-F16-01, BR-F16-05, BR-F16-10, BR-F16-12 | `PackageReportIntegrationTest#includesInactiveAndZeroPricePackages` |
+| TC-F16.1.1-07a | AC-F16.1.1-07 | US-F16.1.1 | UC-F16.1 | BR-F16-01, BR-F16-05, BR-F16-10, BR-F16-12 | `PackageReportIntegrationTest#emptyPeriodReturnsZeroTotals` |
+| TC-F16.1.1-07b | AC-F16.1.1-07 | US-F16.1.1 | UC-F16.1 | BR-F16-01, BR-F16-05, BR-F16-10, BR-F16-12 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.1-04b, TC-F16.1.1-07b: hiển thị bảng theo gói, 3 dò` |
+| TC-F16.1.1-08a | AC-F16.1.1-08 | US-F16.1.1 | UC-F16.1 | BR-F16-12, BR-F16-01, BR-F16-05, BR-F16-10 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.1-08a: biểu đồ cột CSS hiển thị đúng thứ tự doanh t` |
+| TC-F16.1.2-01a | AC-F16.1.2-01 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02 | `ReportAccessIntegrationTest#ownerCanSelectBranch` |
+| TC-F16.1.2-01b | AC-F16.1.2-01 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-01b: chủ chuỗi chọn chi nhánh và tải lại báo cáo ` |
+| TC-F16.1.2-02a | AC-F16.1.2-02 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02 | `ReportAccessIntegrationTest#ownerMissingOrUnknownBranch` |
+| TC-F16.1.2-03a | AC-F16.1.2-03 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02 | `ReportAccessIntegrationTest#forbiddenAndUnauthorizedRoles` |
+| TC-F16.1.2-03b | AC-F16.1.2-03 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-03b: lễ tân không có mục Báo cáo trong menu và bị` |
+| TC-F16.1.2-04a | AC-F16.1.2-04 | US-F16.1.2 | UC-F16.1 | BR-F16-02, BR-F16-01 | `ReportScopeResolverTest#periodBoundariesAndMessages` |
+| TC-F16.1.2-04b | AC-F16.1.2-04 | US-F16.1.2 | UC-F16.1 | BR-F16-02, BR-F16-01 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-04b: chặn ngày kết thúc sau hôm nay, ngày bắt đầu` |
+| TC-F16.1.2-04c | AC-F16.1.2-04 | US-F16.1.2 | UC-F16.1 | BR-F16-02, BR-F16-01 | `ReportScopeResolverTest#multipleViolationsFollowRuleOrder` |
+| TC-F16.1.2-05a | AC-F16.1.2-05 | US-F16.1.2 | UC-F16.1 | BR-F16-02, BR-F16-01 | `ReportAccessIntegrationTest#missingOrInvalidParameters` |
+| TC-F16.1.2-06a | AC-F16.1.2-06 | US-F16.1.2 | UC-F16.1 | BR-F16-10, BR-F16-01, BR-F16-02 | `ReportReadOnlyIntegrationTest#viewApisAreStrictlyReadOnly` |
+| TC-F16.1.2-06b | AC-F16.1.2-06 | US-F16.1.2 | UC-F16.1 | BR-F16-10, BR-F16-01, BR-F16-02 | `ReportExportIntegrationTest#exportApiIsStrictlyReadOnly` |
+| TC-F16.2.1-01a | AC-F16.2.1-01 | US-F16.2.1 | UC-F16.2 | BR-F16-06, BR-F16-07, BR-F16-01, BR-F16-02, BR-F16-10 | `TrainerReportIntegrationTest#countsPtSessionsAndCommission` |
+| TC-F16.2.1-01b | AC-F16.2.1-01 | US-F16.2.1 | UC-F16.2 | BR-F16-06, BR-F16-07, BR-F16-01, BR-F16-02, BR-F16-10 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.2.1-01b, TC-F16.3.1-01b, TC-F16.3.1-04b: chuyển tab h` |
+| TC-F16.2.1-02a | AC-F16.2.1-02 | US-F16.2.1 | UC-F16.2 | BR-F16-07, BR-F16-01, BR-F16-02, BR-F16-06, BR-F16-10 | `TrainerReportIntegrationTest#commissionUsesSnapshottedAmount` |
+| TC-F16.2.1-03a | AC-F16.2.1-03 | US-F16.2.1 | UC-F16.2 | BR-F16-06, BR-F16-01, BR-F16-02, BR-F16-07, BR-F16-10 | `TrainerReportIntegrationTest#countsClassSessionsAndAttendances` |
+| TC-F16.2.1-04a | AC-F16.2.1-04 | US-F16.2.1 | UC-F16.2 | BR-F16-01, BR-F16-02, BR-F16-06, BR-F16-07, BR-F16-10 | `TrainerReportIntegrationTest#activeTrainerWithoutActivityAppearsWithZeros` |
+| TC-F16.2.1-05a | AC-F16.2.1-05 | US-F16.2.1 | UC-F16.2 | BR-F16-01, BR-F16-06, BR-F16-02, BR-F16-07, BR-F16-10 | `TrainerReportIntegrationTest#excludesSessionsFromOtherBranches` |
+| TC-F16.2.1-06a | AC-F16.2.1-06 | US-F16.2.1 | UC-F16.2 | BR-F16-02, BR-F16-06, BR-F16-01, BR-F16-07, BR-F16-10 | `TrainerReportIntegrationTest#respectsVietnamMidnightForPtStartAt` |
+| TC-F16.2.1-07a | AC-F16.2.1-07 | US-F16.2.1 | UC-F16.2 | BR-F16-06, BR-F16-07, BR-F16-01, BR-F16-02, BR-F16-10 | `TrainerReportIntegrationTest#lateConfirmationStillBelongsToSessionDate` |
+| TC-F16.3.1-01a | AC-F16.3.1-01 | US-F16.3.1 | UC-F16.3 | BR-F16-08, BR-F16-01, BR-F16-02, BR-F16-10 | `ClassReportIntegrationTest#aggregatesByClassTypeAndComputesRates` |
+| TC-F16.3.1-01b | AC-F16.3.1-01 | US-F16.3.1 | UC-F16.3 | BR-F16-08, BR-F16-01, BR-F16-02, BR-F16-10 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.2.1-01b, TC-F16.3.1-01b, TC-F16.3.1-04b: chuyển tab h` |
+| TC-F16.3.1-02a | AC-F16.3.1-02 | US-F16.3.1 | UC-F16.3 | BR-F16-08, BR-F16-01, BR-F16-02, BR-F16-10 | `ClassReportIntegrationTest#cancelledSessionsAndCancelledBookingsHandled` |
+| TC-F16.3.1-03a | AC-F16.3.1-03 | US-F16.3.1 | UC-F16.3 | BR-F16-08, BR-F16-01, BR-F16-02, BR-F16-10 | `ClassReportIntegrationTest#excludesOngoingOrFutureSessions` |
+| TC-F16.3.1-04a | AC-F16.3.1-04 | US-F16.3.1 | UC-F16.3 | BR-F16-08, BR-F16-01, BR-F16-02, BR-F16-10 | `ClassReportIntegrationTest#zeroBookingsDoesNotDivideByZero` |
+| TC-F16.3.1-04b | AC-F16.3.1-04 | US-F16.3.1 | UC-F16.3 | BR-F16-08, BR-F16-01, BR-F16-02, BR-F16-10 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.2.1-01b, TC-F16.3.1-01b, TC-F16.3.1-04b: chuyển tab h` |
+| TC-F16.3.1-05a | AC-F16.3.1-05 | US-F16.3.1 | UC-F16.3 | BR-F16-08, BR-F16-01, BR-F16-02, BR-F16-10 | `ClassReportIntegrationTest#rescheduledSessionUsesActualStartAt` |
+| TC-F16.4.1-01a | AC-F16.4.1-01 | US-F16.4.1 | UC-F16.4 | BR-F16-09, BR-F16-01, BR-F16-02, BR-F16-10 | `RetentionReportIntegrationTest#computesRetentionRateByPackageType` |
+| TC-F16.4.1-02a | AC-F16.4.1-02 | US-F16.4.1 | UC-F16.4 | BR-F16-09, BR-F16-01, BR-F16-02, BR-F16-10 | `RetentionReportIntegrationTest#boundaryThirtyDays` |
+| TC-F16.4.1-03a | AC-F16.4.1-03 | US-F16.4.1 | UC-F16.4 | BR-F16-09, BR-F16-01, BR-F16-02, BR-F16-10 | `RetentionReportIntegrationTest#upcomingRenewalCountsAsRenewed` |
+| TC-F16.4.1-04a | AC-F16.4.1-04 | US-F16.4.1 | UC-F16.4 | BR-F16-09, BR-F16-01, BR-F16-02, BR-F16-10 | `RetentionReportIntegrationTest#differentPackageTypeDoesNotCount` |
+| TC-F16.4.1-05a | AC-F16.4.1-05 | US-F16.4.1 | UC-F16.4 | BR-F16-09, BR-F16-01, BR-F16-02, BR-F16-10 | `RetentionReportIntegrationTest#pendingCancelledAndTransferredInDoNotCountAsRenewal` |
+| TC-F16.4.1-06a | AC-F16.4.1-06 | US-F16.4.1 | UC-F16.4 | BR-F16-09, BR-F16-01, BR-F16-02, BR-F16-10 | `RetentionReportIntegrationTest#transferredAndCancelledExcludedFromDenominator` |
+| TC-F16.4.1-07a | AC-F16.4.1-07 | US-F16.4.1 | UC-F16.4 | BR-F16-01, BR-F16-09, BR-F16-02, BR-F16-10 | `RetentionReportIntegrationTest#excludesPackagesSoldAtOtherBranch` |
+| TC-F16.4.1-08a | AC-F16.4.1-08 | US-F16.4.1 | UC-F16.4 | BR-F16-01, BR-F16-02, BR-F16-09, BR-F16-10 | `RetentionReportIntegrationTest#emptyPeriodReturnsThreeZeroRowsWithNullRate` |
+| TC-F16.4.1-08b | AC-F16.4.1-08 | US-F16.4.1 | UC-F16.4 | BR-F16-01, BR-F16-02, BR-F16-09, BR-F16-10 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.4.1-08b, TC-F16.4.1-09b: bảng giữ chân hiện ghi chú k` |
+| TC-F16.4.1-09a | AC-F16.4.1-09 | US-F16.4.1 | UC-F16.4 | BR-F16-09, BR-F16-01, BR-F16-02, BR-F16-10 | `RetentionReportIntegrationTest#pendingWindowBoundary` |
+| TC-F16.4.1-09b | AC-F16.4.1-09 | US-F16.4.1 | UC-F16.4 | BR-F16-09, BR-F16-01, BR-F16-02, BR-F16-10 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.4.1-08b, TC-F16.4.1-09b: bảng giữ chân hiện ghi chú k` |
+| TC-F16.5.1-01a | AC-F16.5.1-01 | US-F16.5.1 | UC-F16.5 | BR-F16-11, BR-F16-01, BR-F16-02, BR-F16-10 | `ReportExportIntegrationTest#exportPackagesXlsxMatchesViewApi` |
+| TC-F16.5.1-01b | AC-F16.5.1-01 | US-F16.5.1 | UC-F16.5 | BR-F16-11, BR-F16-01, BR-F16-02, BR-F16-10 | `features/reports/api/reports-api.test.ts › TC-F16.5.1-01b: exportReport gọi đúng endpoint với responseT` |
+| TC-F16.5.1-01c | AC-F16.5.1-01 | US-F16.5.1 | UC-F16.5 | BR-F16-11, BR-F16-01, BR-F16-02, BR-F16-10 | `ReportTableFactoryTest#excelWriterFormatsNumbersPercentNullAndEmptyReport` |
+| TC-F16.5.1-01c | AC-F16.5.1-01 | US-F16.5.1 | UC-F16.5 | BR-F16-11, BR-F16-01, BR-F16-02, BR-F16-10 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.5.1-01c: nút Xuất Excel và Xuất PDF gọi đúng loại tab` |
+| TC-F16.5.1-02a | AC-F16.5.1-02 | US-F16.5.1 | UC-F16.5 | BR-F16-11, BR-F16-01, BR-F16-02, BR-F16-10 | `ReportExportIntegrationTest#exportClassesPdfRendersVietnameseAndRates` |
+| TC-F16.5.1-02b | AC-F16.5.1-02 | US-F16.5.1 | UC-F16.5 | BR-F16-11, BR-F16-01, BR-F16-02, BR-F16-10 | `ReportTableFactoryTest#pdfWriterEmbedsVietnameseAndNotes` |
+| TC-F16.5.1-03a | AC-F16.5.1-03 | US-F16.5.1 | UC-F16.5 | BR-F16-11, BR-F16-01, BR-F16-02, BR-F16-10 | `ReportExportIntegrationTest#exportsAllFourTypesInBothFormats` |
+| TC-F16.5.1-03b | AC-F16.5.1-03 | US-F16.5.1 | UC-F16.5 | BR-F16-11, BR-F16-01, BR-F16-02, BR-F16-10 | `ReportTableFactoryTest#buildsTablesForAllFourReports` |
+| TC-F16.5.1-03b | AC-F16.5.1-03 | US-F16.5.1 | UC-F16.5 | BR-F16-11, BR-F16-01, BR-F16-02, BR-F16-10 | `features/reports/api/reports-api.test.ts › TC-F16.5.1-03b: gọi đúng 4 API xem và 4 loại xuất báo cáo` |
+| TC-F16.5.1-03c | AC-F16.5.1-03 | US-F16.5.1 | UC-F16.5 | BR-F16-11, BR-F16-01, BR-F16-02, BR-F16-10 | `ReportTableFactoryTest#buildsFilenamesAndRendersAllFourTypesInExcelAndPdf` |
+| TC-F16.5.1-04a | AC-F16.5.1-04 | US-F16.5.1 | UC-F16.5 | BR-F16-01, BR-F16-02, BR-F16-10, BR-F16-11 | `ReportExportIntegrationTest#invalidTypeOrFormatReturns400` |
+| TC-F16.5.1-04b | AC-F16.5.1-04 | US-F16.5.1 | UC-F16.5 | BR-F16-01, BR-F16-02, BR-F16-10, BR-F16-11 | `ReportTableFactoryTest#parsesAndRejectsInvalidTypeAndFormat` |
+| TC-F16.5.1-05a | AC-F16.5.1-05 | US-F16.5.1 | UC-F16.5 | BR-F16-01, BR-F16-02, BR-F16-10, BR-F16-11 | `ReportExportIntegrationTest#accessControlAndPeriodValidationApplyToExport` |
+| TC-F16.5.1-05b | AC-F16.5.1-05 | US-F16.5.1 | UC-F16.5 | BR-F16-01, BR-F16-02, BR-F16-10, BR-F16-11 | `features/reports/api/reports-api.test.ts › TC-F16.5.1-05b: giải mã ProblemDetail JSON khi API xuất file` |
 | TC-F17.1.1-01a | AC-F17.1.1-01 | US-F17.1.1 | UC-F17.1 | BR-F17-03, BR-F17-01, BR-F17-02, BR-F17-05 | `AuditLogServiceTest#ghiDuCotVaLayIpTuXForwardedFor` |
 | TC-F17.1.1-02a | AC-F17.1.1-02 | US-F17.1.1 | UC-F17.1 | BR-F17-02, BR-F17-01, BR-F17-03, BR-F17-05 | `AuditLogServiceTest#thaoTacLoi422SauKhiGhiThiRollbackKhongConDong` |
 | TC-F17.1.1-02b | AC-F17.1.1-02 | US-F17.1.1 | UC-F17.1 | BR-F17-02, BR-F17-01, BR-F17-03, BR-F17-05 | `AuditLogServiceTest#dongVuaGhiDocDuocBangJdbcTrongCungGiaoDich` |
@@ -3659,10 +4605,158 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F17.1.1-06a | AC-F17.1.1-06 | US-F17.1.1 | UC-F17.1 | BR-F17-02, BR-F17-01, BR-F17-03, BR-F17-05 | `AuditLogServiceTest#goiNgoaiGiaoDichThiBaoLoiVaKhongCoDong` |
 | TC-F17.1.1-07a | AC-F17.1.1-07 | US-F17.1.1 | UC-F17.1 | BR-F17-03, BR-F17-01, BR-F17-02, BR-F17-05 | `AuditLogServiceTest#khongCoHeaderThiDungRemoteAddrVaCatToiDa45KyTu` |
 | TC-F17.1.1-08a | AC-F17.1.1-08 | US-F17.1.1 | UC-F17.1 | BR-F17-03, BR-F17-01, BR-F17-02, BR-F17-05 | `AuditLogServiceTest#cuBangMoiThiKhongGhi` |
+| TC-F17.1.2-01a | AC-F17.1.2-01 | US-F17.1.2 | UC-F17.1 | BR-F17-04, BR-F17-08, BR-F17-09 | `F17F3F5AuditLogIntegrationTest#updatePackageRecordsChangedFieldsOnly` |
+| TC-F17.1.2-01b | AC-F17.1.2-01 | US-F17.1.2 | UC-F17.1 | BR-F17-04, BR-F17-08, BR-F17-09 | `F17F3F5AuditLogIntegrationTest#failedOperationsDoNotRecordAuditLogs` |
+| TC-F17.1.2-02a | AC-F17.1.2-02 | US-F17.1.2 | UC-F17.1 | BR-F17-04, BR-F17-08, BR-F17-09 | `F17F3F5AuditLogIntegrationTest#deactivatePackageRecordsAuditLog` |
+| TC-F17.1.2-03a | AC-F17.1.2-03 | US-F17.1.2 | UC-F17.1 | BR-F17-04, BR-F17-08, BR-F17-09 | `F17F3F5AuditLogIntegrationTest#cancelInvoiceRecordsAuditLog` |
+| TC-F17.1.2-03b | AC-F17.1.2-03 | US-F17.1.2 | UC-F17.1 | BR-F17-04, BR-F17-08, BR-F17-09 | `F17F3F5AuditLogIntegrationTest#portalCancelExpiredDoesNotRecordAuditLog` |
+| TC-F17.1.2-04a | AC-F17.1.2-04 | US-F17.1.2 | UC-F17.1 | BR-F17-08, BR-F17-09, BR-F17-04 | `F17F3F5AuditLogIntegrationTest#refundRecordsAuditLogWithForwardedIp` |
+| TC-F17.1.2-05a | AC-F17.1.2-05 | US-F17.1.2 | UC-F17.1 | BR-F17-09, BR-F17-04, BR-F17-08 | `AuditLogQueryIntegrationTest#dongChenTheoDinhDangCuVanHienTrongDanhSachVaChiTiet` |
+| TC-F17.2.1-01a | AC-F17.2.1-01 | US-F17.2.1 | UC-F17.2 | BR-F17-06, BR-F17-07, BR-F17-10 | `AuditLogQueryIntegrationTest#chuChuoiXemDu6DongMoiNhatTruocVaTacVuNenRongTen` |
+| TC-F17.2.1-02a | AC-F17.2.1-02 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `AuditLogQueryIntegrationTest#chuChuoiLocTheoUserIdVaEntity` |
+| TC-F17.2.1-02b | AC-F17.2.1-02 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-02b: phân trang, áp dụng bộ lọc về trang đầu và g` |
+| TC-F17.2.1-02c | AC-F17.2.1-02 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-02c: giữ người đã chọn khi khoảng mới vẫn có ngườ` |
+| TC-F17.2.1-02d | AC-F17.2.1-02 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-02d: chỉ bỏ người đã chọn khi danh sách khoảng mớ` |
+| TC-F17.2.1-02e | AC-F17.2.1-02 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-02e: giữ người đã chọn khi tải danh sách khoảng m` |
+| TC-F17.2.1-02g | AC-F17.2.1-02 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-02g: đổi ngày khi đang chờ người thao tác thì bỏ ` |
+| TC-F17.2.1-03a | AC-F17.2.1-03 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `AuditLogQueryIntegrationTest#locTheoNgayVietNamTinhCaHaiDau` |
+| TC-F17.2.1-04a | AC-F17.2.1-04 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `AuditLogControllerTest#khoangNgaySaiTra400Dung31NgayTra200` |
+| TC-F17.2.1-04b | AC-F17.2.1-04 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04b: chặn 32 ngày và cho lọc đúng 31 ngày` |
+| TC-F17.2.1-04c | AC-F17.2.1-04 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04c: bỏ cả hai ngày dùng 7 ngày gần nhất theo giờ` |
+| TC-F17.2.1-04d | AC-F17.2.1-04 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04d: chỉ nhập đến ngày thì hai API lấy từ ngày đó` |
+| TC-F17.2.1-04e | AC-F17.2.1-04 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04e: chỉ nhập từ ngày thì hai API lấy đến hôm nay` |
+| TC-F17.2.1-04f | AC-F17.2.1-04 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04f: kiểm tra giới hạn 31 ngày cả khi suy ra ngày` |
+| TC-F17.2.1-04g | AC-F17.2.1-04 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04g: hai đầu để trống dùng khoảng 7 ngày tại lúc ` |
+| TC-F17.2.1-04h | AC-F17.2.1-04 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-04h: kiểm tra lại giới hạn 31 ngày khi qua nửa đê` |
+| TC-F17.2.1-05a | AC-F17.2.1-05 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `AuditLogQueryIntegrationTest#phanTrang45DongTrangThuBaTra5Dong` |
+| TC-F17.2.1-05b | AC-F17.2.1-05 | US-F17.2.1 | UC-F17.2 | BR-F17-07, BR-F17-06, BR-F17-10 | `AuditLogControllerTest#thamSoPhanTrangHoacIdKhongHopLeTra400` |
+| TC-F17.2.1-06a | AC-F17.2.1-06 | US-F17.2.1 | UC-F17.2 | BR-F17-08, BR-F17-10, BR-F17-06, BR-F17-07 | `AuditLogControllerTest#actorNameVaChangedFieldsDung` |
+| TC-F17.2.1-06b | AC-F17.2.1-06 | US-F17.2.1 | UC-F17.2 | BR-F17-08, BR-F17-10, BR-F17-06, BR-F17-07 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.1-06b: hiển thị nhãn tiếng Việt, giờ Việt Nam, Hệ t` |
+| TC-F17.2.2-01a | AC-F17.2.2-01 | US-F17.2.2 | UC-F17.2 | BR-F17-06, BR-F17-01 | `AuditLogQueryIntegrationTest#quanLyChiNhanhAChiThayDongCuaA` |
+| TC-F17.2.2-01b | AC-F17.2.2-01 | US-F17.2.2 | UC-F17.2 | BR-F17-06, BR-F17-01 | `AuditLogQueryIntegrationTest#actorsCuaQuanLyAKhongCoNguoiOB` |
+| TC-F17.2.2-02a | AC-F17.2.2-02 | US-F17.2.2 | UC-F17.2 | BR-F17-06, BR-F17-01 | `AuditLogQueryIntegrationTest#quanLyAGuiBranchIdBVanChiTraDongCuaA` |
+| TC-F17.2.2-02b | AC-F17.2.2-02 | US-F17.2.2 | UC-F17.2 | BR-F17-06, BR-F17-01 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.2.2-02b: quản lý chi nhánh không có ô lọc và không tả` |
+| TC-F17.2.2-03a | AC-F17.2.2-03 | US-F17.2.2 | UC-F17.2 | BR-F17-06, BR-F17-01 | `AuditLogControllerTest#vaiTroKhacBi403KhongTokenBi401` |
+| TC-F17.2.2-04a | AC-F17.2.2-04 | US-F17.2.2 | UC-F17.2 | BR-F17-01, BR-F17-06 | `AuditLogControllerTest#putVaDeleteTra405VaDongKhongDoi` |
+| TC-F17.3.1-01a | AC-F17.3.1-01 | US-F17.3.1 | UC-F17.3 | BR-F17-10, BR-F17-06 | `AuditLogQueryIntegrationTest#chiTietTraDuOldValueNewValueVaIp` |
+| TC-F17.3.1-01b | AC-F17.3.1-01 | US-F17.3.1 | UC-F17.3 | BR-F17-10, BR-F17-06 | `features/audit-logs/__tests__/AuditLogPage.test.tsx › TC-F17.3.1-01b: tô nổi giá đã đổi, định dạng tiền và hiện dấ` |
+| TC-F17.3.1-02a | AC-F17.3.1-02 | US-F17.3.1 | UC-F17.3 | BR-F17-06, BR-F17-10 | `AuditLogQueryIntegrationTest#quanLyAXemNgoaiPhamViHoacKhongTonTaiTra404` |
+| TC-F17.3.1-03a | AC-F17.3.1-03 | US-F17.3.1 | UC-F17.3 | BR-F17-10, BR-F17-06 | `AuditLogQueryIntegrationTest#dongDeleteCoNewValueRong` |
+| TC-F18.1.1-01a | AC-F18.1.1-01 | US-F18.1.1 | UC-F18.1 | BR-F18-05, BR-F18-04 | `BranchQueryIntegrationTest#superAdminListsAllAndFiltersByStatus` |
+| TC-F18.1.1-02a | AC-F18.1.1-02 | US-F18.1.1 | UC-F18.1 | BR-F18-04, BR-F18-05 | `BranchQueryIntegrationTest#staffSeesOwnBranchOnlyIgnoringStatus` |
+| TC-F18.1.1-03a | AC-F18.1.1-03 | US-F18.1.1 | UC-F18.1 | BR-F18-04, BR-F18-05 | `BranchQueryIntegrationTest#detailChecksBranchScope` |
+| TC-F18.1.1-04a | AC-F18.1.1-04 | US-F18.1.1 | UC-F18.1 | BR-F18-04, BR-F18-05 | `BranchQueryIntegrationTest#rejectsMemberAndUnauthenticated` |
+| TC-F18.2.1-01a | AC-F18.2.1-01 | US-F18.2.1 | UC-F18.2 | BR-F18-01, BR-F18-13 | `BranchCommandIntegrationTest#createBranchSuccessAndAuditLogged` |
+| TC-F18.2.1-02a | AC-F18.2.1-02 | US-F18.2.1 | UC-F18.2 | BR-F18-01, BR-F18-13 | `BranchCommandIntegrationTest#duplicateCodeIncludingInactiveReturns409` |
+| TC-F18.2.1-02b | AC-F18.2.1-02 | US-F18.2.1 | UC-F18.2 | BR-F18-01, BR-F18-13 | `BranchCommandIntegrationTest#concurrentCreateSameCodeYieldsOne201AndOne409` |
+| TC-F18.2.1-03a | AC-F18.2.1-03 | US-F18.2.1 | UC-F18.2 | BR-F18-01, BR-F18-13 | `BranchCommandIntegrationTest#validationBoundaries` |
+| TC-F18.2.1-04a | AC-F18.2.1-04 | US-F18.2.1 | UC-F18.2 | BR-F18-01, BR-F18-13 | `BranchCommandIntegrationTest#updateIgnoresCodeAndAuditsOnlyChanges` |
+| TC-F18.2.1-05a | AC-F18.2.1-05 | US-F18.2.1 | UC-F18.2 | BR-F18-01, BR-F18-13 | `BranchHoursCheckinTest#updatedCloseTimeAppliesImmediatelyToCheckin` |
+| TC-F18.2.1-06a | AC-F18.2.1-06 | US-F18.2.1 | UC-F18.2 | BR-F18-01, BR-F18-13 | `BranchCommandIntegrationTest#rejectsNonSuperAdminAndUnauthenticated` |
+| TC-F18.3.1-01a | AC-F18.3.1-01 | US-F18.3.1 | UC-F18.3 | BR-F18-02, BR-F18-03, BR-F18-13 | `BranchOpenItemsIntegrationTest#countsFiveOpenItemsAccurately` |
+| TC-F18.3.1-02a | AC-F18.3.1-02 | US-F18.3.1 | UC-F18.3 | BR-F18-02, BR-F18-03, BR-F18-13 | `BranchStatusIntegrationTest#deactivateKeepsExistingDataAndAudits` |
+| TC-F18.3.1-03a | AC-F18.3.1-03 | US-F18.3.1 | UC-F18.3 | BR-F18-02, BR-F18-03, BR-F18-13 | `BranchStatusIntegrationTest#cannotDeactivateDefaultBranch` |
+| TC-F18.3.1-04a | AC-F18.3.1-04 | US-F18.3.1 | UC-F18.3 | BR-F18-03, BR-F18-02, BR-F18-13 | `BranchStatusIntegrationTest#deactivateConsequencesAndReactivate` |
+| TC-F18.3.1-05a | AC-F18.3.1-05 | US-F18.3.1 | UC-F18.3 | BR-F18-03, BR-F18-02, BR-F18-13 | `BranchStatusIntegrationTest#deactivateConsequencesAndReactivate` |
+| TC-F18.3.1-06a | AC-F18.3.1-06 | US-F18.3.1 | UC-F18.3 | BR-F18-02, BR-F18-03, BR-F18-13 | `BranchStatusIntegrationTest#invalidStatusTransitionsReturn422` |
+| TC-F18.3.1-06b | AC-F18.3.1-06 | US-F18.3.1 | UC-F18.3 | BR-F18-02, BR-F18-03, BR-F18-13 | `BranchStatusIntegrationTest#concurrentDeactivateYieldsOne200AndOne422` |
+| TC-F18.3.1-07a | AC-F18.3.1-07 | US-F18.3.1 | UC-F18.3 | BR-F18-02, BR-F18-03, BR-F18-13 | `BranchStatusIntegrationTest#rejectsNonSuperAdminAndUnauthenticated` |
+| TC-F18.5.1-01a | AC-F18.5.1-01 | US-F18.5.1 | UC-F18.5 | BR-F18-04, BR-F18-05, BR-F18-06 | `BranchScopeSampleIntegrationTest#branchStaffListsOnlyOwnBranchData` |
+| TC-F18.5.1-02a | AC-F18.5.1-02 | US-F18.5.1 | UC-F18.5 | BR-F18-04, BR-F18-05, BR-F18-06 | `BranchScopeSampleIntegrationTest#crossBranchReadOrWriteByIdRejected` |
+| TC-F18.5.1-03a | AC-F18.5.1-03 | US-F18.5.1 | UC-F18.5 | BR-F18-05, BR-F18-04, BR-F18-06 | `BranchScopeSampleIntegrationTest#superAdminFiltersInvoicesByBranchOrAll` |
+| TC-F18.5.1-03b | AC-F18.5.1-03 | US-F18.5.1 | UC-F18.5 | BR-F18-05, BR-F18-04, BR-F18-06 | `VisitingMemberAvatarTest#ownerFiltersMembersByBranchIdAndStaffIgnored` |
+| TC-F18.5.1-03c | AC-F18.5.1-03 | US-F18.5.1 | UC-F18.5 | BR-F18-05, BR-F18-04, BR-F18-06 | `MemberServiceTest#searchBranchFilterForOwnerAndStaff` |
+| TC-F18.5.1-04a | AC-F18.5.1-04 | US-F18.5.1 | UC-F18.5 | BR-F18-05, BR-F18-04, BR-F18-06 | `BranchScopeSampleIntegrationTest#superAdminDashboardMissingOrUnknownBranch` |
+| TC-F18.5.1-05a | AC-F18.5.1-05 | US-F18.5.1 | UC-F18.5 | BR-F18-06, BR-F18-04, BR-F18-05 | `BranchScopeSampleIntegrationTest#chainMembershipScopedToMemberHomeBranch` |
+| TC-F18.5.1-06a | AC-F18.5.1-06 | US-F18.5.1 | UC-F18.5 | BR-F18-04, BR-F18-05, BR-F18-06 | `BranchScopeSampleIntegrationTest#memberCannotReadOtherMember` |
+| TC-F18.6.1-01a | AC-F18.6.1-01 | US-F18.6.1 | UC-F18.6 | BR-F18-08, BR-F18-13 | `ChainPackageIntegrationTest#ownerCreatesChainPackageVisibleToAllBranches` |
+| TC-F18.6.1-02a | AC-F18.6.1-02 | US-F18.6.1 | UC-F18.6 | BR-F18-08, BR-F18-13 | `ChainPackageIntegrationTest#ownerCreatesBranchPackageValidatesActiveBranch` |
+| TC-F18.6.1-02b | AC-F18.6.1-02 | US-F18.6.1 | UC-F18.6 | BR-F18-08, BR-F18-13 | `ChainPackageIntegrationTest#createForBranchHoldsShareLockBlockingConcurrentDeactivate` |
+| TC-F18.6.1-03a | AC-F18.6.1-03 | US-F18.6.1 | UC-F18.6 | BR-F18-08, BR-F18-13 | `ChainPackageIntegrationTest#ownerUpdatesAndDeactivatesChainPackagePreservingSoldHistoryAndAudit` |
+| TC-F18.6.1-04a | AC-F18.6.1-04 | US-F18.6.1 | UC-F18.6 | BR-F18-08, BR-F18-13 | `ChainPackageIntegrationTest#managerCanViewChainPackageButCannotModifyOrDeactivate` |
+| TC-F18.6.1-05a | AC-F18.6.1-05 | US-F18.6.1 | UC-F18.6 | BR-F18-08, BR-F18-13 | `ChainPackageIntegrationTest#receptionistAndUnauthenticatedCreateRejectedAndOwnerFiltersByBranch` |
+| TC-F18.7.1-01a | AC-F18.7.1-01 | US-F18.7.1 | UC-F18.7 | BR-F18-09, BR-F18-10 | `ChainPackageSaleIntegrationTest#receptionistSellsChainPackageWithNullBranchAndCn02SoldBranch` |
+| TC-F18.7.1-02a | AC-F18.7.1-02 | US-F18.7.1 | UC-F18.7 | BR-F18-09, BR-F18-10 | `ChainPackageSaleIntegrationTest#receptionistCannotSellOtherBranchPrivatePackage` |
+| TC-F18.7.1-03a | AC-F18.7.1-03 | US-F18.7.1 | UC-F18.7 | BR-F18-10, BR-F18-09 | `ChainPackageSaleIntegrationTest#memberCanHoldActiveBranchPackageAndActiveChainPackageSimultaneously` |
+| TC-F18.7.1-04a | AC-F18.7.1-04 | US-F18.7.1 | UC-F18.7 | BR-F18-10, BR-F18-09 | `ChainPackageSaleIntegrationTest#renewingChainPackageCreatesUpcomingAfterEndDate` |
+| TC-F18.7.2-01a | AC-F18.7.2-01 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `BranchAccessServiceTest#activeChainTimeOrSessionAllowed` |
+| TC-F18.7.2-01b | AC-F18.7.2-01 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberCheckinIntegrationTest#searchVisitingMemberReturnsOnlyChainPackages` |
+| TC-F18.7.2-02a | AC-F18.7.2-02 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberCheckinIntegrationTest#checkinAndCheckoutVisitingMemberAtOtherBranch` |
+| TC-F18.7.2-03a | AC-F18.7.2-03 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `BranchAccessServiceTest#branchOnlyOrNonActiveOrPtChainDenied` |
+| TC-F18.7.2-03b | AC-F18.7.2-03 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberCheckinIntegrationTest#visitingMemberWithoutActiveOrFrozenChainTimeOrSessionGets404` |
+| TC-F18.7.2-04a | AC-F18.7.2-04 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberAvatarTest#visitingMemberAvatarAllowedButProfileAndMetricsIsolated` |
+| TC-F18.7.2-04b | AC-F18.7.2-04 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `MemberServiceTest#requireServableForCheckinAllowsVisitingMemberOnly` |
+| TC-F18.7.2-05a | AC-F18.7.2-05 | US-F18.7.2 | UC-F18.7 | BR-F18-11, BR-F18-07 | `ChainSessionDeductionTest#chainSessionDeductsOncePerDayAcrossBranches` |
+| TC-F18.7.2-06a | AC-F18.7.2-06 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberBookingIntegrationTest#visitingMemberBookViewAndCancelAtOtherBranch` |
+| TC-F18.7.2-06b | AC-F18.7.2-06 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberBookingIntegrationTest#receptionistCannotBookOtherBranchSessionAndSessionOnlyMemberRejected` |
+| TC-F18.7.2-07a | AC-F18.7.2-07 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `BranchAccessServiceTest#frozenChainTimeOrSessionAllowed` |
+| TC-F18.7.2-07b | AC-F18.7.2-07 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberCheckinIntegrationTest#frozenChainPackageFoundAndRejectedWithFreezeMessage` |
+| TC-F18.7.2-08a | AC-F18.7.2-08 | US-F18.7.2 | UC-F18.7 | BR-F18-11, BR-F18-07 | `ChainSessionDeductionTest#deductsEarlierExpiringSessionPackageBetweenBranchAndChain` |
+| TC-F18.8.1-01a | AC-F18.8.1-01 | US-F18.8.1 | UC-F18.8 | BR-F18-12 | `ChainReportIntegrationTest#chainPackageRevenueEqualsSumOfAllBranchesIncludingInactiveAndWalkIn` |
+| TC-F18.8.1-01b | AC-F18.8.1-01 | US-F18.8.1 | UC-F18.8 | BR-F18-12 | `ReportScopeResolverTest#ownerWithoutBranchIdResolvesChainScope` |
+| TC-F18.8.1-02a | AC-F18.8.1-02 | US-F18.8.1 | UC-F18.8 | BR-F18-12 | `ChainReportIntegrationTest#chainPackageCountedOncePerSaleBranchAndSummedInChain` |
+| TC-F18.8.1-03a | AC-F18.8.1-03 | US-F18.8.1 | UC-F18.8 | BR-F18-12 | `ChainReportIntegrationTest#chainRetentionSumsExpiredAndCountsCrossBranchRenewal` |
+| TC-F18.8.1-04a | AC-F18.8.1-04 | US-F18.8.1 | UC-F18.8 | BR-F18-12 | `ChainReportIntegrationTest#chainTrainerAndClassReportsSumBranchesAndUseChainDisplayLabel` |
+| TC-F18.8.1-04b | AC-F18.8.1-04 | US-F18.8.1 | UC-F18.8 | BR-F18-12 | `ReportScopeResolverTest#displayBranchHelpersReturnChainLabelWhenNull` |
+| TC-F18.8.1-05a | AC-F18.8.1-05 | US-F18.8.1 | UC-F18.8 | BR-F18-12 | `ChainReportIntegrationTest#managerCannotViewChainScope` |
+| TC-F18.8.1-05b | AC-F18.8.1-05 | US-F18.8.1 | UC-F18.8 | BR-F18-12 | `ReportScopeResolverTest#managerAlwaysLockedToOwnBranch` |
+| TC-F19.1.1-01a | AC-F19.1.1-01 | US-F19.1.1 | UC-F19.1 | BR-F19-04, BR-F19-01, BR-F19-06 | `BadgeAwardServiceIntegrationTest#firstCheckinAwardsFirstBadgeWithCheckinTimestamp` |
+| TC-F19.1.1-01b | AC-F19.1.1-01 | US-F19.1.1 | UC-F19.1 | BR-F19-04, BR-F19-01, BR-F19-06 | `BadgeAwardListenerIntegrationTest#successfulCheckinAutomaticallyAwardsFirstBadge` |
+| TC-F19.1.1-02a | AC-F19.1.1-02 | US-F19.1.1 | UC-F19.1 | BR-F19-02, BR-F19-04, BR-F19-01, BR-F19-06 | `StreakCalculatorTest#streakWithOneDayRestGapsCountsOnlyWorkoutDays` |
+| TC-F19.1.1-02b | AC-F19.1.1-02 | US-F19.1.1 | UC-F19.1 | BR-F19-02, BR-F19-04, BR-F19-01, BR-F19-06 | `BadgeAwardServiceIntegrationTest#sevenDayStreakWithOneDayGapsAwardsStreakBadge` |
+| TC-F19.1.1-03a | AC-F19.1.1-03 | US-F19.1.1 | UC-F19.1 | BR-F19-02, BR-F19-01, BR-F19-06 | `StreakCalculatorTest#twoConsecutiveRestDaysBreaksStreak` |
+| TC-F19.1.1-03b | AC-F19.1.1-03 | US-F19.1.1 | UC-F19.1 | BR-F19-02, BR-F19-01, BR-F19-06 | `BadgeAwardServiceIntegrationTest#twoRestDaysBreaksStreakAndDoesNotAwardStreak7` |
+| TC-F19.1.1-04a | AC-F19.1.1-04 | US-F19.1.1 | UC-F19.1 | BR-F19-01, BR-F19-03, BR-F19-06 | `BadgeAwardServiceIntegrationTest#duplicateSameDayCheckinAcrossBranchesCountsAsOneDay` |
+| TC-F19.1.1-05a | AC-F19.1.1-05 | US-F19.1.1 | UC-F19.1 | BR-F19-06, BR-F19-01 | `BadgeAwardServiceIntegrationTest#alreadyEarnedBadgeIsNotAwardedTwice` |
+| TC-F19.1.1-06a | AC-F19.1.1-06 | US-F19.1.1 | UC-F19.1 | BR-F19-02, BR-F19-01, BR-F19-06 | `StreakCalculatorTest#freezePeriodDoesNotPreserveStreak` |
+| TC-F19.1.1-06b | AC-F19.1.1-06 | US-F19.1.1 | UC-F19.1 | BR-F19-02, BR-F19-01, BR-F19-06 | `BadgeAwardServiceIntegrationTest#freezePeriodBreaksStreakWhenEvaluatingBadges` |
+| TC-F19.1.1-07a | AC-F19.1.1-07 | US-F19.1.1 | UC-F19.1 | BR-F19-04, BR-F19-01, BR-F19-06 | `BadgeAwardServiceIntegrationTest#inactiveBadgeIsNotAwarded` |
+| TC-F19.1.1-08a | AC-F19.1.1-08 | US-F19.1.1 | UC-F19.1 | BR-F19-06, BR-F19-01 | `BadgeAwardListenerIntegrationTest#listenerExceptionDoesNotBreakCheckin` |
+| TC-F19.1.1-09a | AC-F19.1.1-09 | US-F19.1.1 | UC-F19.1 | BR-F19-01, BR-F19-06 | `BadgeAwardListenerIntegrationTest#rejectedCheckinDoesNotAwardAnyBadge` |
+| TC-F19.2.1-01a | AC-F19.2.1-01 | US-F19.2.1 | UC-F19.2 | BR-F19-02, BR-F19-03, BR-F19-05, BR-F19-07, BR-F19-09 | `StreakCalculatorTest#calculatesCurrentLongestTotalAndLastCheckinDate` |
+| TC-F19.2.1-01b | AC-F19.2.1-01 | US-F19.2.1 | UC-F19.2 | BR-F19-02, BR-F19-03, BR-F19-05, BR-F19-07, BR-F19-09 | `AchievementApiIntegrationTest#returnsAccurateStreakAndTotals` |
+| TC-F19.2.1-01c | AC-F19.2.1-01 | US-F19.2.1 | UC-F19.2 | BR-F19-02, BR-F19-03, BR-F19-05, BR-F19-07, BR-F19-09 | `features/gamification/pages/AchievementsPage.test.tsx › TC-F19.2.1-01c: hiện chuỗi hiện tại, chuỗi dài nhất và tổng ` |
+| TC-F19.2.1-02a | AC-F19.2.1-02 | US-F19.2.1 | UC-F19.2 | BR-F19-02, BR-F19-03, BR-F19-05, BR-F19-07, BR-F19-09 | `StreakCalculatorTest#handlesAtRiskExpiredAndEmptyDates` |
+| TC-F19.2.1-02b | AC-F19.2.1-02 | US-F19.2.1 | UC-F19.2 | BR-F19-02, BR-F19-03, BR-F19-05, BR-F19-07, BR-F19-09 | `AchievementApiIntegrationTest#returnsAtRiskAndExpiredStreakStatus` |
+| TC-F19.2.1-03a | AC-F19.2.1-03 | US-F19.2.1 | UC-F19.2 | BR-F19-07, BR-F19-02, BR-F19-03, BR-F19-05, BR-F19-09 | `AchievementApiIntegrationTest#returnsInProgressBadgesSortedByCompletionDescending` |
+| TC-F19.2.1-03b | AC-F19.2.1-03 | US-F19.2.1 | UC-F19.2 | BR-F19-07, BR-F19-02, BR-F19-03, BR-F19-05, BR-F19-09 | `features/gamification/pages/AchievementsPage.test.tsx › TC-F19.2.1-03b: huy hiệu chưa đạt có tiến độ hiện có trên cầ` |
+| TC-F19.2.1-04a | AC-F19.2.1-04 | US-F19.2.1 | UC-F19.2 | BR-F19-07, BR-F19-02, BR-F19-03, BR-F19-05, BR-F19-09 | `AchievementApiIntegrationTest#inactiveBadgesShownIfEarnedAndHiddenIfUnearned` |
+| TC-F19.2.1-05a | AC-F19.2.1-05 | US-F19.2.1 | UC-F19.2 | BR-F19-05, BR-F19-02, BR-F19-03, BR-F19-07, BR-F19-09 | `AchievementApiIntegrationTest#catchUpAwardsNewlyAddedBadgeBasedOnLongestStreak` |
+| TC-F19.2.1-06a | AC-F19.2.1-06 | US-F19.2.1 | UC-F19.2 | BR-F19-09, BR-F19-02, BR-F19-03, BR-F19-05, BR-F19-07 | `AchievementApiIntegrationTest#enforcesMemberOnlyAuthorization` |
+| TC-F19.2.1-07a | AC-F19.2.1-07 | US-F19.2.1 | UC-F19.2 | BR-F19-07, BR-F19-02, BR-F19-03, BR-F19-05, BR-F19-09 | `AchievementApiIntegrationTest#marksIsNewWithinSevenDaysAndCreatesNoNotifications` |
+| TC-F19.2.1-07b | AC-F19.2.1-07 | US-F19.2.1 | UC-F19.2 | BR-F19-07, BR-F19-02, BR-F19-03, BR-F19-05, BR-F19-09 | `features/gamification/pages/AchievementsPage.test.tsx › TC-F19.2.1-07b: chỉ huy hiệu vừa đạt có nhãn "Mới"` |
+| TC-F19.3.1-01a | AC-F19.3.1-01 | US-F19.3.1 | UC-F19.3 | BR-F19-08, BR-F19-01, BR-F19-09 | `LeaderboardApiIntegrationTest#ranksMembersByMonthlyWorkoutDaysDescending` |
+| TC-F19.3.1-01b | AC-F19.3.1-01 | US-F19.3.1 | UC-F19.3 | BR-F19-08, BR-F19-01, BR-F19-09 | `features/gamification/pages/AchievementsPage.test.tsx › TC-F19.3.1-01b: dòng của mình trong top có nhãn "Bạn", không` |
+| TC-F19.3.1-02a | AC-F19.3.1-02 | US-F19.3.1 | UC-F19.3 | BR-F19-08, BR-F19-01, BR-F19-09 | `LeaderboardApiIntegrationTest#tiesShareRankAndSkipNextRank` |
+| TC-F19.3.1-03a | AC-F19.3.1-03 | US-F19.3.1 | UC-F19.3 | BR-F19-08, BR-F19-01, BR-F19-09 | `LeaderboardApiIntegrationTest#filtersByHomeBranchAndIncludesCrossBranchCheckins` |
+| TC-F19.3.1-04a | AC-F19.3.1-04 | US-F19.3.1 | UC-F19.3 | BR-F19-08, BR-F19-01, BR-F19-09 | `LeaderboardApiIntegrationTest#countsOnlyCurrentVietnamCalendarMonth` |
+| TC-F19.3.1-05a | AC-F19.3.1-05 | US-F19.3.1 | UC-F19.3 | BR-F19-08, BR-F19-01, BR-F19-09 | `LeaderboardApiIntegrationTest#limitsTopToTenAndReturnsMyRankOutsideTopOrNullWhenZeroDays` |
+| TC-F19.3.1-05b | AC-F19.3.1-05 | US-F19.3.1 | UC-F19.3 | BR-F19-08, BR-F19-01, BR-F19-09 | `features/gamification/pages/AchievementsPage.test.tsx › TC-F19.3.1-05b: đứng ngoài 10 dòng đầu vẫn thấy hạng của mìn` |
+| TC-F19.3.1-06a | AC-F19.3.1-06 | US-F19.3.1 | UC-F19.3 | BR-F19-09, BR-F19-01, BR-F19-08 | `DisplayNamesTest#shortensVietnameseNamesCorrectly` |
+| TC-F19.3.1-06b | AC-F19.3.1-06 | US-F19.3.1 | UC-F19.3 | BR-F19-09, BR-F19-01, BR-F19-08 | `LeaderboardApiIntegrationTest#hidesPersonalIdentifiersAndShortensNames` |
+| TC-F19.3.1-07a | AC-F19.3.1-07 | US-F19.3.1 | UC-F19.3 | BR-F19-08, BR-F19-01, BR-F19-09 | `LeaderboardApiIntegrationTest#excludesInactiveAndSoftDeletedMembers` |
+| TC-F19.3.1-08a | AC-F19.3.1-08 | US-F19.3.1 | UC-F19.3 | BR-F19-09, BR-F19-01, BR-F19-08 | `LeaderboardApiIntegrationTest#enforcesMemberOnlyAuthorizationOnLeaderboard` |
+| TC-F19.3.1-09a | AC-F19.3.1-09 | US-F19.3.1 | UC-F19.3 | BR-F19-08, BR-F19-01, BR-F19-09 | `LeaderboardApiIntegrationTest#includesMembersWithoutLoginAccount` |
+| TC-F19.4.1-01a | AC-F19.4.1-01 | US-F19.4.1 | UC-F19.4 | BR-F19-10, BR-F19-04, BR-F19-05, BR-F19-11, BR-F19-12 | `BadgeCatalogApiIntegrationTest#superAdminCreatesBadgeAndListsCatalog` |
+| TC-F19.4.1-01b | AC-F19.4.1-01 | US-F19.4.1 | UC-F19.4 | BR-F19-10, BR-F19-04, BR-F19-05, BR-F19-11, BR-F19-12 | `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-01b: thêm huy hiệu gửi đúng các trường` |
+| TC-F19.4.1-02a | AC-F19.4.1-02 | US-F19.4.1 | UC-F19.4 | BR-F19-10, BR-F19-04, BR-F19-05, BR-F19-11, BR-F19-12 | `BadgeCatalogApiIntegrationTest#enforcesThresholdBounds` |
+| TC-F19.4.1-02b | AC-F19.4.1-02 | US-F19.4.1 | UC-F19.4 | BR-F19-10, BR-F19-04, BR-F19-05, BR-F19-11, BR-F19-12 | `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-02b, TC-F19.4.1-08b: chặn mã sai dạng và mốc ngoà` |
+| TC-F19.4.1-03a | AC-F19.4.1-03 | US-F19.4.1 | UC-F19.4 | BR-F19-10, BR-F19-04, BR-F19-05, BR-F19-11, BR-F19-12 | `BadgeCatalogApiIntegrationTest#rejectsDuplicateBadgeCode` |
+| TC-F19.4.1-03b | AC-F19.4.1-03 | US-F19.4.1 | UC-F19.4 | BR-F19-10, BR-F19-04, BR-F19-05, BR-F19-11, BR-F19-12 | `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-03b: mã trùng thì form thêm còn nguyên và hiện câ` |
+| TC-F19.4.1-04a | AC-F19.4.1-04 | US-F19.4.1 | UC-F19.4 | BR-F19-10, BR-F19-04, BR-F19-05, BR-F19-11, BR-F19-12 | `BadgeCatalogApiIntegrationTest#rejectsDuplicateActiveRuleOnCreateAndActivate` |
+| TC-F19.4.1-04b | AC-F19.4.1-04 | US-F19.4.1 | UC-F19.4 | BR-F19-10, BR-F19-04, BR-F19-05, BR-F19-11, BR-F19-12 | `BadgeCatalogApiIntegrationTest#concurrentCreateWithSameActiveRuleAllowsOnlyOne` |
+| TC-F19.4.1-04c | AC-F19.4.1-04 | US-F19.4.1 | UC-F19.4 | BR-F19-10, BR-F19-04, BR-F19-05, BR-F19-11, BR-F19-12 | `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-04c: trùng điều kiện thì form còn nguyên và hiện ` |
+| TC-F19.4.1-05a | AC-F19.4.1-05 | US-F19.4.1 | UC-F19.4 | BR-F19-11, BR-F19-04, BR-F19-05, BR-F19-10, BR-F19-12 | `BadgeCatalogApiIntegrationTest#locksRuleWhenEarnedAllowsMetadataUpdate` |
+| TC-F19.4.1-05b | AC-F19.4.1-05 | US-F19.4.1 | UC-F19.4 | BR-F19-11, BR-F19-04, BR-F19-05, BR-F19-10, BR-F19-12 | `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-05b: đã có người đạt thì khóa loại và mốc, vẫn sử` |
+| TC-F19.4.1-06a | AC-F19.4.1-06 | US-F19.4.1 | UC-F19.4 | BR-F19-12, BR-F19-04, BR-F19-05, BR-F19-10, BR-F19-11 | `BadgeCatalogApiIntegrationTest#deactivatePreservesEarnedBadgesAndIsIdempotent` |
+| TC-F19.4.1-06b | AC-F19.4.1-06 | US-F19.4.1 | UC-F19.4 | BR-F19-12, BR-F19-04, BR-F19-05, BR-F19-10, BR-F19-11 | `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-06b: ngừng dùng phải xác nhận; rời trang khi đang` |
+| TC-F19.4.1-07a | AC-F19.4.1-07 | US-F19.4.1 | UC-F19.4 | BR-F19-12, BR-F19-04, BR-F19-05, BR-F19-10, BR-F19-11 | `BadgeCatalogApiIntegrationTest#enforcesSuperAdminAuthorizationAndNotFound` |
+| TC-F19.4.1-08a | AC-F19.4.1-08 | US-F19.4.1 | UC-F19.4 | BR-F19-10, BR-F19-04, BR-F19-05, BR-F19-11, BR-F19-12 | `BadgeCatalogApiIntegrationTest#validatesBadgeRequestFields` |
+| TC-F19.4.1-08b | AC-F19.4.1-08 | US-F19.4.1 | UC-F19.4 | BR-F19-10, BR-F19-04, BR-F19-05, BR-F19-11, BR-F19-12 | `features/gamification/pages/BadgeCatalogPage.test.tsx › TC-F19.4.1-02b, TC-F19.4.1-08b: chặn mã sai dạng và mốc ngoà` |
 
 ## 6. Kiểm thử chưa mang mã TC
 
-Có 216 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
+Có 319 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
 
 | File | Số kiểm thử |
 | --- | --- |
@@ -3677,10 +4771,19 @@ Có 216 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật 
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/AuthControllerTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/AuthServiceTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/JwtTokenServiceTest.java` | 5 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/branch/BranchServiceUnitTest.java` | 6 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/checkin/CheckinRecordedEventIntegrationTest.java` | 4 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/facility/EquipmentAndMaintenanceUnitTest.java` | 6 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/facility/FacilityScopeTest.java` | 4 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/facility/MaintenanceLogTransitionTest.java` | 5 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/facility/RoomServiceTest.java` | 1 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/gamification/BadgeMigrationIntegrationTest.java` | 3 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/gamification/GamificationServiceUnitTest.java` | 7 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/groupclass/ClassApiIntegrationTest.java` | 2 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/hr/HrScopeTest.java` | 5 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/hr/PayrollCalculatorTest.java` | 1 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/hr/ShiftControllerTest.java` | 2 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/hr/StaffSalaryControllerTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/invoice/entity/InvoiceDiscountTest.java` | 9 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/invoice/InvoiceMultipleItemsIntegrationTest.java` | 8 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/invoice/InvoiceSaleIntegrationTest.java` | 2 |
@@ -3693,6 +4796,10 @@ Có 216 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật 
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/packagecatalog/PackageCatalogServiceTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/packagecatalog/PackageMapperTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/packagecatalog/PublicPackageIntegrationTest.java` | 1 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/promotion/InvoicePromotionApplyIntegrationTest.java` | 1 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/promotion/PromotionServiceUnitTest.java` | 5 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/report/ReportRatesTest.java` | 1 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/sales/StockConcurrencyIntegrationTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/staff/StaffServiceTest.java` | 6 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/systemconfig/SystemConfigServiceTest.java` | 4 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/trainer/PtSessionQueryServiceTest.java` | 5 |
@@ -3709,19 +4816,34 @@ Có 216 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật 
 | `frontend/src/features/auth/pages/RegisterPage.test.tsx` | 1 |
 | `frontend/src/features/checkins/api/checkins.test.ts` | 1 |
 | `frontend/src/features/checkins/pages/CheckinPage.test.tsx` | 1 |
+| `frontend/src/features/classes/class-actions.test.ts` | 7 |
+| `frontend/src/features/classes/session-change.test.ts` | 6 |
 | `frontend/src/features/classes/TrainerAttendancePage.test.tsx` | 2 |
 | `frontend/src/features/dashboard/api/dashboard.test.ts` | 1 |
 | `frontend/src/features/dashboard/pages/DashboardPage.test.tsx` | 2 |
+| `frontend/src/features/gamification/api/gamification-api.test.ts` | 2 |
+| `frontend/src/features/gamification/pages/AchievementsPage.test.tsx` | 3 |
+| `frontend/src/features/gamification/pages/BadgeCatalogPage.test.tsx` | 1 |
+| `frontend/src/features/hr/api/hr-api.test.ts` | 4 |
+| `frontend/src/features/hr/pages/MyShiftsPage.test.tsx` | 1 |
+| `frontend/src/features/hr/pages/PayrollPage.test.tsx` | 8 |
+| `frontend/src/features/hr/pages/ShiftsPage.test.tsx` | 2 |
 | `frontend/src/features/members/api/members.test.ts` | 6 |
 | `frontend/src/features/members/components/MemberAvatar.test.tsx` | 2 |
 | `frontend/src/features/members/components/MemberFormModal.test.tsx` | 1 |
 | `frontend/src/features/members/pages/MembersPage.test.tsx` | 4 |
 | `frontend/src/features/packages/api/packages.test.ts` | 2 |
 | `frontend/src/features/packages/pages/SellPackagePage.test.tsx` | 3 |
+| `frontend/src/features/reports/api/reports-api.test.ts` | 1 |
+| `frontend/src/features/sales/api/sales-api.test.ts` | 4 |
+| `frontend/src/features/sales/pages/PosPage.test.tsx` | 1 |
+| `frontend/src/features/trainer/member-pt-actions.test.ts` | 9 |
+| `frontend/src/features/trainer/trainer-actions.test.ts` | 8 |
 | `frontend/src/layouts/member-menu.test.ts` | 2 |
 | `frontend/src/layouts/staff-menu.test.ts` | 2 |
 | `frontend/src/layouts/UserMenu.test.tsx` | 1 |
 | `frontend/src/routes/ProtectedRoute.test.tsx` | 2 |
 | `frontend/src/routes/route-access.test.ts` | 5 |
 | `frontend/src/services/http.test.ts` | 12 |
+| `frontend/src/services/time-text.test.ts` | 2 |
 | `frontend/src/services/use-remote-query.test.ts` | 2 |
