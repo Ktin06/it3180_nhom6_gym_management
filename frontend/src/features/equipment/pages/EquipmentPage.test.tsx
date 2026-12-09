@@ -8,6 +8,7 @@ import { BranchProvider } from '../../../layouts/BranchProvider'
 import { BranchSwitcher } from '../../../layouts/BranchSwitcher'
 import { http } from '../../../services/http'
 import type { PageQuery } from '../../../services/list-types'
+import type { MaintenanceLog } from '../types/equipment'
 import { EquipmentPage } from './EquipmentPage'
 
 vi.mock('../../../auth/useAuth')
@@ -25,7 +26,7 @@ const machine = {
   openLog: null,
 }
 
-const log = {
+const log: MaintenanceLog = {
   id: 40,
   equipmentId: 11,
   equipmentName: machine.name,
@@ -238,6 +239,52 @@ describe('M-11 Thiết bị và bảo trì', () => {
         cost: 350000,
       }),
     )
+  })
+
+  it('TC-F11.4.1-11d: quản lý hoàn tất phiếu báo nhầm với chi phí 0 và xem lại trong lịch sử', async () => {
+    const historyRows = [log]
+    mockPagedList('/equipment/11/maintenance-logs', historyRows)
+    const post = vi.spyOn(http, 'post').mockImplementation(async () => {
+      const completedLog: MaintenanceLog = {
+        ...log,
+        status: 'DONE',
+        equipmentStatus: 'GOOD',
+        completedDate: '2026-12-04',
+        cost: 0,
+        issue: `Báo nhầm: ${log.issue}`,
+      }
+      historyRows[0] = completedLog
+      return { data: completedLog }
+    })
+
+    renderPage()
+    fireEvent.click(screen.getByRole('tab', { name: 'Lịch bảo trì' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Hoàn tất' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    const cost = dialog.getByRole('spinbutton', { name: 'Chi phí (đ)' })
+    const falseAlarm = dialog.getByRole('checkbox', { name: 'Báo nhầm' })
+    fireEvent.change(cost, { target: { value: '350000' } })
+    fireEvent.click(falseAlarm)
+    expect(cost).toBeDisabled()
+    expect(cost).toHaveValue(0)
+    fireEvent.click(falseAlarm)
+    expect(cost).toBeEnabled()
+    expect(cost).toHaveValue(350000)
+    fireEvent.click(falseAlarm)
+    fireEvent.click(dialog.getByRole('button', { name: 'Hoàn tất' }))
+
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith('/maintenance-logs/40/complete', {
+        completedDate: '2026-12-04',
+        cost: 0,
+        falseAlarm: true,
+      }),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    fireEvent.click(screen.getByRole('tab', { name: 'Thiết bị' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Lịch sử bảo trì' }))
+    const history = within(await screen.findByRole('dialog'))
+    expect(await history.findByText(`Báo nhầm: ${log.issue}`)).toBeVisible()
   })
 
   it('TC-F11.5.1-01b: lịch bảo trì giữ bộ lọc khi hoàn tất phiếu cuối trang', async () => {

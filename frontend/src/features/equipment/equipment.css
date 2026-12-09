@@ -61,6 +61,12 @@
   border: 0;
 }
 
+.equipment-form .equipment-checkbox {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+}
+
 .equipment-form .ant-alert {
   margin-top: 12px;
 }
