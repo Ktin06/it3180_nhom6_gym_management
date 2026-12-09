@@ -158,9 +158,9 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 - [x] T040 [P] [US8] (Minh Quân) Kiểm thử `BT/checkin/VisitingMemberCheckinIntegrationTest.java`: tìm theo mã và số điện thoại đầy đủ ra hội viên `CN01` có gói toàn chuỗi, chỉ có gói toàn chuỗi trong kết quả (TC-F18.7.2-01a); check-in, check-out ở `CN02`, lượt có `branch_id` = `CN02`, lịch sử `CN01` không có (TC-F18.7.2-02a); hội viên chỉ có gói riêng hoặc gói toàn chuỗi `EXPIRED` → `404` (TC-F18.7.2-03b); gói toàn chuỗi `FROZEN` → tìm thấy, check-in trả câu bảo lưu của F4 (TC-F18.7.2-07b)
 - [x] T041 [US8] (Minh Quân) `CheckinService.search`, `checkin`: thay `requireInBranch` bằng "hồ sơ trong chi nhánh **hoặc** `BranchAccessService.canServeVisitingMember`"; lọc `held` còn gói `branchId == null` với hội viên chi nhánh khác (contracts mục 9) trong `BE/checkin/service/CheckinService.java`
 - [x] T042 [US8] (Minh Quân) Sửa SRS F4 (UC-F4.1 bước 4, UC-F4.2 bước 3) bỏ câu "tra cứu và check-in liên chi nhánh để đến v4", trỏ BR-F18-07, trong `docs/requirements/srs/dac-ta-use-case-f4-check-in-tai-quay.md` cùng PR
-- [ ] T043 [P] [US8] (Đức Việt) Kiểm thử `BT/member/VisitingMemberAvatarTest.java`: LT `CN02` xem ảnh hội viên `CN01` có gói toàn chuỗi → `200`; không có → `404`; LT `CN02` xem chi tiết, sửa hồ sơ, chỉ số cơ thể → `404` (TC-F18.7.2-04a)
-- [ ] T044 [US8] (Đức Việt) `MemberService.requireServableForCheckin(actor, memberId)` và dùng trong `MemberAvatarService` cho `GET /members/{id}/avatar` (research R5) trong `BE/member/service/`
-- [ ] T045 [US8] (Đức Việt) `GET /api/v1/members` nhận `branchId` không bắt buộc cho CC, lọc theo data-model.md `members.home_branch_id`, `404` khi chi nhánh không có (contracts mục 9) trong `BE/member/controller/MemberController.java`, `BE/member/service/MemberService.java`; kiểm thử TC-F18.5.1-03b
+- [x] T043 [P] [US8] (Đức Việt) Kiểm thử `BT/member/VisitingMemberAvatarTest.java`: LT `CN02` xem ảnh hội viên `CN01` có gói toàn chuỗi → `200`; không có → `404`; LT `CN02` xem chi tiết, sửa hồ sơ, chỉ số cơ thể → `404` (TC-F18.7.2-04a)
+- [x] T044 [US8] (Đức Việt) `MemberService.requireServableForCheckin(actor, memberId)` và dùng trong `MemberAvatarService` cho `GET /members/{id}/avatar` (research R5) trong `BE/member/service/`
+- [x] T045 [US8] (Đức Việt) `GET /api/v1/members` nhận `branchId` không bắt buộc cho CC, lọc theo data-model.md `members.home_branch_id`, `404` khi chi nhánh không có (contracts mục 9) trong `BE/member/controller/MemberController.java`, `BE/member/service/MemberService.java`; kiểm thử TC-F18.5.1-03b
 - [ ] T046 [US8] (Minh Quân) Giao diện `/checkins` hiện nhãn "Hội viên chi nhánh <tên>" khi hội viên không thuộc chi nhánh lễ tân, trong `FE/features/checkins/pages/CheckinPage.tsx`
 
 ### Issue F8 – Phạm Gia Bảo (`ClassBookingService`)
@@ -177,13 +177,13 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 
 **Goal:** CC bỏ trống `branchId` ở F16 = toàn chuỗi. **Cần:** F16 (S3-26, S3-27) và S3-30 đã gộp.
 
-- [ ] T052 Tạo nhánh `feature/F18-bao-cao-toan-chuoi` từ `main`
-- [ ] T053 [P] [US9] Kiểm thử `BT/report/ChainReportIntegrationTest.java`: doanh thu toàn chuỗi = tổng ba chi nhánh, kể cả `INACTIVE` và khách lẻ (TC-F18.8.1-01a); gói toàn chuỗi bán ở hai chi nhánh tính mỗi nơi một lượt, toàn chuỗi hai lượt (TC-F18.8.1-02a); tỷ lệ giữ chân: mẫu số toàn chuỗi = tổng mẫu số, gia hạn ở chi nhánh khác vẫn tính (TC-F18.8.1-03a); báo cáo theo huấn luyện viên, theo lớp: tổng toàn chuỗi = tổng các chi nhánh; xuất Excel có "Toàn chuỗi" và cùng số (TC-F18.8.1-04a); QL không có toàn chuỗi (TC-F18.8.1-05a)
-- [ ] T054 [US9] `ReportScopeResolver`: CC thiếu `branchId` → phạm vi toàn chuỗi; các truy vấn đổi điều kiện chi nhánh thành `(CAST(:branchId AS bigint) IS NULL OR … = :branchId)`; phản hồi thêm `scope` (research R9, contracts mục 11) trong `BE/report/service/ReportScopeResolver.java` và các truy vấn của `BE/report/repository/`
-- [ ] T055 [US9] File xuất ghi "Toàn chuỗi" ở chỗ tên chi nhánh (BR-F16-11) trong `BE/report/service/` (lớp xuất file của S3-27)
+- [x] T052 Tạo nhánh `feature/F18-bao-cao-toan-chuoi` từ `main`
+- [x] T053 [P] [US9] Kiểm thử `BT/report/ChainReportIntegrationTest.java`: doanh thu toàn chuỗi = tổng ba chi nhánh, kể cả `INACTIVE` và khách lẻ (TC-F18.8.1-01a); gói toàn chuỗi bán ở hai chi nhánh tính mỗi nơi một lượt, toàn chuỗi hai lượt (TC-F18.8.1-02a); tỷ lệ giữ chân: mẫu số toàn chuỗi = tổng mẫu số, gia hạn ở chi nhánh khác vẫn tính (TC-F18.8.1-03a); báo cáo theo huấn luyện viên, theo lớp: tổng toàn chuỗi = tổng các chi nhánh; xuất Excel có "Toàn chuỗi" và cùng số (TC-F18.8.1-04a); QL không có toàn chuỗi (TC-F18.8.1-05a)
+- [x] T054 [US9] `ReportScopeResolver`: CC thiếu `branchId` → phạm vi toàn chuỗi; các truy vấn đổi điều kiện chi nhánh thành `(CAST(:branchId AS bigint) IS NULL OR … = :branchId)`; phản hồi thêm `scope` (research R9, contracts mục 11) trong `BE/report/service/ReportScopeResolver.java` và các truy vấn của `BE/report/repository/`
+- [x] T055 [US9] File xuất ghi "Toàn chuỗi" ở chỗ tên chi nhánh (BR-F16-11) trong `BE/report/service/` (lớp xuất file của S3-27)
 - [ ] T056 [US9] M-16 đọc chi nhánh qua `useSelectedBranch` (T061); bỏ ô chọn chi nhánh riêng của trang nếu có, trong `FE/features/reports/pages/ReportsPage.tsx`
-- [ ] T057 [US9] Sửa câu "CC bắt buộc gửi `branchId`" ở BR-F16-01, contracts F16 dòng `branchId` (báo trưởng nhóm sửa `specs/016-...`, không tự sửa)
-- [ ] T058 [P] [US9] Request Postman mục "Báo cáo toàn chuỗi"
+- [x] T057 [US9] Sửa câu "CC bắt buộc gửi `branchId`" ở BR-F16-01, contracts F16 dòng `branchId` (báo trưởng nhóm sửa `specs/016-...`, không tự sửa)
+- [x] T058 [P] [US9] Request Postman mục "Báo cáo toàn chuỗi"
 
 ---
 

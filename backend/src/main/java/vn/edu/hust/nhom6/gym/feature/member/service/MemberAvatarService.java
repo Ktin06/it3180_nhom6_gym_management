@@ -43,7 +43,7 @@ public class MemberAvatarService {
     private final MemberAvatarRepository avatars;
 
     public byte[] getAvatar(CurrentUser actor, Long memberId) {
-        members.requireReadable(actor, memberId);
+        members.requireServableForCheckin(actor, memberId);
         return avatars.findByMemberId(memberId).orElseThrow(
             () -> new NotFoundException("Hội viên chưa có ảnh đại diện.")).getContent();
     }

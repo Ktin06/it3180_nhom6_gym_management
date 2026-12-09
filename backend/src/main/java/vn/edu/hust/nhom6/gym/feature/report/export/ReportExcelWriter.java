@@ -26,6 +26,7 @@ import vn.edu.hust.nhom6.gym.feature.report.export.ReportTable.Column;
 import vn.edu.hust.nhom6.gym.feature.report.export.ReportTable.ColumnType;
 import vn.edu.hust.nhom6.gym.feature.report.export.ReportTable.Metadata;
 import vn.edu.hust.nhom6.gym.feature.report.export.ReportTable.SummaryRow;
+import vn.edu.hust.nhom6.gym.feature.report.service.ReportScopeResolver;
 
 /**
  * Kết xuất {@link ReportTable} sang file Excel {@code .xlsx} một sheet bằng Apache POI
@@ -105,8 +106,10 @@ public class ReportExcelWriter {
         titleCell.setCellValue(title);
         titleCell.setCellStyle(styles.title);
 
-        rowIdx = writeMetaLine(sheet, rowIdx, "Chi nhánh:",
-            meta.branchName() + " (" + meta.branchCode() + ")", styles);
+        String branchLabel = ReportScopeResolver.CHAIN_BRANCH_CODE.equals(meta.branchCode())
+            ? meta.branchName()
+            : meta.branchName() + " (" + meta.branchCode() + ")";
+        rowIdx = writeMetaLine(sheet, rowIdx, "Chi nhánh:", branchLabel, styles);
         rowIdx = writeMetaLine(sheet, rowIdx, "Kỳ báo cáo:",
             meta.from().format(VN_DATE) + " – " + meta.to().format(VN_DATE), styles);
         rowIdx = writeMetaLine(sheet, rowIdx, "Người xuất:", meta.exportedBy(), styles);

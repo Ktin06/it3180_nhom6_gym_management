@@ -60,6 +60,7 @@ class ReportAccessIntegrationTest {
                 .param("to", TO)
                 .param("branchId", String.valueOf(f.cn02)))
             .andExpect(status().isOk())
+            .andExpect(jsonPath("$.scope").value("BRANCH"))
             .andExpect(jsonPath("$.branch.id").value(f.cn02))
             .andExpect(jsonPath("$.branch.code").value("CN02"))
             .andExpect(jsonPath("$.from").value(FROM))
@@ -74,13 +75,14 @@ class ReportAccessIntegrationTest {
         "/api/v1/reports/classes",
         "/api/v1/reports/retention"
     })
-    @DisplayName("TC-F16.1.2-02a: chủ chuỗi thiếu branchId trả 400; branchId không tồn tại trả 404")
+    @DisplayName("TC-F16.1.2-02a: chủ chuỗi bỏ trống branchId trả 200 phạm vi CHAIN (BR-F18-12); branchId không tồn tại trả 404")
     void ownerMissingOrUnknownBranch(String endpoint) throws Exception {
         mvc.perform(get(endpoint).with(f.owner())
                 .param("from", FROM)
                 .param("to", TO))
-            .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.detail").value("Chủ chuỗi cần chọn chi nhánh để xem báo cáo."));
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.scope").value("CHAIN"))
+            .andExpect(jsonPath("$.branch").isEmpty());
 
         mvc.perform(get(endpoint).with(f.owner())
                 .param("from", FROM)
@@ -146,6 +148,7 @@ class ReportAccessIntegrationTest {
                 .param("to", TO)
                 .param("branchId", String.valueOf(f.cn02)))
             .andExpect(status().isOk())
+            .andExpect(jsonPath("$.scope").value("BRANCH"))
             .andExpect(jsonPath("$.branch.id").value(f.cn01))
             .andExpect(jsonPath("$.branch.code").value("CN01"));
     }

@@ -29,6 +29,7 @@ import vn.edu.hust.nhom6.gym.feature.report.dto.PackageReportDto;
 import vn.edu.hust.nhom6.gym.feature.report.dto.PackageReportRow;
 import vn.edu.hust.nhom6.gym.feature.report.dto.ReportBranchDto;
 import vn.edu.hust.nhom6.gym.feature.report.dto.ReportHeader;
+import vn.edu.hust.nhom6.gym.feature.report.dto.ReportScopeType;
 import vn.edu.hust.nhom6.gym.feature.report.dto.ReportType;
 import vn.edu.hust.nhom6.gym.feature.report.dto.RetentionReportDto;
 import vn.edu.hust.nhom6.gym.feature.report.dto.RetentionRow;
@@ -50,6 +51,7 @@ import vn.edu.hust.nhom6.gym.feature.report.export.ReportTableFactory;
 class ReportTableFactoryTest {
     private static final ReportBranchDto CN01 = new ReportBranchDto(1L, "CN01", "Chi nhánh Bách Khoa");
     private static final ReportHeader HEADER = new ReportHeader(
+        ReportScopeType.BRANCH,
         CN01,
         LocalDate.of(2026, 11, 1),
         LocalDate.of(2026, 11, 30),

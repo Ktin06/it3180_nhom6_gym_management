@@ -40,6 +40,18 @@
     {
       "key": "chainPackageId",
       "value": ""
+    },
+    {
+      "key": "visitingMemberId",
+      "value": ""
+    },
+    {
+      "key": "reportFrom",
+      "value": "2026-11-01"
+    },
+    {
+      "key": "reportTo",
+      "value": "2026-11-30"
     }
   ],
   "item": [
@@ -614,12 +626,210 @@
       ]
     },
     {
-      "name": "Hội viên chi nhánh khác (Issue F4, F8 – bổ sung sau)",
-      "item": []
+      "name": "Hội viên chi nhánh khác – US-F18.7.2 & US-F18.5.1 (F2: T043–T045)",
+      "item": [
+        {
+          "name": "AC-F18.7.2-04a 200 – Lễ tân CN02 xem ảnh hội viên CN01 có gói toàn chuỗi",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/members/{{visitingMemberId}}/avatar",
+            "description": "Cho phép lễ tân chi nhánh khác xem ảnh đại diện để nhận diện tại quầy (BR-F18-07).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{receptionistCn02Token}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 image/jpeg', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.7.2-04a 404 – Lễ tân CN02 không xem được chi tiết hồ sơ hội viên CN01",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/members/{{visitingMemberId}}",
+            "description": "Không mở rộng sang xem hồ sơ chi tiết dù hội viên có gói toàn chuỗi (BR-F18-07).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{receptionistCn02Token}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.5.1-03b 200 – Chủ chuỗi lọc danh sách hội viên theo branchId",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/members?branchId={{cn02Id}}",
+            "description": "Chủ chuỗi lọc theo home_branch_id; bỏ trống branchId để xem toàn chuỗi (T045).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
-      "name": "Báo cáo toàn chuỗi (S3-28 – bổ sung sau)",
-      "item": []
+      "name": "Báo cáo toàn chuỗi – US-F18.8.1 (T058)",
+      "item": [
+        {
+          "name": "AC-F18.8.1-01 200 – Chủ chuỗi xem báo cáo doanh thu theo gói toàn chuỗi",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/packages?from={{reportFrom}}&to={{reportTo}}",
+            "description": "Chủ chuỗi bỏ trống branchId trả scope=CHAIN, branch=null, cộng mọi chi nhánh kể cả INACTIVE và khách lẻ (BR-F18-12).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('scope CHAIN và branch rỗng', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.scope).to.eql('CHAIN');",
+                  "  pm.expect(j.branch).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.8.1-04 200 – Chủ chuỗi xem báo cáo huấn luyện viên toàn chuỗi",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/trainers?from={{reportFrom}}&to={{reportTo}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('scope CHAIN', () => pm.expect(pm.response.json().scope).to.eql('CHAIN'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.8.1-04 200 – Chủ chuỗi xem báo cáo theo lớp toàn chuỗi",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/classes?from={{reportFrom}}&to={{reportTo}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('scope CHAIN', () => pm.expect(pm.response.json().scope).to.eql('CHAIN'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.8.1-03 200 – Chủ chuỗi xem tỷ lệ giữ chân toàn chuỗi",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/retention?from={{reportFrom}}&to={{reportTo}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('scope CHAIN', () => pm.expect(pm.response.json().scope).to.eql('CHAIN'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.8.1-05 200 – Quản lý CN01 gọi có branchId=CN02 vẫn chỉ trả CN01",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/packages?from={{reportFrom}}&to={{reportTo}}&branchId={{cn02Id}}",
+            "description": "Quản lý chi nhánh không có phạm vi toàn chuỗi và bị bỏ qua branchId gửi kèm.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{managerCn01Token}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('scope BRANCH CN01', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.scope).to.eql('BRANCH');",
+                  "  pm.expect(j.branch.code).to.eql('CN01');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

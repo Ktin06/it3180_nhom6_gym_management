@@ -20,9 +20,13 @@ import vn.edu.hust.nhom6.gym.feature.member.repository.MemberRepository;
 import vn.edu.hust.nhom6.gym.feature.member.repository.MemberAvatarRepository;
 import vn.edu.hust.nhom6.gym.feature.member.service.*;
 import vn.edu.hust.nhom6.gym.feature.auth.service.AccountService;
+import vn.edu.hust.nhom6.gym.feature.branch.service.BranchAccessService;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 
 @ExtendWith(MockitoExtension.class)
 class MemberServiceTest {
@@ -31,13 +35,16 @@ class MemberServiceTest {
     @Mock AccountService accounts;
     @Mock StaffService staff;
     @Mock BranchLookupService branches;
+    @Mock BranchAccessService branchAccess;
     @Mock Validator validator;
     MemberService service;
     final CurrentUser receptionist = new CurrentUser(10L, UserRole.RECEPTIONIST);
+    final CurrentUser owner = new CurrentUser(1L, UserRole.SUPER_ADMIN);
 
     @BeforeEach
     void setUp() {
-        service = new MemberService(repository, avatars, accounts, staff, branches, new MemberMapper(), validator);
+        service = new MemberService(repository, avatars, accounts, staff, branches, branchAccess,
+            new MemberMapper(), validator);
     }
 
     @Test
@@ -230,6 +237,43 @@ class MemberServiceTest {
             .hasMessage(MemberService.MEMBER_ALREADY_HAS_ACCOUNT);
         verify(accounts, never()).createMemberAccount(any());
         verify(repository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    @DisplayName("TC-F18.7.2-04b: requireServableForCheckin mở cho hội viên chi nhánh khác có gói toàn chuỗi; detail/update vẫn 404")
+    void requireServableForCheckinAllowsVisitingMemberOnly() {
+        Member visiting = new Member();
+        org.springframework.test.util.ReflectionTestUtils.setField(visiting, "id", 88L);
+        visiting.setHomeBranchId(1L);
+        when(repository.findByIdAndDeletedAtIsNull(88L)).thenReturn(Optional.of(visiting));
+        when(staff.requireBranchId(10L)).thenReturn(2L);
+        when(branchAccess.canServeVisitingMember(88L)).thenReturn(true);
+
+        assertThat(service.requireServableForCheckin(receptionist, 88L)).isSameAs(visiting);
+        assertThatThrownBy(() -> service.detail(receptionist, 88L))
+            .isInstanceOf(NotFoundException.class);
+
+        when(branchAccess.canServeVisitingMember(88L)).thenReturn(false);
+        assertThatThrownBy(() -> service.requireServableForCheckin(receptionist, 88L))
+            .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("TC-F18.5.1-03c: chủ chuỗi lọc danh sách hội viên theo branchId không tồn tại trả 404; nhân viên bỏ qua branchId")
+    @SuppressWarnings("unchecked")
+    void searchBranchFilterForOwnerAndStaff() {
+        when(branches.exists(999L)).thenReturn(false);
+        assertThatThrownBy(() -> service.search(owner, null, null, 999L, 0, 20))
+            .isInstanceOf(NotFoundException.class)
+            .hasMessage("Không tìm thấy chi nhánh.");
+
+        when(branches.exists(2L)).thenReturn(true);
+        when(repository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(Page.empty());
+        assertThat(service.search(owner, null, null, 2L, 0, 20).content()).isEmpty();
+
+        when(staff.requireBranchId(10L)).thenReturn(2L);
+        assertThat(service.search(receptionist, null, null, 999L, 0, 20).content()).isEmpty();
+        verify(branches, never()).exists(1L);
     }
 
     private Member linkedMember() {
