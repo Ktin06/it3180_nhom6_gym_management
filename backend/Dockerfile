@@ -7,7 +7,12 @@ WORKDIR /workspace
 # Tải thư viện trước để tận dụng cache của Docker khi chỉ mã nguồn thay đổi.
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
-RUN chmod +x mvnw && ./mvnw -B -q dependency:go-offline
+RUN chmod +x mvnw && \
+    for attempt in 1 2 3; do \
+      ./mvnw -B -q dependency:go-offline && break; \
+      if [ "$attempt" -eq 3 ]; then exit 1; fi; \
+      sleep "$((attempt * 2))"; \
+    done
 
 COPY src/ src/
 # Kiểm thử đã chạy trong CI (cần Docker cho Testcontainers), nên bỏ qua ở bước đóng gói.

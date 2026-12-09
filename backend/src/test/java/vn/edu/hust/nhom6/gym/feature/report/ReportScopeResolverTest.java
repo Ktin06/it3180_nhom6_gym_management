@@ -21,6 +21,8 @@ import vn.edu.hust.nhom6.gym.common.time.VnTime;
 import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 import vn.edu.hust.nhom6.gym.feature.branch.repository.BranchLookupRepository.BranchOptionRow;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
+import vn.edu.hust.nhom6.gym.feature.report.dto.ReportBranchDto;
+import vn.edu.hust.nhom6.gym.feature.report.dto.ReportScopeType;
 import vn.edu.hust.nhom6.gym.feature.report.service.ReportScopeResolver;
 import vn.edu.hust.nhom6.gym.feature.report.service.ReportScopeResolver.ReportScope;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
@@ -90,5 +92,44 @@ class ReportScopeResolverTest {
         assertThatThrownBy(() -> resolver.resolve(manager, null, LocalDate.of(2025, 1, 1), LocalDate.of(2026, 12, 5)))
             .isInstanceOf(BusinessRuleException.class)
             .hasMessage("Ngày kết thúc không được sau hôm nay.");
+    }
+
+    @Test
+    @DisplayName("TC-F18.8.1-01b: chủ chuỗi bỏ trống branchId nhận phạm vi CHAIN, branch rỗng và nhãn Toàn chuỗi")
+    void ownerWithoutBranchIdResolvesChainScope() {
+        CurrentUser owner = new CurrentUser(1L, UserRole.SUPER_ADMIN);
+        ReportScope chain = resolver.resolve(owner, null, LocalDate.of(2026, 11, 1), TODAY);
+
+        assertThat(chain.scope()).isEqualTo(ReportScopeType.CHAIN);
+        assertThat(chain.isChain()).isTrue();
+        assertThat(chain.branch()).isNull();
+        assertThat(chain.branchId()).isNull();
+        assertThat(chain.displayBranchName()).isEqualTo("Toàn chuỗi");
+        assertThat(chain.displayBranchCode()).isEqualTo("toan-chuoi");
+        assertThat(chain.header().scope()).isEqualTo(ReportScopeType.CHAIN);
+        assertThat(chain.header().branch()).isNull();
+    }
+
+    @Test
+    @DisplayName("TC-F18.8.1-04b: hàm định dạng tên/mã chi nhánh cho file xuất trả Toàn chuỗi khi branch rỗng")
+    void displayBranchHelpersReturnChainLabelWhenNull() {
+        assertThat(ReportScopeResolver.displayBranchName(null)).isEqualTo("Toàn chuỗi");
+        assertThat(ReportScopeResolver.displayBranchCode(null)).isEqualTo("toan-chuoi");
+
+        ReportBranchDto cn01 = new ReportBranchDto(1L, "CN01", "Chi nhánh Bách Khoa");
+        assertThat(ReportScopeResolver.displayBranchName(cn01)).isEqualTo("Chi nhánh Bách Khoa");
+        assertThat(ReportScopeResolver.displayBranchCode(cn01)).isEqualTo("CN01");
+    }
+
+    @Test
+    @DisplayName("TC-F18.8.1-05b: quản lý không có phạm vi toàn chuỗi dù bỏ trống hoặc gửi branchId khác")
+    void managerAlwaysLockedToOwnBranch() {
+        ReportScope withoutParam = resolver.resolve(manager, null, TODAY, TODAY);
+        ReportScope withOtherBranch = resolver.resolve(manager, 99L, TODAY, TODAY);
+
+        assertThat(withoutParam.scope()).isEqualTo(ReportScopeType.BRANCH);
+        assertThat(withoutParam.branchId()).isEqualTo(1L);
+        assertThat(withOtherBranch.scope()).isEqualTo(ReportScopeType.BRANCH);
+        assertThat(withOtherBranch.branchId()).isEqualTo(1L);
     }
 }

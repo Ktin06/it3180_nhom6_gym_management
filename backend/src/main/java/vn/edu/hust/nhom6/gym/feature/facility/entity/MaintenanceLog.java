@@ -2,6 +2,7 @@ package vn.edu.hust.nhom6.gym.feature.facility.entity;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -26,6 +27,8 @@ import vn.edu.hust.nhom6.gym.common.exception.ConflictException;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class MaintenanceLog extends BaseEntity {
     public static final String INVALID_TRANSITION_MESSAGE = "Phiếu bảo trì đã được cập nhật, vui lòng tải lại.";
+    private static final String FALSE_ALARM_PREFIX = "Báo nhầm: ";
+    private static final String FALSE_ALARM_MARKER = "báo nhầm";
     private static final DateTimeFormatter VN_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     @Column(name = "equipment_id", nullable = false, updatable = false)
@@ -88,8 +91,23 @@ public class MaintenanceLog extends BaseEntity {
 
     /** Hoàn tất phiếu (BR-F11-08): hợp lệ từ {@code REPORTED}, {@code SCHEDULED}, {@code IN_PROGRESS}. */
     public void complete(LocalDate date, Integer cost) {
+        complete(date, cost, false);
+    }
+
+    /**
+     * Hoàn tất phiếu, kèm tùy chọn ghi dấu báo nhầm (BR-F11-08, spec mục 6 giả định 5, S3-58).
+     * Khi {@code falseAlarm = true}, thêm tiền tố {@code "Báo nhầm: "} vào đầu {@code issue} nếu chưa bắt đầu bằng
+     * {@code "Báo nhầm"} (không phân biệt hoa thường).
+     */
+    public void complete(LocalDate date, Integer cost, boolean falseAlarm) {
         if (status == MaintenanceStatus.DONE) {
             throw new ConflictException(INVALID_TRANSITION_MESSAGE);
+        }
+        if (falseAlarm) {
+            String current = this.issue == null ? "" : this.issue;
+            if (!current.stripLeading().toLowerCase(Locale.ROOT).startsWith(FALSE_ALARM_MARKER)) {
+                this.issue = FALSE_ALARM_PREFIX + current;
+            }
         }
         this.status = MaintenanceStatus.DONE;
         this.completedDate = date;

@@ -43,6 +43,7 @@ public class MaintenanceService {
     static final String ALREADY_HAS_OPEN_LOG = "Thiết bị đang có phiếu bảo trì chưa hoàn tất.";
     static final String INVALID_SCHEDULE_DATE = "Ngày hẹn bảo trì phải từ hôm nay trở đi.";
     static final String INVALID_COMPLETED_DATE = "Ngày hoàn tất phải từ ngày báo hỏng đến hôm nay.";
+    static final String INVALID_FALSE_ALARM_COST = "Phiếu báo nhầm phải có chi phí bằng 0.";
     static final String INVALID_DATE_RANGE = "Ngày bắt đầu không được sau ngày kết thúc.";
 
     private final EquipmentRepository equipmentRepo;
@@ -140,7 +141,15 @@ public class MaintenanceService {
         if (request.completedDate().isBefore(reportedDate) || request.completedDate().isAfter(today)) {
             throw new BusinessRuleException(INVALID_COMPLETED_DATE);
         }
-        ctx.log().complete(request.completedDate(), request.cost());
+        boolean falseAlarm = request.isFalseAlarm();
+        Integer cost = request.cost();
+        if (falseAlarm) {
+            if (cost != null && cost != 0) {
+                throw new BusinessRuleException(INVALID_FALSE_ALARM_COST);
+            }
+            cost = 0;
+        }
+        ctx.log().complete(request.completedDate(), cost, falseAlarm);
         ctx.equipment().markGood();
         logRepo.saveAndFlush(ctx.log());
         equipmentRepo.saveAndFlush(ctx.equipment());

@@ -33,6 +33,16 @@ public final class PackageJsonValues {
         }
     }
 
+    public static class LongValue extends ValueDeserializer<Long> {
+        @Override
+        public Long deserialize(JsonParser parser, DeserializationContext context) {
+            if (!parser.hasToken(JsonToken.VALUE_NUMBER_INT)) {
+                return context.reportInputMismatch(Long.class, "Giá trị phải là số nguyên.");
+            }
+            return parser.getLongValue();
+        }
+    }
+
     public static class StringValue extends ValueDeserializer<String> {
         @Override
         public String deserialize(JsonParser parser, DeserializationContext context) {

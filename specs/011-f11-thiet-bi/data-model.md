@@ -97,7 +97,8 @@ File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây 
 | `issue` | Bắt buộc, không rỗng, tối đa 1.000 ký tự | 400 |
 | `scheduledDate` | Bắt buộc khi hẹn, tạo lịch; `≥ hôm nay` | 400 / 422 |
 | `completedDate` | Bắt buộc khi hoàn tất; `ngày báo hỏng ≤ completedDate ≤ hôm nay` | 400 / 422 |
-| `cost` | Số nguyên `≥ 0`, không bắt buộc | 400 |
+| `cost` | Số nguyên `≥ 0`, không bắt buộc; khi `falseAlarm = true` bắt buộc `0` (bỏ trống đặt về `0`) | 400 / 422 |
+| `falseAlarm` | `boolean`, không bắt buộc, mặc định `false`; khi `true` server thêm tiền tố `"Báo nhầm: "` vào đầu `issue` nếu chưa có | — |
 | `status` (bộ lọc) | Thuộc enum tương ứng | 400 |
 | `from`, `to` (bộ lọc lịch) | `from ≤ to` | 400 |
 | Trường `status`, `branchId` khi sửa thiết bị | Bỏ qua (không có trong DTO sửa) | — |

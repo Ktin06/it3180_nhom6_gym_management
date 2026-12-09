@@ -82,6 +82,9 @@ public class InvoiceDocumentService {
             throw new BusinessRuleException("Hóa đơn này không ở trạng thái chờ thanh toán.");
         }
         invoiceService.requireWithinPaymentDeadline(invoice);
+        if (invoice.getTotal() <= 0) {
+            throw new BusinessRuleException("Hóa đơn 0 đồng không cần chuyển khoản, vui lòng xác nhận tại quầy.");
+        }
 
         Long branchId = invoice.getBranchId();
         String bankId = requireBankConfig(branchId, BANK_ID_KEY);
@@ -141,13 +144,16 @@ public class InvoiceDocumentService {
                 .orElse(null)))
             .toList();
 
-        byte[] content = pdfRenderer.render(invoice, branch, member, paymentDtos);
+        String promotionCode = invoice.getPromotionId() == null ? null
+            : documents.findPromotionCode(invoice.getPromotionId()).orElse(null);
+        byte[] content = pdfRenderer.render(invoice, branch, member, paymentDtos, promotionCode);
         return new InvoicePdfDocument("hoa-don-" + invoice.getCode() + ".pdf", content);
     }
 
     private Invoice resolvePdfInvoiceInScope(CurrentUser me, Long invoiceId) {
         if (me.is(UserRole.MEMBER)) {
-            Member member = members.requireByUserId(me.userId());
+            Member member = members.findByUserId(me.userId())
+                .orElseThrow(() -> new NotFoundException(INVOICE_NOT_FOUND));
             Invoice invoice = invoices.findById(invoiceId)
                 .orElseThrow(() -> new NotFoundException(INVOICE_NOT_FOUND));
             if (invoice.getMemberId() == null || !member.getId().equals(invoice.getMemberId())) {

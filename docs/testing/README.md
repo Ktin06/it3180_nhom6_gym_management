@@ -63,6 +63,8 @@ describe('TC-F1.2.1-01a: đăng nhập thành công', () => {
 
 ### Postman (không bắt buộc)
 
+Sáu ca bổ sung của lượt staging 06/12 có [hướng dẫn nạp fixture và chạy lại](../../postman/fixtures/s3-13-missing-cases.md).
+
 Đặt mã ở đầu tên request, ví dụ `TC-F3.3.1-02a Sửa gói chi nhánh khác`.
 
 Trong environment, đặt `baseUrl` là địa chỉ máy chủ, ví dụ `http://localhost:8080`. Request nghiệp vụ chứa sẵn `/api/v1`. Endpoint kiểm tra sức khỏe là `/actuator/health`.

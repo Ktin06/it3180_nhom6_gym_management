@@ -23,7 +23,13 @@ public record CreatePackageRequest(
         @JsonDeserialize(using = PackageJsonValues.IntegerValue.class) Integer sessionCount,
         @NotNull(message = "Giá là bắt buộc.") @Min(value = 0, message = "Giá phải lớn hơn hoặc bằng 0.")
         @JsonDeserialize(using = PackageJsonValues.IntegerValue.class) Integer price,
-        @JsonDeserialize(using = PackageJsonValues.StringValue.class) String description) {
+        @JsonDeserialize(using = PackageJsonValues.StringValue.class) String description,
+        @JsonDeserialize(using = PackageJsonValues.LongValue.class) Long branchId) {
+
+    public CreatePackageRequest(String code, String name, PackageType type, Integer durationDays,
+            Integer sessionCount, Integer price, String description) {
+        this(code, name, type, durationDays, sessionCount, price, description, null);
+    }
 
     /** Cấu hình cục bộ, không thay đổi cách đọc JSON của F1/F2. */
     @JsonAnySetter

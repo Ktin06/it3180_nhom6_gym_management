@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "F13 – Nhân sự, ca làm và chấm công (S3-29a)",
-    "description": "Collection Postman cho 8 API F13 S3-29a (UC-F13.1 đến UC-F13.4, specs/013-f13-nhan-su-luong/contracts/api.md). Nhập token tại máy, không commit bí mật.",
+    "name": "F13 – Nhân sự và lương (S3-29a, S3-31a)",
+    "description": "Collection Postman cho đủ 12 API F13 (UC-F13.1 đến UC-F13.5, specs/013-f13-nhan-su-luong/contracts/api.md). Nhập token tại máy, không commit bí mật.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -16,7 +16,8 @@
     { "key": "shiftId", "value": "" },
     { "key": "shiftDate", "value": "2026-12-10" },
     { "key": "from", "value": "2026-12-07" },
-    { "key": "to", "value": "2026-12-13" }
+    { "key": "to", "value": "2026-12-13" },
+    { "key": "payrollMonth", "value": "2026-11" }
   ],
   "item": [
     {
@@ -205,6 +206,111 @@
               "script": {
                 "type": "text/javascript",
                 "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Bảng lương tháng (UC-F13.5)",
+      "item": [
+        {
+          "name": "API 9 – Xem bảng lương tháng (QL)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/hr/payrolls?month={{payrollMonth}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 9b – Chủ chuỗi xem bảng lương tháng theo chi nhánh",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/hr/payrolls?month={{payrollMonth}}&branchId={{branchId}}",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 10 – Tính bảng lương tháng (QL)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/hr/payrolls/calculate",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"{{payrollMonth}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 11 – Chốt bảng lương tháng (QL)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/hr/payrolls/confirm",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"{{payrollMonth}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK hoặc 422 nếu còn buổi PT BOOKED/đã chốt', () => pm.expect(pm.response.code).to.be.oneOf([200, 422]));", "if (pm.response.code === 200) pm.collectionVariables.set('payrollIds', JSON.stringify(pm.response.json().rows.filter(r => r.status === 'CONFIRMED').map(r => r.payrollId)));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API 12 – Đánh dấu đã trả bảng lương tháng (QL)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/hr/payrolls/mark-paid",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{managerToken}}", "type": "string" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": \"{{payrollMonth}}\",\n  \"payrollIds\": {{payrollIds}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 OK hoặc 422 nếu chưa chốt hay bảng đã thay đổi', () => pm.expect(pm.response.code).to.be.oneOf([200, 422]));"]
               }
             }
           ]

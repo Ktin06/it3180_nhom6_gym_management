@@ -179,8 +179,8 @@ class PackageUpdateIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"SUPER_ADMIN", "RECEPTIONIST", "TRAINER", "MEMBER"})
-    @DisplayName("TC-F3.3.1-08a: Vai trò khác Quản lý chi nhánh sửa gói bị 403")
+    @ValueSource(strings = {"RECEPTIONIST", "TRAINER", "MEMBER"})
+    @DisplayName("TC-F3.3.1-08a: Vai trò ngoài Quản lý và Chủ chuỗi sửa gói bị 403")
     void deniedRolesCannotUpdate(String role) throws Exception {
         var before = row();
         mvc.perform(put("/api/v1/packages/{id}", item).with(bearer(role))

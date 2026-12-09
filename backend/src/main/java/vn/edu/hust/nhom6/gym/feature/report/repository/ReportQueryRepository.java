@@ -78,7 +78,7 @@ public class ReportQueryRepository {
             JOIN invoices i ON i.id = ii.invoice_id
             LEFT JOIN members m ON m.id = i.member_id
             JOIN packages p ON p.id = ii.package_id
-            WHERE i.branch_id = :branchId
+            WHERE (CAST(:branchId AS bigint) IS NULL OR i.branch_id = CAST(:branchId AS bigint))
               AND i.status = 'PAID'
               AND i.paid_at >= :fromInstant
               AND i.paid_at < :toInstantExclusive
@@ -93,7 +93,7 @@ public class ReportQueryRepository {
             .addScalar("gross_amount", StandardBasicTypes.LONG)
             .addScalar("discount_amount", StandardBasicTypes.LONG)
             .addScalar("revenue", StandardBasicTypes.LONG);
-        query.setParameter("branchId", branchId)
+        query.setParameter("branchId", branchId, StandardBasicTypes.LONG)
             .setParameter("fromInstant", fromInstant)
             .setParameter("toInstantExclusive", toInstantExclusive);
 
@@ -122,14 +122,14 @@ public class ReportQueryRepository {
             FROM invoice_items ii
             JOIN invoices i ON i.id = ii.invoice_id
             LEFT JOIN members m ON m.id = i.member_id
-            WHERE i.branch_id = :branchId
+            WHERE (CAST(:branchId AS bigint) IS NULL OR i.branch_id = CAST(:branchId AS bigint))
               AND i.status = 'PAID'
               AND i.paid_at >= :fromInstant
               AND i.paid_at < :toInstantExclusive
             GROUP BY ii.item_type""")
             .addScalar("item_type", StandardBasicTypes.STRING)
             .addScalar("revenue", StandardBasicTypes.LONG);
-        query.setParameter("branchId", branchId)
+        query.setParameter("branchId", branchId, StandardBasicTypes.LONG)
             .setParameter("fromInstant", fromInstant)
             .setParameter("toInstantExclusive", toInstantExclusive);
 
@@ -153,7 +153,7 @@ public class ReportQueryRepository {
                    count(*) FILTER (WHERE ps.status = 'BOOKED' AND ps.end_at < :now) AS pt_unconfirmed,
                    coalesce(sum(ps.commission_amount) FILTER (WHERE ps.status = 'DONE'), 0) AS commission
             FROM pt_sessions ps
-            WHERE ps.branch_id = :branchId
+            WHERE (CAST(:branchId AS bigint) IS NULL OR ps.branch_id = CAST(:branchId AS bigint))
               AND ps.start_at >= :fromInstant
               AND ps.start_at < :toInstantExclusive
               AND (ps.status IN ('DONE', 'NO_SHOW') OR (ps.status = 'BOOKED' AND ps.end_at < :now))
@@ -163,7 +163,7 @@ public class ReportQueryRepository {
             .addScalar("pt_no_show", StandardBasicTypes.LONG)
             .addScalar("pt_unconfirmed", StandardBasicTypes.LONG)
             .addScalar("commission", StandardBasicTypes.LONG);
-        query.setParameter("branchId", branchId)
+        query.setParameter("branchId", branchId, StandardBasicTypes.LONG)
             .setParameter("fromInstant", fromInstant)
             .setParameter("toInstantExclusive", toInstantExclusive)
             .setParameter("now", now);
@@ -190,7 +190,7 @@ public class ReportQueryRepository {
                    count(cb.id) FILTER (WHERE cb.status = 'ATTENDED') AS class_attendances
             FROM class_sessions cs
             LEFT JOIN class_bookings cb ON cb.class_session_id = cs.id
-            WHERE cs.branch_id = :branchId
+            WHERE (CAST(:branchId AS bigint) IS NULL OR cs.branch_id = CAST(:branchId AS bigint))
               AND cs.start_at >= :fromInstant
               AND cs.start_at < :toInstantExclusive
               AND cs.status <> 'CANCELLED'
@@ -199,7 +199,7 @@ public class ReportQueryRepository {
             .addScalar("trainer_id", StandardBasicTypes.LONG)
             .addScalar("class_sessions", StandardBasicTypes.LONG)
             .addScalar("class_attendances", StandardBasicTypes.LONG);
-        query.setParameter("branchId", branchId)
+        query.setParameter("branchId", branchId, StandardBasicTypes.LONG)
             .setParameter("fromInstant", fromInstant)
             .setParameter("toInstantExclusive", toInstantExclusive)
             .setParameter("now", now);
@@ -223,14 +223,14 @@ public class ReportQueryRepository {
                    s.full_name AS full_name
             FROM staff s
             JOIN users u ON u.id = s.user_id
-            WHERE s.branch_id = :branchId
+            WHERE (CAST(:branchId AS bigint) IS NULL OR s.branch_id = CAST(:branchId AS bigint))
               AND s.status = 'ACTIVE'
               AND u.role = 'TRAINER'
             ORDER BY s.full_name ASC, s.id ASC""")
             .addScalar("staff_id", StandardBasicTypes.LONG)
             .addScalar("staff_code", StandardBasicTypes.STRING)
             .addScalar("full_name", StandardBasicTypes.STRING);
-        query.setParameter("branchId", branchId);
+        query.setParameter("branchId", branchId, StandardBasicTypes.LONG);
 
         return rows(query).stream()
             .map(r -> new StaffBriefRow((Long) r[0], (String) r[1], (String) r[2]))
@@ -272,7 +272,7 @@ public class ReportQueryRepository {
                        count(*) FILTER (WHERE cb.status = 'NO_SHOW') AS no_show
                 FROM class_bookings cb
                 JOIN class_sessions cs ON cs.id = cb.class_session_id
-                WHERE cs.branch_id = :branchId
+                WHERE (CAST(:branchId AS bigint) IS NULL OR cs.branch_id = CAST(:branchId AS bigint))
                   AND cs.start_at >= :fromInstant
                   AND cs.start_at < :toInstantExclusive
                   AND cs.status <> 'CANCELLED'
@@ -290,7 +290,7 @@ public class ReportQueryRepository {
             FROM class_sessions cs
             JOIN class_types ct ON ct.id = cs.class_type_id
             LEFT JOIN session_bookings sb ON sb.class_session_id = cs.id
-            WHERE cs.branch_id = :branchId
+            WHERE (CAST(:branchId AS bigint) IS NULL OR cs.branch_id = CAST(:branchId AS bigint))
               AND cs.start_at >= :fromInstant
               AND cs.start_at < :toInstantExclusive
               AND (cs.status = 'CANCELLED' OR cs.end_at < :now)
@@ -303,7 +303,7 @@ public class ReportQueryRepository {
             .addScalar("bookings", StandardBasicTypes.LONG)
             .addScalar("attended", StandardBasicTypes.LONG)
             .addScalar("no_show", StandardBasicTypes.LONG);
-        query.setParameter("branchId", branchId)
+        query.setParameter("branchId", branchId, StandardBasicTypes.LONG)
             .setParameter("fromInstant", fromInstant)
             .setParameter("toInstantExclusive", toInstantExclusive)
             .setParameter("now", now);
@@ -344,7 +344,7 @@ public class ReportQueryRepository {
                          AND m2.start_date <= m.end_date + CAST(:renewalDays AS integer)
                    )) AS renewed
             FROM memberships m
-            WHERE m.sold_branch_id = :branchId
+            WHERE (CAST(:branchId AS bigint) IS NULL OR m.sold_branch_id = CAST(:branchId AS bigint))
               AND m.end_date >= CAST(:fromDate AS date)
               AND m.end_date <= CAST(:toDate AS date)
               AND m.status IN ('ACTIVE', 'FROZEN', 'EXPIRED')
@@ -352,7 +352,7 @@ public class ReportQueryRepository {
             .addScalar("package_type", StandardBasicTypes.STRING)
             .addScalar("expired", StandardBasicTypes.LONG)
             .addScalar("renewed", StandardBasicTypes.LONG);
-        query.setParameter("branchId", branchId)
+        query.setParameter("branchId", branchId, StandardBasicTypes.LONG)
             .setParameter("fromDate", from.toString())
             .setParameter("toDate", to.toString())
             .setParameter("renewalDays", renewalDays);

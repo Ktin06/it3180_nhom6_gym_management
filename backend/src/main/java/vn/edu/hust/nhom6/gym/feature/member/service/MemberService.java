@@ -22,6 +22,7 @@ import vn.edu.hust.nhom6.gym.feature.member.mapper.MemberMapper;
 import vn.edu.hust.nhom6.gym.feature.member.repository.MemberRepository;
 import vn.edu.hust.nhom6.gym.feature.member.repository.MemberAvatarRepository;
 import vn.edu.hust.nhom6.gym.feature.auth.service.AccountService;
+import vn.edu.hust.nhom6.gym.feature.branch.service.BranchAccessService;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 
@@ -50,6 +51,7 @@ public class MemberService {
     private final AccountService accounts;
     private final StaffService staff;
     private final BranchLookupService branches;
+    private final BranchAccessService branchAccess;
     private final MemberMapper mapper;
     private final Validator validator;
 
@@ -116,6 +118,14 @@ public class MemberService {
             "Tài khoản chưa gắn hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân."));
     }
 
+    /**
+     * Tìm hồ sơ chưa xóa mềm gắn với tài khoản đang đăng nhập; trả rỗng nếu chưa gắn hoặc đã xóa mềm.
+     * Dùng cho luồng tự quyết định mã lỗi khi không có hồ sơ (ví dụ PDF hóa đơn F5 trả 404).
+     */
+    public Optional<Member> findByUserId(Long userId) {
+        return members.findByUserIdAndDeletedAtIsNull(userId);
+    }
+
     /** Khóa hội viên đến hết giao dịch bán, trước khi kiểm tra gói đang chờ (NF6). */
     @Transactional
     public Member lockForUpdate(Long memberId) {
@@ -156,13 +166,33 @@ public class MemberService {
         return member;
     }
 
-    /** Quyền đọc dùng chung cho hồ sơ và ảnh: ngoài phạm vi trả 404 (S3, ADR 0011). */
+    /** Quyền đọc dùng chung cho hồ sơ: ngoài phạm vi trả 404 (S3, ADR 0011). */
     public Member requireReadable(CurrentUser actor, Long id) {
         Member member = findMember(id);
         if (actor.role() == UserRole.MEMBER) {
             if (!actor.userId().equals(member.getUserId())) { throw notFound(); }
         } else {
             requireBranch(actor, member);
+        }
+        return member;
+    }
+
+    /**
+     * Quyền xem ảnh đại diện hội viên để nhận diện tại quầy (BR-F18-07, research R5, T044):
+     * nhân viên được xem ảnh hội viên chi nhánh mình <b>hoặc</b> hội viên chi nhánh khác thỏa
+     * {@link BranchAccessService#canServeVisitingMember(Long)}; chủ chuỗi xem mọi chi nhánh; hội viên chỉ xem ảnh của
+     * chính mình. Ngoài phạm vi trả 404.
+     */
+    public Member requireServableForCheckin(CurrentUser actor, Long memberId) {
+        Member member = findMember(memberId);
+        if (actor.role() == UserRole.MEMBER) {
+            if (!actor.userId().equals(member.getUserId())) { throw notFound(); }
+        } else if (!actor.isOwner()) {
+            Long staffBranchId = staff.requireBranchId(actor.userId());
+            if (!staffBranchId.equals(member.getHomeBranchId())
+                    && !branchAccess.canServeVisitingMember(member.getId())) {
+                throw notFound();
+            }
         }
         return member;
     }
@@ -205,7 +235,25 @@ public class MemberService {
 
     public PageResponse<MemberSummaryResponse> search(CurrentUser actor, String keyword,
             MemberStatus status, int page, int size) {
-        Long branchId = actor.isOwner() ? null : staff.requireBranchId(actor.userId());
+        return search(actor, keyword, status, null, page, size);
+    }
+
+    /**
+     * Tìm kiếm hội viên theo phạm vi chi nhánh (BR-F18-04, BR-F18-05, T045):
+     * chủ chuỗi lọc theo {@code requestedBranchId} (bỏ trống = mọi chi nhánh, chi nhánh không tồn tại trả 404);
+     * nhân viên luôn bị khóa vào chi nhánh của mình (bỏ qua {@code requestedBranchId}).
+     */
+    public PageResponse<MemberSummaryResponse> search(CurrentUser actor, String keyword,
+            MemberStatus status, Long requestedBranchId, int page, int size) {
+        Long branchId;
+        if (actor.isOwner()) {
+            if (requestedBranchId != null && !branches.exists(requestedBranchId)) {
+                throw new NotFoundException("Không tìm thấy chi nhánh.");
+            }
+            branchId = requestedBranchId;
+        } else {
+            branchId = staff.requireBranchId(actor.userId());
+        }
         String term = keyword == null ? "" : keyword.trim();
         String upperTerm = term.toUpperCase(Locale.ROOT);
         boolean code = upperTerm.matches("^HV[0-9]{6}$");
