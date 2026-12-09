@@ -24,4 +24,9 @@ public interface BranchRepository extends JpaRepository<Branch, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM Branch b WHERE b.id = :id")
     Optional<Branch> findForUpdate(Long id);
+
+    /** Khóa chia sẻ dòng chi nhánh ({@code SELECT ... FOR SHARE}) khi tạo gói để chặn ngừng chi nhánh đồng thời. */
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("SELECT b FROM Branch b WHERE b.id = :id")
+    Optional<Branch> findForShare(Long id);
 }

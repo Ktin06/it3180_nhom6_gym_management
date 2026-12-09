@@ -121,20 +121,20 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 
 **Goal:** chủ chuỗi tạo, sửa, ngừng bán gói toàn chuỗi và gói mọi chi nhánh. **Independent test:** quickstart "gói toàn chuỗi" bước 1–2.
 
-- [ ] T028 Tạo nhánh `feature/F18-goi-toan-chuoi` từ `main` sau khi S3-30 gộp (cần `Branch`, `BranchLookupService.isActive`)
+- [x] T028 Tạo nhánh `feature/F18-goi-toan-chuoi` từ `main` sau khi S3-30 gộp (cần `Branch`, `BranchLookupService.isActive`)
 
 ### Tests
 
-- [ ] T029 [P] [US6] Kiểm thử `BT/packagecatalog/ChainPackageIntegrationTest.java`: CC tạo gói `branchId = null`, LT `CN01` và `CN02` thấy khi bán (TC-F18.6.1-01a); CC tạo cho `CN02` → chỉ LT `CN02` thấy, cho `CN03` `INACTIVE` → `422`, cho id không có → `404` (TC-F18.6.1-02a); CC sửa giá, ngừng bán gói đã bán: gói và hóa đơn cũ giữ giá, nhật ký `branch_id` rỗng (TC-F18.6.1-03a); QL `CN01` thấy gói toàn chuỗi, sửa và ngừng → `403` (TC-F18.6.1-04a); LT tạo → `403`, không token `401` (TC-F18.6.1-05a); CC `GET /packages?branchId=2` trả gói `CN02` và gói toàn chuỗi
+- [x] T029 [P] [US6] Kiểm thử `BT/packagecatalog/ChainPackageIntegrationTest.java`: CC tạo gói `branchId = null`, LT `CN01` và `CN02` thấy khi bán (TC-F18.6.1-01a); CC tạo cho `CN02` → chỉ LT `CN02` thấy, cho `CN03` `INACTIVE` → `422`, cho id không có → `404` (TC-F18.6.1-02a); CC sửa giá, ngừng bán gói đã bán: gói và hóa đơn cũ giữ giá, nhật ký `branch_id` rỗng (TC-F18.6.1-03a); QL `CN01` thấy gói toàn chuỗi, sửa và ngừng → `403` (TC-F18.6.1-04a); LT tạo → `403`, không token `401` (TC-F18.6.1-05a); CC `GET /packages?branchId=2` trả gói `CN02` và gói toàn chuỗi
 
 ### Implementation
 
-- [ ] T030 [US6] `PackageController`: thêm `SUPER_ADMIN` vào `@PreAuthorize` của `POST`, `PUT /{id}`, `PUT /{id}/deactivate`; `GET` nhận `branchId` không bắt buộc (contracts mục 8) trong `BE/packagecatalog/controller/PackageController.java`
-- [ ] T031 [US6] `CreatePackageRequest` thêm `branchId` ánh xạ data-model.md `packages.branch_id` (rỗng = toàn chuỗi; chỉ CC dùng, QL bị bỏ qua; riêng task này thêm: không đổi được sau khi tạo) trong `BE/packagecatalog/dto/CreatePackageRequest.java`
-- [ ] T032 [US6] `PackageCatalogService.create`, `update`, `deactivate`, `search`: CC không gọi `StaffService.requireBranchId`; `findOwnedPackageForUpdate` cho CC qua mọi gói; kiểm chi nhánh `ACTIVE` qua `BranchLookupService.isActive` trước khi ghi data-model.md `packages.branch_id`; ghi nhật ký giá gói toàn chuỗi qua `AuditLogService` (data-model.md `audit_logs.branch_id` rỗng) nếu issue nhật ký giá F3 (F17 BR-F17-04 b) chưa làm (research R6) trong `BE/packagecatalog/service/PackageCatalogService.java`
+- [x] T030 [US6] `PackageController`: thêm `SUPER_ADMIN` vào `@PreAuthorize` của `POST`, `PUT /{id}`, `PUT /{id}/deactivate`; `GET` nhận `branchId` không bắt buộc (contracts mục 8) trong `BE/packagecatalog/controller/PackageController.java`
+- [x] T031 [US6] `CreatePackageRequest` thêm `branchId` ánh xạ data-model.md `packages.branch_id` (rỗng = toàn chuỗi; chỉ CC dùng, QL bị bỏ qua; riêng task này thêm: không đổi được sau khi tạo) trong `BE/packagecatalog/dto/CreatePackageRequest.java`
+- [x] T032 [US6] `PackageCatalogService.create`, `update`, `deactivate`, `search`: CC không gọi `StaffService.requireBranchId`; `findOwnedPackageForUpdate` cho CC qua mọi gói; kiểm chi nhánh `ACTIVE` qua `BranchLookupService.isActive` trước khi ghi data-model.md `packages.branch_id`; ghi nhật ký giá gói toàn chuỗi qua `AuditLogService` (data-model.md `audit_logs.branch_id` rỗng) nếu issue nhật ký giá F3 (F17 BR-F17-04 b) chưa làm (research R6) trong `BE/packagecatalog/service/PackageCatalogService.java`
 - [ ] T033 [US6] **(Anh Tú, trong S3-42, sau T030–T032)** Giao diện danh mục gói F3: ô chọn phạm vi "Toàn chuỗi / chi nhánh" khi CC tạo gói; nhãn "Toàn chuỗi" và ẩn nút sửa, ngừng với QL (UC-F18.6 A1) trong `FE/features/packages/components/PackageFormModal.tsx`, `FE/features/packages/pages/PackagesPage.tsx` (Anh Tú viết hai file này theo `git log`)
 - [ ] T034 [P] [US6] **(Anh Tú, S3-42)** Kiểm thử Vitest cho nhãn toàn chuỗi và ô phạm vi (TC-F18.6.1-01b, TC-F18.6.1-04b) trong `FE/features/packages/components/PackageFormModal.test.tsx`
-- [ ] T035 [P] [US6] Request Postman mục "Gói toàn chuỗi"
+- [x] T035 [P] [US6] Request Postman mục "Gói toàn chuỗi"
 
 ---
 
@@ -142,9 +142,9 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 
 **Goal:** chứng minh mã bán, gia hạn có sẵn đúng với gói toàn chuỗi (research R7). Thường **không** cần sửa mã.
 
-- [ ] T036 [P] [US7] Kiểm thử `BT/invoice/ChainPackageSaleIntegrationTest.java`: LT `CN02` bán `TC-TIME-30`, thu tiền → `memberships.branch_id` rỗng, `sold_branch_id` và `invoices.branch_id` = `CN02` (TC-F18.7.1-01a; data-model.md `memberships.branch_id`, `memberships.sold_branch_id`); gói riêng `CN01` → `422` (TC-F18.7.1-02a); gói riêng `CN02` `ACTIVE` + gói TIME toàn chuỗi → cả hai `ACTIVE` (TC-F18.7.1-03a); gia hạn gói toàn chuỗi → `UPCOMING` từ ngày sau `end_date`, không vi phạm `uq_one_active_per_type` (TC-F18.7.1-04a; data-model.md `memberships` chỉ mục `uq_one_active_per_type`)
-- [ ] T037 [P] [US7] Kiểm thử `BT/membership/ChainSessionDeductionTest.java` (Hùng Lân viết trong gói của mình, chỉ gọi API F4, không sửa `BT/checkin/`): gói SESSION toàn chuỗi check-in `CN01` rồi `CN02` cùng ngày chỉ trừ một buổi (TC-F18.7.2-05a); có cả gói SESSION riêng và toàn chuỗi thì trừ gói hết hạn sớm hơn (TC-F18.7.2-08a). Chạy sau khi issue F4 (T041) gộp
-- [ ] T038 [US7] Nếu T036 hoặc T037 đỏ: sửa trong `BE/membership/` hoặc `BE/invoice/` (Hùng Lân giữ); lỗi nằm trong `CheckinService` thì ghi vào `HKT/van-de-can-quyet-<ngày>.md` và báo trưởng nhóm
+- [x] T036 [P] [US7] Kiểm thử `BT/invoice/ChainPackageSaleIntegrationTest.java`: LT `CN02` bán `TC-TIME-30`, thu tiền → `memberships.branch_id` rỗng, `sold_branch_id` và `invoices.branch_id` = `CN02` (TC-F18.7.1-01a; data-model.md `memberships.branch_id`, `memberships.sold_branch_id`); gói riêng `CN01` → `422` (TC-F18.7.1-02a); gói riêng `CN02` `ACTIVE` + gói TIME toàn chuỗi → cả hai `ACTIVE` (TC-F18.7.1-03a); gia hạn gói toàn chuỗi → `UPCOMING` từ ngày sau `end_date`, không vi phạm `uq_one_active_per_type` (TC-F18.7.1-04a; data-model.md `memberships` chỉ mục `uq_one_active_per_type`)
+- [x] T037 [P] [US7] Kiểm thử `BT/membership/ChainSessionDeductionTest.java` (Hùng Lân viết trong gói của mình, chỉ gọi API F4, không sửa `BT/checkin/`): gói SESSION toàn chuỗi check-in `CN01` rồi `CN02` cùng ngày chỉ trừ một buổi (TC-F18.7.2-05a); có cả gói SESSION riêng và toàn chuỗi thì trừ gói hết hạn sớm hơn (TC-F18.7.2-08a). Chạy sau khi issue F4 (T041) gộp
+- [x] T038 [US7] Nếu T036 hoặc T037 đỏ: sửa trong `BE/membership/` hoặc `BE/invoice/` (Hùng Lân giữ); lỗi nằm trong `CheckinService` thì ghi vào `HKT/van-de-can-quyet-<ngày>.md` và báo trưởng nhóm
 
 ---
 

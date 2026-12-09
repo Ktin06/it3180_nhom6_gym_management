@@ -128,7 +128,7 @@ Lỗi: `401`, `403`, `404`, `422` *"Chi nhánh đang hoạt động."*
 ```
 
 - CC: `branchId` rỗng = gói toàn chuỗi; có giá trị thì chi nhánh phải tồn tại (`404`) và `ACTIVE` (`422` *"Chi nhánh đã ngừng hoạt động."*).
-- QL: `branchId` bị bỏ qua, luôn là chi nhánh mình (như F3).
+- QL: `branchId` bị bỏ qua, luôn là chi nhánh mình (BR-F18-04; SRS F3 AC-F3.2.1-04 sửa theo).
 
 `PUT /api/v1/packages/{id}`, `PUT /api/v1/packages/{id}/deactivate`: CC làm được với mọi gói; QL giữ BR-F3-07 (`403` với gói toàn chuỗi, gói chi nhánh khác). Không đổi được `branchId` của gói đã tạo (như `code`, `type`).
 
