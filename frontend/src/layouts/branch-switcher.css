@@ -1,0 +1,29 @@
+.branch-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 1;
+  max-width: 24rem;
+  min-width: 0;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.branch-switcher select {
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 4px 8px;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  font: inherit;
+}
+
+@media (max-width: 560px) {
+  .branch-switcher {
+    order: 3;
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}

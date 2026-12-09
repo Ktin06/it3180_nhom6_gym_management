@@ -2,6 +2,7 @@ import { EditOutlined, PlusOutlined, ReloadOutlined, StopOutlined } from '@ant-d
 import { Alert, App, Button, Modal, Select, Space, Table, Tag, Typography } from 'antd'
 import { useContext, useState } from 'react'
 import { AuthContext } from '../../../auth/AuthContext'
+import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import type { Status } from '../../../services/list-types'
 import { errorMessage } from '../../../services/api-error'
 import { DemoNotice } from '../../../components/DemoNotice'
@@ -18,6 +19,9 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
   const { message } = App.useApp()
   const auth = useContext(AuthContext)
   const isManager = auth?.user?.role === 'BRANCH_MANAGER'
+  const owner = auth?.user?.role === 'SUPER_ADMIN'
+  const canManage = owner || isManager
+  const { branches } = useSelectedBranch()
   const list = useRemoteQuery(api.list, initialQuery)
   const [editing, setEditing] = useState<GymPackage | null>()
   const [deactivating, setDeactivating] = useState<GymPackage>()
@@ -62,7 +66,7 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
           <h2 id="packages-heading">Danh mục gói tập</h2>
           <p>Tra cứu loại gói, thời hạn, số buổi và giá bán.</p>
         </div>
-        {isManager && (
+        {canManage && (
           <Button
             type="primary"
             icon={<PlusOutlined />}
@@ -147,7 +151,7 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
             rowKey="id"
             loading={list.loading}
             dataSource={list.data?.content ?? []}
-            scroll={{ x: isManager ? 1090 : 900 }}
+            scroll={{ x: canManage ? 1235 : 1045 }}
             locale={{
               emptyText: list.loading
                 ? 'Đang tải danh mục gói tập…'
@@ -196,7 +200,20 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
                   </Tag>
                 ),
               },
-              ...(isManager
+              {
+                title: 'Phạm vi',
+                key: 'scope',
+                width: 145,
+                render: (_: unknown, item: GymPackage) => (
+                  <Typography.Text>
+                    {item.branchId === null
+                      ? 'Toàn chuỗi'
+                      : (branches.find((branch) => branch.id === item.branchId)?.name ??
+                        'Chi nhánh')}
+                  </Typography.Text>
+                ),
+              },
+              ...(canManage
                 ? [
                     {
                       title: 'Thao tác',
@@ -204,9 +221,7 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
                       width: 200,
                       fixed: 'right' as const,
                       render: (_: unknown, item: GymPackage) =>
-                        item.branchId === null ? (
-                          <Typography.Text type="secondary">Toàn chuỗi</Typography.Text>
-                        ) : (
+                        owner || item.branchId !== null ? (
                           <Space size={0}>
                             <Button
                               type="link"
@@ -230,7 +245,7 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
                               </Button>
                             )}
                           </Space>
-                        ),
+                        ) : null,
                     },
                   ]
                 : []),
@@ -262,6 +277,7 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
           key={editing?.id ?? 'new'}
           pkg={editing}
           api={api}
+          branches={owner ? branches : undefined}
           onClose={() => setEditing(undefined)}
           onSaved={() => {
             const wasEditing = Boolean(editing)
