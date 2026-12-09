@@ -42,6 +42,16 @@ public class HrPayrollLockRepository {
     }
 
     /**
+     * Khóa chia sẻ dòng {@code branches} khi ghi chấm công: chờ lượt tính, chốt đang chạy và bắt lượt đến sau phải
+     * chờ, nhưng không chặn các lượt chấm công khác (BR-F13-17).
+     */
+    public void shareLockBranch(Long branchId) {
+        entities.createNativeQuery("SELECT id FROM branches WHERE id = :id FOR SHARE")
+                .setParameter("id", branchId)
+                .getResultList();
+    }
+
+    /**
      * Truy vấn gộp một lần cho cả danh sách nhân viên: số ca chưa bỏ và số ca vắng, đi muộn, về sớm
      * trong khoảng nửa mở {@code [fromInclusive, toExclusive)} theo {@code shifts.start_at} (NF1, R13).
      */

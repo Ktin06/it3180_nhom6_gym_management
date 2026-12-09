@@ -1,17 +1,22 @@
 package vn.edu.hust.nhom6.gym.feature.hr;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,6 +27,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.hust.nhom6.gym.TestcontainersConfiguration;
 import vn.edu.hust.nhom6.gym.common.time.MutableClock;
 import vn.edu.hust.nhom6.gym.common.time.MutableClockConfiguration;
@@ -45,6 +52,9 @@ class PayrollConcurrencyIntegrationTest {
 
     @Autowired
     MutableClock clock;
+
+    @Autowired
+    PlatformTransactionManager transactions;
 
     HrFixtures fx;
     StaffAccount ql1;
@@ -99,5 +109,93 @@ class PayrollConcurrencyIntegrationTest {
         } finally {
             pool.shutdownNow();
         }
+    }
+
+    @Test
+    @DisplayName("TC-F13.5.2-11a: Chấm công đang ghi dở thì chốt phải chờ, rồi tính ca vắng đó vào khấu trừ")
+    void confirmWaitsForAttendanceInFlight() throws Exception {
+        Long staffId = receptionistId();
+        Long shiftId = novemberShift(staffId);
+        calculateNovember();
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            List<Future<Integer>> calls = new ArrayList<>();
+            new TransactionTemplate(transactions).executeWithoutResult(tx -> {
+                // Giữ dòng nhân viên để lượt chấm công dừng ở bước ghi, khi đã giữ khóa chi nhánh.
+                jdbc.queryForList("SELECT id FROM staff WHERE id = ? FOR UPDATE", staffId);
+                calls.add(pool.submit(() -> markAbsent(shiftId)));
+                assertStillRunning(calls.get(0));
+                calls.add(pool.submit(this::confirmNovember));
+                assertStillRunning(calls.get(1));
+            });
+
+            assertThat(calls.get(0).get(10, TimeUnit.SECONDS)).isEqualTo(200);
+            assertThat(calls.get(1).get(10, TimeUnit.SECONDS)).isEqualTo(200);
+            assertThat(jdbc.queryForObject("SELECT deduction FROM payrolls WHERE staff_id = ?", Integer.class, staffId))
+                    .isPositive();
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("TC-F13.5.2-11b: Chốt đang chạy thì chấm công phải chờ rồi bị từ chối")
+    void attendanceWaitsForConfirmInFlight() throws Exception {
+        Long shiftId = novemberShift(receptionistId());
+        calculateNovember();
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            List<Future<Integer>> calls = new ArrayList<>();
+            new TransactionTemplate(transactions).executeWithoutResult(tx -> {
+                jdbc.queryForList("SELECT id FROM branches WHERE id = ? FOR UPDATE", fx.cn01);
+                jdbc.update("UPDATE payrolls SET status = 'CONFIRMED' WHERE month = '2026-11'");
+                calls.add(pool.submit(() -> markAbsent(shiftId)));
+                assertStillRunning(calls.get(0));
+            });
+
+            assertThat(calls.get(0).get(10, TimeUnit.SECONDS)).isEqualTo(422);
+            assertThat(fx.count("attendances")).isZero();
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private static void assertStillRunning(Future<?> call) {
+        assertThatThrownBy(() -> call.get(1, TimeUnit.SECONDS)).isInstanceOf(TimeoutException.class);
+    }
+
+    private Long receptionistId() {
+        return jdbc.queryForObject("SELECT id FROM staff WHERE staff_code = 'NV002'", Long.class);
+    }
+
+    private Long novemberShift(Long staffId) {
+        return jdbc.queryForObject(
+                "INSERT INTO shifts (staff_id, branch_id, start_at, end_at, created_by) "
+                        + "VALUES (?, ?, '2026-11-05T01:00:00Z', '2026-11-05T05:00:00Z', ?) RETURNING id",
+                Long.class, staffId, fx.cn01, ql1.userId());
+    }
+
+    private void calculateNovember() throws Exception {
+        mvc.perform(post("/api/v1/hr/payrolls/calculate")
+                        .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"month\": \"2026-11\"}"))
+                .andExpect(status().isOk());
+    }
+
+    private int confirmNovember() throws Exception {
+        return mvc.perform(post("/api/v1/hr/payrolls/confirm")
+                        .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"month\": \"2026-11\"}"))
+                .andReturn().getResponse().getStatus();
+    }
+
+    private int markAbsent(Long shiftId) throws Exception {
+        return mvc.perform(put("/api/v1/hr/shifts/" + shiftId + "/attendance")
+                        .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\": \"ABSENT\"}"))
+                .andReturn().getResponse().getStatus();
     }
 }
