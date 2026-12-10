@@ -61,17 +61,21 @@ public class TrainerScheduleLookupRepository {
 
     public Optional<TrainerSummary> findTrainer(Long trainerId) {
         List<Object[]> rows = rows(native_("""
-            SELECT s.id, s.branch_id, s.full_name, s.status, u.role
-            FROM staff s JOIN users u ON u.id = s.user_id
+            SELECT s.id, s.branch_id, s.full_name,
+                   (s.status = 'ACTIVE' AND b.status = 'ACTIVE' AND u.status <> 'DISABLED') AS is_active,
+                   u.role
+            FROM staff s
+            JOIN users u ON u.id = s.user_id
+            JOIN branches b ON b.id = s.branch_id
             WHERE s.id = :id""")
             .addScalar("id", StandardBasicTypes.LONG)
             .addScalar("branch_id", StandardBasicTypes.LONG)
             .addScalar("full_name", StandardBasicTypes.STRING)
-            .addScalar("status", StandardBasicTypes.STRING)
+            .addScalar("is_active", StandardBasicTypes.BOOLEAN)
             .addScalar("role", StandardBasicTypes.STRING)
             .setParameter("id", trainerId));
         return rows.stream().findFirst().map(r -> new TrainerSummary(
-            (Long) r[0], (Long) r[1], (String) r[2], "ACTIVE".equals(r[3]), (String) r[4]));
+            (Long) r[0], (Long) r[1], (String) r[2], Boolean.TRUE.equals(r[3]), (String) r[4]));
     }
 
     /**
