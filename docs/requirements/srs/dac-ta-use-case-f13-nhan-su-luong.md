@@ -1,6 +1,7 @@
 # Đặc tả Use Case – F13: Nhân sự và lương
 
 > Ghép từ specs/013-f13-nhan-su-luong/ (spec.md, data-model.md, contracts/api.md) ngày 10/12/2026 (S3-06). Từ ngày này file này là bản chuẩn.
+> Ghi chú "research Rn" trỏ tới lý do chọn thiết kế trong [research.md](../../../specs/013-f13-nhan-su-luong/research.md), không ghép vào SRS.
 
 - **Mã chức năng:** F13
 - **Version:** v3 (Mục tiêu); đứng thứ ba trong thứ tự cắt (F18 → F19 → F13 → F12)
@@ -13,7 +14,7 @@
   - [Quy tắc mã nguồn](../../guides/quy-tac-ma-nguon.md) – quy tắc 6 (tiền nguyên VND), 7 (UTC, ngày Việt Nam), 8 (không xóa cứng)
   - [ADR 0012](../../decisions/0012-quy-uoc-ma-truy-vet.md)
   - Kế hoạch Sprint 3 – mục 8 (M-13a, M-13b, M-13c), mục 10.1 (hồ sơ nhân viên tối thiểu, chốt 02/12), dòng S3-29, S3-31
-  - Liên quan: [F9](dac-ta-use-case-f9-huan-luyen-vien.md) (BR-F9.8 hoa hồng, xác nhận buổi), [F16](../../../specs/016-f16-bao-cao-nang-cao/spec.md) (BR-F16-06, BR-F16-07: cùng mốc tháng), [F17](../../../specs/017-f17-nhat-ky-hoat-dong/spec.md) (BR-F17-04 c), [F15](../../../specs/015-f15-bao-luu-va-chuyen-nhuong/spec.md) (AC-F15.5.1-04)
+  - Liên quan: [F9](dac-ta-use-case-f9-huan-luyen-vien.md) (BR-F9.8 hoa hồng, xác nhận buổi), [F16](dac-ta-use-case-f16-bao-cao-nang-cao.md) (BR-F16-06, BR-F16-07: cùng mốc tháng), [F17](dac-ta-use-case-f17-nhat-ky-hoat-dong.md) (BR-F17-04 c), [F15](dac-ta-use-case-f15-bao-luu-va-chuyen-nhuong.md) (AC-F15.5.1-04)
 
 ---
 
@@ -556,6 +557,14 @@ BR-F13-01, BR-F13-12, BR-F13-13, BR-F13-14, BR-F13-15, BR-F13-16, BR-F13-17.
     - **Given** Bảng lương 2026-11 chi nhánh 1 có 3 dòng
     - **When** Quản lý xem
     - **Then** Có dòng tổng cộng lương cứng, hoa hồng, khấu trừ, tổng của 3 dòng; mỗi dòng hiện trạng thái "Nháp", "Đã chốt" hoặc "Đã trả"
+  - **AC-F13.5.2-10: Không đánh dấu đã trả theo bảng cũ** (BR-F13-17)
+    - **Given** Quản lý đang xem bảng có dòng của nhân viên A đã chốt; ở thẻ khác nhân viên B vừa được tính và chốt
+    - **When** Quản lý bấm "Đánh dấu đã trả" ở thẻ đầu
+    - **Then** `422` "Bảng lương tháng 11/2026 đã thay đổi. Kiểm tra lại bảng rồi đánh dấu đã trả."; không dòng nào chuyển `PAID`
+  - **AC-F13.5.2-11: Chấm công và chốt cùng lúc không lệch số** (BR-F13-15, BR-F13-17)
+    - **Given** Bảng lương 2026-11 còn nháp
+    - **When** Ghi vắng một ca trong tháng và chốt bảng lương cùng lúc
+    - **Then** Chấm công xong trước thì ca vắng được tính vào khấu trừ; chốt trước thì chấm công bị từ chối `422`
 
 ---
 
@@ -603,7 +612,7 @@ BR-F13-01, BR-F13-12, BR-F13-13, BR-F13-14, BR-F13-15, BR-F13-16, BR-F13-17.
 - **BR-F13-14:** Trạng thái bảng lương. `DRAFT` (nháp, tính lại được) → `CONFIRMED` (đã chốt, số không đổi nữa) → `PAID` (đã trả, tiền trả ngoài hệ thống). Không quay lui. Tính lại chỉ ghi đè dòng `DRAFT`. Chốt và đánh dấu đã trả áp cho **cả bảng lương tháng của chi nhánh** (mọi dòng đang ở trạng thái trước đó), không từng dòng. Màn hình hiện mỗi dòng: mã, họ tên, vai trò, lương cứng, số ca, ca vắng, đi muộn, về sớm, số buổi PT `DONE`, hoa hồng, khấu trừ, tổng, trạng thái; cuối bảng có dòng tổng cộng các cột tiền. Số liệu hiển thị (số ca, buổi PT) tính lại lúc xem; các cột tiền lấy từ dòng `payrolls` đã lưu.
 - **BR-F13-15:** Chốt. Trong một giao dịch: (1) khóa các dòng `payrolls` của tháng và chi nhánh; không có dòng nào thì `422` "Chưa tính lương"; có dòng nhưng không dòng nào `DRAFT` thì `422` "đã chốt"; (2) đếm buổi PT `BOOKED` có ngày tập trong tháng của các huấn luyện viên có dòng `DRAFT`: còn thì `422` kèm số buổi (F9 cho quản lý xác nhận muộn, nên chốt khi còn buổi chưa xác nhận sẽ làm thiếu hoa hồng); (3) tính lại các dòng `DRAFT` theo BR-F13-12, BR-F13-13; (4) chuyển `CONFIRMED`. Khi bảng lương tháng của một nhân viên đã `CONFIRMED` hoặc `PAID`, không ghi, sửa chấm công các ca của nhân viên đó trong tháng đó (`422`).
 - **BR-F13-16:** Thời gian. Mọi thời điểm lưu UTC (`timestamptz`), hiện giờ Việt Nam. "Bây giờ", "hôm nay", "tháng hiện tại" do ứng dụng tính (`VnTime`), không dùng giờ của PostgreSQL. Tháng, ngày của ca và buổi PT là ngày Việt Nam của `start_at`.
-- **BR-F13-17:** Đồng thời (NF6). Xếp, sửa ca: khóa dòng `staff` của nhân viên (`SELECT … FOR UPDATE`) trước khi kiểm trùng, như F9 khóa dòng cha. Tính, chốt bảng lương: khóa các dòng `payrolls` của tháng, chi nhánh; hai lần tính cùng lúc không tạo dòng trùng (`uq_payrolls_staff_month`).
+- **BR-F13-17:** Đồng thời (NF6). Xếp, sửa ca: khóa dòng `staff` của nhân viên (`SELECT … FOR UPDATE`) trước khi kiểm trùng, như F9 khóa dòng cha. Tính, chốt bảng lương: khóa các dòng `payrolls` của tháng, chi nhánh; hai lần tính cùng lúc không tạo dòng trùng (`uq_payrolls_staff_month`). Ghi chấm công và chốt cùng chi nhánh chạy lần lượt. Đánh dấu đã trả chỉ nhận khi tập dòng `CONFIRMED` đúng bằng tập người bấm đang thấy.
 - **BR-F13-18:** Mã nguồn. Mã F13 ở gói `feature/hr` (backend) và `features/hr` (frontend). F13 đọc `staff`, `pt_sessions`, `users` bằng truy vấn chỉ đọc trong `feature/hr`, không thêm hàm vào mã F9 (`feature/trainer`) hay `StaffService` của Nguyễn Trọng Việt (kế hoạch Sprint 3 mục 7, dòng 160). Riêng ghi hai cột `staff.base_salary`, `staff.commission_rate` làm trong `feature/hr` (kế hoạch Sprint 3 dòng 361). Phi chức năng NF1: mỗi API xem phản hồi dưới 2 giây với dữ liệu mẫu staging.
 
 ---
@@ -613,7 +622,7 @@ BR-F13-01, BR-F13-12, BR-F13-13, BR-F13-14, BR-F13-15, BR-F13-16, BR-F13-17.
 Nguồn: `erd-v2.dbml` nhóm 7 (Nhân sự), migration `V7_01`–`V7_04`. **Một migration mới**: thêm `shifts.deleted_at` (research R1).
 File này là **mục F** của SRS; khi xuất SRS, mỗi bảng đặt vào mục F của UC ghi ở cột "Dùng ở".
 
-### 1. Bảng F13 ghi
+### 5.1. Bảng F13 ghi
 
 #### `shifts` (entity `Shift`; ca làm)
 
@@ -667,7 +676,7 @@ Ca đã sửa thành `ON_TIME` vẫn giữ dòng (không xóa cứng).
 | `commission_rate` | `decimal(5,4)` | CHECK rỗng hoặc 0..1 | Sửa, chỉ với `TRAINER`; F13 không dùng để tính tiền (hoa hồng đã chốt ở `pt_sessions`) | UC-F13.4 |
 | `updated_at` | `timestamptz` | NOT NULL | Cập nhật khi sửa lương | UC-F13.4 |
 
-### 2. Bảng F13 chỉ đọc
+### 5.2. Bảng F13 chỉ đọc
 
 | Bảng | Cột | F13 dùng thế nào | Dùng ở |
 | --- | --- | --- | --- |
@@ -677,7 +686,7 @@ Ca đã sửa thành `ON_TIME` vẫn giữ dòng (không xóa cứng).
 | `branches` | `id` | Khóa dòng khi tính, chốt (R7); kiểm chi nhánh tồn tại cho chủ chuỗi | UC-F13.5 |
 | `audit_logs` | (ghi qua `AuditLogService`) | Sửa lương, bỏ ca | UC-F13.1, UC-F13.4 |
 
-### 3. Migration mới
+### 5.3. Migration mới
 
 `backend/src/main/resources/db/migration/V9_xx__shifts_deleted_at.sql` (số giữ ở issue #110):
 
@@ -689,7 +698,7 @@ Ca đã sửa thành `ON_TIME` vẫn giữ dòng (không xóa cứng).
 
 Không thêm khóa `system_configs`: F13 không có tham số có dấu `*` (giới hạn 1 tỷ đồng và 31 ngày là hằng số trong mã).
 
-### 4. Chuyển trạng thái
+### 5.4. Chuyển trạng thái
 
 **Ca (`shifts`):** đang hiệu lực (`deleted_at` rỗng) → đã bỏ (`deleted_at` có giá trị), chỉ khi `start_at` sau thời điểm bỏ. Không có chiều ngược lại.
 
@@ -703,7 +712,7 @@ Không thêm khóa `system_configs`: F13 không có tham số có dấu `*` (gi�
 
 **Bảng lương:** `DRAFT` → `CONFIRMED` (chốt, cả chi nhánh) → `PAID` (đánh dấu đã trả, cả chi nhánh). `DRAFT` tính lại được nhiều lần. Không quay lui.
 
-### 5. Quy tắc kiểm ở mã (không có CHECK)
+### 5.5. Quy tắc kiểm ở mã (không có CHECK)
 
 | Quy tắc | Nơi kiểm |
 | --- | --- |
@@ -777,7 +786,7 @@ Vai trò viết tắt: QL = Quản lý chi nhánh, CC = Chủ chuỗi, LT = Lễ
 
 `attendance.status` là `NOT_STARTED` (ca chưa bắt đầu, không có trong DB), `ON_TIME` (kể cả ca không có dòng `attendances`), `LATE`, `EARLY_LEAVE`, `ABSENT`. `date`, `startTime`, `endTime` theo giờ Việt Nam.
 
-### 1. Xem lịch ca của chi nhánh
+### 7.1. Xem lịch ca của chi nhánh
 
 `GET /api/v1/hr/shifts?from=2026-12-07&to=2026-12-13&staffId=4&branchId=1`
 
@@ -788,7 +797,7 @@ Vai trò viết tắt: QL = Quản lý chi nhánh, CC = Chủ chuỗi, LT = Lễ
 
 `200 OK`: `{ "branch": { "id": 1, "name": "Chi nhánh Bách Khoa" }, "from": "…", "to": "…", "shifts": [ <đối tượng ca> ] }`, sắp xếp `startAt`, rồi họ tên (BR-F13-08). Ca đã bỏ không có.
 
-### 2. Xếp ca
+### 7.2. Xếp ca
 
 `POST /api/v1/hr/shifts`
 
@@ -809,19 +818,19 @@ Vai trò viết tắt: QL = Quản lý chi nhánh, CC = Chủ chuỗi, LT = Lễ
 - `422` *"Chỉ xếp ca chưa bắt đầu."*
 - `422` *"Nhân viên đã có ca từ 06:00 đến 14:00 ngày 10/12/2026."*
 
-### 3. Sửa ca
+### 7.3. Sửa ca
 
 `PUT /api/v1/hr/shifts/{id}` – thân như API 2 (gửi đủ cả bốn trường). `200 OK`: đối tượng ca.
 
 Lỗi như API 2, thêm: `404` *"Không tìm thấy ca làm."* (không có hoặc đã bỏ); `403` ca chi nhánh khác; `422` *"Ca đã bắt đầu, không sửa hoặc bỏ được."*
 
-### 4. Bỏ ca
+### 7.4. Bỏ ca
 
 `DELETE /api/v1/hr/shifts/{id}` – không có thân. `200 OK`: `{ "id": 51, "deletedAt": "2026-12-05T01:00:00Z" }`. Gán `deleted_at`, ghi `audit_logs` (`DELETE`, `shifts`).
 
 Lỗi: `404`, `403`, `422` như API 3.
 
-### 5. Ghi chấm công
+### 7.5. Ghi chấm công
 
 `PUT /api/v1/hr/shifts/{id}/attendance`
 
@@ -843,13 +852,13 @@ Lỗi: `404` ca không có, đã bỏ; `403` chi nhánh khác; `422`:
 - *"Giờ ra thực tế phải sau giờ bắt đầu và trước giờ kết thúc ca."*
 - *"Bảng lương tháng 11/2026 của nhân viên đã chốt, không sửa chấm công được."*
 
-### 6. Ca của tôi
+### 7.6. Ca của tôi
 
 `GET /api/v1/hr/my-shifts?from=2026-11-30&to=2026-12-06`
 
 Tham số và lỗi khoảng ngày như API 1. Không nhận `staffId`: luôn là người đăng nhập. CC, hội viên: `403`. `200 OK`: `{ "from": "…", "to": "…", "shifts": [ <đối tượng ca> ] }`.
 
-### 7. Danh sách nhân viên
+### 7.7. Danh sách nhân viên
 
 `GET /api/v1/hr/staff?branchId=1`
 
@@ -869,7 +878,7 @@ Tham số và lỗi khoảng ngày như API 1. Không nhận `staffId`: luôn l�
 
 `canEditSalary` theo BR-F13-10 với người đang xem (QL: `false` ở dòng `BRANCH_MANAGER`; CC: luôn `true`). Sắp xếp: `BRANCH_MANAGER`, `RECEPTIONIST`, `TRAINER`, rồi họ tên.
 
-### 8. Sửa lương cứng và tỷ lệ hoa hồng
+### 7.8. Sửa lương cứng và tỷ lệ hoa hồng
 
 `PUT /api/v1/hr/staff/{id}/salary`
 
@@ -886,7 +895,7 @@ Gửi đủ cả hai trường (thay thế). `200 OK`: một dòng như API 7. G
 
 Lỗi: `404` *"Không tìm thấy nhân viên."*; `403` QL sửa chính mình, sửa `BRANCH_MANAGER` khác, sửa chi nhánh khác; `422` *"Chỉ huấn luyện viên có tỷ lệ hoa hồng."*
 
-### 9. Xem bảng lương tháng
+### 7.9. Xem bảng lương tháng
 
 `GET /api/v1/hr/payrolls?month=2026-11&branchId=1`
 
@@ -911,13 +920,13 @@ Lỗi: `404` *"Không tìm thấy nhân viên."*; `403` QL sửa chính mình, s
 
 `status` của bảng: `null` khi chưa tính; `DRAFT` nếu còn dòng `DRAFT`; `CONFIRMED` nếu mọi dòng đã chốt và còn dòng chưa trả; `PAID` nếu mọi dòng đã trả. Các cột tiền lấy từ `payrolls`; các cột đếm tính lúc xem. Tổng dùng kiểu `long`.
 
-### 10. Tính lương
+### 7.10. Tính lương
 
 `POST /api/v1/hr/payrolls/calculate` – thân `{ "month": "2026-11" }`. `200 OK`: như API 9.
 
 Lỗi: `400` sai định dạng tháng; `422` *"Chỉ tính lương cho tháng đã kết thúc."*
 
-### 11. Chốt bảng lương
+### 7.11. Chốt bảng lương
 
 `POST /api/v1/hr/payrolls/confirm` – thân `{ "month": "2026-11" }`. `200 OK`: như API 9.
 
@@ -926,11 +935,13 @@ Lỗi `422`:
 - *"Bảng lương tháng 11/2026 đã chốt."*
 - *"Còn 2 buổi PT trong tháng 11/2026 chưa xác nhận hoặc ghi vắng. Xác nhận hết trước khi chốt lương."*
 
-### 12. Đánh dấu đã trả
+### 7.12. Đánh dấu đã trả
 
-`POST /api/v1/hr/payrolls/mark-paid` – thân `{ "month": "2026-11" }`. `200 OK`: như API 9.
+`POST /api/v1/hr/payrolls/mark-paid` – thân `{ "month": "2026-11", "payrollIds": [31, 32] }`. `payrollIds` là các dòng `CONFIRMED` người bấm đang thấy. `200 OK`: như API 9.
 
-Lỗi `422`: *"Bảng lương tháng 11/2026 chưa chốt."* (không có dòng `CONFIRMED`).
+Lỗi: `400` thiếu `payrollIds`; `422`:
+- *"Bảng lương tháng 11/2026 chưa chốt."* (không có dòng `CONFIRMED`).
+- *"Bảng lương tháng 11/2026 đã thay đổi. Kiểm tra lại bảng rồi đánh dấu đã trả."* (`payrollIds` khác tập dòng `CONFIRMED` hiện tại).
 
 ### Giao diện
 

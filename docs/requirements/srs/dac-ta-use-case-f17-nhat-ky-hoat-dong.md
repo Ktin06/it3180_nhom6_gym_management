@@ -1,6 +1,7 @@
 # Đặc tả Use Case – F17: Nhật ký hoạt động (audit log)
 
 > Ghép từ specs/017-f17-nhat-ky-hoat-dong/ (spec.md, data-model.md, contracts/api.md) ngày 10/12/2026 (S3-06). Từ ngày này file này là bản chuẩn.
+> Ghi chú "research Rn" trỏ tới lý do chọn thiết kế trong [research.md](../../../specs/017-f17-nhat-ky-hoat-dong/research.md), không ghép vào SRS.
 
 - **Mã chức năng:** F17
 - **Version:** v3 (Mục tiêu)
@@ -328,7 +329,7 @@ F17 cũng là nơi liệt kê **những thay đổi S9 nào phải ghi** (mục 
   | Huấn luyện viên xóa khung giờ rảnh | Xóa dữ liệu; BR-F9.15 | `TrainerAuditRepository` | `DELETE` | `trainer_availabilities` |
   | Huấn luyện viên ghi nhật ký tập | Truy người ghi (TV-07) | `WorkoutLogAuditRepository` | `CREATE` | `workout_logs` |
 
-  **b. Thuộc S9 nhưng mã hiện tại chưa ghi** (mở issue cho người giữ mã, xem mục 5):
+  **b. Thuộc S9 nhưng mã hiện tại chưa ghi** (mở issue cho người giữ mã, xem mục 6):
 
   | Thay đổi | Nhóm S9 | Chỗ trong mã | `action` | Người giữ mã | Sprint 3 (chốt 02/12) |
   | --- | --- | --- | --- | --- | --- |
@@ -361,7 +362,7 @@ F17 cũng là nơi liệt kê **những thay đổi S9 nào phải ghi** (mục 
 Nguồn: `erd-v2.dbml` (bảng `audit_logs`), migration `V1_04__create_audit_logs.sql`, `V8_03__add_all_foreign_keys.sql`. **Không có migration mới** (research R1).
 File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây đặt vào mục F của UC ghi ở cột "Dùng ở".
 
-### 1. Bảng và cột
+### 5.1. Bảng và cột
 
 #### `audit_logs` (V1_04)
 
@@ -392,7 +393,7 @@ Chỉ mục có sẵn: `ix_audit_logs_entity (entity, entity_id)`, `ix_audit_log
 
 F17 không ghi vào các bảng này.
 
-### 2. Bảng nhận dòng nhật ký (sau Sprint 3)
+### 5.2. Bảng nhận dòng nhật ký (sau Sprint 3)
 
 Danh sách `entity` sẽ xuất hiện, để giao diện có nhãn (research R10). Nguồn: BR-F17-04.
 
@@ -412,7 +413,7 @@ Danh sách `entity` sẽ xuất hiện, để giao diện có nhãn (research R1
 
 Tên `action` của F11, F13, F15 lấy theo spec/plan của các chức năng đó; bảng này chỉ để làm nhãn, không bắt buộc chức năng khác.
 
-### 3. Đối tượng `AuditLog` (entity Java)
+### 5.3. Đối tượng `AuditLog` (entity Java)
 
 | Thuộc tính | Cột | Kiểu Java |
 | --- | --- | --- |
@@ -429,7 +430,7 @@ Tên `action` của F11, F13, F15 lấy theo spec/plan của các chức năng �
 
 Không có setter công khai sau khi tạo (BR-F17-01): chỉ một hàm tạo tĩnh `AuditLog.of(...)`.
 
-### 4. Kiểm tra dữ liệu (validation)
+### 5.4. Kiểm tra dữ liệu (validation)
 
 | Trường | Quy tắc | Lỗi |
 | --- | --- | --- |
@@ -471,7 +472,7 @@ Vai trò viết tắt: QL = Quản lý chi nhánh (`BRANCH_MANAGER`), CC = Chủ
 
 Không có API `POST`, `PUT`, `PATCH`, `DELETE` cho nhật ký (BR-F17-01).
 
-### 1. Danh sách nhật ký
+### 7.1. Danh sách nhật ký
 
 `GET /api/v1/audit-logs?fromDate=2026-12-01&toDate=2026-12-07&userId=7&entity=packages&action=UPDATE&branchId=1&page=0&size=20`
 
@@ -519,7 +520,7 @@ Mọi tham số không bắt buộc. Thiếu khoảng ngày thì lấy 7 ngày g
 
 Lỗi: `400` (sai ngày, khoảng quá 31 ngày, `size` ngoài 1–100); `401`; `403`.
 
-### 2. Chi tiết một dòng
+### 7.2. Chi tiết một dòng
 
 `GET /api/v1/audit-logs/{id}`
 
@@ -545,7 +546,7 @@ Lỗi: `400` (sai ngày, khoảng quá 31 ngày, `size` ngoài 1–100); `401`; 
 
 Lỗi: `400` (`id` không dương); `401`; `403`; `404` *"Nhật ký không tồn tại trên hệ thống."* (không tồn tại, hoặc QL xem dòng của chi nhánh khác hay dòng `branch_id` rỗng).
 
-### 3. Danh sách người thao tác (cho ô lọc)
+### 7.3. Danh sách người thao tác (cho ô lọc)
 
 `GET /api/v1/audit-logs/actors?fromDate=2026-12-01&toDate=2026-12-07`
 
@@ -560,7 +561,7 @@ Lỗi: `400` (`id` không dương); `401`; `403`; `404` *"Nhật ký không tồ
 
 Không gồm dòng tác vụ nền. Lỗi: như API 1.
 
-### 4. Hàm ghi dùng chung (N3, S3-12)
+### 7.4. Hàm ghi dùng chung (N3, S3-12)
 
 ```java
 // vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService

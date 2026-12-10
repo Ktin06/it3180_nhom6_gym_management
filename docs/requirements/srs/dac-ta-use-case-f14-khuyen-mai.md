@@ -1,6 +1,7 @@
 # Đặc tả Use Case – F14: Khuyến mãi
 
 > Ghép từ specs/014-f14-khuyen-mai/ (spec.md, data-model.md, contracts/api.md) ngày 10/12/2026 (S3-06). Từ ngày này file này là bản chuẩn.
+> Ghi chú "research Rn" trỏ tới lý do chọn thiết kế trong [research.md](../../../specs/014-f14-khuyen-mai/research.md), không ghép vào SRS.
 
 - **Mã chức năng:** F14
 - **Version:** v3 (Mục tiêu)
@@ -12,7 +13,7 @@
   - [Thiết kế dữ liệu](../../design/erd/thiet-ke-du-lieu.md) – ràng buộc "Giảm giá phân bổ xuống dòng", "Hoa hồng PT chụp lúc DONE", mục Ghi đồng thời
   - [Quy tắc mã nguồn](../../guides/quy-tac-ma-nguon.md)
   - [ADR 0005](../../decisions/0005-erd-v2.md) mục 17, 21; [ADR 0012](../../decisions/0012-quy-uoc-ma-truy-vet.md)
-  - Liên quan: [F5](dac-ta-use-case-f5-thanh-toan-tai-quay.md) (BR-F5-06, BR-F5-07, UC-F5.3 A1), [F15](../../../specs/015-f15-bao-luu-va-chuyen-nhuong/spec.md) (BR-F15-09, AC-F15.4.1-08), [F17](../../../specs/017-f17-nhat-ky-hoat-dong/spec.md) (BR-F17-04 c, BR-F17-08)
+  - Liên quan: [F5](dac-ta-use-case-f5-thanh-toan-tai-quay.md) (BR-F5-06, BR-F5-07, UC-F5.3 A1), [F15](dac-ta-use-case-f15-bao-luu-va-chuyen-nhuong.md) (BR-F15-09, AC-F15.4.1-08), [F17](dac-ta-use-case-f17-nhat-ky-hoat-dong.md) (BR-F17-04 c, BR-F17-08)
 
 ---
 
@@ -485,7 +486,7 @@ Phòng tập phát mã giảm giá để kéo khách mua gói hoặc mua hàng t
 - **BR-F14-04:** Điều kiện áp mã, kiểm theo thứ tự (thông báo ở UC-F14.4 E5):
   - **a. Hóa đơn:** ở `PENDING`; nếu là hóa đơn `MEMBER_PORTAL` thì chưa quá hạn (BR-F5-07); không có dòng `TRANSFER_FEE` (BR-F15-09); chưa có mã khác (bản chốt phạm vi dòng 129).
   - **b. Mã:** tồn tại; `status = ACTIVE`; `start_at ≤ thời điểm áp ≤ end_at`; `branch_id` rỗng hoặc bằng `invoices.branch_id`; `usage_limit` rỗng hoặc `used_count < usage_limit`; `min_amount` rỗng hoặc `subtotal ≥ min_amount`; số tiền giảm tính ra lớn hơn 0.
-- **BR-F14-05:** Số tiền giảm của hóa đơn chia xuống các dòng theo tỷ lệ `amount` (ERD `invoice_items.discount_amount`): mỗi dòng nhận `floor(discount × amount ÷ subtotal)`. Phần lẻ còn lại chia lần lượt theo thứ tự `amount` giảm dần, bằng nhau thì dòng tạo trước (`id` nhỏ nhất): mỗi dòng nhận thêm tối đa phần còn trống của nó (`amount` trừ số đã nhận), còn thừa thì sang dòng kế tiếp (khớp hàm `Invoice.applyDiscount` của N2, PR #297; chốt 02/12). Tổng `discount_amount` các dòng bằng `invoices.discount`; mỗi dòng `0 ≤ discount_amount ≤ amount`. Việc ghi vào hóa đơn do hàm của N2 làm (mục 5).
+- **BR-F14-05:** Số tiền giảm của hóa đơn chia xuống các dòng theo tỷ lệ `amount` (ERD `invoice_items.discount_amount`): mỗi dòng nhận `floor(discount × amount ÷ subtotal)`. Phần lẻ còn lại chia lần lượt theo thứ tự `amount` giảm dần, bằng nhau thì dòng tạo trước (`id` nhỏ nhất): mỗi dòng nhận thêm tối đa phần còn trống của nó (`amount` trừ số đã nhận), còn thừa thì sang dòng kế tiếp (khớp hàm `Invoice.applyDiscount` của N2, PR #297; chốt 02/12). Tổng `discount_amount` các dòng bằng `invoices.discount`; mỗi dòng `0 ≤ discount_amount ≤ amount`. Việc ghi vào hóa đơn do hàm của N2 làm (mục 6).
 - **BR-F14-06:** Số tiền giảm chỉ đổi khi hóa đơn còn `PENDING` (áp hoặc gỡ mã). Từ lúc hóa đơn `PAID`, `discount_amount` của các dòng không đổi nữa. Nhờ đó hoa hồng PT vẫn đúng công thức của bản chốt phạm vi dòng 120 và ERD `pt_sessions.commission_amount`: `commission_rate × (amount − discount_amount) ÷ total_sessions` của dòng gói PT, tức "giá gói PT sau giảm giá ÷ số buổi". F14 không sửa công thức này và không sửa mã F9.
 - **BR-F14-07:** Lượt dùng (`used_count`) được **giữ lúc áp**: áp mã thì `+1` ngay, trong cùng giao dịch. Trả lại (`−1`) khi gỡ mã, hoặc khi hóa đơn chờ bị hủy (F5 hủy tay, F7 tự hủy quá hạn), trong cùng giao dịch với việc hủy. Thu tiền không đổi `used_count`. **Hoàn tiền không trả lượt.** Hóa đơn chờ tại quầy bị bỏ quên vẫn giữ lượt đến khi có người hủy (chốt 02/12).
 - **BR-F14-08:** Số tiền giảm chốt vào hóa đơn lúc áp. Sau đó mã bị sửa, ngừng hay hết hạn đều không đổi hóa đơn đã áp, và thu tiền (F5) không kiểm lại mã (chốt 02/12).
@@ -496,7 +497,7 @@ Phòng tập phát mã giảm giá để kéo khách mua gói hoặc mua hàng t
 - **BR-F14-10:** Không xóa mã (quy tắc mã số 8); muốn dừng thì ngừng (`INACTIVE`), mở lại được. Sửa không đổi `code`, `branch_id`, `used_count`. Số lượt tối đa mới không nhỏ hơn `used_count`. Khi `used_count > 0`, không đổi `type`, `value`, `max_discount`, `min_amount` (mỗi mã một mức giảm để đối soát); vẫn sửa được thời điểm bắt đầu, kết thúc và số lượt tối đa. Muốn đổi mức giảm thì tạo mã mới (chốt 02/12). Khi sửa, quy tắc "thời điểm kết thúc phải sau hiện tại" (BR-F14-02) chỉ kiểm nếu thời điểm kết thúc bị đổi, để mã đã hết hạn vẫn sửa được số lượt.
 - **BR-F14-11:** Ghi `audit_logs` qua `AuditLogService` (N3) trong cùng giao dịch (S9 nhóm "giá"; BR-F17-04 c, tên `action` theo BR-F17-08):
   - Tạo mã `CREATE`, sửa `UPDATE` (chỉ trường đã đổi, giá trị cũ và mới), ngừng `DEACTIVATE`, mở lại `ACTIVATE`; `entity = promotions`, `branch_id` = chi nhánh của mã.
-  - Áp mã `APPLY_PROMOTION`, gỡ mã `REMOVE_PROMOTION`; `entity = invoices`, `entity_id` = hóa đơn, giá trị gồm mã và số tiền giảm. Dòng này theo giả định 4 (mục 6), chờ người duyệt xác nhận; bỏ giả định thì bỏ luôn AC liên quan.
+  - Áp mã `APPLY_PROMOTION`, gỡ mã `REMOVE_PROMOTION`; `entity = invoices`, `entity_id` = hóa đơn, giá trị gồm mã và số tiền giảm. Dòng này theo giả định 4 (mục 8.2), chờ người duyệt xác nhận; bỏ giả định thì bỏ luôn AC liên quan.
 - **BR-F14-12:** Thao tác đồng thời (NF6): áp mã khóa dòng `promotions` (khóa bi quan) trước khi kiểm lượt, nên hai hóa đơn tranh lượt cuối chạy lần lượt và người sau nhận `422` hết lượt. Sửa mã dùng khóa lạc quan `promotions.version`; xung đột trả `409`. Hóa đơn dùng khóa lạc quan `invoices.version` (BR-F5-05).
 - **BR-F14-13:** Tình trạng hiển thị của mã, tính lúc xem, theo thứ tự ưu tiên: `INACTIVE` → "Đã ngừng"; hiện tại trước `start_at` → "Chưa bắt đầu"; hiện tại sau `end_at` → "Hết hạn"; `used_count = usage_limit` → "Hết lượt"; còn lại "Đang chạy". Bộ lọc dùng mã `INACTIVE`, `SCHEDULED`, `EXPIRED`, `USED_UP`, `RUNNING`. Tìm theo một phần mã, không phân biệt hoa thường. Thời điểm hiển thị theo giờ Việt Nam.
 - **BR-F14-14:** Mã chỉ áp lên hóa đơn đã lập ở `PENDING`, qua API áp mã riêng; request tạo hóa đơn (bán gói, POS) không có trường mã. Cách này dùng chung cho hóa đơn bán gói tại quầy, hóa đơn bán hàng và hóa đơn chờ do hội viên tạo ở F7 (lễ tân áp khi hội viên ra quầy). Hội viên không tự nhập mã (chốt 02/12).
@@ -510,7 +511,7 @@ Phòng tập phát mã giảm giá để kéo khách mua gói hoặc mua hàng t
 Nguồn: `erd-v2.dbml`, migration `V6_04`, `V6_05`, `V6_06`, `V8_03`. **Không có migration mới** (research R1).
 File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây đặt vào mục F của UC ghi ở cột "Dùng ở".
 
-### 1. Bảng và cột
+### 5.1. Bảng và cột
 
 #### `promotions` (V6_04)
 
@@ -553,7 +554,7 @@ Chỉ mục: ràng buộc `UNIQUE (code)`. Không thêm chỉ mục (vài chục
 | `staff` | `branch_id` | Phạm vi chi nhánh | UC-F14.1–5 |
 | `pt_sessions` | `commission_amount` | Không ghi; F9 đọc `amount − discount_amount` (research R11) | UC-F14.4 |
 
-### 2. Chuyển trạng thái
+### 5.2. Chuyển trạng thái
 
 **Mã (`promotions.status`):**
 
@@ -582,7 +583,7 @@ PENDING có mã ──thu tiền──▶ PAID (used_count giữ nguyên; discou
 PAID có mã ──hoàn tiền──▶ REFUNDED (used_count giữ nguyên)
 ```
 
-### 3. Cách tính và chia số tiền giảm
+### 5.3. Cách tính và chia số tiền giảm
 
 | Bước | Công thức | Ví dụ (tạm tính 2.000.000; 10%, tối đa 150.000) |
 | --- | --- | --- |
@@ -593,7 +594,7 @@ PAID có mã ──hoàn tiền──▶ REFUNDED (used_count giữ nguyên)
 
 Tính bằng `long` để tránh tràn (`subtotal × value` có thể vượt `int`).
 
-### 4. Kiểm tra dữ liệu (validation)
+### 5.4. Kiểm tra dữ liệu (validation)
 
 | Trường | Quy tắc | Lỗi |
 | --- | --- | --- |
@@ -645,7 +646,7 @@ Vai trò viết tắt: LT = Lễ tân, QL = Quản lý chi nhánh, CC = Chủ ch
 | 8 | `DELETE /api/v1/invoices/{invoiceId}/promotion` | LT, QL, CC | UC-F14.5 |
 | — | `PUT /api/v1/invoices/{id}/cancel` (có sẵn, F5) | LT, QL, CC | UC-F14.5 A1 |
 
-### 1. Tạo mã
+### 7.1. Tạo mã
 
 `POST /api/v1/promotions`
 
@@ -676,7 +677,7 @@ Vai trò viết tắt: LT = Lễ tân, QL = Quản lý chi nhánh, CC = Chủ ch
 
 Lỗi: `400` (E1), `401`, `403` (E2), `409` mã đã tồn tại (E4), `422` (E5, xem spec UC-F14.1).
 
-### 2. Sửa mã
+### 7.2. Sửa mã
 
 `PUT /api/v1/promotions/{id}`
 
@@ -700,9 +701,9 @@ Lỗi: `400`; `403` QL sửa mã toàn chuỗi; `404` mã không có hoặc củ
 
 `200 OK`: `PromotionDto` với `status` mới.
 
-Lỗi: `403`, `404` như mục 2; `422` *"Mã khuyến mãi đã ở trạng thái này."*
+Lỗi: `403`, `404` như mục 7.2; `422` *"Mã khuyến mãi đã ở trạng thái này."*
 
-### 5. Danh sách mã
+### 7.5. Danh sách mã
 
 `GET /api/v1/promotions?status=RUNNING&q=he&branchId=1&page=0&size=20`
 
@@ -715,11 +716,11 @@ Lỗi: `403`, `404` như mục 2; `422` *"Mã khuyến mãi đã ở trạng th�
 
 Lỗi: `400` `status` sai; `401`; `403`.
 
-### 6. Xem một mã
+### 7.6. Xem một mã
 
 `GET /api/v1/promotions/{id}` → `200 OK`: `PromotionDto`. Lỗi: `403`; `404` mã không có hoặc của chi nhánh khác.
 
-### 7. Áp mã vào hóa đơn chờ
+### 7.7. Áp mã vào hóa đơn chờ
 
 `POST /api/v1/invoices/{invoiceId}/promotion`
 
@@ -742,7 +743,7 @@ Lỗi: `400` `status` sai; `401`; `403`.
 
 Lỗi: `400` mã rỗng hoặc quá 50 ký tự; `401`; `403` HLV, hội viên; `404` hóa đơn không có hoặc ngoài chi nhánh; `409` hóa đơn vừa bị người khác cập nhật; `422` (E5, mỗi trường hợp một câu, xem spec UC-F14.4).
 
-### 8. Gỡ mã
+### 7.8. Gỡ mã
 
 `DELETE /api/v1/invoices/{invoiceId}/promotion` – không có body.
 
@@ -750,13 +751,13 @@ Lỗi: `400` mã rỗng hoặc quá 50 ký tự; `401`; `403` HLV, hội viên; 
 
 Lỗi: `401`; `403`; `404`; `409`; `422` *"Chỉ gỡ mã khỏi hóa đơn đang chờ thanh toán."* hoặc *"Hóa đơn chưa áp mã khuyến mãi."*
 
-### 9. Thay đổi ở API có sẵn (Hùng Lân)
+### 7.9. Thay đổi ở API có sẵn (Hùng Lân)
 
 - `PUT /api/v1/invoices/{id}/cancel` (F5) và tác vụ tự hủy hóa đơn F7: không đổi đầu ra; hóa đơn có mã thì `promotions.used_count` giảm 1 trong cùng giao dịch (research R4).
 - `GET /api/v1/invoices/{id}` (F5): `InvoiceDetailDto` đã có `discount` và `discountAmount` từng dòng; **thêm** `promotionCode` (rỗng nếu chưa áp) để M-14b biết hóa đơn đang có mã nào khi mở lại trang (BR-F14-15).
 - `GET /api/v1/invoices/{id}/pdf` (F5): dòng tổng in "Giảm giá (HE2026): 150.000 đ" khi có mã (BR-F14-15).
 
-### 10. Hàm nội bộ (không phải API)
+### 7.10. Hàm nội bộ (không phải API)
 
 ```java
 // vn.edu.hust.nhom6.gym.feature.promotion.service.PromotionUsageService – Gia Bảo
@@ -779,7 +780,7 @@ public void clearDiscount()
 - Q: Lễ tân áp mã vào lúc nào? → A: Áp lên hóa đơn chờ đã lập (mọi nguồn, kể cả hóa đơn chờ F7), có gỡ mã; request tạo hóa đơn không nhận mã (BR-F14-14).
 - Q: Lượt dùng đếm lúc nào? → A: Giữ lượt lúc áp; trả lại khi gỡ mã hoặc hóa đơn chờ bị hủy; hoàn tiền không trả (BR-F14-07).
 - Q: Mã hết hạn hoặc bị ngừng sau khi đã áp thì lúc thu tiền thế nào? → A: Giữ số tiền đã giảm, F5 không kiểm lại (BR-F14-08).
-- Q: Ai gắn ô M-14b vào trang chi tiết hóa đơn `/hoa-don/{id}` (nơi thu tiền hóa đơn chờ F7)? → A: Nguyễn Anh Tú gắn trong S3-39, Thái Hùng Lân duyệt thêm (mục 5).
+- Q: Ai gắn ô M-14b vào trang chi tiết hóa đơn `/hoa-don/{id}` (nơi thu tiền hóa đơn chờ F7)? → A: Nguyễn Anh Tú gắn trong S3-39, Thái Hùng Lân duyệt thêm (mục 6).
 - Q: Có hiện mã đã áp trên hóa đơn không? → A: Có: API chi tiết hóa đơn trả `promotionCode`, PDF in "Giảm giá (HE2026)" (BR-F14-15).
 - Q: Có sửa loại và mức giảm của mã đã có lượt dùng không? → A: Không. Khi `used_count > 0` thì khóa `type`, `value`, `max_discount`, `min_amount`; vẫn gia hạn, đổi số lượt, ngừng được (BR-F14-10).
 

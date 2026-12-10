@@ -1,6 +1,7 @@
 # Đặc tả Use Case – F12: Bán hàng tại quầy (POS) và kho
 
 > Ghép từ specs/012-f12-ban-hang-kho/ (spec.md, data-model.md, contracts/api.md) ngày 10/12/2026 (S3-06). Từ ngày này file này là bản chuẩn.
+> Ghi chú "research Rn" trỏ tới lý do chọn thiết kế trong [research.md](../../../specs/012-f12-ban-hang-kho/research.md), không ghép vào SRS.
 
 - **Mã chức năng:** F12
 - **Version:** v3 (Mục tiêu)
@@ -12,7 +13,7 @@
   - [Thiết kế dữ liệu](../../design/erd/thiet-ke-du-lieu.md) – ràng buộc "Kho điều chỉnh có dấu", "Dòng hóa đơn khớp loại", "Hóa đơn có gói hoặc phí chuyển nhượng phải có hội viên", mục Ghi đồng thời
   - [Quy tắc mã nguồn](../../guides/quy-tac-ma-nguon.md)
   - [ADR 0004](../../decisions/0004-thanh-toan-chi-tai-quay.md), [ADR 0005](../../decisions/0005-erd-v2.md), [ADR 0012](../../decisions/0012-quy-uoc-ma-truy-vet.md)
-  - Liên quan: [F5](dac-ta-use-case-f5-thanh-toan-tai-quay.md) (BR-F5-03 đến BR-F5-09, BR-F5-13, UC-F5.2, UC-F5.3 A1, UC-F5.5), [F14](../../../specs/014-f14-khuyen-mai/spec.md) (BR-F14-07, BR-F14-14), [F17](../../../specs/017-f17-nhat-ky-hoat-dong/spec.md) (BR-F17-04 c, BR-F17-08)
+  - Liên quan: [F5](dac-ta-use-case-f5-thanh-toan-tai-quay.md) (BR-F5-03 đến BR-F5-09, BR-F5-13, UC-F5.2, UC-F5.3 A1, UC-F5.5), [F14](dac-ta-use-case-f14-khuyen-mai.md) (BR-F14-07, BR-F14-14), [F17](dac-ta-use-case-f17-nhat-ky-hoat-dong.md) (BR-F17-04 c, BR-F17-08)
 
 ---
 
@@ -600,7 +601,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 Nguồn: `erd-v2.dbml`, migration `V6_01`, `V6_02`, `V6_03`, `V6_05`, `V6_06`, `V8_03`. **Không có migration mới** (research R1).
 File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây đặt vào mục F của UC ghi ở cột "Dùng ở".
 
-### 1. Bảng và cột
+### 5.1. Bảng và cột
 
 #### `products` (V6_01) – danh mục chung toàn chuỗi
 
@@ -663,7 +664,7 @@ Chỉ mục có sẵn: `ix_stock_movements_branch_product_created_at` (lịch s�
 | `branches` | `id` | Kiểm chi nhánh chủ chuỗi chọn | UC-F12.2–4 |
 | `users` | tên qua `staff.full_name` | Tên người thao tác trong lịch sử kho | UC-F12.4 |
 
-### 2. Chuyển trạng thái
+### 5.2. Chuyển trạng thái
 
 **Sản phẩm (`products.status`):**
 
@@ -690,7 +691,7 @@ PENDING ──thu tiền (F5 pay)──▶ PAID  mỗi dòng PRODUCT: quantity �
 PAID ──hoàn tiền (F5)──▶ REFUNDED    tồn không đổi; QL tự ADJUST nếu hàng về lại
 ```
 
-### 3. Thay đổi tồn theo loại
+### 5.3. Thay đổi tồn theo loại
 
 | Thao tác | `stock_movements` | `inventories.quantity` | Ví dụ (tồn 20) |
 | --- | --- | --- | --- |
@@ -701,7 +702,7 @@ PAID ──hoàn tiền (F5)──▶ REFUNDED    tồn không đổi; QL tự A
 
 Lịch sử kho hiển thị số có dấu theo chiều: `IN` +, `OUT` −, `ADJUST` giữ dấu.
 
-### 4. Kiểm tra dữ liệu (validation)
+### 5.4. Kiểm tra dữ liệu (validation)
 
 | Trường | Quy tắc | Lỗi |
 | --- | --- | --- |
@@ -763,7 +764,7 @@ Vai trò viết tắt: LT = Lễ tân, QL = Quản lý chi nhánh, CC = Chủ ch
 
 Hàm nội bộ (không phải API): `InventoryService.deductForPaidInvoice(invoiceId, branchId, lines, userId)` (research R4), gọi từ `InvoiceService.pay()`.
 
-### 1. Tạo sản phẩm
+### 7.1. Tạo sản phẩm
 
 `POST /api/v1/products`
 
@@ -780,7 +781,7 @@ Hàm nội bộ (không phải API): `InventoryService.deductForPaidInvoice(invo
 
 Lỗi: `400` (E1), `401`, `403` (E2), `409` mã hàng đã tồn tại (E4), `422` giá ngoài 0–100.000.000 (E5).
 
-### 2. Sửa sản phẩm
+### 7.2. Sửa sản phẩm
 
 `PUT /api/v1/products/{id}`
 
@@ -798,7 +799,7 @@ Gửi đủ ba trường (thay toàn bộ). Không có `sku`, `status`; gửi k�
 
 `200 OK`: `ProductDto`. Lỗi: `403`, `404`; `422` *"Sản phẩm đã ở trạng thái này."*
 
-### 5. Bảng tồn kho
+### 7.5. Bảng tồn kho
 
 `GET /api/v1/inventories?branchId=1&q=nuoc&stockStatus=LOW,OUT&productStatus=ACTIVE&page=0&size=20`
 
@@ -821,7 +822,7 @@ Sản phẩm chưa có dòng tồn ở chi nhánh: `quantity = 0`, `minQuantity 
 
 Lỗi: `400` (CC thiếu `branchId`, tham số sai), `403`, `404` chi nhánh không tồn tại.
 
-### 6. Số sản phẩm cần nhập
+### 7.6. Số sản phẩm cần nhập
 
 `GET /api/v1/inventories/summary?branchId=1`
 
@@ -833,7 +834,7 @@ Lỗi: `400` (CC thiếu `branchId`, tham số sai), `403`, `404` chi nhánh kh�
 
 Chỉ đếm sản phẩm `ACTIVE` (BR-F12-07).
 
-### 7. Nhập hàng
+### 7.7. Nhập hàng
 
 `POST /api/v1/inventories/imports`
 
@@ -851,7 +852,7 @@ Chỉ đếm sản phẩm `ACTIVE` (BR-F12-07).
 
 Lỗi: `400`, `403`, `404` sản phẩm hoặc chi nhánh không tồn tại, `422` (E5 UC-F12.2).
 
-### 8. Điều chỉnh kho
+### 7.8. Điều chỉnh kho
 
 `POST /api/v1/inventories/adjustments`
 
@@ -865,7 +866,7 @@ Lỗi: `400`, `403`, `404` sản phẩm hoặc chi nhánh không tồn tại, `4
 
 Lỗi: `400` (thiếu lý do), `403`, `404`, `422` (bằng 0, vượt giới hạn, tồn sau âm).
 
-### 9. Đặt mức cảnh báo
+### 7.9. Đặt mức cảnh báo
 
 `PUT /api/v1/inventories/min-quantity`
 
@@ -875,7 +876,7 @@ Lỗi: `400` (thiếu lý do), `403`, `404`, `422` (bằng 0, vượt giới h�
 
 `200 OK`: `InventoryRowDto` của sản phẩm đó. Lỗi: `400`, `403`, `404`, `422` ngoài 0–100.000.
 
-### 10. Lịch sử kho
+### 7.10. Lịch sử kho
 
 `GET /api/v1/inventories/movements?branchId=1&productId=12&type=OUT&fromDate=2026-12-01&toDate=2026-12-03&page=0&size=20`
 
@@ -886,7 +887,7 @@ Lỗi: `400` (thiếu lý do), `403`, `404`, `422` (bằng 0, vượt giới h�
 
 Lỗi: `400` (`fromDate` sau `toDate`, `size` ngoài 1–100), `403`, `404` sản phẩm không tồn tại.
 
-### 11. Hàng đang bán kèm tồn (màn M-12b)
+### 7.11. Hàng đang bán kèm tồn (màn M-12b)
 
 `GET /api/v1/pos/products?q=nuoc`
 
@@ -901,7 +902,7 @@ Chi nhánh luôn là chi nhánh của người gọi. Chỉ sản phẩm `ACTIVE
 
 Lỗi: `401`, `403` (CC, huấn luyện viên, hội viên).
 
-### 12. Lập hóa đơn bán hàng
+### 7.12. Lập hóa đơn bán hàng
 
 `POST /api/v1/pos/invoices`
 

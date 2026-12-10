@@ -1,6 +1,7 @@
 # Đặc tả Use Case – F11: Thiết bị
 
 > Ghép từ specs/011-f11-thiet-bi/ (spec.md, data-model.md, contracts/api.md) ngày 10/12/2026 (S3-06). Từ ngày này file này là bản chuẩn.
+> Ghi chú "research Rn" trỏ tới lý do chọn thiết kế trong [research.md](../../../specs/011-f11-thiet-bi/research.md), không ghép vào SRS.
 
 - **Mã chức năng:** F11
 - **Version:** v3 (Mục tiêu)
@@ -543,7 +544,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 Nguồn: `erd-v2.dbml`, migration `V2_02`, `V2_03`, `V2_04`, `V8_03`. **Không có migration mới** (research R1).
 File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây đặt vào mục F của UC ghi ở cột "Dùng ở".
 
-### 1. Bảng và cột
+### 5.1. Bảng và cột
 
 #### `equipment` (V2_03)
 
@@ -567,7 +568,7 @@ File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây 
 | `equipment_id` | `bigint` | NOT NULL, FK `equipment.id`; chỉ mục `ix_maintenance_logs_equipment_id` | Chi nhánh của phiếu lấy qua thiết bị (quy tắc mã số 9) | UC-F11.3–5 |
 | `reported_by` | `bigint` | NOT NULL, FK `users.id` | Người báo hỏng, hoặc quản lý tạo lịch (BR-F11-14) | UC-F11.3, 4 |
 | `issue` | `text` | NOT NULL | Mô tả lỗi hoặc nội dung bảo trì, tối đa 1.000 ký tự (kiểm ở DTO) | UC-F11.3, 4 |
-| `status` | `varchar(20)` | NOT NULL, CHECK IN (`REPORTED`,`SCHEDULED`,`IN_PROGRESS`,`DONE`), mặc định `REPORTED` | Xem mục 2 | UC-F11.3–5 |
+| `status` | `varchar(20)` | NOT NULL, CHECK IN (`REPORTED`,`SCHEDULED`,`IN_PROGRESS`,`DONE`), mặc định `REPORTED` | Xem mục 5.2 | UC-F11.3–5 |
 | `scheduled_date` | `date` | | Ngày hẹn (giờ Việt Nam); bắt buộc khi `SCHEDULED` | UC-F11.4, 5 |
 | `completed_date` | `date` | | Ngày hoàn tất; bắt buộc khi `DONE` | UC-F11.4 |
 | `cost` | `integer` | CHECK `cost IS NULL OR cost >= 0` | Chi phí VND, không bắt buộc | UC-F11.4 |
@@ -593,7 +594,7 @@ File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây 
 | `branches` | `status` | Chủ chuỗi thêm thiết bị vào chi nhánh `ACTIVE` | UC-F11.2 |
 | `audit_logs` | `action`, `entity`, `entity_id`, `old_value`, `new_value` | Ghi khi thanh lý, qua N3 (R9) | UC-F11.2 A1 |
 
-### 2. Chuyển trạng thái
+### 5.2. Chuyển trạng thái
 
 **Phiếu bảo trì (`maintenance_logs.status`, BR-F11-08):**
 
@@ -624,7 +625,7 @@ File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây 
 
 **Bất biến** (kiểm thử dùng): thiết bị có tối đa một phiếu mở; `BROKEN` ⇒ có phiếu `REPORTED` hoặc `SCHEDULED`; `MAINTENANCE` ⇔ có phiếu `IN_PROGRESS`; `RETIRED` ⇒ không có phiếu mở.
 
-### 3. Kiểm tra dữ liệu (validation)
+### 5.3. Kiểm tra dữ liệu (validation)
 
 | Trường | Quy tắc | Lỗi |
 | --- | --- | --- |
@@ -651,7 +652,7 @@ File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây 
 
 - **N1 (S3-10, Anh Tú):** route `/thiet-bi`, quyền truy cập, mục menu "Thiết bị", trang tạm `equipment/pages/EquipmentPage.tsx`. Vai trò của route giữ như bảng màn hình (QL, LT, HLV; SA), bỏ chữ "chờ SRS".
 - **N3 (S3-12, Đức Việt):** `AuditLogService.record(...)` cho BR-F11-12.
-- **N4 (S3-13, Phú Trọng):** dữ liệu mẫu thiết bị, phiếu bảo trì (danh sách ở mục 6).
+- **N4 (S3-13, Phú Trọng):** dữ liệu mẫu thiết bị, phiếu bảo trì (danh sách ở mục 8.2).
 - **F8 (S3-45, Gia Bảo):** M-04 dùng `GET /api/v1/rooms`. API này phải gộp trước 03/12.
 - **`StaffService` (Trọng Việt):** dùng `requireActiveStaff` để lấy chi nhánh của nhân viên, không sửa.
 
@@ -678,7 +679,7 @@ Vai trò viết tắt: LT = Lễ tân, HLV = Huấn luyện viên, QL = Quản l
 | 11 | `POST /api/v1/maintenance-logs/{id}/start` | QL, CC | UC-F11.4 |
 | 12 | `POST /api/v1/maintenance-logs/{id}/complete` | QL, CC | UC-F11.4 |
 
-### 1. Danh sách phòng
+### 7.1. Danh sách phòng
 
 `GET /api/v1/rooms?branchId=1&includeInactive=false`
 
@@ -696,7 +697,7 @@ Vai trò viết tắt: LT = Lễ tân, HLV = Huấn luyện viên, QL = Quản l
 
 Lỗi: `401`, `403`.
 
-### 2. Danh sách thiết bị
+### 7.2. Danh sách thiết bị
 
 `GET /api/v1/equipment?roomId=2&status=BROKEN&q=chạy&branchId=1&page=0&size=20`
 
@@ -715,7 +716,7 @@ Lỗi: `401`, `403`.
 
 `openLog` là `null` khi không có phiếu mở. Lỗi: `400` (bộ lọc sai), `401`, `403`.
 
-### 3. Thêm thiết bị
+### 7.3. Thêm thiết bị
 
 `POST /api/v1/equipment`
 
@@ -723,23 +724,23 @@ Lỗi: `401`, `403`.
 { "name": "Máy chạy bộ T1", "code": "TB-001", "type": "Cardio", "roomId": 2, "purchasedAt": "2025-06-01", "branchId": 1 }
 ```
 
-`branchId` bắt buộc với chủ chuỗi, bỏ qua với quản lý. `201 Created`: phần tử như mục 2, `status = "GOOD"`, `openLog = null`.
+`branchId` bắt buộc với chủ chuỗi, bỏ qua với quản lý. `201 Created`: phần tử như mục 7.2, `status = "GOOD"`, `openLog = null`.
 
 Lỗi: `400`; `401`; `403`; `409` mã tài sản trùng; `422` phòng không hợp lệ, ngày mua sau hôm nay, chi nhánh không hoạt động.
 
-### 4. Sửa thiết bị
+### 7.4. Sửa thiết bị
 
-`PUT /api/v1/equipment/{id}` – body như mục 3, không có `branchId`. Gửi `status` thì bị bỏ qua.
+`PUT /api/v1/equipment/{id}` – body như mục 7.3, không có `branchId`. Gửi `status` thì bị bỏ qua.
 
 `200 OK`: phần tử như mục 2. Lỗi: `400`; `403`; `404`; `409`; `422` (thêm: thiết bị đã thanh lý).
 
-### 5. Thanh lý
+### 7.5. Thanh lý
 
 `POST /api/v1/equipment/{id}/retire` – không có body.
 
-`200 OK`: phần tử như mục 2, `status = "RETIRED"`. Lỗi: `403`; `404`; `422` đã thanh lý, hoặc còn phiếu mở.
+`200 OK`: phần tử như mục 7.2, `status = "RETIRED"`. Lỗi: `403`; `404`; `422` đã thanh lý, hoặc còn phiếu mở.
 
-### 6. Báo hỏng
+### 7.6. Báo hỏng
 
 `POST /api/v1/equipment/{id}/breakdowns`
 
@@ -747,13 +748,13 @@ Lỗi: `400`; `401`; `403`; `409` mã tài sản trùng; `422` phòng không h�
 { "issue": "Băng chạy bị trượt khi chạy trên 10 km/h" }
 ```
 
-`201 Created`: phiếu như mục 8, `status = "REPORTED"`; kèm `equipmentStatus = "BROKEN"`.
+`201 Created`: phiếu như mục 7.8, `status = "REPORTED"`; kèm `equipmentStatus = "BROKEN"`.
 
 Thiết bị `GOOD` đang có phiếu `SCHEDULED` hẹn trước (UC-F11.3 A1): `200 OK`, trả phiếu đã hẹn với `issue` đã nối thêm dòng báo hỏng, `equipmentStatus = "BROKEN"`.
 
 Lỗi: `400`; `401`; `403`; `404`; `409` thiết bị đã `BROKEN` hoặc `MAINTENANCE`; `422` thiết bị đã thanh lý.
 
-### 7. Quản lý tạo lịch bảo trì
+### 7.7. Quản lý tạo lịch bảo trì
 
 `POST /api/v1/equipment/{id}/maintenance-logs`
 
@@ -761,11 +762,11 @@ Lỗi: `400`; `401`; `403`; `404`; `409` thiết bị đã `BROKEN` hoặc `MAIN
 { "issue": "Tra dầu băng chạy định kỳ", "scheduledDate": "2026-12-15" }
 ```
 
-`201 Created`: phiếu như mục 8, `status = "SCHEDULED"`; `equipmentStatus` giữ nguyên (`GOOD`).
+`201 Created`: phiếu như mục 7.8, `status = "SCHEDULED"`; `equipmentStatus` giữ nguyên (`GOOD`).
 
 Lỗi: `400`; `403`; `404`; `409` đã có phiếu mở; `422` ngày hẹn trước hôm nay, thiết bị đã thanh lý.
 
-### 8. Lịch sử bảo trì của một thiết bị
+### 7.8. Lịch sử bảo trì của một thiết bị
 
 `GET /api/v1/equipment/{id}/maintenance-logs?page=0&size=20`
 
@@ -781,11 +782,11 @@ Lỗi: `400`; `403`; `404`; `409` đã có phiếu mở; `422` ngày hẹn trư�
 }
 ```
 
-`cost` là `null` khi người gọi là lễ tân hoặc huấn luyện viên (BR-F11-15), ở cả mục 8, 9 và các phản hồi phiếu khác.
+`cost` là `null` khi người gọi là lễ tân hoặc huấn luyện viên (BR-F11-15), ở cả mục 7.8, 7.9 và các phản hồi phiếu khác.
 
 Lỗi: `401`, `403`, `404`.
 
-### 9. Lịch bảo trì của chi nhánh
+### 7.9. Lịch bảo trì của chi nhánh
 
 `GET /api/v1/maintenance-logs?status=SCHEDULED&from=2026-12-01&to=2026-12-31&branchId=1&page=0&size=20`
 
@@ -795,7 +796,7 @@ Lỗi: `401`, `403`, `404`.
 
 `200 OK`: `PageResponse` phần tử như mục 8. Lỗi: `400` (`from` sau `to`, trạng thái sai), `401`, `403`.
 
-### 10. Hẹn ngày, hẹn lại
+### 7.10. Hẹn ngày, hẹn lại
 
 `POST /api/v1/maintenance-logs/{id}/schedule`
 
@@ -803,15 +804,15 @@ Lỗi: `401`, `403`, `404`.
 { "scheduledDate": "2026-12-07" }
 ```
 
-`200 OK`: phiếu như mục 8, kèm `equipmentStatus`. Lỗi: `400`; `403`; `404`; `409` phiếu `IN_PROGRESS`, `DONE` hoặc cập nhật đồng thời; `422` ngày trước hôm nay.
+`200 OK`: phiếu như mục 7.8, kèm `equipmentStatus`. Lỗi: `400`; `403`; `404`; `409` phiếu `IN_PROGRESS`, `DONE` hoặc cập nhật đồng thời; `422` ngày trước hôm nay.
 
-### 11. Bắt đầu sửa
+### 7.11. Bắt đầu sửa
 
 `POST /api/v1/maintenance-logs/{id}/start` – không có body.
 
 `200 OK`: phiếu `IN_PROGRESS`, `equipmentStatus = "MAINTENANCE"`. Lỗi: `403`; `404`; `409` phiếu đã `IN_PROGRESS` hoặc `DONE`.
 
-### 12. Hoàn tất
+### 7.12. Hoàn tất
 
 `POST /api/v1/maintenance-logs/{id}/complete`
 
@@ -819,7 +820,7 @@ Lỗi: `401`, `403`, `404`.
 { "completedDate": "2026-12-05", "cost": 350000, "falseAlarm": false }
 ```
 
-- `falseAlarm` (`boolean`, không bắt buộc, mặc định `false`): đánh dấu phiếu báo nhầm (máy thật ra không hỏng, spec mục 6 giả định 5). Gửi thiếu trường này thì API chạy như hoàn tất thường.
+- `falseAlarm` (`boolean`, không bắt buộc, mặc định `false`): đánh dấu phiếu báo nhầm (máy thật ra không hỏng, mục 8.2 giả định 5). Gửi thiếu trường này thì API chạy như hoàn tất thường.
 - Khi `falseAlarm = true`: chi phí bắt buộc bằng `0` (bỏ trống `cost` được tự đặt về `0`; gửi `cost > 0` trả `422` *"Phiếu báo nhầm phải có chi phí bằng 0."*). Server tự thêm tiền tố `"Báo nhầm: "` vào đầu `issue` nếu `issue` chưa bắt đầu bằng `"Báo nhầm"`.
 
 `200 OK`: phiếu `DONE`, `equipmentStatus = "GOOD"`. Lỗi: `400` thiếu ngày, chi phí âm; `403`; `404`; `409` phiếu đã `DONE`; `422` ngày ngoài khoảng [ngày báo hỏng, hôm nay], hoặc `falseAlarm = true` với `cost > 0`.

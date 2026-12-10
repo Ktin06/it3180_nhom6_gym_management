@@ -1,6 +1,7 @@
 # Đặc tả Use Case – F19: Gamification (chuỗi ngày tập, huy hiệu, bảng xếp hạng)
 
 > Ghép từ specs/019-f19-gamification/ (spec.md, data-model.md, contracts/api.md) ngày 10/12/2026 (S3-06). Từ ngày này file này là bản chuẩn.
+> Ghi chú "research Rn" trỏ tới lý do chọn thiết kế trong [research.md](../../../specs/019-f19-gamification/research.md), không ghép vào SRS.
 
 - **Mã chức năng:** F19
 - **Version:** v4 (Mục tiêu; đứng thứ hai trong thứ tự cắt, sau F18)
@@ -12,7 +13,7 @@
   - [Thiết kế dữ liệu](../../design/erd/thiet-ke-du-lieu.md) – mục 8 Gamification: "Chuỗi ngày tập và bảng xếp hạng không có bảng riêng; được tính khi truy vấn từ `checkins`. Không dùng AI."
   - [Quy tắc mã nguồn](../../guides/quy-tac-ma-nguon.md)
   - [ADR 0012](../../decisions/0012-quy-uoc-ma-truy-vet.md) (mã truy vết)
-  - Liên quan: [F4](dac-ta-use-case-f4-check-in-tai-quay.md) (BR-F4.3 ngày Việt Nam, BR-F4.8 check-in bằng gói PT), [F15](../../../specs/015-f15-bao-luu-va-chuyen-nhuong/spec.md) (bảo lưu), issue #292 (N5, S3-14: sự kiện `CheckinRecordedEvent`)
+  - Liên quan: [F4](dac-ta-use-case-f4-check-in-tai-quay.md) (BR-F4.3 ngày Việt Nam, BR-F4.8 check-in bằng gói PT), [F15](dac-ta-use-case-f15-bao-luu-va-chuyen-nhuong.md) (bảo lưu), issue #292 (N5, S3-14: sự kiện `CheckinRecordedEvent`)
 
 ---
 
@@ -406,7 +407,7 @@ Nguồn dữ liệu duy nhất là bảng `checkins` (F4). F19 nhận tin "vừa
 Nguồn: `erd-v2.dbml` mục 8, migration `V8_01`, `V8_02`, `V4_01`, `V3_01`. **Một migration mới `V9_xx`** (research R1).
 File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây đặt vào mục F của UC ghi ở cột "Dùng ở".
 
-### 1. Bảng và cột
+### 5.1. Bảng và cột
 
 #### `badges` (V8_01, thêm `status` ở `V9_xx`)
 
@@ -444,7 +445,7 @@ Ràng buộc: `uq_member_badges_member_badge UNIQUE (member_id, badge_id)` (BR-F
 
 Không có bảng lưu chuỗi ngày tập hay bảng xếp hạng: tính khi truy vấn (thiết kế dữ liệu mục 8; R4, R6).
 
-### 2. Chuyển trạng thái
+### 5.2. Chuyển trạng thái
 
 **Huy hiệu (`badges.status`):**
 
@@ -456,7 +457,7 @@ Không có bảng lưu chuỗi ngày tập hay bảng xếp hạng: tính khi tr
 
 **Huy hiệu của hội viên (`member_badges`):** chỉ thêm, không sửa, không xóa (BR-F19-06).
 
-### 3. Danh mục nạp sẵn (`V9_xx`)
+### 5.3. Danh mục nạp sẵn (`V9_xx`)
 
 | `code` | `name` | `description` | `rule` | `icon_url` |
 | --- | --- | --- | --- | --- |
@@ -470,7 +471,7 @@ Không có bảng lưu chuỗi ngày tập hay bảng xếp hạng: tính khi tr
 
 Nạp bằng `ON CONFLICT (code) DO UPDATE SET name, description, rule, icon_url` (R1).
 
-### 4. Kiểm tra dữ liệu cần kiểm thử
+### 5.4. Kiểm tra dữ liệu cần kiểm thử
 
 | Ràng buộc | Kiểm thử |
 | --- | --- |
@@ -512,7 +513,7 @@ Vai trò viết tắt: HV = Hội viên, CC = Chủ chuỗi.
 
 API 1, 2 **không có tham số** mã hội viên hay chi nhánh: lấy từ token (BR-F19-09).
 
-### 1. Thành tích của tôi
+### 7.1. Thành tích của tôi
 
 `GET /api/v1/me/achievements`
 
@@ -551,7 +552,7 @@ API 1, 2 **không có tham số** mã hội viên hay chi nhánh: lấy từ tok
 
 Lỗi: `401`; `403` vai trò khác `MEMBER`.
 
-### 2. Bảng xếp hạng chi nhánh
+### 7.2. Bảng xếp hạng chi nhánh
 
 `GET /api/v1/me/leaderboard`
 
@@ -577,7 +578,7 @@ Lỗi: `401`; `403` vai trò khác `MEMBER`.
 
 Lỗi: `401`; `403` vai trò khác `MEMBER`.
 
-### 3. Danh sách huy hiệu (quản lý)
+### 7.3. Danh sách huy hiệu (quản lý)
 
 `GET /api/v1/badges?status=ACTIVE` – `status` không bắt buộc (`ACTIVE` | `INACTIVE`; bỏ trống = tất cả).
 
@@ -593,7 +594,7 @@ Lỗi: `401`; `403` vai trò khác `MEMBER`.
 
 Danh mục nhỏ (vài chục dòng) nên không phân trang. Lỗi: `401`, `403`.
 
-### 4. Thêm huy hiệu
+### 7.4. Thêm huy hiệu
 
 `POST /api/v1/badges`
 
@@ -617,7 +618,7 @@ Kiểm dữ liệu (Bean Validation, `400`):
 
 Lỗi: `400`; `401`; `403`; `409` mã trùng; `422` mốc ngoài 1–365, trùng điều kiện với huy hiệu `ACTIVE` khác.
 
-### 5. Sửa huy hiệu
+### 7.5. Sửa huy hiệu
 
 `PUT /api/v1/badges/{id}` – body như API 4 nhưng **không có `code`** (mã không sửa được).
 
@@ -625,7 +626,7 @@ Lỗi: `400`; `401`; `403`; `409` mã trùng; `422` mốc ngoài 1–365, trùng
 
 Lỗi: `400`; `401`; `403`; `404`; `422` mốc ngoài khoảng, trùng điều kiện, **đổi `ruleType` hoặc `threshold` khi `earnedCount > 0`** (BR-F19-11).
 
-### 6. Ngừng dùng, dùng lại
+### 7.6. Ngừng dùng, dùng lại
 
 `POST /api/v1/badges/{id}/deactivate`, `POST /api/v1/badges/{id}/activate` – không có body.
 
@@ -633,7 +634,7 @@ Lỗi: `400`; `401`; `403`; `404`; `422` mốc ngoài khoảng, trùng điều k
 
 Lỗi: `401`; `403`; `404`; `422` dùng lại khi trùng điều kiện với huy hiệu `ACTIVE` khác.
 
-### 7. Sự kiện vào: `CheckinRecordedEvent` (N5)
+### 7.7. Sự kiện vào: `CheckinRecordedEvent` (N5)
 
 Do F4 phát (issue #292); F19 chỉ nghe.
 

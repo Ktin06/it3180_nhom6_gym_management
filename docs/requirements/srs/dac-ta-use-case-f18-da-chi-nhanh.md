@@ -1,6 +1,7 @@
 # Đặc tả Use Case – F18: Đa chi nhánh
 
 > Ghép từ specs/018-f18-da-chi-nhanh/ (spec.md, data-model.md, contracts/api.md) ngày 10/12/2026 (S3-06). Từ ngày này file này là bản chuẩn.
+> Ghi chú "research Rn" trỏ tới lý do chọn thiết kế trong [research.md](../../../specs/018-f18-da-chi-nhanh/research.md), không ghép vào SRS.
 
 - **Mã chức năng:** F18
 - **Version:** v4 (Mục tiêu); đứng đầu thứ tự cắt (F18 → F19 → F13 → F12), quyết định làm hay cắt ở họp giữa sprint 04/12. Bị cắt thì vẫn giữ đặc tả này, báo cáo ghi "chưa làm"
@@ -658,7 +659,7 @@ Giao diện M-18a và ô chọn chi nhánh M-18b trên thanh trên do Nguyễn A
 Nguồn: `erd-v2.dbml`, migration `V2_01`, `V3_04` (`packages`), `V3_05` (`memberships`), `V7_01` (`staff`). **Không có migration mới** (research R1).
 File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây đặt vào mục F của UC ghi ở cột "Dùng ở".
 
-### 1. Bảng và cột
+### 5.1. Bảng và cột
 
 #### `branches` (V2_01) – F18 ghi
 
@@ -690,7 +691,7 @@ Không có cột `version`: chống trùng bằng khóa dòng (research R3).
 | `invoices` | `branch_id` (NOT NULL) | Chi nhánh bán; doanh thu toàn chuỗi cộng theo cột này (BR-F18-12) | UC-F18.8 |
 | `audit_logs` | `branch_id` (FK, rỗng được) | Id chi nhánh cho thao tác trên `branches`; rỗng cho gói toàn chuỗi (BR-F18-13) | UC-F18.2, 3, 6 |
 
-### 2. Trạng thái chi nhánh
+### 5.2. Trạng thái chi nhánh
 
 ```text
 ACTIVE --(chủ chuỗi ngừng; không áp dụng CN01)--> INACTIVE
@@ -699,7 +700,7 @@ INACTIVE --(chủ chuỗi mở lại)--> ACTIVE
 
 Ngừng không đổi trạng thái của bất kỳ bảng nào khác (BR-F18-03).
 
-### 3. Năm con số việc dở (research R4)
+### 5.3. Năm con số việc dở (research R4)
 
 | Con số | Bảng | Điều kiện |
 | --- | --- | --- |
@@ -709,7 +710,7 @@ Ngừng không đổi trạng thái của bất kỳ bảng nào khác (BR-F18-0
 | `upcomingPtSessions` | `pt_sessions` | `branch_id = :id`, `start_at > now()`, `status = 'BOOKED'` |
 | `pendingInvoices` | `invoices` | `branch_id = :id`, `status = 'PENDING'` |
 
-### 4. Kiểm thử ràng buộc
+### 5.4. Kiểm thử ràng buộc
 
 | Ràng buộc | Cách kiểm | AC |
 | --- | --- | --- |
@@ -759,7 +760,7 @@ Vai trò viết tắt: CC = Chủ chuỗi, QL = Quản lý chi nhánh, LT = Lễ
 | — | `POST /api/v1/class-sessions/{id}/bookings`, `GET /api/v1/class-bookings/{id}`, `PUT /api/v1/class-bookings/{id}/cancel` (có sẵn, F8; LT phục vụ hội viên chi nhánh khác) | LT, HV | UC-F18.7 A1 | Issue F8 |
 | — | `GET /api/v1/reports/{packages,trainers,classes,retention}`, `GET /api/v1/reports/{type}/export` (F16; CC bỏ trống `branchId` = toàn chuỗi) | CC, QL | UC-F18.8 | S3-28 |
 
-### 1. Danh sách chi nhánh
+### 7.1. Danh sách chi nhánh
 
 `GET /api/v1/branches?status=ACTIVE`
 
@@ -787,13 +788,13 @@ Vai trò viết tắt: CC = Chủ chuỗi, QL = Quản lý chi nhánh, LT = Lễ
 
 Nhân viên nhận mảng một phần tử. Lỗi: `400` (`status` sai), `401`, `403` (HV; nhân viên của chi nhánh `INACTIVE`).
 
-### 2. Chi tiết chi nhánh
+### 7.2. Chi tiết chi nhánh
 
 `GET /api/v1/branches/{id}` → `200 OK`, một phần tử như mục 1.
 
 Lỗi: `401`, `403`, `404` *"Không tìm thấy chi nhánh."* (không tồn tại; nhân viên xem chi nhánh khác).
 
-### 3. Thêm chi nhánh
+### 7.3. Thêm chi nhánh
 
 `POST /api/v1/branches`
 
@@ -811,19 +812,19 @@ Lỗi: `401`, `403`, `404` *"Không tìm thấy chi nhánh."* (không tồn tạ
 | `openTime`, `closeTime` | Có | `HH:mm`; `closeTime > openTime` | *"Giờ đóng cửa phải sau giờ mở cửa."* |
 | `capacity` | Không | số nguyên > 0 | *"Sức chứa phải lớn hơn 0."* |
 
-`201 Created`: phần tử như mục 1, `status = "ACTIVE"`. Ghi nhật ký `CREATE` `branches`.
+`201 Created`: phần tử như mục 7.1, `status = "ACTIVE"`. Ghi nhật ký `CREATE` `branches`.
 
 Lỗi: `400`, `401`, `403`, `409` *"Mã chi nhánh 'CN02' đã tồn tại."*
 
-### 4. Sửa chi nhánh
+### 7.4. Sửa chi nhánh
 
-`PUT /api/v1/branches/{id}` – body như mục 3, gửi đủ các trường sửa được (thay toàn bộ). `code` có trong body thì bị bỏ qua.
+`PUT /api/v1/branches/{id}` – body như mục 7.3, gửi đủ các trường sửa được (thay toàn bộ). `code` có trong body thì bị bỏ qua.
 
 `200 OK`: phần tử như mục 1. Ghi nhật ký `UPDATE` với các trường đổi (BR-F18-13). Không đổi gì thì không ghi nhật ký (BR-F17).
 
 Lỗi: `400`, `401`, `403`, `404`.
 
-### 5. Việc dở trước khi ngừng
+### 7.5. Việc dở trước khi ngừng
 
 `GET /api/v1/branches/{id}/open-items`
 
@@ -834,13 +835,13 @@ Lỗi: `400`, `401`, `403`, `404`.
   "upcomingPtSessions": 0, "pendingInvoices": 1 }
 ```
 
-Cách đếm: `data-model.md` mục 3. Gọi được cho chi nhánh `INACTIVE` (để xem lại). Lỗi: `401`, `403`, `404`.
+Cách đếm: mục 5.3. Gọi được cho chi nhánh `INACTIVE` (để xem lại). Lỗi: `401`, `403`, `404`.
 
-### 6. Ngừng hoạt động
+### 7.6. Ngừng hoạt động
 
 `PUT /api/v1/branches/{id}/deactivate` – không có body.
 
-`200 OK`: phần tử như mục 1, `status = "INACTIVE"`. Ghi nhật ký `UPDATE` trường `status`.
+`200 OK`: phần tử như mục 7.1, `status = "INACTIVE"`. Ghi nhật ký `UPDATE` trường `status`.
 
 | Mã | Khi nào | Thông báo |
 | --- | --- | --- |
@@ -849,13 +850,13 @@ Cách đếm: `data-model.md` mục 3. Gọi được cho chi nhánh `INACTIVE` 
 | `422` | `code = CN01` | *"Không thể ngừng chi nhánh mặc định, vì hội viên tự đăng ký được gắn vào chi nhánh này."* |
 | `422` | Đã `INACTIVE` | *"Chi nhánh đã ngừng hoạt động."* |
 
-### 7. Mở lại
+### 7.7. Mở lại
 
-`PUT /api/v1/branches/{id}/activate` – không có body. `200 OK` như mục 1, `status = "ACTIVE"`.
+`PUT /api/v1/branches/{id}/activate` – không có body. `200 OK` như mục 7.1, `status = "ACTIVE"`.
 
 Lỗi: `401`, `403`, `404`, `422` *"Chi nhánh đang hoạt động."*
 
-### 8. Danh mục gói: phần đổi cho chủ chuỗi (S3-25)
+### 7.8. Danh mục gói: phần đổi cho chủ chuỗi (S3-25)
 
 `POST /api/v1/packages` – thêm trường `branchId` vào body của F3:
 
@@ -865,13 +866,13 @@ Lỗi: `401`, `403`, `404`, `422` *"Chi nhánh đang hoạt động."*
 ```
 
 - CC: `branchId` rỗng = gói toàn chuỗi; có giá trị thì chi nhánh phải tồn tại (`404`) và `ACTIVE` (`422` *"Chi nhánh đã ngừng hoạt động."*).
-- QL: `branchId` bị bỏ qua, luôn là chi nhánh mình (như F3).
+- QL: `branchId` bị bỏ qua, luôn là chi nhánh mình (BR-F18-04; SRS F3 AC-F3.2.1-04 sửa theo).
 
 `PUT /api/v1/packages/{id}`, `PUT /api/v1/packages/{id}/deactivate`: CC làm được với mọi gói; QL giữ BR-F3-07 (`403` với gói toàn chuỗi, gói chi nhánh khác). Không đổi được `branchId` của gói đã tạo (như `code`, `type`).
 
 `GET /api/v1/packages?branchId=2`: CC lọc gói của chi nhánh 2 **và** gói toàn chuỗi; không gửi thì mọi gói (như hiện nay). QL, LT gửi thì bị bỏ qua. Phần tử đã có `branchId` (rỗng = toàn chuỗi); giao diện hiện nhãn "Toàn chuỗi".
 
-### 9. Check-in hội viên chi nhánh khác (issue F4, F2)
+### 7.9. Check-in hội viên chi nhánh khác (issue F4, F2)
 
 Không đổi đường dẫn, body, phản hồi. Đổi điều kiện phạm vi (research R5):
 
@@ -881,11 +882,11 @@ Không đổi đường dẫn, body, phản hồi. Đổi điều kiện phạm 
 - Không thỏa: `404` *"Không tìm thấy hội viên."* như hiện nay.
 - `GET /api/v1/members?branchId=2`: CC lọc theo `members.home_branch_id`; không gửi thì mọi chi nhánh (như hiện nay); `branchId` không tồn tại trả `404`. QL, LT gửi thì bị bỏ qua (BR-F18-04, BR-F18-05).
 
-### 10. Đặt lớp cho hội viên chi nhánh khác (issue F8)
+### 7.10. Đặt lớp cho hội viên chi nhánh khác (issue F8)
 
 `POST /api/v1/class-sessions/{id}/bookings`, `GET /api/v1/class-bookings/{id}`, `PUT /api/v1/class-bookings/{id}/cancel` với LT: cho phép khi chi nhánh của LT = chi nhánh buổi học **và** (hội viên thuộc chi nhánh đó **hoặc** `canServeVisitingMember`). Không thỏa: `403` như F8 hiện nay. HV tự đặt: không đổi.
 
-### 11. Báo cáo toàn chuỗi (S3-28)
+### 7.11. Báo cáo toàn chuỗi (S3-28)
 
 Bốn API xem và API xuất của F16 không đổi tham số. Đổi ý nghĩa với CC:
 
@@ -896,7 +897,7 @@ Bốn API xem và API xuất của F16 không đổi tham số. Đổi ý nghĩa
 
 Phản hồi thêm trường `scope`: `"BRANCH"` hoặc `"CHAIN"`, và `branch` rỗng khi `scope = "CHAIN"`. File xuất ghi "Toàn chuỗi" ở chỗ tên chi nhánh. QL: không đổi.
 
-### 12. Hàm nội bộ dùng chung (không phải API)
+### 7.12. Hàm nội bộ dùng chung (không phải API)
 
 ```java
 // feature/branch/service/BranchAccessService.java (S3-30)

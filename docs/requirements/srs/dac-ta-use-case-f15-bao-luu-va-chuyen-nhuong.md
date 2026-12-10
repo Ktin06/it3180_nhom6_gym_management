@@ -1,6 +1,7 @@
 # Đặc tả Use Case – F15: Bảo lưu và chuyển nhượng gói
 
 > Ghép từ specs/015-f15-bao-luu-va-chuyen-nhuong/ (spec.md, data-model.md, contracts/api.md) ngày 10/12/2026 (S3-06). Từ ngày này file này là bản chuẩn.
+> Ghi chú "research Rn" trỏ tới lý do chọn thiết kế trong [research.md](../../../specs/015-f15-bao-luu-va-chuyen-nhuong/research.md), không ghép vào SRS.
 
 - **Mã chức năng:** F15
 - **Version:** v3 (Mục tiêu)
@@ -431,7 +432,7 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
   - **AC-F15.5.1-04: Hoa hồng PT của gói nhận** (BR-F15-10)
     - **Given** Gói PT nhận chuyển nhượng, huấn luyện viên xác nhận một buổi
     - **When** Tính `commission_amount` (F9)
-    - **Then** Dùng dòng hóa đơn của gói gốc, tìm qua `membership_transfers` (ERD `pt_sessions.commission_amount`). Mã F9 hiện chưa làm (xem mục 5)
+    - **Then** Dùng dòng hóa đơn của gói gốc, tìm qua `membership_transfers` (ERD `pt_sessions.commission_amount`). Mã F9 hiện chưa làm (xem mục 6)
   - **AC-F15.5.1-05: Hóa đơn phí tại quầy không tự hủy** (BR-F15-11)
     - **Given** Hóa đơn phí chuyển nhượng `PENDING`, `source = COUNTER`, đã quá `PENDING_INVOICE_TTL_DAYS` ngày
     - **When** Tác vụ tự hủy hóa đơn chờ (F7) chạy
@@ -484,7 +485,7 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
 - **BR-F15-10:** Hóa đơn phí `PAID` thì, trong cùng giao dịch: kiểm lại BR-F15-07 về số buổi; gói cũ `TRANSFERRED`; gói mới cho người nhận như bảng mục 3.5 F; chuyển nhượng `COMPLETED`. Hết buổi giữa chừng thì không nhận phí, hủy yêu cầu và hóa đơn.
 - **BR-F15-11:** Hóa đơn phí `CANCELLED` thì chuyển nhượng `CANCELLED`, gói cũ giữ nguyên. Người nhận ngừng hoạt động trước khi thu phí thì lễ tân hủy hóa đơn (UC-F15.5 A3). Hóa đơn phí lập tại quầy (`COUNTER`) không tự hủy theo `PENDING_INVOICE_TTL_DAYS` (tác vụ đó chỉ cho `MEMBER_PORTAL`, F7).
 - **BR-F15-12:** Lễ tân, quản lý chỉ thao tác gói có `branch_id` = chi nhánh mình, hoặc gói toàn chuỗi của hội viên có `home_branch_id` = chi nhánh mình. Ngoài phạm vi trả `404`. Chủ chuỗi xem mọi chi nhánh và chỉ được duyệt, từ chối, kết thúc bảo lưu sớm; chủ chuỗi tạo yêu cầu bảo lưu, tạo chuyển nhượng hoặc thu phí trả `403` (BR-F18-05, chốt lại 02/12). Chỉ quản lý, chủ chuỗi duyệt, từ chối, kết thúc bảo lưu sớm (S3).
-- **BR-F15-14:** Không đặt lớp nhóm hoặc buổi PT mới vào ngày nằm trong kỳ bảo lưu `APPROVED` của gói (kể cả kỳ chưa bắt đầu). F8, F9 kiểm khi đặt (mục 5).
+- **BR-F15-14:** Không đặt lớp nhóm hoặc buổi PT mới vào ngày nằm trong kỳ bảo lưu `APPROVED` của gói (kể cả kỳ chưa bắt đầu). F8, F9 kiểm khi đặt (mục 6).
 - **BR-F15-13:** Duyệt, từ chối, kết thúc sớm bảo lưu và hoàn tất chuyển nhượng ghi `audit_logs` qua `AuditLogService` (N3), gồm giá trị cũ và mới của `end_date`, `status` (S9, F17).
 - **Tham số:** `FREEZE_MIN_DAYS`, `FREEZE_MAX_DAYS`, `FREEZE_MAX_TIMES`, `TRANSFER_MIN_DAYS`, `TRANSFER_FEE` đọc từ `system_configs` (quy tắc mã số 15).
 - **Phi chức năng:** NF6 – duyệt bảo lưu, thu phí chuyển nhượng dùng khóa lạc quan `memberships.version`; xung đột trả `409`.
@@ -496,7 +497,7 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
 Nguồn: `erd-v2.dbml`, migration `V3_05`, `V3_06`, `V3_07`, `V6_06`. **Không có migration mới** (research R1).
 File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây đặt vào mục F của UC ghi ở cột "Dùng ở".
 
-### 1. Bảng và cột
+### 5.1. Bảng và cột
 
 #### `membership_freezes` (V3_06)
 
@@ -538,12 +539,12 @@ Chỉ mục: `ix_membership_freezes_membership_id`.
 | `memberships` | `freeze_count` | `+ 1` khi duyệt; không giảm | UC-F15.2 |
 | `memberships` | `status` | `ACTIVE` ↔ `FROZEN`; gói cũ → `TRANSFERRED`; gói mới `ACTIVE` | UC-F15.2, 3, 5 |
 | `memberships` | `version` | Khóa lạc quan | UC-F15.2, 3, 5 |
-| `memberships` (gói mới) | xem mục 3 | Tạo dòng mới | UC-F15.5 |
+| `memberships` (gói mới) | xem mục 5.3 | Tạo dòng mới | UC-F15.5 |
 | `invoices` | `member_id` = `to_member_id`; `source = COUNTER`; `status` | Tạo `PENDING`; `PAID` hoặc `CANCELLED` qua F5 | UC-F15.4, 5 |
 | `invoice_items` | `item_type = TRANSFER_FEE`, `package_id` và `product_id` rỗng, `quantity = 1`, `unit_price = amount = fee`, `discount_amount = 0` | Tạo qua N2 | UC-F15.4 |
 | `audit_logs` | `action`, `entity`, `entity_id`, `old_value`, `new_value` | Ghi qua N3 | UC-F15.2, 3, 5 |
 
-### 2. Chuyển trạng thái
+### 5.2. Chuyển trạng thái
 
 **Yêu cầu bảo lưu (`membership_freezes.status`):**
 
@@ -569,7 +570,7 @@ PENDING ──hóa đơn PAID──▶ COMPLETED   (gói cũ ACTIVE → TRANSFER
    └──thu phí mà gói hết buổi / không ACTIVE──▶ CANCELLED, hóa đơn CANCELLED (R4)
 ```
 
-### 3. Gói mới của người nhận (UC-F15.5)
+### 5.3. Gói mới của người nhận (UC-F15.5)
 
 | Cột | Giá trị |
 | --- | --- |
@@ -583,7 +584,7 @@ PENDING ──hóa đơn PAID──▶ COMPLETED   (gói cũ ACTIVE → TRANSFER
 
 Thứ tự ghi: gói cũ `TRANSFERRED` và flush **trước**, rồi mới lưu gói mới (`uq_one_active_per_type` không bị chạm vì khác `member_id`, nhưng giữ thói quen của checklist-review).
 
-### 4. Kiểm tra dữ liệu (validation)
+### 5.4. Kiểm tra dữ liệu (validation)
 
 | Trường | Quy tắc | Lỗi |
 | --- | --- | --- |
@@ -631,7 +632,7 @@ CC không làm việc tại quầy (BR-F18-05, chốt lại 02/12): API 1, 6 và
 | — | `POST /api/v1/invoices/{id}/payments` (có sẵn, F5) | LT, QL | UC-F15.5 |
 | — | `PUT /api/v1/invoices/{id}/cancel` (có sẵn, F5) | LT, QL, CC | UC-F15.5 A2 |
 
-### 1. Tạo yêu cầu bảo lưu
+### 7.1. Tạo yêu cầu bảo lưu
 
 `POST /api/v1/membership-freezes`
 
@@ -651,7 +652,7 @@ CC không làm việc tại quầy (BR-F18-05, chốt lại 02/12): API 1, 6 và
 
 Lỗi: `400` (E1), `401`, `403` (E2), `404` (E3), `409` (E4 đã có yêu cầu chờ), `422` (E5, xem spec UC-F15.1).
 
-### 2. Duyệt
+### 7.2. Duyệt
 
 `POST /api/v1/membership-freezes/{id}/approve` – không có body.
 
@@ -665,7 +666,7 @@ Lỗi: `400` (E1), `401`, `403` (E2), `404` (E3), `409` (E4 đã có yêu cầu 
 
 Lỗi: `403` lễ tân; `404`; `409` không còn `PENDING` hoặc duyệt trùng; `422` kiểm lại không đạt.
 
-### 3. Từ chối
+### 7.3. Từ chối
 
 `POST /api/v1/membership-freezes/{id}/reject` – không có body.
 
@@ -673,7 +674,7 @@ Lỗi: `403` lễ tân; `404`; `409` không còn `PENDING` hoặc duyệt trùng
 
 Lỗi: `403`, `404`, `409`.
 
-### 4. Hủy yêu cầu hoặc kết thúc bảo lưu sớm
+### 7.4. Hủy yêu cầu hoặc kết thúc bảo lưu sớm
 
 `POST /api/v1/membership-freezes/{id}/cancel` – không có body.
 
@@ -692,13 +693,13 @@ Lỗi: `403`, `404`, `409`.
 
 Lỗi: `403` lễ tân với yêu cầu `APPROVED`; `404`; `409` đã `REJECTED`, `CANCELLED` hoặc đã qua `to_date`.
 
-### 5. Danh sách yêu cầu bảo lưu
+### 7.5. Danh sách yêu cầu bảo lưu
 
 `GET /api/v1/membership-freezes?status=PENDING&memberId=30&page=0&size=20`
 
-`200 OK`: `PageResponse` gồm các phần tử như mục 1, sắp `createdAt` giảm dần. Lọc theo chi nhánh của người gọi (CC thấy mọi chi nhánh, có thêm `branchId`).
+`200 OK`: `PageResponse` gồm các phần tử như mục 7.1, sắp `createdAt` giảm dần. Lọc theo chi nhánh của người gọi (CC thấy mọi chi nhánh, có thêm `branchId`).
 
-### 6. Tạo chuyển nhượng
+### 7.6. Tạo chuyển nhượng
 
 `POST /api/v1/membership-transfers`
 
@@ -719,11 +720,11 @@ Lỗi: `403` lễ tân với yêu cầu `APPROVED`; `404`; `409` đã `REJECTED`
 
 Lỗi: `400`; `401`; `403`; `404`; `409` đã có chuyển nhượng chờ; `422` (E5, xem spec UC-F15.4).
 
-### 7. Danh sách chuyển nhượng
+### 7.7. Danh sách chuyển nhượng
 
-`GET /api/v1/membership-transfers?status=PENDING&page=0&size=20` → `PageResponse` như mục 6, thêm `toMembershipId` khi `COMPLETED`.
+`GET /api/v1/membership-transfers?status=PENDING&page=0&size=20` → `PageResponse` như mục 7.6, thêm `toMembershipId` khi `COMPLETED`.
 
-### 8. Thay đổi ở API F5 có sẵn
+### 7.8. Thay đổi ở API F5 có sẵn
 
 - `POST /api/v1/invoices/{id}/payments`: hóa đơn có dòng `TRANSFER_FEE` thì `PaymentConfirmationDto` có thêm `completedTransfer: { "transferId": 3, "toMembershipId": 51 }`. Gói hết buổi giữa chừng trả `422` *"Gói tập đã hết buổi hoặc không còn sử dụng được. Yêu cầu chuyển nhượng và hóa đơn phí đã bị hủy."* (research R4).
 - `PUT /api/v1/invoices/{id}/cancel`: không đổi đầu ra; chuyển nhượng `PENDING` đi kèm chuyển `CANCELLED`.

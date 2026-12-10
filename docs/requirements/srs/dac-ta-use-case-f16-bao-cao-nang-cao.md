@@ -1,6 +1,7 @@
 # Đặc tả Use Case – F16: Báo cáo nâng cao
 
 > Ghép từ specs/016-f16-bao-cao-nang-cao/ (spec.md, data-model.md, contracts/api.md) ngày 10/12/2026 (S3-06). Từ ngày này file này là bản chuẩn.
+> Ghi chú "research Rn" trỏ tới lý do chọn thiết kế trong [research.md](../../../specs/016-f16-bao-cao-nang-cao/research.md), không ghép vào SRS.
 
 - **Mã chức năng:** F16
 - **Version:** v3 (Mục tiêu); phần báo cáo toàn chuỗi thuộc F18 (v4)
@@ -12,7 +13,7 @@
   - [Thiết kế dữ liệu](../../design/erd/thiet-ke-du-lieu.md) – ràng buộc "Giảm giá phân bổ xuống dòng" (dòng 132)
   - [Quy tắc mã nguồn](../../guides/quy-tac-ma-nguon.md) – "Báo cáo doanh thu dùng `LEFT JOIN` với `members`" (F6, F16)
   - [ADR 0012](../../decisions/0012-quy-uoc-ma-truy-vet.md)
-  - Liên quan: [F6](dac-ta-use-case-f6-dashboard-co-ban.md) (BR-F6.2 toàn vẹn doanh thu, BR-F6.4 ngày giờ Việt Nam), [F5](dac-ta-use-case-f5-thanh-toan-tai-quay.md) (hoàn tiền), [F9](dac-ta-use-case-f9-huan-luyen-vien.md) (BR-F9.8 hoa hồng), [F12](../../../specs/012-f12-ban-hang-kho/spec.md) (BR-F12-16), [F14](../../../specs/014-f14-khuyen-mai/spec.md) (BR-F14-06), [F15](../../../specs/015-f15-bao-luu-va-chuyen-nhuong/spec.md) (AC-F15.5.1-04)
+  - Liên quan: [F6](dac-ta-use-case-f6-dashboard-co-ban.md) (BR-F6.2 toàn vẹn doanh thu, BR-F6.4 ngày giờ Việt Nam), [F5](dac-ta-use-case-f5-thanh-toan-tai-quay.md) (hoàn tiền), [F9](dac-ta-use-case-f9-huan-luyen-vien.md) (BR-F9.8 hoa hồng), [F12](dac-ta-use-case-f12-ban-hang-kho.md) (BR-F12-16), [F14](dac-ta-use-case-f14-khuyen-mai.md) (BR-F14-06), [F15](dac-ta-use-case-f15-bao-luu-va-chuyen-nhuong.md) (AC-F15.5.1-04)
 
 ---
 
@@ -455,7 +456,7 @@ UC-F16.1 đến UC-F16.4 dùng chung bộ lọc và quy tắc phân quyền (BR-
   - **Buổi PT:** `pt_sessions.branch_id` = chi nhánh, ngày Việt Nam của `start_at` (ngày tập) trong kỳ, kể cả buổi xác nhận muộn sang ngày sau (chốt 02/12). Không dùng `confirmed_at`. Cột "PT đã dạy" = số buổi `DONE`; "hội viên vắng" = `NO_SHOW`; "chưa xác nhận" = `BOOKED` có `end_at` trước thời điểm xem. Buổi `CANCELLED` không đếm.
   - **Buổi lớp:** `class_sessions.branch_id` = chi nhánh, `trainer_id` là huấn luyện viên (người dạy thực tế, đã tính dạy thay), ngày Việt Nam của `start_at` trong kỳ, `status ≠ CANCELLED`, `end_at` trước thời điểm xem. Cột "buổi lớp đã dạy" = số buổi; "lượt đến lớp" = số `class_bookings` `ATTENDED` của các buổi đó.
   - Sắp xếp theo "PT đã dạy" giảm dần, rồi họ tên.
-- **BR-F16-07:** Hoa hồng của huấn luyện viên = tổng `pt_sessions.commission_amount` của các buổi `DONE` ở BR-F16-06. F16 **không tự tính lại** hoa hồng; số đã chốt lúc xác nhận buổi (F9, bản chốt phạm vi dòng 120) là nguồn duy nhất, để báo cáo khớp bảng lương F13 (trưởng nhóm chốt 02/12). Hoa hồng thuộc kỳ của ngày tập như BR-F16-06; F13 cần dùng cùng mốc để hoa hồng tháng ở báo cáo và bảng lương bằng nhau (ghi vào đặc tả F13). Bảng lương F13 là lương của **người**, báo cáo F16 là hoa hồng phát sinh **tại chi nhánh**: hai số chỉ bằng nhau khi huấn luyện viên không chuyển chi nhánh trong tháng (chuyển chi nhánh có từ v4, F18), vì `pt_sessions.branch_id` là chi nhánh của huấn luyện viên lúc đặt buổi (trưởng nhóm chốt 02/12). Buổi của gói nhận chuyển nhượng hiện có hoa hồng 0 do lỗi G1 ở F9; khi F9 sửa (mục 5), các buổi xác nhận sau đó tự đúng, F16 không đổi gì.
+- **BR-F16-07:** Hoa hồng của huấn luyện viên = tổng `pt_sessions.commission_amount` của các buổi `DONE` ở BR-F16-06. F16 **không tự tính lại** hoa hồng; số đã chốt lúc xác nhận buổi (F9, bản chốt phạm vi dòng 120) là nguồn duy nhất, để báo cáo khớp bảng lương F13 (trưởng nhóm chốt 02/12). Hoa hồng thuộc kỳ của ngày tập như BR-F16-06; F13 cần dùng cùng mốc để hoa hồng tháng ở báo cáo và bảng lương bằng nhau (ghi vào đặc tả F13). Bảng lương F13 là lương của **người**, báo cáo F16 là hoa hồng phát sinh **tại chi nhánh**: hai số chỉ bằng nhau khi huấn luyện viên không chuyển chi nhánh trong tháng (chuyển chi nhánh có từ v4, F18), vì `pt_sessions.branch_id` là chi nhánh của huấn luyện viên lúc đặt buổi (trưởng nhóm chốt 02/12). Buổi của gói nhận chuyển nhượng hiện có hoa hồng 0 do lỗi G1 ở F9; khi F9 sửa (mục 6), các buổi xác nhận sau đó tự đúng, F16 không đổi gì.
 - **BR-F16-08:** Báo cáo theo lớp gộp theo `class_sessions.class_type_id`, chi nhánh đang xem, ngày Việt Nam của `start_at` trong kỳ (giờ bắt đầu thực tế, kể cả buổi đã đổi giờ). Cho mỗi loại lớp:
   - **Số buổi** = buổi `status ≠ CANCELLED` có `end_at` trước thời điểm xem (mã F8 hiện không chuyển buổi sang `COMPLETED`, nên dựa vào giờ kết thúc). **Buổi bị hủy** = buổi `CANCELLED` trong kỳ.
   - **Tổng chỗ** = tổng `capacity` của các buổi được tính. **Lượt đặt** = chỗ đặt `status ≠ CANCELLED` của các buổi đó. **Có mặt** = `ATTENDED`. **Vắng** = `NO_SHOW`.
@@ -487,7 +488,7 @@ UC-F16.1 đến UC-F16.4 dùng chung bộ lọc và quy tắc phân quyền (BR-
 Nguồn: `erd-v2.dbml`. **Không có migration mới** (research R1). F16 **chỉ đọc** các bảng dưới đây.
 File này là **mục F** của SRS; khi xuất SRS, mỗi bảng đặt vào mục F của UC ghi ở cột "Dùng ở".
 
-### 1. Bảng và cột được đọc
+### 5.1. Bảng và cột được đọc
 
 #### `invoices`
 
@@ -554,7 +555,7 @@ File này là **mục F** của SRS; khi xuất SRS, mỗi bảng đặt vào m�
 | `users` | `role` | Chỉ `TRAINER` | UC-F16.2 |
 | `branches` | `id`, `code`, `name` | Qua `BranchLookupService.listAll()` (R6); phần đầu file, tên file | UC-F16.1–5 |
 
-### 2. Mô hình kết quả (không lưu, chỉ trả về)
+### 5.2. Mô hình kết quả (không lưu, chỉ trả về)
 
 #### Dòng báo cáo theo gói – `PackageReportRow`
 
@@ -621,7 +622,7 @@ WHERE m.sold_branch_id = :branchId
 GROUP BY m.package_type
 ```
 
-### 3. Chuyển trạng thái
+### 5.3. Chuyển trạng thái
 
 Không có. F16 không đổi trạng thái nào.
 
@@ -676,7 +677,7 @@ Phần đầu chung của mọi phản hồi xem (API 1–4):
 
 Tiền là số nguyên VND (kiểu `long` cho tổng, R4). Tỷ lệ là phần trăm 1 chữ số thập phân hoặc `null` (R5).
 
-### 1. Doanh thu theo gói
+### 7.1. Doanh thu theo gói
 
 `GET /api/v1/reports/packages?from=2026-11-01&to=2026-11-30`
 
@@ -694,7 +695,7 @@ Tiền là số nguyên VND (kiểu `long` cho tổng, R4). Tỷ lệ là phần
 }
 ```
 
-### 2. Theo huấn luyện viên
+### 7.2. Theo huấn luyện viên
 
 `GET /api/v1/reports/trainers?from=…&to=…`
 
@@ -708,7 +709,7 @@ Tiền là số nguyên VND (kiểu `long` cho tổng, R4). Tỷ lệ là phần
 }
 ```
 
-### 3. Theo lớp
+### 7.3. Theo lớp
 
 `GET /api/v1/reports/classes?from=…&to=…`
 
@@ -721,7 +722,7 @@ Tiền là số nguyên VND (kiểu `long` cho tổng, R4). Tỷ lệ là phần
 }
 ```
 
-### 4. Tỷ lệ giữ chân
+### 7.4. Tỷ lệ giữ chân
 
 `GET /api/v1/reports/retention?from=…&to=…`
 
@@ -740,7 +741,7 @@ Tiền là số nguyên VND (kiểu `long` cho tổng, R4). Tỷ lệ là phần
 
 Luôn trả đủ ba dòng `TIME`, `SESSION`, `PT` theo thứ tự này, kể cả dòng bằng 0. `pendingWindow = true` khi `to + 30` ngày sau hôm nay (BR-F16-09): giao diện và file xuất in ghi chú "tỷ lệ có thể còn tăng".
 
-### 5. Xuất file
+### 7.5. Xuất file
 
 `GET /api/v1/reports/{type}/export?format=xlsx&from=…&to=…&branchId=…`
 
