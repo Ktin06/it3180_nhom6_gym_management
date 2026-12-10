@@ -424,4 +424,4 @@ Viết tắt: CC, QL, LT, HLV, HV như contracts. "Chi nhánh NV" = `staff.branc
 
 ## Phase 14: Convergence (S3-42, #384)
 
-- [ ] T079 [US8] Chốt với Hoàng Kim Tiến và người giữ API F4 cách trả tên chi nhánh gốc cho kết quả tìm hội viên chi nhánh khác trong `GET /api/v1/checkins/search-member`, giữ phạm vi BR-F18-07. Sau khi API trả dữ liệu đã chốt, hoàn tất nhãn và kiểm thử của T046 (UC-F18.7, T046, missing).
+- [x] T079 [US8] Chốt với Hoàng Kim Tiến và người giữ API F4 cách trả tên chi nhánh gốc cho kết quả tìm hội viên chi nhánh khác trong `GET /api/v1/checkins/search-member`, giữ phạm vi BR-F18-07. Sau khi API trả dữ liệu đã chốt, hoàn tất nhãn và kiểm thử của T046 (UC-F18.7, T046, missing).
