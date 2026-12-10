@@ -1,0 +1,108 @@
+.branch-management {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+
+.branch-management header,
+.branch-list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.branch-management header {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.branch-management h2 {
+  margin: 0;
+}
+.branch-list-controls {
+  margin-bottom: 16px;
+}
+.branch-list-controls label {
+  display: grid;
+  gap: 4px;
+}
+.branch-list-controls select {
+  min-height: 32px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font: inherit;
+}
+.branch-list {
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+  border-collapse: collapse;
+}
+.branch-list th,
+.branch-list td {
+  padding: 8px;
+  vertical-align: top;
+  border-bottom: 1px solid #eee;
+  overflow-wrap: anywhere;
+}
+.branch-list small {
+  display: block;
+  margin-bottom: 4px;
+}
+.branch-form-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+.branch-open-items {
+  display: grid;
+  gap: 4px;
+}
+.branch-open-items > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.branch-open-items dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 820px) {
+  .branch-list,
+  .branch-list tbody {
+    display: grid;
+    gap: 12px;
+  }
+  .branch-list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .branch-list tbody tr {
+    display: grid;
+    border: 1px solid #eee;
+    border-radius: 8px;
+  }
+  .branch-list td {
+    border: 0;
+  }
+  .branch-list td::before {
+    display: block;
+    color: #595959;
+    content: attr(data-label);
+  }
+}
+
+@media (max-width: 560px) {
+  .branch-form-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .branch-management .ant-card-body {
+    padding: 12px;
+  }
+}

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { describe, expect, it, vi } from 'vitest'
@@ -28,6 +28,48 @@ async function fill(user: ReturnType<typeof userEvent.setup>, label: string, tex
 }
 
 describe('form thêm và sửa gói tập F3', () => {
+  it.each([
+    ['chain', null],
+    ['2', 2],
+  ])('TC-F18.6.1-01b: chủ chuỗi tạo gói trong phạm vi %s', async (scope, branchId) => {
+    const api = createMockPackagesApi()
+    const create = vi.spyOn(api, 'create')
+    render(
+      <PackageFormModal
+        pkg={null}
+        api={api}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+        branches={[
+          { id: 2, name: 'Cầu Giấy', code: 'CN02', status: 'ACTIVE' },
+          { id: 3, name: 'Đã đóng', code: 'CN03', status: 'INACTIVE' },
+        ]}
+      />,
+    )
+    expect(screen.getByRole('option', { name: 'Toàn chuỗi' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /Đã đóng/ })).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Phạm vi'), { target: { value: scope } })
+    for (const [label, value] of Object.entries({
+      'Mã gói': 'TC-TIME-30',
+      'Tên gói': 'Gói 30 ngày',
+      'Thời hạn (ngày)': '30',
+      'Giá bán (VND)': '900000',
+    }))
+      fireEvent.change(screen.getByLabelText(label), { target: { value } })
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu gói' }))
+    await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ branchId })))
+  })
+
+  it('TC-F18.6.1-04b: gói toàn chuỗi hiển thị phạm vi cố định khi sửa', async () => {
+    const api = createMockPackagesApi()
+    const list = await api.list({ page: 0, size: 20 })
+    const pkg = list.content.find((item) => item.branchId === null)!
+    render(
+      <PackageFormModal pkg={pkg} api={api} branches={[]} onClose={vi.fn()} onSaved={vi.fn()} />,
+    )
+    expect(screen.getByText('Toàn chuỗi')).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Phạm vi' })).not.toBeInTheDocument()
+  })
   it('TC-F3.2.1-01b: Thêm gói TIME hợp lệ gửi đúng DTO không chứa sessionCount và gọi onSaved', async () => {
     const user = userEvent.setup()
     const timeApi = createMockPackagesApi()

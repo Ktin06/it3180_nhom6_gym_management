@@ -207,4 +207,4 @@ T041 EquipmentTable  |  T042 EquipmentForm  |  T043 BreakdownDialog  |  T044 Sch
 
 ## Phase 13: Convergence
 
-- [ ] T053 Đối chiếu hợp đồng hoàn tất phiếu báo nhầm với người phụ trách API. Khi API cho phép ghi dấu “Báo nhầm” vào đầu nội dung phiếu, nối luồng hoàn tất với chi phí 0 trong `FE/equipment/components/MaintenanceActionDialog.tsx` và kiểm thử dấu này hiện trong lịch sử. API hiện chỉ nhận `completedDate` và `cost`. (T044, UC-F11.4, spec mục 6 giả định 5, contracts/api.md mục 12) (partial).
+- [x] T053 Nối luồng hoàn tất phiếu báo nhầm trong `frontend/src/features/equipment/components/MaintenanceActionDialog.tsx`. Gửi `falseAlarm: true` với `cost: 0` theo hợp đồng API và kiểm tra dấu “Báo nhầm” trong lịch sử bằng `TC-F11.4.1-11d` (T044, AC-F11.4.1-11, contracts/api.md mục 12).

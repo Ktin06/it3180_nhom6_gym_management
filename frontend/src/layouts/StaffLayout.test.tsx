@@ -8,6 +8,10 @@ vi.mock('../auth/useAuth', () => ({
   useAuth: () => ({ user: { role: 'BRANCH_MANAGER' } }),
 }))
 
+vi.mock('../features/branches/api/branches-api', () => ({
+  branchesApi: { list: () => new Promise(() => {}) },
+}))
+
 afterEach(() => vi.restoreAllMocks())
 
 it.each([

@@ -28,11 +28,13 @@ export function MaintenanceActionDialog({
   const today = vnDateIso()
   const [issue, setIssue] = useState('')
   const [cost, setCost] = useState('')
+  const [falseAlarm, setFalseAlarm] = useState(false)
   const [date, setDate] = useState(() =>
     action.kind === 'schedule' ? (action.log.scheduledDate ?? today) : today,
   )
   const { label, success } = actions[action.kind]
   const name = action.kind === 'plan' ? action.item.name : action.log.equipmentName
+  const completionCost = falseAlarm ? '0' : cost
 
   async function save() {
     switch (action.kind) {
@@ -47,7 +49,11 @@ export function MaintenanceActionDialog({
         await equipmentApi.start(action.log.id)
         break
       case 'complete':
-        await equipmentApi.complete(action.log.id, date, cost === '' ? null : Number(cost))
+        await equipmentApi.complete(action.log.id, {
+          completedDate: date,
+          cost: completionCost === '' ? null : Number(completionCost),
+          ...(falseAlarm ? { falseAlarm: true } : {}),
+        })
         break
     }
     onSaved(success)
@@ -98,6 +104,14 @@ export function MaintenanceActionDialog({
               onChange={(event) => setDate(event.target.value)}
             />
           </label>
+          <label className="equipment-checkbox">
+            <input
+              type="checkbox"
+              checked={falseAlarm}
+              onChange={(event) => setFalseAlarm(event.target.checked)}
+            />
+            Báo nhầm
+          </label>
           <label>
             Chi phí (đ)
             <Input
@@ -105,7 +119,8 @@ export function MaintenanceActionDialog({
               min={0}
               max={2147483647}
               step={1}
-              value={cost}
+              value={completionCost}
+              disabled={falseAlarm}
               onChange={(event) => setCost(event.target.value)}
             />
           </label>
