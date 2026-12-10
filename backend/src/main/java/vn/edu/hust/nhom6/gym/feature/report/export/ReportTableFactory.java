@@ -11,6 +11,7 @@ import vn.edu.hust.nhom6.gym.feature.report.dto.ClassReportDto;
 import vn.edu.hust.nhom6.gym.feature.report.dto.ClassReportRow;
 import vn.edu.hust.nhom6.gym.feature.report.dto.PackageReportDto;
 import vn.edu.hust.nhom6.gym.feature.report.dto.PackageReportRow;
+import vn.edu.hust.nhom6.gym.feature.report.dto.ReportBranchDto;
 import vn.edu.hust.nhom6.gym.feature.report.dto.ReportType;
 import vn.edu.hust.nhom6.gym.feature.report.dto.RetentionReportDto;
 import vn.edu.hust.nhom6.gym.feature.report.dto.RetentionRow;
@@ -21,6 +22,7 @@ import vn.edu.hust.nhom6.gym.feature.report.export.ReportTable.Column;
 import vn.edu.hust.nhom6.gym.feature.report.export.ReportTable.ColumnType;
 import vn.edu.hust.nhom6.gym.feature.report.export.ReportTable.Metadata;
 import vn.edu.hust.nhom6.gym.feature.report.export.ReportTable.SummaryRow;
+import vn.edu.hust.nhom6.gym.feature.report.service.ReportScopeResolver;
 
 /**
  * Chuyển đổi bốn DTO báo cáo của {@code ReportService} sang mô hình {@link ReportTable} dùng chung
@@ -33,8 +35,7 @@ public class ReportTableFactory {
 
     /** Bảng doanh thu theo gói kèm 3 dòng tổng theo loại và Tổng cộng (UC-F16.1, BR-F16-04, BR-F16-05). */
     public ReportTable fromPackages(PackageReportDto dto, String exportedBy) {
-        Metadata meta = new Metadata(
-            dto.branch().code(), dto.branch().name(), dto.from(), dto.to(), exportedBy, dto.generatedAt());
+        Metadata meta = metadata(dto.branch(), dto.from(), dto.to(), exportedBy, dto.generatedAt());
 
         List<Column> columns = List.of(
             new Column("Mã gói", ColumnType.TEXT, 1.2f),
@@ -76,8 +77,7 @@ public class ReportTableFactory {
 
     /** Bảng hoạt động và hoa hồng huấn luyện viên (UC-F16.2, BR-F16-06, BR-F16-07). */
     public ReportTable fromTrainers(TrainerReportDto dto, String exportedBy) {
-        Metadata meta = new Metadata(
-            dto.branch().code(), dto.branch().name(), dto.from(), dto.to(), exportedBy, dto.generatedAt());
+        Metadata meta = metadata(dto.branch(), dto.from(), dto.to(), exportedBy, dto.generatedAt());
 
         List<Column> columns = List.of(
             new Column("Mã NV", ColumnType.TEXT, 1.1f),
@@ -114,8 +114,7 @@ public class ReportTableFactory {
 
     /** Bảng mức lấp đầy và tỷ lệ có mặt theo loại lớp (UC-F16.3, BR-F16-08). */
     public ReportTable fromClasses(ClassReportDto dto, String exportedBy) {
-        Metadata meta = new Metadata(
-            dto.branch().code(), dto.branch().name(), dto.from(), dto.to(), exportedBy, dto.generatedAt());
+        Metadata meta = metadata(dto.branch(), dto.from(), dto.to(), exportedBy, dto.generatedAt());
 
         List<Column> columns = List.of(
             new Column("Loại lớp", ColumnType.TEXT, 2.0f),
@@ -154,8 +153,7 @@ public class ReportTableFactory {
 
     /** Bảng tỷ lệ giữ chân / tỷ lệ gia hạn kèm dòng tổng và ghi chú pendingWindow (UC-F16.4, BR-F16-09). */
     public ReportTable fromRetention(RetentionReportDto dto, String exportedBy) {
-        Metadata meta = new Metadata(
-            dto.branch().code(), dto.branch().name(), dto.from(), dto.to(), exportedBy, dto.generatedAt());
+        Metadata meta = metadata(dto.branch(), dto.from(), dto.to(), exportedBy, dto.generatedAt());
 
         List<Column> columns = List.of(
             new Column("Loại gói", ColumnType.TEXT, 2.4f),
@@ -201,6 +199,17 @@ public class ReportTableFactory {
 
     private static SummaryRow packageSummary(String label, long amount, boolean emphasized) {
         return new SummaryRow(row(label, null, null, null, null, null, amount), emphasized);
+    }
+
+    private static Metadata metadata(ReportBranchDto branch, java.time.LocalDate from, java.time.LocalDate to,
+            String exportedBy, java.time.OffsetDateTime generatedAt) {
+        return new Metadata(
+            ReportScopeResolver.displayBranchCode(branch),
+            ReportScopeResolver.displayBranchName(branch),
+            from,
+            to,
+            exportedBy,
+            generatedAt);
     }
 
     private static List<Object> row(Object... values) {

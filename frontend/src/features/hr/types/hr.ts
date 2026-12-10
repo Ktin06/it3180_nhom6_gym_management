@@ -1,4 +1,4 @@
-/** Kiểu dữ liệu theo specs/013-f13-nhan-su-luong/contracts/api.md, API 1–8. */
+/** Kiểu dữ liệu theo specs/013-f13-nhan-su-luong/contracts/api.md, API 1–12. */
 
 export type StaffRole = 'BRANCH_MANAGER' | 'RECEPTIONIST' | 'TRAINER'
 
@@ -88,4 +88,46 @@ export interface StaffList {
 export interface SalaryInput {
   baseSalary: number
   commissionPercent: number | null
+}
+
+export type PayrollStatus = 'DRAFT' | 'CONFIRMED' | 'PAID'
+
+export interface PayrollRow {
+  payrollId: number
+  staffId: number
+  staffCode: string
+  fullName: string
+  role: StaffRole
+  /** Các số đếm tính lúc xem; bốn cột tiền là số đã lưu của bảng lương. */
+  scheduledShifts: number
+  absentShifts: number
+  lateShifts: number
+  earlyLeaveShifts: number
+  ptSessionsDone: number
+  baseAmount: number
+  commissionAmount: number
+  deduction: number
+  total: number
+  status: PayrollStatus
+}
+
+export type PayrollTotals = Pick<
+  PayrollRow,
+  'baseAmount' | 'commissionAmount' | 'deduction' | 'total'
+>
+
+export interface PayrollSheet {
+  branch: HrBranch
+  /** `YYYY-MM`. */
+  month: string
+  /** `null` khi tháng chưa tính. */
+  status: PayrollStatus | null
+  rows: PayrollRow[]
+  totals: PayrollTotals
+}
+
+export interface PayrollQuery {
+  month: string
+  /** Chủ chuỗi bắt buộc gửi; quản lý để trống. */
+  branchId?: number
 }

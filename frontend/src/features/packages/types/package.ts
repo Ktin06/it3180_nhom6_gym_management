@@ -31,6 +31,7 @@ export interface PackageCreateInput {
   sessionCount?: number | null
   price: number
   description?: string | null
+  branchId?: number | null
 }
 
 /** Dữ liệu gửi PUT /api/v1/packages/{id}; không gửi code hoặc type (BR-F3-05). */

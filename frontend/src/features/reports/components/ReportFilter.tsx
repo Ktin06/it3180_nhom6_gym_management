@@ -1,35 +1,19 @@
 import { ReloadOutlined } from '@ant-design/icons'
-import { Alert, Button, Input, Select } from 'antd'
+import { Alert, Button, Input } from 'antd'
 import { useState } from 'react'
-import type { DashboardBranch } from '../../dashboard/types/dashboard'
 import { validateReportPeriod } from '../reports-format'
 
-function branchLabel(branch: DashboardBranch): string {
-  const base = `${branch.name} (${branch.code})`
-  return branch.status === 'INACTIVE' ? `${base} – Ngừng hoạt động` : base
-}
-
-/** Bộ lọc kỳ (mặc định từ ngày 1 tháng này đến hôm nay) và chi nhánh cho chủ chuỗi (UC-F16.1–5). */
+/** Bộ lọc kỳ (mặc định từ ngày 1 tháng này đến hôm nay). */
 export function ReportFilter({
   from,
   to,
   todayVn,
-  isChainOwner,
-  branches,
-  branchId,
-  loadingBranches,
-  onBranchChange,
   onApply,
   onReload,
 }: {
   from: string
   to: string
   todayVn: string
-  isChainOwner: boolean
-  branches: DashboardBranch[]
-  branchId?: number
-  loadingBranches: boolean
-  onBranchChange: (branchId: number) => void
   onApply: (from: string, to: string) => void
   onReload: () => void
 }) {
@@ -50,22 +34,6 @@ export function ReportFilter({
   return (
     <div>
       <div className="feature-filters">
-        {isChainOwner && (
-          <div className="feature-filter">
-            <label htmlFor="report-branch">Chi nhánh</label>
-            <Select<number>
-              id="report-branch"
-              loading={loadingBranches}
-              value={branchId}
-              placeholder="Chọn chi nhánh"
-              options={branches.map((branch) => ({
-                value: branch.id,
-                label: branchLabel(branch),
-              }))}
-              onChange={onBranchChange}
-            />
-          </div>
-        )}
         <div className="feature-filter">
           <label htmlFor="report-from-date">Từ ngày</label>
           <Input

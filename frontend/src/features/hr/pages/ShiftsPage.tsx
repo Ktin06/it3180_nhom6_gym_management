@@ -1,15 +1,10 @@
-import { Select, Tabs, Typography } from 'antd'
-import { useState } from 'react'
+import { Tabs, Typography } from 'antd'
 import { useAuth } from '../../../auth/useAuth'
-import { useRemoteQuery } from '../../../services/use-remote-query'
-import { ClassQueryState } from '../../classes/ClassCalendar'
 import '../../classes/class-calendar.css'
 import '../hr.css'
-import { dashboardApi } from '../../dashboard/api/dashboard'
+import { OwnerBranch } from '../components/OwnerBranch'
 import { ShiftTab } from '../components/ShiftTab'
 import { StaffTab } from '../components/StaffTab'
-
-const loadBranches = () => dashboardApi.branches()
 
 function HrTabs({ branchId, canManageShifts }: { branchId?: number; canManageShifts: boolean }) {
   return (
@@ -31,37 +26,6 @@ function HrTabs({ branchId, canManageShifts }: { branchId?: number; canManageShi
   )
 }
 
-/** Chủ chuỗi chọn chi nhánh; lịch ca chỉ xem, lương sửa được ở tab Nhân viên. */
-function OwnerView() {
-  const branches = useRemoteQuery(loadBranches, undefined)
-  const [selected, setSelected] = useState<number>()
-  const branchId = selected ?? branches.data?.[0]?.id
-  return (
-    <div className="class-calendar-page hr-page">
-      <ClassQueryState
-        {...branches}
-        empty={branches.data?.length === 0}
-        emptyLabel="Chưa có chi nhánh đang hoạt động."
-      />
-      {branches.data && branchId !== undefined && (
-        <>
-          <div className="class-calendar-field">
-            <label htmlFor="hr-branch">Chi nhánh</label>
-            <Select
-              id="hr-branch"
-              size="large"
-              value={branchId}
-              onChange={setSelected}
-              options={branches.data.map(({ id, name }) => ({ value: id, label: name }))}
-            />
-          </div>
-          <HrTabs branchId={branchId} canManageShifts={false} />
-        </>
-      )}
-    </div>
-  )
-}
-
 export function ShiftsPage() {
   const owner = useAuth().user?.role === 'SUPER_ADMIN'
   return (
@@ -72,7 +36,14 @@ export function ShiftsPage() {
         </Typography.Title>
         <Typography.Text type="secondary">Giờ Việt Nam</Typography.Text>
       </header>
-      {owner ? <OwnerView /> : <HrTabs canManageShifts />}
+      {owner ? (
+        // Chủ chuỗi chỉ xem lịch ca, sửa được lương ở tab Nhân viên.
+        <OwnerBranch>
+          {(branchId) => <HrTabs branchId={branchId} canManageShifts={false} />}
+        </OwnerBranch>
+      ) : (
+        <HrTabs canManageShifts />
+      )}
     </section>
   )
 }

@@ -20,6 +20,7 @@ import vn.edu.hust.nhom6.gym.feature.hr.entity.Payroll;
 import vn.edu.hust.nhom6.gym.feature.hr.entity.PayrollStatus;
 import vn.edu.hust.nhom6.gym.feature.hr.entity.Shift;
 import vn.edu.hust.nhom6.gym.feature.hr.repository.AttendanceRepository;
+import vn.edu.hust.nhom6.gym.feature.hr.repository.HrPayrollLockRepository;
 import vn.edu.hust.nhom6.gym.feature.hr.repository.HrStaffRepository;
 import vn.edu.hust.nhom6.gym.feature.hr.repository.HrStaffRepository.StaffRow;
 import vn.edu.hust.nhom6.gym.feature.hr.repository.PayrollRepository;
@@ -39,6 +40,7 @@ public class AttendanceService {
     private final AttendanceRepository attendanceRepository;
     private final PayrollRepository payrollRepository;
     private final HrStaffRepository hrStaffRepository;
+    private final HrPayrollLockRepository hrPayrollLockRepository;
     private final HrScope hrScope;
     private final StaffService staffService;
     private final VnTime vnTime;
@@ -48,6 +50,7 @@ public class AttendanceService {
             AttendanceRepository attendanceRepository,
             PayrollRepository payrollRepository,
             HrStaffRepository hrStaffRepository,
+            HrPayrollLockRepository hrPayrollLockRepository,
             HrScope hrScope,
             StaffService staffService,
             VnTime vnTime) {
@@ -55,6 +58,7 @@ public class AttendanceService {
         this.attendanceRepository = attendanceRepository;
         this.payrollRepository = payrollRepository;
         this.hrStaffRepository = hrStaffRepository;
+        this.hrPayrollLockRepository = hrPayrollLockRepository;
         this.hrScope = hrScope;
         this.staffService = staffService;
         this.vnTime = vnTime;
@@ -79,6 +83,9 @@ public class AttendanceService {
         if (now.isBefore(shift.getStartAt())) {
             throw new BusinessRuleException("Ca chưa bắt đầu, chưa chấm công được.");
         }
+
+        // Khóa trước khi đọc trạng thái bảng lương, để không ghi chấm công chen vào giữa một lượt chốt.
+        hrPayrollLockRepository.shareLockBranch(shift.getBranchId());
 
         LocalDate shiftDate = vnTime.toVnDate(shift.getStartAt());
         String monthKey = shiftDate.format(MONTH_KEY_FMT);

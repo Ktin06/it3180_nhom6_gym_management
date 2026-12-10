@@ -144,7 +144,9 @@ public class InvoiceDocumentService {
                 .orElse(null)))
             .toList();
 
-        byte[] content = pdfRenderer.render(invoice, branch, member, paymentDtos);
+        String promotionCode = invoice.getPromotionId() == null ? null
+            : documents.findPromotionCode(invoice.getPromotionId()).orElse(null);
+        byte[] content = pdfRenderer.render(invoice, branch, member, paymentDtos, promotionCode);
         return new InvoicePdfDocument("hoa-don-" + invoice.getCode() + ".pdf", content);
     }
 

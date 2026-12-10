@@ -50,7 +50,7 @@ public class ReportController {
         description = "Gộp dòng PACKAGE của hóa đơn PAID theo ngày thanh toán Việt Nam, kèm tổng theo 3 loại dòng "
             + "(gồm hóa đơn khách lẻ).")
     @ApiResponse(responseCode = "200", description = "Số liệu doanh thu theo gói và tổng thu kỳ")
-    @ApiResponse(responseCode = "400", description = "Thiếu/sai định dạng from, to, branchId hoặc chủ chuỗi thiếu branchId")
+    @ApiResponse(responseCode = "400", description = "Thiếu/sai định dạng from, to hoặc branchId không dương")
     @ApiResponse(responseCode = "401", description = "Chưa xác thực hoặc JWT sai")
     @ApiResponse(responseCode = "403", description = "Không phải quản lý chi nhánh hoặc chủ chuỗi")
     @ApiResponse(responseCode = "404", description = "Chi nhánh không tồn tại")
@@ -67,7 +67,7 @@ public class ReportController {
     @Operation(summary = "Báo cáo hoạt động và hoa hồng huấn luyện viên (UC-F16.2)",
         description = "Đếm buổi PT theo trạng thái (theo ngày tập), cộng hoa hồng đã chốt, và số buổi lớp đã diễn ra.")
     @ApiResponse(responseCode = "200", description = "Danh sách hoạt động của huấn luyện viên trong kỳ")
-    @ApiResponse(responseCode = "400", description = "Thiếu/sai định dạng from, to, branchId hoặc chủ chuỗi thiếu branchId")
+    @ApiResponse(responseCode = "400", description = "Thiếu/sai định dạng from, to hoặc branchId không dương")
     @ApiResponse(responseCode = "401", description = "Chưa xác thực hoặc JWT sai")
     @ApiResponse(responseCode = "403", description = "Không phải quản lý chi nhánh hoặc chủ chuỗi")
     @ApiResponse(responseCode = "404", description = "Chi nhánh không tồn tại")
@@ -84,7 +84,7 @@ public class ReportController {
     @Operation(summary = "Báo cáo mức lấp đầy và có mặt theo loại lớp (UC-F16.3)",
         description = "Gộp buổi lớp đã kết thúc theo loại lớp, tính tỷ lệ lấp đầy và tỷ lệ có mặt, đếm riêng buổi bị hủy.")
     @ApiResponse(responseCode = "200", description = "Danh sách số liệu theo loại lớp trong kỳ")
-    @ApiResponse(responseCode = "400", description = "Thiếu/sai định dạng from, to, branchId hoặc chủ chuỗi thiếu branchId")
+    @ApiResponse(responseCode = "400", description = "Thiếu/sai định dạng from, to hoặc branchId không dương")
     @ApiResponse(responseCode = "401", description = "Chưa xác thực hoặc JWT sai")
     @ApiResponse(responseCode = "403", description = "Không phải quản lý chi nhánh hoặc chủ chuỗi")
     @ApiResponse(responseCode = "404", description = "Chi nhánh không tồn tại")
@@ -101,7 +101,7 @@ public class ReportController {
     @Operation(summary = "Báo cáo tỷ lệ giữ chân / tỷ lệ gia hạn (UC-F16.4)",
         description = "Tỷ lệ gói hết hạn trong kỳ được gia hạn trong vòng 30 ngày, tách theo TIME, SESSION, PT và tổng.")
     @ApiResponse(responseCode = "200", description = "Số liệu tỷ lệ gia hạn theo loại gói")
-    @ApiResponse(responseCode = "400", description = "Thiếu/sai định dạng from, to, branchId hoặc chủ chuỗi thiếu branchId")
+    @ApiResponse(responseCode = "400", description = "Thiếu/sai định dạng from, to hoặc branchId không dương")
     @ApiResponse(responseCode = "401", description = "Chưa xác thực hoặc JWT sai")
     @ApiResponse(responseCode = "403", description = "Không phải quản lý chi nhánh hoặc chủ chuỗi")
     @ApiResponse(responseCode = "404", description = "Chi nhánh không tồn tại")

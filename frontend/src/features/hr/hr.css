@@ -3,14 +3,16 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.hr-week-navigator {
+.hr-week-navigator,
+.hr-action-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
 
-.hr-week-navigator .ant-btn {
+.hr-week-navigator .ant-btn,
+.hr-action-bar .ant-btn {
   min-height: 44px;
 }
 
@@ -41,4 +43,9 @@
 
 .hr-form .ant-btn {
   min-height: 44px;
+}
+
+/* "5.800.000 đ" không bị tách giữa số và đơn vị. */
+.hr-money {
+  white-space: nowrap;
 }

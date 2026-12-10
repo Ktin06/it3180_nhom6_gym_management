@@ -5,8 +5,11 @@ import { AxiosError, AxiosHeaders } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../../../auth/AuthContext'
 import type { Role } from '../../../auth/roles'
+import { BranchProvider } from '../../../layouts/BranchProvider'
+import { BranchSwitcher } from '../../../layouts/BranchSwitcher'
 import { menuForRole } from '../../../layouts/staff-menu'
 import { canOpen } from '../../../routes/route-access'
+import { http } from '../../../services/http'
 import type { DashboardBranch } from '../../dashboard/types/dashboard'
 import { createMockReportsApi } from '../api/mock-reports'
 import { PackageRevenueChart } from '../components/PackageRevenueChart'
@@ -35,16 +38,21 @@ function renderReportsPage(
   role: Role,
   options?: {
     api?: ReportsGateway
-    loadBranches?: () => Promise<DashboardBranch[]>
     todayVn?: string
     onDownload?: (blob: Blob, filename: string) => void
   },
 ) {
   const api = options?.api ?? createMockReportsApi()
-  const loadBranches = options?.loadBranches ?? vi.fn().mockResolvedValue(BRANCHES)
+  if (role === 'SUPER_ADMIN') vi.spyOn(http, 'get').mockResolvedValue({ data: BRANCHES })
+  const page = (
+    <ReportsPage
+      api={api}
+      todayVn={options?.todayVn ?? '2026-12-02'}
+      onDownload={options?.onDownload}
+    />
+  )
   return {
     api,
-    loadBranches,
     ...render(
       <App>
         <AuthContext.Provider
@@ -59,12 +67,14 @@ function renderReportsPage(
             completePasswordChange: vi.fn(),
           }}
         >
-          <ReportsPage
-            api={api}
-            loadBranches={loadBranches}
-            todayVn={options?.todayVn ?? '2026-12-02'}
-            onDownload={options?.onDownload}
-          />
+          {role === 'SUPER_ADMIN' ? (
+            <BranchProvider>
+              <BranchSwitcher />
+              {page}
+            </BranchProvider>
+          ) : (
+            page
+          )}
         </AuthContext.Provider>
       </App>,
     ),
@@ -194,17 +204,18 @@ describe('màn hình báo cáo nâng cao M-16 (F16)', () => {
     )
   })
 
-  it('TC-F16.1.2-01b: chủ chuỗi chọn chi nhánh và tải lại báo cáo theo chi nhánh mới', async () => {
-    const user = userEvent.setup()
+  it('TC-F16.1.2-01b, TC-F18.8.1-01b: báo cáo mặc định toàn chuỗi và dùng ô chọn chung', async () => {
     const api = createMockReportsApi()
     const pkgSpy = vi.spyOn(api, 'packages')
     renderReportsPage('SUPER_ADMIN', { api })
 
     expect((await screen.findAllByText('PT 10 buổi')).length).toBeGreaterThanOrEqual(2)
-    expect(pkgSpy).toHaveBeenCalledWith(expect.objectContaining({ branchId: 1 }))
+    expect(pkgSpy).toHaveBeenCalledWith({ from: '2026-12-01', to: '2026-12-02' })
 
-    await user.click(screen.getByLabelText('Chi nhánh'))
-    await user.click(await screen.findByTitle('Cơ sở 2 (CN02)'))
+    await screen.findByRole('option', { name: 'Cơ sở 2 (CN02)' })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Chi nhánh đang xem' }), {
+      target: { value: '2' },
+    })
 
     await waitFor(() =>
       expect(pkgSpy).toHaveBeenLastCalledWith(expect.objectContaining({ branchId: 2 })),

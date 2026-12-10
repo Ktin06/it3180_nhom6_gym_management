@@ -4,6 +4,8 @@ import { AxiosError } from 'axios'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Role } from '../../../auth/roles'
 import { useAuth } from '../../../auth/useAuth'
+import { BranchProvider } from '../../../layouts/BranchProvider'
+import { BranchSwitcher } from '../../../layouts/BranchSwitcher'
 import { http } from '../../../services/http'
 import { PromotionsPage } from './PromotionsPage'
 
@@ -51,7 +53,14 @@ function show(role: Role = 'BRANCH_MANAGER') {
   vi.mocked(useAuth).mockReturnValue({ user: { role } } as ReturnType<typeof useAuth>)
   return render(
     <ConfigProvider theme={{ token: { motion: false } }}>
-      <PromotionsPage />
+      {role === 'SUPER_ADMIN' ? (
+        <BranchProvider>
+          <BranchSwitcher />
+          <PromotionsPage />
+        </BranchProvider>
+      ) : (
+        <PromotionsPage />
+      )}
     </ConfigProvider>,
   )
 }
@@ -62,7 +71,7 @@ function problem(status: number, detail: string) {
 
 beforeEach(() => {
   vi.spyOn(http, 'get').mockImplementation(async (path) => {
-    if (path === '/dashboard/branches') {
+    if (path === '/branches') {
       return { data: [{ id: 1, code: 'CN01', name: 'Bách Khoa', status: 'ACTIVE' }] }
     }
     if (path === '/promotions/7') return { data: percent }
@@ -74,7 +83,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 async function openCreate() {
-  fireEvent.click(screen.getByRole('button', { name: 'Tạo mã' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Tạo mã' }))
   return within(await screen.findByRole('dialog', { name: 'Tạo mã giảm giá' }))
 }
 
@@ -319,7 +328,7 @@ it('TC-F14.2.1-05b: quản lý chỉ xem mã toàn chuỗi, chủ chuỗi có th
   expect(within(row).getByRole('button', { name: 'Mở lại' })).toBeEnabled()
 })
 
-it('TC-F14.3.1-02b, TC-F14.3.1-03b: hiển thị trạng thái API, giờ Việt Nam và lọc mã phân trang', async () => {
+it('TC-F14.3.1-02b, TC-F14.3.1-03b, TC-F18.4.1-01d: báo trạng thái API và lọc mã trong chi nhánh đã chọn', async () => {
   const all = [
     percent,
     chain,
@@ -329,7 +338,7 @@ it('TC-F14.3.1-02b, TC-F14.3.1-03b: hiển thị trạng thái API, giờ Việt
   ]
   vi.mocked(http.get).mockImplementation(async (path, config) => {
     const query = config?.params as { q?: string; status?: string } | undefined
-    if (path === '/dashboard/branches') {
+    if (path === '/branches') {
       return { data: [{ id: 1, code: 'CN01', name: 'Bách Khoa', status: 'ACTIVE' }] }
     }
     return { data: page(query?.q ? [percent] : all) }
@@ -344,10 +353,12 @@ it('TC-F14.3.1-02b, TC-F14.3.1-03b: hiển thị trạng thái API, giờ Việt
     expect(table.getByText(status)).toBeInTheDocument()
   }
   await screen.findByRole('option', { name: 'Bách Khoa (CN01)' })
+  fireEvent.change(screen.getByRole('combobox', { name: 'Chi nhánh đang xem' }), {
+    target: { value: '1' },
+  })
   fill(within(document.body), {
     'Tìm theo mã': ' he ',
     'Tình trạng': 'RUNNING',
-    'Lọc chi nhánh': '1',
   })
   fireEvent.click(screen.getByRole('button', { name: 'Lọc' }))
   await waitFor(() =>

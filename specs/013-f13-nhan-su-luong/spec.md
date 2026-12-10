@@ -549,6 +549,14 @@ BR-F13-01, BR-F13-12, BR-F13-13, BR-F13-14, BR-F13-15, BR-F13-16, BR-F13-17.
     - **Given** Bảng lương 2026-11 chi nhánh 1 có 3 dòng
     - **When** Quản lý xem
     - **Then** Có dòng tổng cộng lương cứng, hoa hồng, khấu trừ, tổng của 3 dòng; mỗi dòng hiện trạng thái "Nháp", "Đã chốt" hoặc "Đã trả"
+  - **AC-F13.5.2-10: Không đánh dấu đã trả theo bảng cũ** (BR-F13-17)
+    - **Given** Quản lý đang xem bảng có dòng của nhân viên A đã chốt; ở thẻ khác nhân viên B vừa được tính và chốt
+    - **When** Quản lý bấm "Đánh dấu đã trả" ở thẻ đầu
+    - **Then** `422` "Bảng lương tháng 11/2026 đã thay đổi. Kiểm tra lại bảng rồi đánh dấu đã trả."; không dòng nào chuyển `PAID`
+  - **AC-F13.5.2-11: Chấm công và chốt cùng lúc không lệch số** (BR-F13-15, BR-F13-17)
+    - **Given** Bảng lương 2026-11 còn nháp
+    - **When** Ghi vắng một ca trong tháng và chốt bảng lương cùng lúc
+    - **Then** Chấm công xong trước thì ca vắng được tính vào khấu trừ; chốt trước thì chấm công bị từ chối `422`
 
 ---
 
@@ -596,7 +604,7 @@ BR-F13-01, BR-F13-12, BR-F13-13, BR-F13-14, BR-F13-15, BR-F13-16, BR-F13-17.
 - **BR-F13-14:** Trạng thái bảng lương. `DRAFT` (nháp, tính lại được) → `CONFIRMED` (đã chốt, số không đổi nữa) → `PAID` (đã trả, tiền trả ngoài hệ thống). Không quay lui. Tính lại chỉ ghi đè dòng `DRAFT`. Chốt và đánh dấu đã trả áp cho **cả bảng lương tháng của chi nhánh** (mọi dòng đang ở trạng thái trước đó), không từng dòng. Màn hình hiện mỗi dòng: mã, họ tên, vai trò, lương cứng, số ca, ca vắng, đi muộn, về sớm, số buổi PT `DONE`, hoa hồng, khấu trừ, tổng, trạng thái; cuối bảng có dòng tổng cộng các cột tiền. Số liệu hiển thị (số ca, buổi PT) tính lại lúc xem; các cột tiền lấy từ dòng `payrolls` đã lưu.
 - **BR-F13-15:** Chốt. Trong một giao dịch: (1) khóa các dòng `payrolls` của tháng và chi nhánh; không có dòng nào thì `422` "Chưa tính lương"; có dòng nhưng không dòng nào `DRAFT` thì `422` "đã chốt"; (2) đếm buổi PT `BOOKED` có ngày tập trong tháng của các huấn luyện viên có dòng `DRAFT`: còn thì `422` kèm số buổi (F9 cho quản lý xác nhận muộn, nên chốt khi còn buổi chưa xác nhận sẽ làm thiếu hoa hồng); (3) tính lại các dòng `DRAFT` theo BR-F13-12, BR-F13-13; (4) chuyển `CONFIRMED`. Khi bảng lương tháng của một nhân viên đã `CONFIRMED` hoặc `PAID`, không ghi, sửa chấm công các ca của nhân viên đó trong tháng đó (`422`).
 - **BR-F13-16:** Thời gian. Mọi thời điểm lưu UTC (`timestamptz`), hiện giờ Việt Nam. "Bây giờ", "hôm nay", "tháng hiện tại" do ứng dụng tính (`VnTime`), không dùng giờ của PostgreSQL. Tháng, ngày của ca và buổi PT là ngày Việt Nam của `start_at`.
-- **BR-F13-17:** Đồng thời (NF6). Xếp, sửa ca: khóa dòng `staff` của nhân viên (`SELECT … FOR UPDATE`) trước khi kiểm trùng, như F9 khóa dòng cha. Tính, chốt bảng lương: khóa các dòng `payrolls` của tháng, chi nhánh; hai lần tính cùng lúc không tạo dòng trùng (`uq_payrolls_staff_month`).
+- **BR-F13-17:** Đồng thời (NF6). Xếp, sửa ca: khóa dòng `staff` của nhân viên (`SELECT … FOR UPDATE`) trước khi kiểm trùng, như F9 khóa dòng cha. Tính, chốt bảng lương: khóa các dòng `payrolls` của tháng, chi nhánh; hai lần tính cùng lúc không tạo dòng trùng (`uq_payrolls_staff_month`). Ghi chấm công và chốt cùng chi nhánh chạy lần lượt. Đánh dấu đã trả chỉ nhận khi tập dòng `CONFIRMED` đúng bằng tập người bấm đang thấy.
 - **BR-F13-18:** Mã nguồn. Mã F13 ở gói `feature/hr` (backend) và `features/hr` (frontend). F13 đọc `staff`, `pt_sessions`, `users` bằng truy vấn chỉ đọc trong `feature/hr`, không thêm hàm vào mã F9 (`feature/trainer`) hay `StaffService` của Nguyễn Trọng Việt (kế hoạch Sprint 3 mục 7, dòng 160). Riêng ghi hai cột `staff.base_salary`, `staff.commission_rate` làm trong `feature/hr` (kế hoạch Sprint 3 dòng 361). Phi chức năng NF1: mỗi API xem phản hồi dưới 2 giây với dữ liệu mẫu staging.
 
 ## 5. Phụ thuộc
