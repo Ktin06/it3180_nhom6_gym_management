@@ -541,4 +541,26 @@ class TrainerAvailabilityApiIntegrationTest {
                 .with(f.bearer(receptionistUserId, UserRole.RECEPTIONIST)))
             .andExpect(status().isForbidden());
     }
+
+    @Test
+    @DisplayName("BR-F18-03 / F9: Hội viên xem khung rảnh của PT thuộc chi nhánh INACTIVE hoặc tài khoản DISABLED → 404")
+    void memberReadingInactiveBranchOrDisabledTrainerAvailabilitiesReturns404() throws Exception {
+        createOk(pt1UserId, 2, "08:00", "12:00");
+
+        // Chi nhánh của PT chuyển sang INACTIVE -> 404
+        jdbc.update("UPDATE branches SET status = 'INACTIVE' WHERE id = ?", f.cn01);
+        try {
+            mvc.perform(get("/api/v1/trainers/{trainerId}/availabilities", pt1StaffId)
+                    .with(f.bearer(memberUserId, UserRole.MEMBER)))
+                .andExpect(status().isNotFound());
+        } finally {
+            jdbc.update("UPDATE branches SET status = 'ACTIVE' WHERE id = ?", f.cn01);
+        }
+
+        // Tài khoản user của PT bị DISABLED -> 404
+        jdbc.update("UPDATE users SET status = 'DISABLED' WHERE id = ?", pt1UserId);
+        mvc.perform(get("/api/v1/trainers/{trainerId}/availabilities", pt1StaffId)
+                .with(f.bearer(memberUserId, UserRole.MEMBER)))
+            .andExpect(status().isNotFound());
+    }
 }
