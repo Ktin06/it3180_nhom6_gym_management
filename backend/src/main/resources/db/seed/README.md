@@ -40,3 +40,37 @@ Huy hiệu mẫu `BADGE_DEMO_DAYS_014` đã ngừng dùng. An vẫn thấy huy h
 ## Demo F13
 
 Ca 08:00–16:00 ngày 18/11/2026 (giờ Việt Nam) của lễ tân `NV999002` tại `CN01` đã bị bỏ trước giờ bắt đầu. Ca này còn trong cơ sở dữ liệu để đối chiếu, nhưng không xuất hiện trong lịch ca hay ca của lễ tân.
+
+## Nghiệm thu #374
+
+**Nguyễn Phú Trọng (@trongnp-hust)** phụ trách chuẩn bị buổi PT trên staging. Sau khi
+Flyway nạp `R__08_nghiem_thu_374.sql`, Trọng chạy lệnh dưới đây **vào ngày nghiệm thu
+theo giờ Việt Nam**, ưu tiên trước buổi đầu lúc 08:00. Nếu chạy muộn, vẫn chuẩn bị
+được dữ liệu trong ngày trước khi nhóm nghiệm thu. Ví dụ, nếu nạp seed tối 11/12
+và nghiệm thu ngày 12/12 thì chạy lại sáng 12/12. Đổi host, user và tên database
+theo cấu hình backend staging trên Render. `psql` sẽ nhắc nhập mật khẩu database.
+
+```powershell
+$env:PGSSLMODE = "require"
+psql -h "<DB_HOST>" -p 5432 -U "<DB_USERNAME>" -d "<DB_NAME>" -W -v ON_ERROR_STOP=1 -c "CALL prepare_s3_50_pt();"
+```
+
+Mở lịch của `PT997371` và xác nhận hồ sơ `HV997373` có bốn buổi `BOOKED` lúc
+08:00, 09:00, 10:00, 11:00 trong ngày. Đối chiếu thêm buổi `BOOKED` 13:00 ngày hôm
+trước trong danh sách quá hạn của quản lý CN01. Trọng ghi ngày và mã buổi vào
+checklist hoặc #374 để Đức Việt, Anh Tú và Gia Bảo chọn đúng dữ liệu. HLV chạy
+sau khi buổi của mình đã bắt đầu và trước khi hết ngày.
+
+Mỗi lượt theo ngày có thể tạo tối đa 5 buổi. Buổi cũ còn `BOOKED` tiếp tục giữ
+lượt của gói PT. Khi gặp lỗi “gói PT thiếu buổi trống”, kiểm các buổi QA còn
+`BOOKED` của `HV997373`. Hủy buổi chưa đến giờ nếu không cần dùng. Với buổi cũ
+đã quá hạn, quản lý CN01 xử lý bằng ca xác nhận hoặc ghi vắng phù hợp. Nếu số
+buổi trống vẫn dưới 5, chuẩn bị gói PT kế tiếp đang `ACTIVE` cho `HV997373`,
+còn ít nhất 5 lượt trống và có hiệu lực từ ngày trước ngày chạy để có ca quá hạn.
+Nếu gói cũ còn hiệu lực, kiểm tra gói mới đã được kích hoạt trước khi hẹn ngày
+nghiệm thu. Sau đó chạy lại lệnh. Thủ tục giữ các buổi đã ghi kết quả.
+
+Hóa đơn PT mẫu `HD997373` có cùng giờ tạo và giờ thanh toán là 07:00 ngày trước
+khi nạp seed. Giao dịch QA này được tính vào doanh thu của ngày thanh toán.
+Khi dùng staging cho buổi demo, Trọng và nhóm chốt dữ liệu #374 cần giữ để đối
+chiếu. Dùng mã hội viên và ghi chú có nhãn QA để nhận diện các bản ghi của lượt thử.
