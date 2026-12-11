@@ -83,6 +83,12 @@ class SeedDataMigrationIntegrationTest {
 
     private void assertAcceptanceFixtures(JdbcTemplate jdbc) {
         assertThat(count(jdbc, """
+            SELECT count(*) FROM invoices
+            WHERE code='HD997373' AND created_at=paid_at
+              AND (paid_at AT TIME ZONE 'Asia/Ho_Chi_Minh') =
+                  (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - 1 + TIME '07:00'
+            """)).isOne();
+        assertThat(count(jdbc, """
             SELECT count(*) FROM staff s JOIN branches b ON b.id=s.branch_id JOIN users u ON u.id=s.user_id
             WHERE b.code='CN01' AND u.role='BRANCH_MANAGER' AND u.status='ACTIVE'
               AND u.email IN ('manager@example.com','manager.qa374@example.com')

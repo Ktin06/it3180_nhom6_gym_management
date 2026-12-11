@@ -42,21 +42,25 @@ JOIN users u ON u.email=qa.email JOIN branches b ON b.code='CN01'
 ON CONFLICT (member_code) DO NOTHING;
 
 -- Cùng giao dịch Flyway. Chỉ tạo chi tiết, thanh toán và gói cho hóa đơn vừa thêm.
-WITH sales AS (
+WITH sale_times AS (
+    SELECT now() AS loaded_at,
+           (((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date-1) + TIME '07:00')
+               AT TIME ZONE 'Asia/Ho_Chi_Minh' AS pt_paid_at
+), sales AS (
     SELECT qa.invoice, m.id AS member_id, m.home_branch_id AS branch_id, u.id AS cashier,
-           p.id AS package_id, p.name, p.type, p.branch_id AS scope, p.duration_days, p.session_count, p.price
+           p.id AS package_id, p.name, p.type, p.branch_id AS scope, p.duration_days, p.session_count, p.price,
+           CASE WHEN p.type='PT' THEN t.pt_paid_at ELSE t.loaded_at END AS sale_at
     FROM (VALUES
         ('HD997371','HV997371','TIME_1M'), ('HD997372','HV997372','CN01-TIME-30'),
         ('HD997373','HV997373','PT_10'),   ('HD997374','HV997374','TIME_1M')
     ) AS qa(invoice, member, package)
     JOIN members m ON m.member_code=qa.member JOIN packages p ON p.code=qa.package
     JOIN users u ON u.email='receptionist@example.com'
+    CROSS JOIN sale_times t
 ), sold AS (
-    INSERT INTO invoices (code,branch_id,member_id,created_by,source,subtotal,discount,total,status,paid_at)
-    SELECT invoice,branch_id,member_id,cashier,'COUNTER',price,0,price,'PAID',
-           CASE WHEN type='PT'
-                THEN (((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date-1) + TIME '07:00') AT TIME ZONE 'Asia/Ho_Chi_Minh'
-                ELSE now() END FROM sales
+    INSERT INTO invoices (code,branch_id,member_id,created_by,source,subtotal,discount,total,status,paid_at,created_at)
+    SELECT invoice,branch_id,member_id,cashier,'COUNTER',price,0,price,'PAID',sale_at,sale_at
+    FROM sales
     ON CONFLICT (code) DO NOTHING
     RETURNING id, code, total, created_by, paid_at
 ), receipts AS (
