@@ -42,7 +42,9 @@ public class ClassScheduleService {
 
     /** Gồm cả loại đã ngừng dùng để lịch cũ vẫn hiện được tên; loại lớp dùng chung toàn chuỗi. */
     @Transactional(readOnly = true)
-    public List<ClassTypeOption> classTypes() {
+    public List<ClassTypeOption> classTypes(CurrentUser actor) {
+        // BR-F18-03: quản lý thuộc chi nhánh INACTIVE vẫn đăng nhập được nhưng bị 403 ở API nghiệp vụ.
+        managerBranch(actor);
         return classes.rows("SELECT id,name,status FROM class_types ORDER BY name,id", Map.of(), ClassTypeOption.class);
     }
 

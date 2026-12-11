@@ -11,6 +11,7 @@ import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
 import vn.edu.hust.nhom6.gym.common.time.VnTime;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchAccessService;
+import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigService;
 import static vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigKeys.*;
@@ -28,6 +29,7 @@ public class ClassBookingService {
     private final ClassRepository classes;
     private final StaffService staff;
     private final BranchAccessService branchAccess;
+    private final BranchLookupService branches;
     private final VnTime time;
     private final SystemConfigService configs;
     private final MembershipFreezeQueryService freezeService;
@@ -67,6 +69,11 @@ public class ClassBookingService {
         authorize(actor, memberId, classes.session(sessionId, false));
         var session = lock(memberId, sessionId);
         var member = authorize(actor, memberId, session);
+        // BR-F18-03: chi nhánh đã ngừng hoạt động không phát sinh đặt chỗ mới, kể cả hội viên tự đặt
+        // (lễ tân đã bị chặn qua requireBranchId). 404 như GET /public/class-sessions cho chi nhánh INACTIVE.
+        if (!branches.isActive(session.branchId())) {
+            throw new NotFoundException("Buổi học thuộc chi nhánh đã ngừng hoạt động.");
+        }
         var now = time.now();
         var today = time.toVnDate(now);
         var day = time.toVnDate(session.startAt());

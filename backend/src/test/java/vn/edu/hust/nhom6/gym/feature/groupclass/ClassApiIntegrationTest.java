@@ -69,6 +69,8 @@ class ClassApiIntegrationTest {
                 SELECT config_key, config_value, description FROM f8_default_configs;
             """);
         branch = jdbc.queryForObject("SELECT id FROM branches WHERE code='CN01'", Long.class);
+        // Test #440/#441 đặt CN01 INACTIVE; dữ liệu CN01 dùng chung nên luôn khôi phục ACTIVE đầu mỗi test.
+        jdbc.update("UPDATE branches SET status='ACTIVE' WHERE id=?", branch);
         jdbc.update("INSERT INTO branches(code,name,open_time,close_time) VALUES ('F8TEST','Khác','06:00','22:00') ON CONFLICT DO NOTHING");
         otherBranch = jdbc.queryForObject("SELECT id FROM branches WHERE code='F8TEST'", Long.class);
         manager = user("manager", "BRANCH_MANAGER");
@@ -696,6 +698,42 @@ class ClassApiIntegrationTest {
         mvc.perform(get("/api/v1/class-types").header("Authorization", bearer(receptionist, "RECEPTIONIST")))
             .andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/class-types")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("TC-F18.3.1-04b: #440 Quản lý thuộc chi nhánh INACTIVE bị 403 ở GET /api/v1/class-types")
+    void managerInInactiveBranchCannotListClassTypes() throws Exception {
+        jdbc.update("UPDATE branches SET status='INACTIVE' WHERE id=?", branch);
+        try {
+            mvc.perform(get("/api/v1/class-types").header("Authorization", bearer(manager, "BRANCH_MANAGER")))
+                .andExpect(status().isForbidden());
+        } finally {
+            jdbc.update("UPDATE branches SET status='ACTIVE' WHERE id=?", branch);
+        }
+    }
+
+    @Test
+    @DisplayName("TC-F18.3.1-04c: #441 Hội viên tự đặt lớp thuộc chi nhánh INACTIVE bị từ chối, không tạo chỗ đặt")
+    void memberCannotBookSessionOfInactiveBranch() throws Exception {
+        long s = session(NOW.plusHours(3), 1);
+        jdbc.update("UPDATE branches SET status='INACTIVE' WHERE id=?", branch);
+        try {
+            mvc.perform(post("/api/v1/class-sessions/{id}/bookings", s)
+                .header("Authorization", bearer(user, "MEMBER")).contentType(APPLICATION_JSON)
+                .content(json.writeValueAsString(new BookingRequest(member))))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Buổi học thuộc chi nhánh đã ngừng hoạt động."));
+            assertThatThrownBy(() -> bookings.book(actor(), s, member))
+                .hasMessageContaining("ngừng hoạt động");
+            mvc.perform(post("/api/v1/class-sessions/{id}/bookings", s)
+                .header("Authorization", bearer(receptionist, "RECEPTIONIST")).contentType(APPLICATION_JSON)
+                .content(json.writeValueAsString(new BookingRequest(member))))
+                .andExpect(status().isForbidden());
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM class_bookings WHERE class_session_id=?", Long.class, s))
+                .isZero();
+        } finally {
+            jdbc.update("UPDATE branches SET status='ACTIVE' WHERE id=?", branch);
+        }
     }
 
     @Test
