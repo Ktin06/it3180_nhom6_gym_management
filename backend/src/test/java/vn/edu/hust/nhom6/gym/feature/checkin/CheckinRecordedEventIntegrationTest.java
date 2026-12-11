@@ -21,7 +21,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import vn.edu.hust.nhom6.gym.TestcontainersConfiguration;
 import vn.edu.hust.nhom6.gym.common.time.MutableClock;
@@ -48,7 +48,7 @@ class CheckinRecordedEventIntegrationTest {
     @Autowired MutableClock clock;
     @Autowired Recorder probe;
 
-    final ObjectMapper json = new ObjectMapper();
+    final JsonMapper json = JsonMapper.builder().build();
     CheckinFixtures c;
     Account hv;
 
