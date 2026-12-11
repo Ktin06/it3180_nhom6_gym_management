@@ -556,7 +556,7 @@ class PayrollServiceIntegrationTest {
     }
 
     @Test
-    @DisplayName("F13 (T063 / #443): Tính lương ở chi nhánh mới không ghi đè dòng DRAFT của chi nhánh cũ sau khi chuyển chi nhánh")
+    @DisplayName("TC-F13.5.1-10b: Tính lương ở chi nhánh mới không ghi đè dòng DRAFT của chi nhánh cũ sau khi chuyển chi nhánh")
     void calculateAtNewBranchDoesNotOverwriteOldBranchDraftAfterTransfer() throws Exception {
         StaffAccount ql2 = fx.staff(
                 "ql2@gym.vn", UserRole.BRANCH_MANAGER, fx.cn02, "NV006", "Đỗ Minh", "0905555555",
