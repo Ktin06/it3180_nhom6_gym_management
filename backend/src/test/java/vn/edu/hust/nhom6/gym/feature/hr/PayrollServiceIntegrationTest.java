@@ -555,6 +555,42 @@ class PayrollServiceIntegrationTest {
                 .andExpect(jsonPath("$.totals.total").value(20_700_000));
     }
 
+    @Test
+    @DisplayName("F13 (T063 / #443): Tính lương ở chi nhánh mới không ghi đè dòng DRAFT của chi nhánh cũ sau khi chuyển chi nhánh")
+    void calculateAtNewBranchDoesNotOverwriteOldBranchDraftAfterTransfer() throws Exception {
+        StaffAccount ql2 = fx.staff(
+                "ql2@gym.vn", UserRole.BRANCH_MANAGER, fx.cn02, "NV006", "Đỗ Minh", "0905555555",
+                11_000_000, null, "ACTIVE");
+
+        // Bước 1: CN01 tính lương nháp tháng 2026-11 -> tạo dòng DRAFT cho lt1 (branch_id = CN01, base = 5M)
+        mvc.perform(post("/api/v1/hr/payrolls/calculate")
+                        .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"month\": \"2026-11\"}"))
+                .andExpect(status().isOk());
+
+        // Bước 2: Chuyển lt1 sang CN02 và đổi mức lương cơ bản để kiểm chứng dòng DRAFT cũ không bị ghi đè
+        jdbc.update("UPDATE staff SET branch_id = ?, base_salary = 9000000 WHERE id = ?", fx.cn02, lt1.staffId());
+
+        // Bước 3: CN02 tính lương tháng 2026-11 -> chỉ trả nhân viên thuộc bảng lương CN02 (ql2, hlvCn2)
+        mvc.perform(post("/api/v1/hr/payrolls/calculate")
+                        .with(fx.bearer(ql2.userId(), UserRole.BRANCH_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"month\": \"2026-11\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rows.length()").value(2))
+                .andExpect(jsonPath("$.totals.total").value(18_000_000));
+
+        // Dòng DRAFT của lt1 thuộc CN01 giữ nguyên branch_id và số tiền ban đầu
+        var oldRow = jdbc.queryForMap(
+                "SELECT branch_id, base_amount, total, status FROM payrolls WHERE staff_id = ? AND month = '2026-11'",
+                lt1.staffId());
+        assertThat(((Number) oldRow.get("branch_id")).longValue()).isEqualTo(fx.cn01);
+        assertThat(((Number) oldRow.get("base_amount")).intValue()).isEqualTo(5_000_000);
+        assertThat(((Number) oldRow.get("total")).intValue()).isEqualTo(5_000_000);
+        assertThat(oldRow.get("status")).isEqualTo("DRAFT");
+    }
+
     private Long insertShift(Long staffId, Long branchId, LocalDate date, LocalTime start, LocalTime end) {
         return fx.shift(staffId, branchId, vnTime.at(date, start), vnTime.at(date, end), ql1.userId());
     }
