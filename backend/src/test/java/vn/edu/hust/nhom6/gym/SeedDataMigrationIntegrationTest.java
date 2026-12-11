@@ -41,6 +41,7 @@ class SeedDataMigrationIntegrationTest {
 
             flyway.migrate();
 
+            assertAcceptanceFixtures(jdbc);
             assertSeedCounts(jdbc);
 
             var invoiceIds = jdbc.queryForList(
@@ -80,6 +81,43 @@ class SeedDataMigrationIntegrationTest {
         }
     }
 
+    private void assertAcceptanceFixtures(JdbcTemplate jdbc) {
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM staff s JOIN branches b ON b.id=s.branch_id JOIN users u ON u.id=s.user_id
+            WHERE b.code='CN01' AND u.role='BRANCH_MANAGER' AND u.status='ACTIVE'
+              AND u.email IN ('manager@example.com','manager.qa374@example.com')
+            """)).isEqualTo(2);
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM class_sessions cs JOIN branches b ON b.id=cs.branch_id
+            JOIN staff s ON s.id=cs.trainer_id JOIN rooms r ON r.id=cs.room_id
+            WHERE b.code='CN02' AND s.staff_code='PT997373' AND r.name='Studio QA 374'
+              AND cs.occurrence_date BETWEEN (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date+1
+                                         AND (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date+7
+            """)).isOne();
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM memberships ms JOIN members m ON m.id=ms.member_id
+            JOIN invoice_items it ON it.id=ms.invoice_item_id JOIN invoices i ON i.id=it.invoice_id
+            WHERE ms.status='ACTIVE' AND i.status='PAID' AND ms.package_type='TIME' AND (
+               (m.member_code='HV997371' AND ms.branch_id IS NULL) OR
+               (m.member_code='HV997372' AND ms.branch_id=m.home_branch_id) OR
+               (m.member_code='HV997374' AND i.code='HD997374' AND NOT EXISTS
+                   (SELECT 1 FROM checkins c WHERE c.membership_id=ms.id)))
+            """)).isEqualTo(3);
+
+        jdbc.execute("CALL prepare_s3_50_pt()");
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM pt_sessions ps JOIN memberships ms ON ms.id=ps.membership_id
+            JOIN members m ON m.id=ms.member_id JOIN staff s ON s.id=ps.trainer_id
+            WHERE ps.status='BOOKED' AND m.member_code='HV997373' AND s.staff_code='PT997371'
+              AND (ps.start_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN ms.start_date AND ms.end_date
+            """)).isEqualTo(5);
+        jdbc.update("UPDATE pt_sessions SET status='NO_SHOW' WHERE note='QA374 Anh Tú - ghi vắng'");
+        jdbc.execute("CALL prepare_s3_50_pt()");
+        assertThat(count(jdbc, """
+            SELECT count(*) FROM pt_sessions WHERE note='QA374 Anh Tú - ghi vắng' AND status='NO_SHOW'
+            """)).isOne();
+    }
+
     private void assertSeedCounts(JdbcTemplate jdbc) {
         assertThat(count(jdbc, "SELECT COUNT(*) FROM branches WHERE code IN ('CN01', 'CN02')"))
             .as("Đủ 2 chi nhánh CN01 và CN02")
@@ -98,10 +136,10 @@ class SeedDataMigrationIntegrationTest {
             .isEqualTo(12);
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships"))
-            .as("Tổng số gói tập mẫu là 19 (17 ACTIVE, 1 UPCOMING, 1 PENDING)")
-            .isEqualTo(19);
+            .as("Gói tập mẫu, gồm 4 gói riêng cho #374")
+            .isEqualTo(23);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships WHERE status = 'ACTIVE'"))
-            .isEqualTo(17);
+            .isEqualTo(21);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships WHERE status = 'UPCOMING'"))
             .isEqualTo(1);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM memberships WHERE status = 'PENDING'"))
@@ -114,18 +152,18 @@ class SeedDataMigrationIntegrationTest {
             .isZero();
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM invoices"))
-            .as("Tổng số hóa đơn mẫu là 18 (12 hóa đơn cũ và 6 hóa đơn Sprint 3)")
-            .isEqualTo(18);
+            .as("Tổng số hóa đơn gồm 4 hóa đơn #374")
+            .isEqualTo(22);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM invoices WHERE status = 'PAID'"))
-            .isEqualTo(17);
+            .isEqualTo(21);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM invoices WHERE status = 'PENDING' AND source = 'COUNTER'"))
             .isEqualTo(1);
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM invoice_items"))
-            .isEqualTo(19);
+            .isEqualTo(23);
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM payments WHERE status = 'CONFIRMED'"))
-            .isEqualTo(17);
+            .isEqualTo(21);
 
         assertThat(count(jdbc, "SELECT COUNT(DISTINCT day_of_week) FROM trainer_availabilities a JOIN staff s ON s.id = a.trainer_id WHERE s.staff_code = 'PT999001'"))
             .as("PT999001 có lịch rảnh đủ 7 ngày trong tuần")
@@ -134,10 +172,10 @@ class SeedDataMigrationIntegrationTest {
             .as("PT999002 có lịch rảnh đủ 7 ngày trong tuần")
             .isEqualTo(7);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM trainer_availabilities"))
-            .as("Tổng số dòng lịch rảnh của 2 PT không đổi khi chạy lại")
-            .isEqualTo(17);
+            .as("Lịch rảnh của HLV mẫu và HLV QA 374")
+            .isEqualTo(24);
 
-        assertThat(count(jdbc, "SELECT COUNT(*) FROM pt_sessions")).isEqualTo(6);
+        assertThat(count(jdbc, "SELECT COUNT(*) FROM pt_sessions")).isEqualTo(11);
         assertThat(count(jdbc, "SELECT COUNT(*) FROM workout_logs")).isEqualTo(2);
         assertThat(count(jdbc, """
             SELECT count(*) FROM users u JOIN members m ON m.user_id=u.id
@@ -227,8 +265,7 @@ class SeedDataMigrationIntegrationTest {
             """)).isOne();
 
         assertThat(count(jdbc, "SELECT COUNT(*) FROM class_sessions"))
-            .as("Không tạo class_sessions trong seed")
-            .isZero();
+            .as("Một buổi lớp QA ở CN02").isOne();
         assertThat(count(jdbc, "SELECT COUNT(*) FROM checkins c JOIN members m ON m.id = c.member_id "
                 + "WHERE m.member_code = 'HV999001'"))
             .as("R__05 tạo 1 lượt check-in mẫu cho HV999001 (gói TIME toàn chuỗi)")
