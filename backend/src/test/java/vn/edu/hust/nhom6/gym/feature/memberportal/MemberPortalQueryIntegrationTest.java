@@ -336,6 +336,56 @@ class MemberPortalQueryIntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-F7.2.1-05a: Tải lịch sử check-in dưới 2 giây với 10.000 hội viên theo NF1")
+    void checkinsRespondWithinTwoSecondsAtNf1Scale() throws Exception {
+        int memberCount = 10_000;
+        int checkinsPerOtherMember = 5;
+        int ownCheckinCount = 25;
+        long extraMembers = memberCount - f.count("members");
+        jdbc.update("""
+            INSERT INTO members (home_branch_id, member_code, full_name, phone)
+            SELECT ?, 'HV' || (970000 + n), 'Hội viên NF1 ' || n, '097000' || lpad(n::text, 4, '0')
+            FROM generate_series(1, ?) AS series(n)
+            """, f.cn01, extraMembers);
+        jdbc.update("""
+            INSERT INTO memberships (member_id, package_id, package_type, branch_id, sold_branch_id,
+                                     start_date, end_date, status)
+            SELECT id, ?, 'TIME', home_branch_id, home_branch_id, DATE '2026-10-01', DATE '2026-10-30', 'EXPIRED'
+            FROM members
+            """, timePkg);
+        jdbc.update("""
+            INSERT INTO checkins (member_id, membership_id, branch_id, created_by, checkin_date,
+                                  checked_in_at, checked_out_at)
+            SELECT m.member_id, m.id, m.branch_id, ?, m.start_date + day_offset,
+                   (m.start_date + day_offset + TIME '09:00') AT TIME ZONE 'Asia/Ho_Chi_Minh',
+                   (m.start_date + day_offset + TIME '10:00') AT TIME ZONE 'Asia/Ho_Chi_Minh'
+            FROM memberships m
+            CROSS JOIN LATERAL generate_series(0, CASE WHEN m.member_id = ? THEN ? ELSE ? END - 1) AS visits(day_offset)
+            """, receptionist, me.memberId(), ownCheckinCount, checkinsPerOtherMember);
+        jdbc.execute("ANALYZE members, memberships, checkins");
+
+        long actualMembers = f.count("members");
+        long actualCheckins = f.count("checkins");
+        assertThat(actualMembers).isEqualTo(memberCount);
+        assertThat(actualCheckins).isEqualTo((memberCount - 1) * checkinsPerOtherMember + ownCheckinCount);
+
+        var request = get("/api/v1/me/checkins").param("page", "0").param("size", "20")
+            .with(f.bearer(me.userId(), UserRole.MEMBER));
+        long start = System.nanoTime();
+        var result = mvc.perform(request);
+        Duration elapsed = Duration.ofNanos(System.nanoTime() - start);
+        System.out.printf("TC-F7.2.1-05a members=%d checkins=%d page=0 size=20 elapsedMs=%.3f%n",
+            actualMembers, actualCheckins, elapsed.toNanos() / 1_000_000.0);
+
+        result.andExpect(status().isOk())
+            .andExpect(jsonPath("$.page").value(0))
+            .andExpect(jsonPath("$.size").value(20))
+            .andExpect(jsonPath("$.content", hasSize(20)))
+            .andExpect(jsonPath("$.totalElements").value(ownCheckinCount));
+        assertThat(elapsed).as("Thời gian phản hồi lịch sử check-in theo NF1").isLessThan(Duration.ofSeconds(2));
+    }
+
+    @Test
     @DisplayName("TC-F7.2.1-06a: Vai trò khác hoặc MEMBER chưa gắn hồ sơ xem check-in trả 403; không token trả 401")
     void checkinsForbiddenAndUnauthorized() throws Exception {
         mvc.perform(get("/api/v1/me/checkins").with(f.bearer(receptionist, UserRole.RECEPTIONIST)))
