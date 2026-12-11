@@ -95,8 +95,8 @@ public class EmailDispatchService {
     }
 
     /**
-     * Đánh dấu {@code FAILED} trong giao dịch riêng khi {@link #dispatchOne} lỗi trước bước gửi email,
-     * tránh dòng bị kẹt {@code PENDING} mãi ở đầu các lượt quét tiếp theo.
+     * Đánh dấu {@code FAILED} trong giao dịch riêng khi xử lý một dòng gặp lỗi (kể cả lỗi trước bước gửi email
+     * hoặc lỗi lúc commit sau khi gửi), tránh dòng bị kẹt {@code PENDING} và gửi lặp ở các lượt quét tiếp theo.
      */
     private Outcome markFailedInNewTransaction(Long id) {
         try {
