@@ -5,14 +5,21 @@ import { AxiosError, AxiosHeaders } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../../../auth/AuthContext'
 import type { Role } from '../../../auth/roles'
-import type { MemberSummary } from '../../members/types/member'
+import { BranchContext } from '../../../hooks/useSelectedBranch'
 import type { BranchOption, CalendarSession } from '../class-api'
-import type { ClassBookingDto, ReceptionBookingGateway } from '../reception-booking-api'
+import type {
+  ClassBookingDto,
+  ReceptionBookingGateway,
+  ReceptionMemberSummary,
+} from '../reception-booking-api'
 import { ReceptionClassBookingPage } from './ReceptionClassBookingPage'
 
-const BRANCHES: BranchOption[] = [{ id: 1, name: 'Chi nhánh Cầu Giấy' }]
+const BRANCHES: BranchOption[] = [
+  { id: 1, name: 'Chi nhánh Cầu Giấy' },
+  { id: 2, name: 'Chi nhánh kiểm thử 2' },
+]
 
-const MEMBER: MemberSummary = {
+const MEMBER: ReceptionMemberSummary = {
   id: 47,
   memberCode: 'HV000047',
   fullName: 'Nguyễn Minh Anh',
@@ -21,6 +28,18 @@ const MEMBER: MemberSummary = {
   status: 'ACTIVE',
   homeBranchId: 1,
   hasAvatar: false,
+}
+
+const VISITING_MEMBER: ReceptionMemberSummary = {
+  id: 207,
+  memberCode: 'HV997371',
+  fullName: 'Hội viên QA 374 toàn chuỗi',
+  phone: '0999737100',
+  email: null,
+  status: 'ACTIVE',
+  homeBranchId: null,
+  hasAvatar: false,
+  isVisitingMember: true,
 }
 
 const UPCOMING_SESSION: CalendarSession = {
@@ -77,7 +96,11 @@ function makeGateway(overrides?: Partial<ReceptionBookingGateway>): ReceptionBoo
   }
 }
 
-function renderPage(role: Role = 'RECEPTIONIST', api: ReceptionBookingGateway = makeGateway()) {
+function renderPage(
+  role: Role = 'RECEPTIONIST',
+  api: ReceptionBookingGateway = makeGateway(),
+  staffBranchId: number | null = null,
+) {
   return {
     api,
     ...render(
@@ -94,7 +117,20 @@ function renderPage(role: Role = 'RECEPTIONIST', api: ReceptionBookingGateway = 
             completePasswordChange: vi.fn(),
           }}
         >
-          <ReceptionClassBookingPage api={api} />
+          <BranchContext.Provider
+            value={{
+              branchId: staffBranchId,
+              branches: [],
+              owner: false,
+              isChain: false,
+              loading: false,
+              needsSingleBranch: () => false,
+              selectBranch: () => {},
+              reload: () => {},
+            }}
+          >
+            <ReceptionClassBookingPage api={api} />
+          </BranchContext.Provider>
         </AuthContext.Provider>
       </App>,
     ),
@@ -121,9 +157,7 @@ describe('đặt và hủy lớp hộ tại quầy M-05 (F8)', () => {
     await user.click(screen.getByRole('button', { name: 'Chọn Nguyễn Minh Anh' }))
 
     expect(await screen.findByText(/Đang thao tác cho:/)).toBeInTheDocument()
-    expect(api.upcomingSessions).toHaveBeenLastCalledWith(
-      expect.objectContaining({ branchId: 1 }),
-    )
+    expect(api.upcomingSessions).toHaveBeenLastCalledWith(expect.objectContaining({ branchId: 1 }))
     await user.click(screen.getByRole('button', { name: 'Đặt hộ Yoga Buổi Sáng' }))
 
     expect(api.bookForMember).toHaveBeenCalledWith(11, 47)
@@ -140,21 +174,24 @@ describe('đặt và hủy lớp hộ tại quầy M-05 (F8)', () => {
     ['TC-F8.1.1-03e', 409, 'Lớp đã đủ chỗ'],
     ['TC-F8.1.1-05b', 409, 'Hội viên đã có lịch trùng giờ. Hãy hủy buổi kia trước.'],
     ['TC-F8.1.1-09b', 422, 'Hội viên đang bị khóa đặt lớp.'],
-  ])('%s: hiển thị nguyên văn lỗi tiếng Việt từ backend khi đặt hộ bị từ chối', async (_tc, status, detail) => {
-    const user = userEvent.setup()
-    const api = makeGateway({
-      bookForMember: vi.fn().mockRejectedValue(problemError(status, detail)),
-    })
-    renderPage('RECEPTIONIST', api)
+  ])(
+    '%s: hiển thị nguyên văn lỗi tiếng Việt từ backend khi đặt hộ bị từ chối',
+    async (_tc, status, detail) => {
+      const user = userEvent.setup()
+      const api = makeGateway({
+        bookForMember: vi.fn().mockRejectedValue(problemError(status, detail)),
+      })
+      renderPage('RECEPTIONIST', api)
 
-    await screen.findByText('Yoga Buổi Sáng')
-    await user.type(screen.getByLabelText('Tìm hội viên'), '0912345678')
-    await user.click(screen.getByRole('button', { name: 'Tìm hội viên' }))
-    await user.click(await screen.findByRole('button', { name: 'Chọn Nguyễn Minh Anh' }))
-    await user.click(screen.getByRole('button', { name: 'Đặt hộ Yoga Buổi Sáng' }))
+      await screen.findByText('Yoga Buổi Sáng')
+      await user.type(screen.getByLabelText('Tìm hội viên'), '0912345678')
+      await user.click(screen.getByRole('button', { name: 'Tìm hội viên' }))
+      await user.click(await screen.findByRole('button', { name: 'Chọn Nguyễn Minh Anh' }))
+      await user.click(screen.getByRole('button', { name: 'Đặt hộ Yoga Buổi Sáng' }))
 
-    expect(await screen.findByText(detail)).toBeInTheDocument()
-  })
+      expect(await screen.findByText(detail)).toBeInTheDocument()
+    },
+  )
 
   it('TC-F8.3.1-01b, TC-F8.3.1-02b, TC-F8.3.1-08b: tra cứu trước rồi mới hủy theo mã với Popconfirm, cập nhật lại thẻ buổi lớp', async () => {
     const user = userEvent.setup()
@@ -180,7 +217,9 @@ describe('đặt và hủy lớp hộ tại quầy M-05 (F8)', () => {
     expect(await screen.findByText('Đã đặt (#91)')).toBeInTheDocument()
 
     const lookupSection = screen.getByRole('region', { name: 'Tra cứu và hủy theo mã chỗ đặt' })
-    expect(within(lookupSection).queryByRole('button', { name: 'Hủy theo mã' })).not.toBeInTheDocument()
+    expect(
+      within(lookupSection).queryByRole('button', { name: 'Hủy theo mã' }),
+    ).not.toBeInTheDocument()
 
     await user.type(within(lookupSection).getByLabelText('Mã chỗ đặt'), '91')
     await user.click(within(lookupSection).getByRole('button', { name: 'Tra cứu' }))
@@ -226,5 +265,51 @@ describe('đặt và hủy lớp hộ tại quầy M-05 (F8)', () => {
 
     expect(within(head).getByText('Buổi lớp sắp tới')).toBeInTheDocument()
     expect(within(head).queryByText('Chọn hội viên trước khi bấm Đặt hộ')).not.toBeInTheDocument()
+  })
+
+  it('TC-F18.7.2-06c: lễ tân CN02 chọn hội viên gói toàn chuỗi từ chi nhánh khác, lọc lịch theo chi nhánh thao tác và đặt hộ được buổi CN02', async () => {
+    const user = userEvent.setup()
+    const cn02Session: CalendarSession = {
+      ...UPCOMING_SESSION,
+      id: 22,
+      branchId: 2,
+      branchName: 'Chi nhánh kiểm thử 2',
+      className: 'Yoga Cơ bản CN02',
+      roomName: 'Studio QA 374',
+    }
+    const cn02Booking: ClassBookingDto = {
+      ...CREATED_BOOKING,
+      id: 105,
+      classSessionId: 22,
+      memberId: 207,
+    }
+    const api = makeGateway({
+      upcomingSessions: vi.fn().mockResolvedValue([UPCOMING_SESSION, cn02Session]),
+      searchMembers: vi.fn().mockResolvedValue([VISITING_MEMBER]),
+      bookForMember: vi.fn().mockResolvedValue(cn02Booking),
+    })
+
+    renderPage('RECEPTIONIST', api, 2)
+
+    expect(await screen.findByText('Yoga Cơ bản CN02')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Tìm hội viên'), 'HV997371')
+    await user.click(screen.getByRole('button', { name: 'Tìm hội viên' }))
+
+    expect(await screen.findByText('Gói toàn chuỗi')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Chọn Hội viên QA 374 toàn chuỗi' }))
+
+    expect(api.upcomingSessions).toHaveBeenLastCalledWith(expect.objectContaining({ branchId: 2 }))
+    expect(screen.getByText(/· Gói toàn chuỗi/)).toBeInTheDocument()
+    expect(screen.getByText('Khác chi nhánh đang thao tác')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Đặt hộ Yoga Buổi Sáng' })).toBeDisabled()
+
+    const cn02BookButton = screen.getByRole('button', { name: 'Đặt hộ Yoga Cơ bản CN02' })
+    expect(cn02BookButton).toBeEnabled()
+    await user.click(cn02BookButton)
+
+    expect(api.bookForMember).toHaveBeenCalledWith(22, 207)
+    expect(await screen.findByText(/Đã đặt hộ lớp Yoga Cơ bản CN02.*#105/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hủy hộ Yoga Cơ bản CN02' })).toBeInTheDocument()
   })
 })
