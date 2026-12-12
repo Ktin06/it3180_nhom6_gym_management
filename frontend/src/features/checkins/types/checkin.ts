@@ -50,6 +50,7 @@ export interface MemberSearchResult {
   isCurrentlyCheckedIn: boolean
   memberships: HeldPackage[]
   upcomingClassSession?: ClassArrivalInfo | null
+  homeBranchName?: string | null
 }
 
 /** Gói tập được hệ thống áp dụng khi check-in (CheckinResultDto.AppliedMembership). */

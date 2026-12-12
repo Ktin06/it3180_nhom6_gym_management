@@ -136,9 +136,9 @@ Lỗi: `401`, `403`, `404`, `422` *"Chi nhánh đang hoạt động."*
 
 ## 9. Check-in hội viên chi nhánh khác (issue F4, F2)
 
-Không đổi đường dẫn, body, phản hồi. Đổi điều kiện phạm vi (research R5):
+Không đổi đường dẫn, body; phản hồi tra cứu thêm trường tùy chọn `homeBranchName` cho hội viên chi nhánh khác. Đổi điều kiện phạm vi (research R5):
 
-- `GET /api/v1/checkins/search-member?keyword=HV000101`: tìm thấy khi hội viên có `home_branch_id` = chi nhánh nhân viên, **hoặc** `BranchAccessService.canServeVisitingMember(memberId)`. Với hội viên chi nhánh khác, `packages` chỉ gồm gói có `branchId = null`.
+- `GET /api/v1/checkins/search-member?keyword=HV000101`: tìm thấy khi hội viên có `home_branch_id` = chi nhánh nhân viên, **hoặc** `BranchAccessService.canServeVisitingMember(memberId)`. Với hội viên chi nhánh khác, `memberships` chỉ gồm gói có `branchId = null` và phản hồi có thêm `homeBranchName` (`String`, tên chi nhánh gốc từ `branches.name`); với hội viên cùng chi nhánh trường này `null` và bỏ khỏi JSON.
 - `POST /api/v1/checkins`: cùng điều kiện; gói dùng được theo `findUsable` (có sẵn).
 - `GET /api/v1/members/{id}/avatar`: LT, QL được xem ảnh của hội viên thỏa điều kiện trên.
 - Không thỏa: `404` *"Không tìm thấy hội viên."* như hiện nay.

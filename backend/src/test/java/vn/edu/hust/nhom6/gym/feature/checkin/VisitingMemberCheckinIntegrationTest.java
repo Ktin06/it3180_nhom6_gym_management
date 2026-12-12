@@ -81,19 +81,21 @@ class VisitingMemberCheckinIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F18.7.2-01b: Lễ tân CN02 tìm hội viên CN01 có gói toàn chuỗi theo mã và SĐT đầy đủ; kết quả chỉ có gói toàn chuỗi")
+    @DisplayName("TC-F18.7.2-01b: Lễ tân CN02 tìm hội viên CN01 có gói toàn chuỗi theo mã và SĐT đầy đủ; kết quả chỉ có gói toàn chuỗi và có homeBranchName")
     void searchVisitingMemberReturnsOnlyChainPackages() throws Exception {
         Account hv = c.member();
         Long chainTime = c.membership(hv.memberId(), "TIME", null, "ACTIVE", null);
         c.pt(hv.memberId());
         c.membership(hv.memberId(), "TIME", c.cn01, "EXPIRED",
             LocalDate.of(2026, 8, 1), LocalDate.of(2026, 8, 31), null);
+        String homeBranchName = jdbc.queryForObject("SELECT name FROM branches WHERE id = ?", String.class, c.cn01);
 
         // Tìm theo mã hội viên
         search(receptionCn02(), code(hv.memberId()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.memberId").value(hv.memberId()))
             .andExpect(jsonPath("$.memberCode").value(code(hv.memberId())))
+            .andExpect(jsonPath("$.homeBranchName").value(homeBranchName))
             .andExpect(jsonPath("$.memberships", hasSize(1)))
             .andExpect(jsonPath("$.memberships[0].id").value(chainTime))
             .andExpect(jsonPath("$.memberships[0].packageType").value("TIME"))
@@ -103,13 +105,15 @@ class VisitingMemberCheckinIntegrationTest {
         search(receptionCn02(), phone(hv.memberId()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.memberId").value(hv.memberId()))
+            .andExpect(jsonPath("$.homeBranchName").value(homeBranchName))
             .andExpect(jsonPath("$.memberships", hasSize(1)))
             .andExpect(jsonPath("$.memberships[0].id").value(chainTime));
 
-        // Lễ tân chi nhánh gốc CN01 vẫn thấy đủ mọi gói (gồm cả gói riêng CN01)
+        // Lễ tân chi nhánh gốc CN01 vẫn thấy đủ mọi gói (gồm cả gói riêng CN01) và không kèm homeBranchName
         search(c.reception(), code(hv.memberId()))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.memberships", hasSize(3)));
+            .andExpect(jsonPath("$.memberships", hasSize(3)))
+            .andExpect(jsonPath("$.homeBranchName").doesNotExist());
     }
 
     @Test
