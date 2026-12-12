@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -118,7 +119,8 @@ public class PayrollService {
 
             for (StaffRow staff : activeStaff) {
                 Payroll existing = existingByStaff.get(staff.id());
-                if (existing != null && existing.getStatus() != PayrollStatus.DRAFT) {
+                if (existing != null && (existing.getStatus() != PayrollStatus.DRAFT
+                        || !Objects.equals(existing.getBranchId(), branch.id()))) {
                     continue;
                 }
 
