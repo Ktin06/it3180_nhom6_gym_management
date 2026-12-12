@@ -10,24 +10,24 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | F1 | 6 | 6 | 31 | 31 | 0 | 145 |
 | F2 | 5 | 6 | 31 | 31 | 0 | 125 |
-| F3 | 5 | 6 | 45 | 45 | 0 | 139 |
+| F3 | 5 | 6 | 45 | 45 | 0 | 140 |
 | F4 | 5 | 5 | 37 | 37 | 0 | 63 |
 | F5 | 5 | 5 | 51 | 51 | 0 | 164 |
 | F6 | 5 | 5 | 16 | 16 | 0 | 26 |
 | F7 | 5 | 5 | 34 | 34 | 0 | 77 |
-| F8 | 9 | 9 | 55 | 55 | 0 | 139 |
+| F8 | 9 | 9 | 55 | 55 | 0 | 140 |
 | F9 | 7 | 7 | 68 | 68 | 0 | 255 |
-| F10 | 5 | 4 | 25 | 25 | 0 | 59 |
+| F10 | 5 | 4 | 25 | 25 | 0 | 61 |
 | F11 | 6 | 7 | 47 | 47 | 0 | 60 |
-| F12 | 6 | 7 | 53 | 53 | 0 | 93 |
-| F13 | 5 | 7 | 63 | 63 | 0 | 107 |
+| F12 | 6 | 7 | 53 | 53 | 0 | 94 |
+| F13 | 5 | 7 | 63 | 63 | 0 | 108 |
 | F14 | 5 | 5 | 48 | 48 | 0 | 82 |
 | F15 | 6 | 6 | 41 | 41 | 0 | 58 |
 | F16 | 5 | 6 | 40 | 40 | 0 | 61 |
 | F17 | 3 | 5 | 26 | 26 | 0 | 46 |
-| F18 | 8 | 9 | 50 | 50 | 0 | 75 |
+| F18 | 8 | 9 | 50 | 50 | 0 | 77 |
 | F19 | 4 | 4 | 33 | 33 | 0 | 53 |
-| **Tổng** | **105** | **114** | **794** | **794** | **0** | **1827** |
+| **Tổng** | **105** | **114** | **794** | **794** | **0** | **1835** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -421,6 +421,7 @@ Không có.
     - AC-F3.1.1-01 Nhân viên chi nhánh chỉ thấy gói của chi nhánh mình và gói toàn chuỗi (BR-F3-01)
       - TC-F3.1.1-01a `PackageCatalogIntegrationTest#scopesRowsAndCountAndIgnoresClientBranch`
       - TC-F3.1.1-01b `features/packages/pages/PackagesPage.test.tsx › TC-F3.1.1-01b: chỉ hiện danh mục rỗng sau khi tải xong`
+      - TC-F3.1.1-01c `features/packages/pages/PackagesPage.test.tsx › TC-F3.1.1-01c: ở khung nhìn hẹp (360px), bỏ ghim phải cột Th`
     - AC-F3.1.1-02 Lọc, sắp xếp và phân trang
       - TC-F3.1.1-02a `PackageCatalogIntegrationTest#defaultActiveAndOrderingMatchContract`
       - TC-F3.1.1-02b `PackageCatalogIntegrationTest#inactiveFilterAndEmptyResults`
@@ -1156,6 +1157,7 @@ Không có.
       - TC-F8.1.1-01c `ClassApiIntegrationTest#memberCalendarReturnsOwnBookingAndAvailability`
       - TC-F8.1.1-01d `features/classes/ClassCalendarPages.test.tsx › TC-F8.1.1-01d, TC-F8.1.1-03d: đặt đúng hội viên, làm mới sĩ `
       - TC-F8.1.1-01e `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.1.1-01e: lễ tân tìm hội viên, chọn buổi sắp tới, đặt h`
+      - TC-F8.1.1-01f `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.1.1-01f: thẻ Buổi lớp sắp tới cho phép xuống dòng phần`
     - AC-F8.1.1-02 Gói hoặc quyền đặt không hợp lệ (BR-F8.1-01, BR-F8.3-02)
       - TC-F8.1.1-02a `ClassApiIntegrationTest#rejectsIneligibleMemberships`
       - TC-F8.1.1-02b `features/classes/ClassCalendarPages.test.tsx › TC-F8.1.1-02b: hiển thị nguyên nhân server từ chối đặt chỗ`
@@ -1721,6 +1723,8 @@ Không có.
       - TC-F10.1.1-07h `OpeningHoursTest#afterCloseSendsNextMorning`
       - TC-F10.1.1-07i `OpeningHoursTest#beforeOpenSendsSameDay`
       - TC-F10.1.1-07j `OpeningHoursTest#boundaries`
+      - TC-F10.1.1-07k `BrevoEmailSenderTest#luonGanRequestFactoryCoTimeoutLenBuilderCoSan`
+      - TC-F10.1.1-07l `EmailDispatchServiceTest#errorBeforeSendMarksFailedInSeparateTransaction`
 - **UC-F10.2** Gửi thông báo nhắc lịch lớp
   - **US-F10.2.1** Nhận thông báo nhắc lịch lớp học nhóm ✅ mọi AC có TC
     - AC-F10.2.1-01 Tạo thông báo nhắc cho lượt đặt chỗ BOOKED
@@ -1991,6 +1995,7 @@ Không có.
       - TC-F12.4.1-01a `InventoryQueryIntegrationTest#tcF12_4_1_01a_stockStatusMappingAndMissingInventory`
       - TC-F12.4.1-01b `StockStatusTest#tcF12_4_1_01a_stockStatusBoundaries`
       - TC-F12.4.1-01b `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-01b: hiển thị đúng nhãn tình trạng Còn hàng, Sắp `
+      - TC-F12.4.1-01c `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-01c: ở khung nhìn hẹp (360px), bỏ ghim phải cột T`
     - AC-F12.4.1-02 Số sản phẩm cần nhập (BR-F12-07)
       - TC-F12.4.1-02a `InventoryQueryIntegrationTest#tcF12_4_1_02a_summaryExcludesInactiveAndFilterLowOut`
       - TC-F12.4.1-02b `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-02b, TC-F12.4.1-03b: hiện thẻ Cần nhập: N và gọi `
@@ -2216,6 +2221,7 @@ Không có.
       - TC-F13.5.1-09d `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-09d: chỉ chọn được tháng đã kết thúc theo giờ Việ`
     - AC-F13.5.1-10 Chép chi nhánh vào bảng lương (BR-F13-12)
       - TC-F13.5.1-10a `PayrollServiceIntegrationTest#copiesBranchIdAndIsolatesByBranch`
+      - TC-F13.5.1-10b `PayrollServiceIntegrationTest#calculateAtNewBranchDoesNotOverwriteOldBranchDraftAfterTransfer`
     - AC-F13.5.1-11 Lễ tân, huấn luyện viên không tính, không xem được (BR-F13-01)
       - TC-F13.5.1-11a `PayrollServiceIntegrationTest#rejectsReceptionistTrainerAndMember`
       - TC-F13.5.1-11b `PayrollControllerTest#forbidsNonManagerRoles`
@@ -2750,6 +2756,8 @@ Không có.
       - TC-F18.3.1-03a `BranchStatusIntegrationTest#cannotDeactivateDefaultBranch`
     - AC-F18.3.1-04 Hậu quả của chi nhánh ngừng (BR-F18-03)
       - TC-F18.3.1-04a `BranchStatusIntegrationTest#deactivateConsequencesAndReactivate`
+      - TC-F18.3.1-04b `ClassApiIntegrationTest#managerInInactiveBranchCannotListClassTypes`
+      - TC-F18.3.1-04c `ClassApiIntegrationTest#memberCannotBookSessionOfInactiveBranch`
     - AC-F18.3.1-05 Mở lại (BR-F18-03)
       - TC-F18.3.1-05a `BranchStatusIntegrationTest#deactivateConsequencesAndReactivate`
       - TC-F18.3.1-05b `features/branches/pages/BranchesPage.test.tsx › TC-F18.3.1-05b: chủ chuỗi có thể mở lại chi nhánh đã ngừng`
@@ -3229,6 +3237,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F2.5.1-04d | AC-F2.5.1-04 | US-F2.5.1 | UC-F2.5 | BR-F2-10, BR-F2-12 | `BodyMetricApiIntegrationTest#historyScopes` |
 | TC-F3.1.1-01a | AC-F3.1.1-01 | US-F3.1.1 | UC-F3.1 | BR-F3-01 | `PackageCatalogIntegrationTest#scopesRowsAndCountAndIgnoresClientBranch` |
 | TC-F3.1.1-01b | AC-F3.1.1-01 | US-F3.1.1 | UC-F3.1 | BR-F3-01 | `features/packages/pages/PackagesPage.test.tsx › TC-F3.1.1-01b: chỉ hiện danh mục rỗng sau khi tải xong` |
+| TC-F3.1.1-01c | AC-F3.1.1-01 | US-F3.1.1 | UC-F3.1 | BR-F3-01 | `features/packages/pages/PackagesPage.test.tsx › TC-F3.1.1-01c: ở khung nhìn hẹp (360px), bỏ ghim phải cột Th` |
 | TC-F3.1.1-02a | AC-F3.1.1-02 | US-F3.1.1 | UC-F3.1 | BR-F3-01 | `PackageCatalogIntegrationTest#defaultActiveAndOrderingMatchContract` |
 | TC-F3.1.1-02b | AC-F3.1.1-02 | US-F3.1.1 | UC-F3.1 | BR-F3-01 | `PackageCatalogIntegrationTest#inactiveFilterAndEmptyResults` |
 | TC-F3.1.1-02c | AC-F3.1.1-02 | US-F3.1.1 | UC-F3.1 | BR-F3-01 | `PackageCatalogIntegrationTest#maximumSizeAndPagePastEndAreValid` |
@@ -3709,6 +3718,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F8.1.1-01c | AC-F8.1.1-01 | US-F8.1.1 | UC-F8.1 | BR-F8.1-01, BR-F8.1-02, BR-F8.1-03, BR-F8-01, BR-F8.3-02, BR-F8.1-04 | `ClassApiIntegrationTest#memberCalendarReturnsOwnBookingAndAvailability` |
 | TC-F8.1.1-01d | AC-F8.1.1-01 | US-F8.1.1 | UC-F8.1 | BR-F8.1-01, BR-F8.1-02, BR-F8.1-03, BR-F8-01, BR-F8.3-02, BR-F8.1-04 | `features/classes/ClassCalendarPages.test.tsx › TC-F8.1.1-01d, TC-F8.1.1-03d: đặt đúng hội viên, làm mới sĩ ` |
 | TC-F8.1.1-01e | AC-F8.1.1-01 | US-F8.1.1 | UC-F8.1 | BR-F8.1-01, BR-F8.1-02, BR-F8.1-03, BR-F8-01, BR-F8.3-02, BR-F8.1-04 | `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.1.1-01e: lễ tân tìm hội viên, chọn buổi sắp tới, đặt h` |
+| TC-F8.1.1-01f | AC-F8.1.1-01 | US-F8.1.1 | UC-F8.1 | BR-F8.1-01, BR-F8.1-02, BR-F8.1-03, BR-F8-01, BR-F8.3-02, BR-F8.1-04 | `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F8.1.1-01f: thẻ Buổi lớp sắp tới cho phép xuống dòng phần` |
 | TC-F8.1.1-02a | AC-F8.1.1-02 | US-F8.1.1 | UC-F8.1 | BR-F8.1-01, BR-F8.3-02, BR-F8.1-02, BR-F8.1-03, BR-F8-01, BR-F8.1-04 | `ClassApiIntegrationTest#rejectsIneligibleMemberships` |
 | TC-F8.1.1-02b | AC-F8.1.1-02 | US-F8.1.1 | UC-F8.1 | BR-F8.1-01, BR-F8.3-02, BR-F8.1-02, BR-F8.1-03, BR-F8-01, BR-F8.1-04 | `features/classes/ClassCalendarPages.test.tsx › TC-F8.1.1-02b: hiển thị nguyên nhân server từ chối đặt chỗ` |
 | TC-F8.1.1-03a | AC-F8.1.1-03 | US-F8.1.1 | UC-F8.1 | BR-F8.1-03, BR-F8-01, BR-F8.1-01, BR-F8.1-02, BR-F8.3-02, BR-F8.1-04 | `ClassApiIntegrationTest#fullClassRejectsBookingAndCancellationReleasesSeat` |
@@ -4112,6 +4122,8 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F10.1.1-07h | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `OpeningHoursTest#afterCloseSendsNextMorning` |
 | TC-F10.1.1-07i | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `OpeningHoursTest#beforeOpenSendsSameDay` |
 | TC-F10.1.1-07j | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `OpeningHoursTest#boundaries` |
+| TC-F10.1.1-07k | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `BrevoEmailSenderTest#luonGanRequestFactoryCoTimeoutLenBuilderCoSan` |
+| TC-F10.1.1-07l | AC-F10.1.1-07 | US-F10.1.1 | UC-F10.1 |  | `EmailDispatchServiceTest#errorBeforeSendMarksFailedInSeparateTransaction` |
 | TC-F10.2.1-01a | AC-F10.2.1-01 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#classWithin24Hours` |
 | TC-F10.2.1-01b | AC-F10.2.1-01 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#classReminderUsesSessionClassTypeNotSchedule` |
 | TC-F10.2.1-02a | AC-F10.2.1-02 | US-F10.2.1 | UC-F10.2 |  | `NotificationReminderIntegrationTest#classReminderOnce` |
@@ -4252,6 +4264,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F12.4.1-01a | AC-F12.4.1-01 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `InventoryQueryIntegrationTest#tcF12_4_1_01a_stockStatusMappingAndMissingInventory` |
 | TC-F12.4.1-01b | AC-F12.4.1-01 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `StockStatusTest#tcF12_4_1_01a_stockStatusBoundaries` |
 | TC-F12.4.1-01b | AC-F12.4.1-01 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-01b: hiển thị đúng nhãn tình trạng Còn hàng, Sắp ` |
+| TC-F12.4.1-01c | AC-F12.4.1-01 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-01c: ở khung nhìn hẹp (360px), bỏ ghim phải cột T` |
 | TC-F12.4.1-02a | AC-F12.4.1-02 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `InventoryQueryIntegrationTest#tcF12_4_1_02a_summaryExcludesInactiveAndFilterLowOut` |
 | TC-F12.4.1-02b | AC-F12.4.1-02 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `features/sales/pages/InventoryPage.test.tsx › TC-F12.4.1-02b, TC-F12.4.1-03b: hiện thẻ Cần nhập: N và gọi ` |
 | TC-F12.4.1-03a | AC-F12.4.1-03 | US-F12.4.1 | UC-F12.4 | BR-F12-07, BR-F12-08, BR-F12-13 | `InventoryQueryIntegrationTest#tcF12_4_1_03a_searchBySkuOrVietnameseName` |
@@ -4385,6 +4398,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F13.5.1-09c | AC-F13.5.1-09 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollControllerTest#rejectsInvalidMonthOnPost` |
 | TC-F13.5.1-09d | AC-F13.5.1-09 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `features/hr/pages/PayrollPage.test.tsx › TC-F13.5.1-09d: chỉ chọn được tháng đã kết thúc theo giờ Việ` |
 | TC-F13.5.1-10a | AC-F13.5.1-10 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollServiceIntegrationTest#copiesBranchIdAndIsolatesByBranch` |
+| TC-F13.5.1-10b | AC-F13.5.1-10 | US-F13.5.1 | UC-F13.5 | BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollServiceIntegrationTest#calculateAtNewBranchDoesNotOverwriteOldBranchDraftAfterTransfer` |
 | TC-F13.5.1-11a | AC-F13.5.1-11 | US-F13.5.1 | UC-F13.5 | BR-F13-01, BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollServiceIntegrationTest#rejectsReceptionistTrainerAndMember` |
 | TC-F13.5.1-11b | AC-F13.5.1-11 | US-F13.5.1 | UC-F13.5 | BR-F13-01, BR-F13-12, BR-F13-13, BR-F13-14 | `PayrollControllerTest#forbidsNonManagerRoles` |
 | TC-F13.5.2-01a | AC-F13.5.2-01 | US-F13.5.2 | UC-F13.5 | BR-F13-15, BR-F13-14 | `PayrollServiceIntegrationTest#confirmLocksAllDraftRows` |
@@ -4675,6 +4689,8 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F18.3.1-02a | AC-F18.3.1-02 | US-F18.3.1 | UC-F18.3 | BR-F18-02, BR-F18-03, BR-F18-13 | `BranchStatusIntegrationTest#deactivateKeepsExistingDataAndAudits` |
 | TC-F18.3.1-03a | AC-F18.3.1-03 | US-F18.3.1 | UC-F18.3 | BR-F18-02, BR-F18-03, BR-F18-13 | `BranchStatusIntegrationTest#cannotDeactivateDefaultBranch` |
 | TC-F18.3.1-04a | AC-F18.3.1-04 | US-F18.3.1 | UC-F18.3 | BR-F18-03, BR-F18-02, BR-F18-13 | `BranchStatusIntegrationTest#deactivateConsequencesAndReactivate` |
+| TC-F18.3.1-04b | AC-F18.3.1-04 | US-F18.3.1 | UC-F18.3 | BR-F18-03, BR-F18-02, BR-F18-13 | `ClassApiIntegrationTest#managerInInactiveBranchCannotListClassTypes` |
+| TC-F18.3.1-04c | AC-F18.3.1-04 | US-F18.3.1 | UC-F18.3 | BR-F18-03, BR-F18-02, BR-F18-13 | `ClassApiIntegrationTest#memberCannotBookSessionOfInactiveBranch` |
 | TC-F18.3.1-05a | AC-F18.3.1-05 | US-F18.3.1 | UC-F18.3 | BR-F18-03, BR-F18-02, BR-F18-13 | `BranchStatusIntegrationTest#deactivateConsequencesAndReactivate` |
 | TC-F18.3.1-05b | AC-F18.3.1-05 | US-F18.3.1 | UC-F18.3 | BR-F18-03, BR-F18-02, BR-F18-13 | `features/branches/pages/BranchesPage.test.tsx › TC-F18.3.1-05b: chủ chuỗi có thể mở lại chi nhánh đã ngừng` |
 | TC-F18.3.1-06a | AC-F18.3.1-06 | US-F18.3.1 | UC-F18.3 | BR-F18-02, BR-F18-03, BR-F18-13 | `BranchStatusIntegrationTest#invalidStatusTransitionsReturn422` |
@@ -4787,7 +4803,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 
 ## 6. Kiểm thử chưa mang mã TC
 
-Có 319 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
+Có 321 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
 
 | File | Số kiểm thử |
 | --- | --- |
@@ -4833,7 +4849,9 @@ Có 319 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật 
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/sales/StockConcurrencyIntegrationTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/staff/StaffServiceTest.java` | 6 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/systemconfig/SystemConfigServiceTest.java` | 4 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/trainer/PtSessionBookingApiIntegrationTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/trainer/PtSessionQueryServiceTest.java` | 5 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/trainer/TrainerAvailabilityApiIntegrationTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/SeedDataMigrationIntegrationTest.java` | 1 |
 | `frontend/src/app/router.test.ts` | 3 |
 | `frontend/src/auth/AuthProvider.test.tsx` | 6 |
