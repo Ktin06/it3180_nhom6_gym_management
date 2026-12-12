@@ -25,8 +25,8 @@ public class BrevoEmailSender implements EmailSender {
 
     public static final String BREVO_SEND_URL = "https://api.brevo.com/v3/smtp/email";
 
-    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
-    private static final Duration READ_TIMEOUT = Duration.ofSeconds(10);
+    static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
+    static final Duration READ_TIMEOUT = Duration.ofSeconds(10);
 
     private final MailProperties mailProperties;
     private final String apiKey;
@@ -37,7 +37,8 @@ public class BrevoEmailSender implements EmailSender {
             MailProperties mailProperties,
             @Value("${app.mail.brevo-api-key}") String apiKey,
             ObjectProvider<RestClient.Builder> restClientBuilderProvider) {
-        this(mailProperties, apiKey, restClientBuilderProvider.getIfAvailable(BrevoEmailSender::defaultRestClientBuilder));
+        this(mailProperties, apiKey,
+            restClientBuilderProvider.getIfAvailable(RestClient::builder).requestFactory(timeoutRequestFactory()));
     }
 
     BrevoEmailSender(MailProperties mailProperties, String apiKey, RestClient.Builder restClientBuilder) {
@@ -46,11 +47,11 @@ public class BrevoEmailSender implements EmailSender {
         this.restClient = restClientBuilder.build();
     }
 
-    private static RestClient.Builder defaultRestClientBuilder() {
+    static SimpleClientHttpRequestFactory timeoutRequestFactory() {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(CONNECT_TIMEOUT);
         requestFactory.setReadTimeout(READ_TIMEOUT);
-        return RestClient.builder().requestFactory(requestFactory);
+        return requestFactory;
     }
 
     @Override
