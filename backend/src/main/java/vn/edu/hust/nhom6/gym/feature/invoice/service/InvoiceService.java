@@ -57,6 +57,7 @@ import vn.edu.hust.nhom6.gym.feature.membership.service.MembershipService;
 import vn.edu.hust.nhom6.gym.feature.membershipchange.service.MembershipTransferCompletionService;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.SellablePackage;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.service.PackageCatalogService;
+import vn.edu.hust.nhom6.gym.feature.promotion.service.PromotionUsageService;
 import vn.edu.hust.nhom6.gym.feature.sales.service.InventoryService;
 import vn.edu.hust.nhom6.gym.feature.sales.service.InventoryService.StockLine;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
@@ -86,6 +87,7 @@ public class InvoiceService {
     private final SystemConfigService configs;
     private final AuditLogService auditLogService;
     private final InventoryService inventoryService;
+    private final PromotionUsageService promotionUsageService;
 
     // ---------------------------------------------------------------------------------------------
     // S2-07.1: bán và gia hạn gói, tạo hóa đơn PENDING
@@ -329,6 +331,9 @@ public class InvoiceService {
         }
         invoice.cancel();
         invoices.saveAndFlush(invoice);
+        if (invoice.getPromotionId() != null) {
+            promotionUsageService.release(invoice.getPromotionId());
+        }
         invoice.getItems().stream()
             .filter(item -> item.getItemType() == InvoiceItemType.PACKAGE)
             .forEach(item -> memberships.cancelPending(item.getId()));
@@ -436,11 +441,14 @@ public class InvoiceService {
                 .orElse(null)))
             .toList();
 
+        String promotionCode = invoice.getPromotionId() == null ? null
+            : invoiceLookups.findPromotionCode(invoice.getPromotionId()).orElse(null);
+
         return new InvoiceDetailDto(invoice.getId(), invoice.getCode(), invoice.getBranchId(), invoice.getMemberId(),
             member == null ? null : member.memberCode(),
             member == null ? null : member.fullName(),
             member == null ? null : member.phone(),
-            invoice.getCreatedBy(), invoice.getSource(), invoice.getSubtotal(), invoice.getDiscount(),
+            invoice.getCreatedBy(), invoice.getSource(), promotionCode, invoice.getSubtotal(), invoice.getDiscount(),
             invoice.getTotal(), invoice.getStatus(), invoice.getPaidAt(), invoice.getRefundedBy(),
             invoice.getRefundedAt(), invoice.getRefundReason(), invoice.getCreatedAt(), invoice.getUpdatedAt(),
             items, paymentDtos);

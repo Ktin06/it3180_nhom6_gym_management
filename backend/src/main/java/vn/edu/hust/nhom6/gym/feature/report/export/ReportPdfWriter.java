@@ -33,6 +33,7 @@ import vn.edu.hust.nhom6.gym.feature.report.export.ReportTable.Column;
 import vn.edu.hust.nhom6.gym.feature.report.export.ReportTable.ColumnType;
 import vn.edu.hust.nhom6.gym.feature.report.export.ReportTable.Metadata;
 import vn.edu.hust.nhom6.gym.feature.report.export.ReportTable.SummaryRow;
+import vn.edu.hust.nhom6.gym.feature.report.service.ReportScopeResolver;
 
 /**
  * Kết xuất {@link ReportTable} sang file PDF khổ A4 bằng OpenPDF (T039, BR-F16-11, research R7).
@@ -100,8 +101,11 @@ public class ReportPdfWriter {
         metaTable.setWidthPercentage(100);
         metaTable.setSpacingAfter(12f);
 
+        String branchLabel = ReportScopeResolver.CHAIN_BRANCH_CODE.equals(meta.branchCode())
+            ? meta.branchName()
+            : meta.branchName() + " (" + meta.branchCode() + ")";
         addMetaCell(metaTable, "Chi nhánh:", boldFont);
-        addMetaCell(metaTable, meta.branchName() + " (" + meta.branchCode() + ")", regularFont);
+        addMetaCell(metaTable, branchLabel, regularFont);
         addMetaCell(metaTable, "Người xuất:", boldFont);
         addMetaCell(metaTable, meta.exportedBy(), regularFont);
 

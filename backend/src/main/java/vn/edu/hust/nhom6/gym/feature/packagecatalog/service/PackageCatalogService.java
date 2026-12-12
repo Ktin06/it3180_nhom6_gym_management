@@ -23,6 +23,9 @@ import vn.edu.hust.nhom6.gym.common.exception.ConflictException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
 import vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService;
+import vn.edu.hust.nhom6.gym.feature.branch.entity.BranchStatus;
+import vn.edu.hust.nhom6.gym.feature.branch.repository.BranchRepository;
+import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.PackageDeactivationDto;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.UpdatePackageRequest;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.CreatePackageRequest;
@@ -47,13 +50,14 @@ import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 public class PackageCatalogService {
     private final PackageRepository packages;
     private final StaffService staff;
+    private final BranchLookupService branches;
+    private final BranchRepository branchRepository;
     private final Validator validator;
     private final AuditLogService auditLogService;
 
     @Transactional
     public PackageDeactivationDto deactivate(CurrentUser me, @NotNull @Positive Long id) {
-        Long branchId = staff.requireBranchId(me.userId());
-        var item = findOwnedPackageForUpdate(id, branchId);
+        var item = findOwnedPackageForUpdate(id, me);
         if (item.getStatus() == PackageStatus.INACTIVE) {
             throw new BusinessRuleException("Gói tập này đã ở trạng thái ngừng bán.");
         }
@@ -66,8 +70,7 @@ public class PackageCatalogService {
 
     @Transactional
     public PackageDetailDto update(CurrentUser me, @Positive Long id, @NotNull @Valid UpdatePackageRequest request) {
-        Long branchId = staff.requireBranchId(me.userId());
-        var item = findOwnedPackageForUpdate(id, branchId);
+        var item = findOwnedPackageForUpdate(id, me);
         var merged = new CreatePackageRequest(item.getCode(),
             request.has("name") ? request.getName() : item.getName(), item.getType(),
             request.has("durationDays") ? request.getDurationDays() : item.getDurationDays(),
@@ -104,15 +107,40 @@ public class PackageCatalogService {
 
     public PageResponse<PackageSummaryDto> list(CurrentUser me, PackageType type,
             PackageStatus status, int page, int size) {
-        boolean allBranches = me.isOwner();
-        Long branchId = allBranches ? null : staff.requireBranchId(me.userId());
+        return list(me, type, status, null, page, size);
+    }
+
+    public PageResponse<PackageSummaryDto> list(CurrentUser me, PackageType type,
+            PackageStatus status, Long requestedBranchId, int page, int size) {
+        boolean allBranches = me.isOwner() && requestedBranchId == null;
+        Long branchId;
+        if (me.isOwner()) {
+            if (requestedBranchId != null && !branches.exists(requestedBranchId)) {
+                throw new NotFoundException("Không tìm thấy chi nhánh.");
+            }
+            branchId = requestedBranchId;
+        } else {
+            branchId = staff.requireBranchId(me.userId());
+        }
         return PageResponse.of(packages.search(allBranches, branchId, type, status,
             PageRequest.of(page, size, Sort.by("type", "name", "id"))), PackageMapper::summary);
     }
 
     @Transactional
     public PackageDetailDto create(CurrentUser me, @NotNull @Valid CreatePackageRequest request) {
-        Long branchId = staff.requireBranchId(me.userId());
+        Long branchId;
+        if (me.isOwner()) {
+            branchId = request.branchId();
+            if (branchId != null) {
+                var branch = branchRepository.findForShare(branchId)
+                    .orElseThrow(() -> new NotFoundException("Không tìm thấy chi nhánh."));
+                if (branch.getStatus() != BranchStatus.ACTIVE) {
+                    throw new BusinessRuleException("Chi nhánh đã ngừng hoạt động.");
+                }
+            }
+        } else {
+            branchId = staff.requireBranchId(me.userId());
+        }
         if (packages.existsByCode(request.code())) { throw duplicateCode(request.code()); }
         var item = GymPackage.create(branchId, request.code(), request.name(), request.type(),
             request.durationDays(), request.sessionCount(), request.price(), request.description());
@@ -145,11 +173,14 @@ public class PackageCatalogService {
             item.getDurationDays(), item.getSessionCount(), item.getPrice());
     }
 
-    private GymPackage findOwnedPackageForUpdate(Long id, Long branchId) {
+    private GymPackage findOwnedPackageForUpdate(Long id, CurrentUser me) {
         var item = packages.findForUpdate(id)
             .orElseThrow(() -> new NotFoundException("Gói tập không tồn tại trên hệ thống."));
-        if (!branchId.equals(item.getBranchId())) {
-            throw new AccessDeniedException("Bạn không có quyền thực hiện thao tác này.");
+        if (!me.isOwner()) {
+            Long branchId = staff.requireBranchId(me.userId());
+            if (!branchId.equals(item.getBranchId())) {
+                throw new AccessDeniedException("Bạn không có quyền thực hiện thao tác này.");
+            }
         }
         return item;
     }

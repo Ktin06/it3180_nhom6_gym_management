@@ -2,6 +2,7 @@ import { Alert, Button, Form, Input, Modal, Select } from 'antd'
 import axios from 'axios'
 import { useState } from 'react'
 import { errorMessage } from '../../../services/api-error'
+import type { DashboardBranch } from '../../dashboard/types/dashboard'
 import { packageTypeLabels } from '../package-format'
 import type {
   GymPackage,
@@ -21,6 +22,7 @@ const VALIDATED_FIELDS = [
   'sessionCount',
   'price',
   'description',
+  'branchId',
 ] as const
 
 interface FormValues {
@@ -31,6 +33,7 @@ interface FormValues {
   sessionCount?: string
   price: string
   description?: string
+  branchId?: string
 }
 
 function parseIntegerInput(raw: string | undefined): number | null {
@@ -58,11 +61,13 @@ export function PackageFormModal({
   api,
   onClose,
   onSaved,
+  branches,
 }: {
   pkg: GymPackage | null
   api: PackagesGateway
   onClose: () => void
   onSaved: () => void
+  branches?: DashboardBranch[]
 }) {
   const [form] = Form.useForm<FormValues>()
   const [saving, setSaving] = useState(false)
@@ -100,6 +105,9 @@ export function PackageFormModal({
           ...(sessionCount !== undefined ? { sessionCount } : {}),
           price,
           description,
+          ...(branches
+            ? { branchId: values.branchId === 'chain' ? null : Number(values.branchId) }
+            : {}),
         }
         await api.create(payload)
       }
@@ -147,10 +155,33 @@ export function PackageFormModal({
                 price: String(pkg.price),
                 description: pkg.description ?? '',
               }
-            : { type: 'TIME' }
+            : { type: 'TIME', branchId: 'chain' }
         }
       >
         {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
+        {pkg && pkg.branchId === null && (
+          <p>
+            Phạm vi: <strong>Toàn chuỗi</strong>
+          </p>
+        )}
+        {!pkg && branches && (
+          <Form.Item
+            name="branchId"
+            label="Phạm vi"
+            rules={[{ required: true, message: 'Chọn phạm vi gói.' }]}
+          >
+            <select aria-label="Phạm vi" disabled={saving} style={{ width: '100%', minHeight: 32 }}>
+              <option value="chain">Toàn chuỗi</option>
+              {branches
+                .filter((branch) => branch.status === 'ACTIVE')
+                .map((branch) => (
+                  <option key={branch.id} value={branch.id}>
+                    {branch.name} ({branch.code})
+                  </option>
+                ))}
+            </select>
+          </Form.Item>
+        )}
         <div className="feature-form-grid">
           <Form.Item
             name="code"

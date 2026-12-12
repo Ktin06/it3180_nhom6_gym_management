@@ -48,9 +48,10 @@ export const equipmentApi = {
   async start(id: number) {
     return (await http.post<MaintenanceLog>(`/maintenance-logs/${id}/start`)).data
   },
-  async complete(id: number, completedDate: string, cost: number | null) {
-    return (
-      await http.post<MaintenanceLog>(`/maintenance-logs/${id}/complete`, { completedDate, cost })
-    ).data
+  async complete(
+    id: number,
+    input: { completedDate: string; cost: number | null; falseAlarm?: boolean },
+  ) {
+    return (await http.post<MaintenanceLog>(`/maintenance-logs/${id}/complete`, input)).data
   },
 }

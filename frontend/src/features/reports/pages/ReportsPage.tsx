@@ -2,10 +2,9 @@ import { Alert, Button, Tabs } from 'antd'
 import { useContext, useEffect, useState } from 'react'
 import { AuthContext } from '../../../auth/AuthContext'
 import type { Role } from '../../../auth/roles'
+import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import '../../../components/feature-pages.css'
 import { errorMessage } from '../../../services/api-error'
-import { dashboardApi } from '../../dashboard/api/dashboard'
-import type { DashboardBranch } from '../../dashboard/types/dashboard'
 import { reportsApi } from '../api/reports-api'
 import { ClassReportTable } from '../components/ClassReportTable'
 import { ExportButtons } from '../components/ExportButtons'
@@ -27,22 +26,16 @@ import './ReportsPage.css'
 
 type ReportPayload = PackageReportDto | TrainerReportDto | ClassReportDto | RetentionReportDto
 
-interface BranchLoadState {
-  nonce: number
-  branches?: DashboardBranch[]
-  error?: unknown
-}
-
 interface ReportLoadResult {
   key: string
   tab: ReportType
+  branchId?: number
   data?: ReportPayload
   error?: unknown
 }
 
 export interface ReportsPageProps {
   api?: ReportsGateway
-  loadBranches?: () => Promise<DashboardBranch[]>
   role?: Role
   todayVn?: string
   onDownload?: (blob: Blob, filename: string) => void
@@ -54,7 +47,6 @@ export interface ReportsPageProps {
  */
 export function ReportsPage({
   api = reportsApi,
-  loadBranches = dashboardApi.branches,
   role: roleProp,
   todayVn: todayProp,
   onDownload,
@@ -64,6 +56,9 @@ export function ReportsPage({
   const isChainOwner = role === 'SUPER_ADMIN'
   const isManager = role === 'BRANCH_MANAGER'
   const canAccess = isChainOwner || isManager
+  const scope = useSelectedBranch()
+  const effectiveBranchId = isChainOwner ? (scope.branchId ?? undefined) : undefined
+  const waitingForBranch = isChainOwner && scope.loading
 
   const resolvedToday = todayProp ?? todayVnIso()
   const initialPeriod = defaultReportPeriod(resolvedToday)
@@ -72,34 +67,11 @@ export function ReportsPage({
   const [period, setPeriod] = useState(initialPeriod)
   const [reloadNonce, setReloadNonce] = useState(0)
 
-  const [branchesNonce, setBranchesNonce] = useState(0)
-  const [branchLoadState, setBranchLoadState] = useState<BranchLoadState>()
-  const [selectedBranchId, setSelectedBranchId] = useState<number>()
-
   const [loadResult, setLoadResult] = useState<ReportLoadResult>()
-  const [exportError, setExportError] = useState<string>()
-
-  useEffect(() => {
-    if (!isChainOwner) return
-    let active = true
-    loadBranches().then(
-      (rows) => active && setBranchLoadState({ nonce: branchesNonce, branches: rows }),
-      (error: unknown) => active && setBranchLoadState({ nonce: branchesNonce, error }),
-    )
-    return () => {
-      active = false
-    }
-  }, [branchesNonce, isChainOwner, loadBranches])
-
-  const currentBranches =
-    isChainOwner && branchLoadState?.nonce === branchesNonce ? branchLoadState : undefined
-  const branches = currentBranches?.branches ?? []
-  const defaultBranchId = (branches.find((b) => b.status === 'ACTIVE') ?? branches[0])?.id
-  const effectiveBranchId = isChainOwner ? (selectedBranchId ?? defaultBranchId) : undefined
-  const loadingBranches = isChainOwner && !currentBranches
-  const branchesError = isChainOwner ? currentBranches?.error : undefined
-
-  const waitingForBranch = isChainOwner && effectiveBranchId === undefined
+  const [exportNotice, setExportNotice] = useState<{ branchId?: number; text: string }>()
+  const exportError = exportNotice?.branchId === effectiveBranchId ? exportNotice?.text : undefined
+  const setExportError = (text: string | undefined) =>
+    setExportNotice(text ? { branchId: effectiveBranchId, text } : undefined)
   const reqKey = JSON.stringify({
     tab: activeTab,
     from: period.from,
@@ -127,14 +99,26 @@ export function ReportsPage({
             : api.retention(query)
 
     requestPromise.then(
-      (data) => active && setLoadResult({ key: reqKey, tab: activeTab, data }),
-      (error: unknown) => active && setLoadResult({ key: reqKey, tab: activeTab, error }),
+      (data) =>
+        active && setLoadResult({ key: reqKey, tab: activeTab, branchId: effectiveBranchId, data }),
+      (error: unknown) =>
+        active &&
+        setLoadResult({ key: reqKey, tab: activeTab, branchId: effectiveBranchId, error }),
     )
 
     return () => {
       active = false
     }
-  }, [activeTab, api, canAccess, effectiveBranchId, period.from, period.to, reqKey, waitingForBranch])
+  }, [
+    activeTab,
+    api,
+    canAccess,
+    effectiveBranchId,
+    period.from,
+    period.to,
+    reqKey,
+    waitingForBranch,
+  ])
 
   if (!canAccess) {
     return (
@@ -151,10 +135,12 @@ export function ReportsPage({
   }
 
   const currentResult = loadResult?.key === reqKey ? loadResult : undefined
-  const loading = !waitingForBranch && !currentResult
+  const loading = waitingForBranch || !currentResult
   const loadError = waitingForBranch ? undefined : currentResult?.error
   const tabData =
-    loadResult?.tab === activeTab ? (currentResult?.data ?? loadResult?.data) : undefined
+    loadResult?.tab === activeTab && loadResult.branchId === effectiveBranchId
+      ? (currentResult?.data ?? loadResult.data)
+      : undefined
 
   const activeQuery = {
     from: period.from,
@@ -167,9 +153,12 @@ export function ReportsPage({
       <div className="feature-heading">
         <div>
           <h2 id="reports-heading">Báo cáo nâng cao</h2>
-          <p>Phân tích doanh thu theo gói, hiệu suất huấn luyện viên, lấp đầy lớp và tỷ lệ gia hạn.</p>
+          <p>
+            Phân tích doanh thu theo gói, hiệu suất huấn luyện viên, lấp đầy lớp và tỷ lệ gia hạn.
+          </p>
         </div>
         <ExportButtons
+          key={effectiveBranchId ?? 'chain'}
           reportType={activeTab}
           query={activeQuery}
           disabled={waitingForBranch}
@@ -194,14 +183,6 @@ export function ReportsPage({
           from={period.from}
           to={period.to}
           todayVn={resolvedToday}
-          isChainOwner={isChainOwner}
-          branches={branches}
-          branchId={effectiveBranchId}
-          loadingBranches={loadingBranches}
-          onBranchChange={(branchId) => {
-            setSelectedBranchId(branchId)
-            setExportError(undefined)
-          }}
           onApply={(from, to) => {
             setExportError(undefined)
             setPeriod({ from, to })
@@ -212,20 +193,6 @@ export function ReportsPage({
             setReloadNonce((n) => n + 1)
           }}
         />
-
-        {Boolean(branchesError) && (
-          <Alert
-            type="error"
-            showIcon
-            title={errorMessage(branchesError)}
-            action={
-              <Button size="small" onClick={() => setBranchesNonce((n) => n + 1)}>
-                Thử lại
-              </Button>
-            }
-            style={{ marginBottom: 16 }}
-          />
-        )}
 
         {Boolean(loadError) && (
           <Alert
@@ -269,14 +236,16 @@ export function ReportsPage({
                 <div aria-busy={loading}>
                   <PackageRevenueChart
                     rows={
-                      activeTab === 'packages' && tabData
-                        ? (tabData as PackageReportDto).rows
-                        : []
+                      activeTab === 'packages' && tabData ? (tabData as PackageReportDto).rows : []
                     }
                     loading={loading}
                   />
                   <PackageReportTable
-                    data={activeTab === 'packages' ? (tabData as PackageReportDto | undefined) : undefined}
+                    data={
+                      activeTab === 'packages'
+                        ? (tabData as PackageReportDto | undefined)
+                        : undefined
+                    }
                     loading={loading}
                   />
                 </div>
@@ -288,7 +257,11 @@ export function ReportsPage({
               children: (
                 <div aria-busy={loading}>
                   <TrainerReportTable
-                    data={activeTab === 'trainers' ? (tabData as TrainerReportDto | undefined) : undefined}
+                    data={
+                      activeTab === 'trainers'
+                        ? (tabData as TrainerReportDto | undefined)
+                        : undefined
+                    }
                     loading={loading}
                   />
                 </div>
@@ -300,7 +273,9 @@ export function ReportsPage({
               children: (
                 <div aria-busy={loading}>
                   <ClassReportTable
-                    data={activeTab === 'classes' ? (tabData as ClassReportDto | undefined) : undefined}
+                    data={
+                      activeTab === 'classes' ? (tabData as ClassReportDto | undefined) : undefined
+                    }
                     loading={loading}
                   />
                 </div>
@@ -312,7 +287,11 @@ export function ReportsPage({
               children: (
                 <div aria-busy={loading}>
                   <RetentionReportTable
-                    data={activeTab === 'retention' ? (tabData as RetentionReportDto | undefined) : undefined}
+                    data={
+                      activeTab === 'retention'
+                        ? (tabData as RetentionReportDto | undefined)
+                        : undefined
+                    }
                     loading={loading}
                   />
                 </div>

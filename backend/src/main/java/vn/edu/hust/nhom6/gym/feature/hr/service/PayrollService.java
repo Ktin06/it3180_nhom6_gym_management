@@ -5,11 +5,15 @@ import java.time.OffsetDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -115,7 +119,8 @@ public class PayrollService {
 
             for (StaffRow staff : activeStaff) {
                 Payroll existing = existingByStaff.get(staff.id());
-                if (existing != null && existing.getStatus() != PayrollStatus.DRAFT) {
+                if (existing != null && (existing.getStatus() != PayrollStatus.DRAFT
+                        || !Objects.equals(existing.getBranchId(), branch.id()))) {
                     continue;
                 }
 
@@ -204,9 +209,10 @@ public class PayrollService {
 
     /**
      * Đánh dấu đã trả cho mọi dòng {@code CONFIRMED} trong tháng của chi nhánh (API 12, BR-F13-14, R7, R8).
+     * {@code seenPayrollIds} phải đúng bằng tập dòng đó, để không trả cho người mà bảng của người bấm chưa hiện.
      */
     @Transactional
-    public PayrollSheetDto markPaid(CurrentUser user, String month) {
+    public PayrollSheetDto markPaid(CurrentUser user, String month, List<Long> seenPayrollIds) {
         requireBranchManager(user);
         YearMonth ym = parseMonth(month);
         BranchOptionRow branch = hrScope.resolveBranch(user, null);
@@ -219,6 +225,13 @@ public class PayrollService {
         if (confirmed.isEmpty()) {
             throw new BusinessRuleException(String.format(
                     "Bảng lương tháng %s chưa chốt.", ym.format(MONTH_DISPLAY_FMT)));
+        }
+
+        Set<Long> confirmedIds = confirmed.stream().map(Payroll::getId).collect(Collectors.toSet());
+        if (!confirmedIds.equals(new HashSet<>(seenPayrollIds))) {
+            throw new BusinessRuleException(String.format(
+                    "Bảng lương tháng %s đã thay đổi. Kiểm tra lại bảng rồi đánh dấu đã trả.",
+                    ym.format(MONTH_DISPLAY_FMT)));
         }
 
         for (Payroll payroll : confirmed) {

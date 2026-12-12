@@ -1,7 +1,8 @@
 import { EditOutlined, PlusOutlined, ReloadOutlined, StopOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Modal, Select, Space, Table, Tag, Typography } from 'antd'
+import { Alert, App, Button, Grid, Modal, Select, Space, Table, Tag, Typography } from 'antd'
 import { useContext, useState } from 'react'
 import { AuthContext } from '../../../auth/AuthContext'
+import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import type { Status } from '../../../services/list-types'
 import { errorMessage } from '../../../services/api-error'
 import { DemoNotice } from '../../../components/DemoNotice'
@@ -17,7 +18,12 @@ const initialQuery: PackageQuery = { page: 0, size: 20, status: 'ACTIVE' }
 export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
   const { message } = App.useApp()
   const auth = useContext(AuthContext)
+  const screens = Grid.useBreakpoint()
+  const pinActionsRight = Boolean(screens.md)
   const isManager = auth?.user?.role === 'BRANCH_MANAGER'
+  const owner = auth?.user?.role === 'SUPER_ADMIN'
+  const canManage = owner || isManager
+  const { branches } = useSelectedBranch()
   const list = useRemoteQuery(api.list, initialQuery)
   const [editing, setEditing] = useState<GymPackage | null>()
   const [deactivating, setDeactivating] = useState<GymPackage>()
@@ -62,7 +68,7 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
           <h2 id="packages-heading">Danh mục gói tập</h2>
           <p>Tra cứu loại gói, thời hạn, số buổi và giá bán.</p>
         </div>
-        {isManager && (
+        {canManage && (
           <Button
             type="primary"
             icon={<PlusOutlined />}
@@ -147,7 +153,7 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
             rowKey="id"
             loading={list.loading}
             dataSource={list.data?.content ?? []}
-            scroll={{ x: isManager ? 1090 : 900 }}
+            scroll={{ x: canManage ? (pinActionsRight ? 1315 : 1295) : 1125 }}
             locale={{
               emptyText: list.loading
                 ? 'Đang tải danh mục gói tập…'
@@ -196,18 +202,29 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
                   </Tag>
                 ),
               },
-              ...(isManager
+              {
+                title: 'Phạm vi',
+                key: 'scope',
+                width: 145,
+                render: (_: unknown, item: GymPackage) => (
+                  <Typography.Text>
+                    {item.branchId === null
+                      ? 'Toàn chuỗi'
+                      : (branches.find((branch) => branch.id === item.branchId)?.name ??
+                        'Chi nhánh')}
+                  </Typography.Text>
+                ),
+              },
+              ...(canManage
                 ? [
                     {
                       title: 'Thao tác',
                       key: 'actions',
-                      width: 200,
-                      fixed: 'right' as const,
+                      width: pinActionsRight ? 200 : 180,
+                      fixed: pinActionsRight ? ('right' as const) : undefined,
                       render: (_: unknown, item: GymPackage) =>
-                        item.branchId === null ? (
-                          <Typography.Text type="secondary">Toàn chuỗi</Typography.Text>
-                        ) : (
-                          <Space size={0}>
+                        owner || item.branchId !== null ? (
+                          <Space size={0} wrap>
                             <Button
                               type="link"
                               icon={<EditOutlined />}
@@ -230,7 +247,7 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
                               </Button>
                             )}
                           </Space>
-                        ),
+                        ) : null,
                     },
                   ]
                 : []),
@@ -239,6 +256,7 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
               rowExpandable: (item) => Boolean(item.description),
               expandedRowRender: (item) => <p style={{ margin: 0 }}>{item.description}</p>,
               columnTitle: 'Mô tả',
+              columnWidth: 76,
             }}
             pagination={{
               current: list.query.page + 1,
@@ -262,6 +280,7 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
           key={editing?.id ?? 'new'}
           pkg={editing}
           api={api}
+          branches={owner ? branches : undefined}
           onClose={() => setEditing(undefined)}
           onSaved={() => {
             const wasEditing = Boolean(editing)

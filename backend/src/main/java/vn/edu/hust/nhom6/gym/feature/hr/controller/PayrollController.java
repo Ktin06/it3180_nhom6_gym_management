@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
+import vn.edu.hust.nhom6.gym.feature.hr.dto.PayrollMarkPaidRequest;
 import vn.edu.hust.nhom6.gym.feature.hr.dto.PayrollMonthRequest;
 import vn.edu.hust.nhom6.gym.feature.hr.dto.PayrollSheetDto;
 import vn.edu.hust.nhom6.gym.feature.hr.service.PayrollService;
@@ -59,7 +60,8 @@ public class PayrollController {
     @PreAuthorize("hasRole('BRANCH_MANAGER')")
     public PayrollSheetDto markPaid(
             Authentication authentication,
-            @Valid @RequestBody PayrollMonthRequest request) {
-        return payrollService.markPaid(CurrentUser.from(authentication), request.month());
+            @Valid @RequestBody PayrollMarkPaidRequest request) {
+        return payrollService.markPaid(
+                CurrentUser.from(authentication), request.month(), request.payrollIds());
     }
 }

@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
 import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
-import vn.edu.hust.nhom6.gym.common.exception.InvalidRequestException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
 import vn.edu.hust.nhom6.gym.common.time.VnTime;
@@ -16,17 +15,22 @@ import vn.edu.hust.nhom6.gym.feature.branch.repository.BranchLookupRepository.Br
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.report.dto.ReportBranchDto;
 import vn.edu.hust.nhom6.gym.feature.report.dto.ReportHeader;
+import vn.edu.hust.nhom6.gym.feature.report.dto.ReportScopeType;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 
 /**
- * Xác định phạm vi chi nhánh và kiểm tra kỳ báo cáo dùng chung cho mọi API F16 (BR-F16-01, BR-F16-02, R3, R6).
+ * Xác định phạm vi chi nhánh (hoặc toàn chuỗi với chủ chuỗi) và kiểm tra kỳ báo cáo dùng chung cho mọi API F16/F18
+ * (BR-F16-01, BR-F16-02, BR-F18-12, research R3, R6, R9).
  */
 @Service
 @RequiredArgsConstructor
 public class ReportScopeResolver {
     public static final int MAX_PERIOD_DAYS = 366;
+    /** Nhãn phạm vi hiển thị ở tiêu đề file xuất khi xem báo cáo toàn chuỗi (BR-F16-11, BR-F18-12, T055). */
+    public static final String CHAIN_BRANCH_NAME = "Toàn chuỗi";
+    /** Mã phạm vi dùng cho tên file xuất khi xem báo cáo toàn chuỗi (BR-F16-11, BR-F18-12, T055). */
+    public static final String CHAIN_BRANCH_CODE = "toan-chuoi";
 
-    static final String OWNER_BRANCH_REQUIRED = "Chủ chuỗi cần chọn chi nhánh để xem báo cáo.";
     static final String BRANCH_NOT_FOUND = "Không tìm thấy chi nhánh.";
     static final String FROM_AFTER_TO = "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.";
     static final String TO_AFTER_TODAY = "Ngày kết thúc không được sau hôm nay.";
@@ -38,6 +42,7 @@ public class ReportScopeResolver {
 
     /** Phạm vi đã xác thực để chạy truy vấn và tạo phần đầu báo cáo. */
     public record ReportScope(
+            ReportScopeType scope,
             ReportBranchDto branch,
             LocalDate from,
             LocalDate to,
@@ -46,25 +51,57 @@ public class ReportScopeResolver {
             LocalDate today,
             OffsetDateTime now) {
 
+        /** {@code null} khi phạm vi là toàn chuỗi ({@link ReportScopeType#CHAIN}). */
         public Long branchId() {
-            return branch.id();
+            return branch == null ? null : branch.id();
+        }
+
+        public boolean isChain() {
+            return scope == ReportScopeType.CHAIN;
+        }
+
+        public String displayBranchName() {
+            return ReportScopeResolver.displayBranchName(branch);
+        }
+
+        public String displayBranchCode() {
+            return ReportScopeResolver.displayBranchCode(branch);
         }
 
         public ReportHeader header() {
-            return new ReportHeader(branch, from, to, now);
+            return new ReportHeader(scope, branch, from, to, now);
         }
     }
 
     /**
-     * Xác thực chi nhánh và kỳ báo cáo (BR-F16-01, BR-F16-02).
+     * Tên chi nhánh hiển thị trên báo cáo/file xuất; trả {@value #CHAIN_BRANCH_NAME} khi {@code branch == null}
+     * (báo cáo toàn chuỗi, BR-F16-11, BR-F18-12, T055).
+     */
+    public static String displayBranchName(ReportBranchDto branch) {
+        return branch == null ? CHAIN_BRANCH_NAME : branch.name();
+    }
+
+    /**
+     * Mã chi nhánh dùng cho tên file xuất; trả {@value #CHAIN_BRANCH_CODE} khi {@code branch == null}
+     * (báo cáo toàn chuỗi, BR-F16-11, BR-F18-12, T055).
+     */
+    public static String displayBranchCode(ReportBranchDto branch) {
+        return branch == null ? CHAIN_BRANCH_CODE : branch.code();
+    }
+
+    /**
+     * Xác thực chi nhánh (hoặc toàn chuỗi với chủ chuỗi khi {@code requestedBranchId == null}) và kỳ báo cáo
+     * (BR-F16-01, BR-F16-02, BR-F18-12).
      * Thứ tự kiểm kỳ cố định: (1) {@code from <= to}, (2) {@code to <= hôm nay}, (3) độ dài {@code <= 366} ngày.
      */
     public ReportScope resolve(CurrentUser me, Long requestedBranchId, LocalDate from, LocalDate to) {
         ReportBranchDto branch = resolveBranch(me, requestedBranchId);
+        ReportScopeType scopeType = branch == null ? ReportScopeType.CHAIN : ReportScopeType.BRANCH;
         LocalDate today = time.today();
         validatePeriod(from, to, today);
 
         return new ReportScope(
+            scopeType,
             branch,
             from,
             to,
@@ -78,7 +115,7 @@ public class ReportScopeResolver {
         Long branchId;
         if (me.isOwner()) {
             if (requestedBranchId == null) {
-                throw new InvalidRequestException(OWNER_BRANCH_REQUIRED);
+                return null;
             }
             branchId = requestedBranchId;
         } else {

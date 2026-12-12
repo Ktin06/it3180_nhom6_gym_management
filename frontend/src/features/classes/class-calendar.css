@@ -77,3 +77,23 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+.ant-card.reception-sessions-card > .ant-card-head > .ant-card-head-wrapper {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-block: 8px;
+}
+
+.ant-card.reception-sessions-card > .ant-card-head > .ant-card-head-wrapper > .ant-card-head-title {
+  flex: 1 0 auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.ant-card.reception-sessions-card > .ant-card-head > .ant-card-head-wrapper > .ant-card-extra {
+  margin-inline-start: 0;
+  max-width: 100%;
+  white-space: normal;
+}

@@ -436,13 +436,48 @@ class PayrollServiceIntegrationTest {
         mvc.perform(post("/api/v1/hr/payrolls/mark-paid")
                         .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"month\": \"2026-11\"}"))
+                        .content("{\"month\": \"2026-11\", \"payrollIds\": " + payrollIds() + "}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PAID"))
                 .andExpect(jsonPath("$.rows[0].status").value("PAID"))
                 .andExpect(jsonPath("$.rows[1].status").value("PAID"))
                 .andExpect(jsonPath("$.rows[2].status").value("PAID"))
                 .andExpect(jsonPath("$.totals.total").value(23_000_000));
+    }
+
+    @Test
+    @DisplayName("TC-F13.5.2-10a: Đánh dấu đã trả theo bảng cũ bị từ chối, không dòng nào đổi trạng thái")
+    void markPaidWithStaleRowSetReturns422() throws Exception {
+        calculateAndConfirmNovember();
+        String seen = payrollIds();
+        fx.staff("lt9@gym.vn", UserRole.RECEPTIONIST, fx.cn01, "NV009", "Phạm Văn Mới", "0909999999", 4_000_000, null, "ACTIVE");
+        calculateAndConfirmNovember();
+
+        mvc.perform(post("/api/v1/hr/payrolls/mark-paid")
+                        .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"month\": \"2026-11\", \"payrollIds\": " + seen + "}"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value(
+                        "Bảng lương tháng 11/2026 đã thay đổi. Kiểm tra lại bảng rồi đánh dấu đã trả."));
+        org.assertj.core.api.Assertions.assertThat(
+                        jdbc.queryForObject("SELECT count(*) FROM payrolls WHERE status = 'PAID'", Long.class))
+                .isZero();
+    }
+
+    private void calculateAndConfirmNovember() throws Exception {
+        for (String path : new String[]{"/api/v1/hr/payrolls/calculate", "/api/v1/hr/payrolls/confirm"}) {
+            mvc.perform(post(path)
+                            .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"month\": \"2026-11\"}"))
+                    .andExpect(status().isOk());
+        }
+    }
+
+    private String payrollIds() {
+        return jdbc.queryForList("SELECT id FROM payrolls WHERE month = '2026-11' ORDER BY id", Long.class)
+                .toString();
     }
 
     @Test
@@ -457,7 +492,7 @@ class PayrollServiceIntegrationTest {
         mvc.perform(post("/api/v1/hr/payrolls/mark-paid")
                         .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"month\": \"2026-11\"}"))
+                        .content("{\"month\": \"2026-11\", \"payrollIds\": [1]}"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.detail").value("Bảng lương tháng 11/2026 chưa chốt."));
     }
@@ -484,7 +519,7 @@ class PayrollServiceIntegrationTest {
             mvc.perform(post(path)
                             .with(fx.bearer(owner, UserRole.SUPER_ADMIN))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"month\": \"2026-11\"}"))
+                            .content("{\"month\": \"2026-11\", \"payrollIds\": [1]}"))
                     .andExpect(status().isForbidden());
         }
     }
@@ -518,6 +553,42 @@ class PayrollServiceIntegrationTest {
                 .andExpect(jsonPath("$.totals.commissionAmount").value(200_000))
                 .andExpect(jsonPath("$.totals.deduction").value(2_500_000))
                 .andExpect(jsonPath("$.totals.total").value(20_700_000));
+    }
+
+    @Test
+    @DisplayName("TC-F13.5.1-10b: Tính lương ở chi nhánh mới không ghi đè dòng DRAFT của chi nhánh cũ sau khi chuyển chi nhánh")
+    void calculateAtNewBranchDoesNotOverwriteOldBranchDraftAfterTransfer() throws Exception {
+        StaffAccount ql2 = fx.staff(
+                "ql2@gym.vn", UserRole.BRANCH_MANAGER, fx.cn02, "NV006", "Đỗ Minh", "0905555555",
+                11_000_000, null, "ACTIVE");
+
+        // Bước 1: CN01 tính lương nháp tháng 2026-11 -> tạo dòng DRAFT cho lt1 (branch_id = CN01, base = 5M)
+        mvc.perform(post("/api/v1/hr/payrolls/calculate")
+                        .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"month\": \"2026-11\"}"))
+                .andExpect(status().isOk());
+
+        // Bước 2: Chuyển lt1 sang CN02 và đổi mức lương cơ bản để kiểm chứng dòng DRAFT cũ không bị ghi đè
+        jdbc.update("UPDATE staff SET branch_id = ?, base_salary = 9000000 WHERE id = ?", fx.cn02, lt1.staffId());
+
+        // Bước 3: CN02 tính lương tháng 2026-11 -> chỉ trả nhân viên thuộc bảng lương CN02 (ql2, hlvCn2)
+        mvc.perform(post("/api/v1/hr/payrolls/calculate")
+                        .with(fx.bearer(ql2.userId(), UserRole.BRANCH_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"month\": \"2026-11\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.rows.length()").value(2))
+                .andExpect(jsonPath("$.totals.total").value(18_000_000));
+
+        // Dòng DRAFT của lt1 thuộc CN01 giữ nguyên branch_id và số tiền ban đầu
+        var oldRow = jdbc.queryForMap(
+                "SELECT branch_id, base_amount, total, status FROM payrolls WHERE staff_id = ? AND month = '2026-11'",
+                lt1.staffId());
+        assertThat(((Number) oldRow.get("branch_id")).longValue()).isEqualTo(fx.cn01);
+        assertThat(((Number) oldRow.get("base_amount")).intValue()).isEqualTo(5_000_000);
+        assertThat(((Number) oldRow.get("total")).intValue()).isEqualTo(5_000_000);
+        assertThat(oldRow.get("status")).isEqualTo("DRAFT");
     }
 
     private Long insertShift(Long staffId, Long branchId, LocalDate date, LocalTime start, LocalTime end) {

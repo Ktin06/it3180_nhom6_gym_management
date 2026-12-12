@@ -1,8 +1,8 @@
-import { App } from 'antd'
+import { App, Grid } from 'antd'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../../../auth/AuthContext'
 import type { Role } from '../../../auth/roles'
 import { createMockPackagesApi, mockPackagesApi } from '../api/mock-packages'
@@ -42,6 +42,8 @@ function axiosProblem(status: number, data: Record<string, unknown>) {
   return error
 }
 
+afterEach(() => vi.restoreAllMocks())
+
 describe('danh mục gói', () => {
   it('TC-F3.1.1-01b: chỉ hiện danh mục rỗng sau khi tải xong', async () => {
     const api = {
@@ -80,16 +82,18 @@ describe('danh mục gói', () => {
     expect(screen.queryByText('TIME-1M')).not.toBeInTheDocument()
   })
 
-  it('TC-F3.1.1-03a: Chỉ quản lý chi nhánh thấy nút thêm, sửa, ngừng bán với gói chi nhánh mình; ẩn với gói toàn chuỗi và vai trò khác', async () => {
-    for (const role of ['RECEPTIONIST', 'SUPER_ADMIN'] as const) {
-      const api = createMockPackagesApi()
-      const { unmount } = renderWithRole(role, api)
-      expect(await screen.findByText('TIME-1M')).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /Thêm gói/ })).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /Sửa/ })).not.toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /Ngừng bán/ })).not.toBeInTheDocument()
-      unmount()
-    }
+  it('TC-F3.1.1-03a, TC-F18.6.1-04c: phân biệt quyền sửa gói riêng và gói toàn chuỗi', async () => {
+    const { unmount } = renderWithRole('RECEPTIONIST', createMockPackagesApi())
+    expect(await screen.findByText('TIME-1M')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Thêm gói/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Sửa/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Ngừng bán/ })).not.toBeInTheDocument()
+    unmount()
+
+    const owner = renderWithRole('SUPER_ADMIN', createMockPackagesApi())
+    expect(await screen.findByRole('button', { name: 'Sửa TIME-6M' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Ngừng bán TIME-6M' })).toBeEnabled()
+    owner.unmount()
 
     const managerApi = createMockPackagesApi()
     renderWithRole('BRANCH_MANAGER', managerApi)
@@ -208,5 +212,24 @@ describe('danh mục gói', () => {
       await user.click(within(dialog).getByRole('button', { name: 'Ngừng bán' }))
       expect(await screen.findByText(expectedText)).toBeInTheDocument()
     }
+  })
+
+  it('TC-F3.1.1-01c: ở khung nhìn hẹp (360px), bỏ ghim phải cột Thao tác và giữ bề rộng tiêu đề cột Mô tả', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue({ xs: true, sm: false, md: false })
+
+    for (const role of ['BRANCH_MANAGER', 'SUPER_ADMIN'] as const) {
+      const { container, unmount } = renderWithRole(role, createMockPackagesApi())
+      expect(await screen.findByText('TIME-1M')).toBeInTheDocument()
+      expect(container.querySelectorAll('.ant-table-cell-fix-end')).toHaveLength(0)
+      expect(screen.getByRole('columnheader', { name: 'Mô tả' })).toBeInTheDocument()
+      const firstColStyle = container.querySelector('col')?.getAttribute('style') ?? ''
+      expect(firstColStyle).toContain('width: 76px')
+      unmount()
+    }
+
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue({ xs: true, sm: true, md: true, lg: true })
+    const desktop = renderWithRole('SUPER_ADMIN', createMockPackagesApi())
+    expect(await screen.findByText('TIME-1M')).toBeInTheDocument()
+    expect(desktop.container.querySelectorAll('.ant-table-cell-fix-end').length).toBeGreaterThan(0)
   })
 })

@@ -288,7 +288,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('200 OK hoặc 422 nếu còn buổi PT BOOKED/đã chốt', () => pm.expect(pm.response.code).to.be.oneOf([200, 422]));"]
+                "exec": ["pm.test('200 OK hoặc 422 nếu còn buổi PT BOOKED/đã chốt', () => pm.expect(pm.response.code).to.be.oneOf([200, 422]));", "if (pm.response.code === 200) pm.collectionVariables.set('payrollIds', JSON.stringify(pm.response.json().rows.filter(r => r.status === 'CONFIRMED').map(r => r.payrollId)));"]
               }
             }
           ]
@@ -302,7 +302,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"month\": \"{{payrollMonth}}\"\n}"
+              "raw": "{\n  \"month\": \"{{payrollMonth}}\",\n  \"payrollIds\": {{payrollIds}}\n}"
             }
           },
           "event": [
@@ -310,7 +310,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('200 OK hoặc 422 nếu chưa chốt', () => pm.expect(pm.response.code).to.be.oneOf([200, 422]));"]
+                "exec": ["pm.test('200 OK hoặc 422 nếu chưa chốt hay bảng đã thay đổi', () => pm.expect(pm.response.code).to.be.oneOf([200, 422]));"]
               }
             }
           ]

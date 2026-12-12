@@ -289,12 +289,18 @@ class ReportExportIntegrationTest {
                 .param("to", TO))
             .andExpect(status().isUnauthorized());
 
-        mvc.perform(get("/api/v1/reports/packages/export").with(f.owner())
+        // BR-F18-12: chủ chuỗi bỏ trống branchId xuất báo cáo toàn chuỗi ("Toàn chuỗi")
+        MvcResult chainResult = mvc.perform(get("/api/v1/reports/packages/export").with(f.owner())
                 .param("format", "xlsx")
                 .param("from", FROM)
                 .param("to", TO))
-            .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.detail").value("Chủ chuỗi cần chọn chi nhánh để xem báo cáo."));
+            .andExpect(status().isOk())
+            .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=\"bao-cao-theo-goi-toan-chuoi-" + FROM + "-" + TO + ".xlsx\""))
+            .andReturn();
+        try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(chainResult.getResponse().getContentAsByteArray()))) {
+            assertThat(wb.getSheetAt(0).getRow(1).getCell(1).getStringCellValue()).isEqualTo("Toàn chuỗi");
+        }
 
         mvc.perform(get("/api/v1/reports/packages/export").with(f.owner())
                 .param("format", "xlsx")

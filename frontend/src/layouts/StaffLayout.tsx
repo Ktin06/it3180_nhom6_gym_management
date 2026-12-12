@@ -3,6 +3,8 @@ import { Button, Drawer, Grid, Layout, Menu, Typography, type MenuProps } from '
 import { useState } from 'react'
 import { matchPath, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { BranchProvider } from './BranchProvider'
+import { BranchSwitcher } from './BranchSwitcher'
 import { menuItemsForRole, type MenuItem } from './menu'
 import { groupsForRole, STAFF_HOME } from './staff-menu'
 import { UserMenu } from './UserMenu'
@@ -11,6 +13,14 @@ const { Header, Sider, Content } = Layout
 
 /** Giao diện nhân viên: menu bên trái theo vai trò; màn hình hẹp thì menu thu vào ngăn kéo. */
 export function StaffLayout() {
+  return (
+    <BranchProvider>
+      <StaffShell />
+    </BranchProvider>
+  )
+}
+
+function StaffShell() {
   const { user } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
@@ -77,8 +87,7 @@ export function StaffLayout() {
               onClick={() => setDrawerOpen(true)}
             />
           )}
-          {/* S3-42: vị trí BranchSwitcher trên thanh nhân viên. */}
-          <div style={{ flex: 1 }} />
+          <BranchSwitcher />
           <UserMenu />
         </Header>
         <Content style={{ padding: 16 }}>
@@ -106,6 +115,7 @@ const headerStyle = {
   minHeight: 64,
   lineHeight: 'normal',
   display: 'flex',
+  flexWrap: 'wrap' as const,
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: 8,

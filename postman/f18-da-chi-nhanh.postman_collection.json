@@ -32,6 +32,26 @@
     {
       "key": "newBranchId",
       "value": ""
+    },
+    {
+      "key": "cn02Id",
+      "value": "2"
+    },
+    {
+      "key": "chainPackageId",
+      "value": ""
+    },
+    {
+      "key": "visitingMemberId",
+      "value": ""
+    },
+    {
+      "key": "reportFrom",
+      "value": "2026-11-01"
+    },
+    {
+      "key": "reportTo",
+      "value": "2026-11-30"
     }
   ],
   "item": [
@@ -363,16 +383,453 @@
       ]
     },
     {
-      "name": "Gói toàn chuỗi (S3-25 – bổ sung sau)",
-      "item": []
+      "name": "Gói toàn chuỗi – US-F18.6.1, US-F18.7.1 (T035 – S3-25)",
+      "item": [
+        {
+          "name": "Bước 1 – AC-F18.6.1-01 201 – Chủ chuỗi tạo gói toàn chuỗi TC-TIME-30",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/packages",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"TC-TIME-30\",\n  \"name\": \"Toàn chuỗi 30 ngày\",\n  \"type\": \"TIME\",\n  \"durationDays\": 30,\n  \"sessionCount\": null,\n  \"price\": 900000,\n  \"description\": null,\n  \"branchId\": null\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.test('branchId null', () => {",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.branchId).to.eql(null);",
+                  "  pm.collectionVariables.set('chainPackageId', data.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.6.1-02 201 – Chủ chuỗi tạo gói cho CN02",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/packages",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CN02-TIME-30\",\n  \"name\": \"Gói CN02 30 ngày\",\n  \"type\": \"TIME\",\n  \"durationDays\": 30,\n  \"price\": 600000,\n  \"branchId\": {{cn02Id}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.test('branchId khớp CN02', () => pm.expect(pm.response.json().branchId).to.eql(Number(pm.collectionVariables.get('cn02Id'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chuẩn bị AC-F18.6.1-02 – Ngừng CN03 trước khi thử tạo gói cho chi nhánh INACTIVE",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/branches/{{newBranchId}}/deactivate",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('status INACTIVE', () => pm.expect(pm.response.json().status).to.eql('INACTIVE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.6.1-02 422 – Chủ chuỗi tạo gói cho chi nhánh INACTIVE",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/packages",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CN03-TIME-30\",\n  \"name\": \"Gói CN03 30 ngày\",\n  \"type\": \"TIME\",\n  \"durationDays\": 30,\n  \"price\": 600000,\n  \"branchId\": {{newBranchId}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('422', () => pm.response.to.have.status(422));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dọn dẹp AC-F18.6.1-02 – Mở lại CN03 sau kiểm thử",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/branches/{{newBranchId}}/activate",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('status ACTIVE', () => pm.expect(pm.response.json().status).to.eql('ACTIVE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "200 – Chủ chuỗi lọc danh mục gói theo CN02 (kèm gói toàn chuỗi)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/packages?branchId={{cn02Id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('chỉ gồm gói CN02 hoặc toàn chuỗi', () => {",
+                  "  const items = pm.response.json().content;",
+                  "  const cn02 = Number(pm.collectionVariables.get('cn02Id'));",
+                  "  items.forEach(p => pm.expect(p.branchId === null || p.branchId === cn02).to.eql(true));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bước 2 – AC-F18.6.1-04 403 – Quản lý CN01 sửa gói toàn chuỗi",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/packages/{{chainPackageId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{managerCn01Token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 950000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.6.1-03 200 – Chủ chuỗi sửa giá gói toàn chuỗi",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/packages/{{chainPackageId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 950000\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('giá mới 950000', () => pm.expect(pm.response.json().price).to.eql(950000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.6.1-03 200 – Chủ chuỗi ngừng bán gói toàn chuỗi",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/packages/{{chainPackageId}}/deactivate",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('status INACTIVE', () => pm.expect(pm.response.json().status).to.eql('INACTIVE'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
-      "name": "Hội viên chi nhánh khác (Issue F4, F8 – bổ sung sau)",
-      "item": []
+      "name": "Hội viên chi nhánh khác – US-F18.7.2 & US-F18.5.1 (F2: T043–T045)",
+      "item": [
+        {
+          "name": "AC-F18.7.2-04a 200 – Lễ tân CN02 xem ảnh hội viên CN01 có gói toàn chuỗi",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/members/{{visitingMemberId}}/avatar",
+            "description": "Cho phép lễ tân chi nhánh khác xem ảnh đại diện để nhận diện tại quầy (BR-F18-07).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{receptionistCn02Token}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200 image/jpeg', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.7.2-04a 404 – Lễ tân CN02 không xem được chi tiết hồ sơ hội viên CN01",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/members/{{visitingMemberId}}",
+            "description": "Không mở rộng sang xem hồ sơ chi tiết dù hội viên có gói toàn chuỗi (BR-F18-07).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{receptionistCn02Token}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.5.1-03b 200 – Chủ chuỗi lọc danh sách hội viên theo branchId",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/members?branchId={{cn02Id}}",
+            "description": "Chủ chuỗi lọc theo home_branch_id; bỏ trống branchId để xem toàn chuỗi (T045).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
-      "name": "Báo cáo toàn chuỗi (S3-28 – bổ sung sau)",
-      "item": []
+      "name": "Báo cáo toàn chuỗi – US-F18.8.1 (T058)",
+      "item": [
+        {
+          "name": "AC-F18.8.1-01 200 – Chủ chuỗi xem báo cáo doanh thu theo gói toàn chuỗi",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/packages?from={{reportFrom}}&to={{reportTo}}",
+            "description": "Chủ chuỗi bỏ trống branchId trả scope=CHAIN, branch=null, cộng mọi chi nhánh kể cả INACTIVE và khách lẻ (BR-F18-12).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('scope CHAIN và branch rỗng', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.scope).to.eql('CHAIN');",
+                  "  pm.expect(j.branch).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.8.1-04 200 – Chủ chuỗi xem báo cáo huấn luyện viên toàn chuỗi",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/trainers?from={{reportFrom}}&to={{reportTo}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('scope CHAIN', () => pm.expect(pm.response.json().scope).to.eql('CHAIN'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.8.1-04 200 – Chủ chuỗi xem báo cáo theo lớp toàn chuỗi",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/classes?from={{reportFrom}}&to={{reportTo}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('scope CHAIN', () => pm.expect(pm.response.json().scope).to.eql('CHAIN'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.8.1-03 200 – Chủ chuỗi xem tỷ lệ giữ chân toàn chuỗi",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/retention?from={{reportFrom}}&to={{reportTo}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('scope CHAIN', () => pm.expect(pm.response.json().scope).to.eql('CHAIN'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F18.8.1-05 200 – Quản lý CN01 gọi có branchId=CN02 vẫn chỉ trả CN01",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/packages?from={{reportFrom}}&to={{reportTo}}&branchId={{cn02Id}}",
+            "description": "Quản lý chi nhánh không có phạm vi toàn chuỗi và bị bỏ qua branchId gửi kèm.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{managerCn01Token}}", "type": "string" }]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('scope BRANCH CN01', () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.scope).to.eql('BRANCH');",
+                  "  pm.expect(j.branch.code).to.eql('CN01');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

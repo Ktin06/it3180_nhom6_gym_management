@@ -25,7 +25,6 @@
   flex: 0 1 175px;
 }
 
-.equipment-branch,
 .equipment-filters label,
 .equipment-form label {
   display: grid;
@@ -60,6 +59,12 @@
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.equipment-form .equipment-checkbox {
+  display: flex;
+  align-items: center;
+  justify-self: start;
 }
 
 .equipment-form .ant-alert {
@@ -106,8 +111,7 @@
     padding: 12px;
   }
 
-  .equipment-filters label,
-  .equipment-branch {
+  .equipment-filters label {
     flex-basis: 100%;
     width: 100%;
   }

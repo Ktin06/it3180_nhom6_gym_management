@@ -167,7 +167,7 @@ describe('Ca làm của chi nhánh (F13, M-13a)', () => {
     expect(hrApi.shifts).toHaveBeenLastCalledWith(expect.objectContaining({ branchId: 1 }))
 
     await user.click(screen.getByRole('combobox', { name: 'Chi nhánh' }))
-    await user.click(await screen.findByTitle('Chi nhánh 2'))
+    await user.click(await screen.findByTitle('CN2 – Chi nhánh 2'))
     await waitFor(() =>
       expect(hrApi.shifts).toHaveBeenLastCalledWith(expect.objectContaining({ branchId: 2 })),
     )
