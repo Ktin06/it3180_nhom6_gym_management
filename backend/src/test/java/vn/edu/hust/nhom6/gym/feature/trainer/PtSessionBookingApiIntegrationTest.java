@@ -467,6 +467,27 @@ class PtSessionBookingApiIntegrationTest {
     }
 
     @Test
+    @DisplayName("BR-F18-03 / F9: đặt buổi PT với HLV thuộc chi nhánh INACTIVE hoặc tài khoản DISABLED → 404")
+    void bookingTrainerAtInactiveBranchOrDisabledUserReturns404() throws Exception {
+        Trainer cn02Trainer = f.trainer(f.cn02);
+        Account a = f.account(f.cn01, "ACTIVE");
+        f.membership(a.memberId(), "PT", null, "ACTIVE", PtSessionFixtures.PKG_START, PtSessionFixtures.PKG_END, 5);
+
+        // Chi nhánh CN02 chuyển sang INACTIVE -> 404 dù hội viên có gói PT toàn chuỗi
+        jdbc.update("UPDATE branches SET status = 'INACTIVE' WHERE id = ?", f.cn02);
+        try {
+            book(a, cn02Trainer.staffId(), SAT_10).andExpect(status().isNotFound());
+        } finally {
+            jdbc.update("UPDATE branches SET status = 'ACTIVE' WHERE id = ?", f.cn02);
+        }
+
+        // Tài khoản user của HLV bị DISABLED -> 404
+        jdbc.update("UPDATE users SET status = 'DISABLED' WHERE id = ?", cn02Trainer.userId());
+        book(a, cn02Trainer.staffId(), SAT_10).andExpect(status().isNotFound());
+        assertThat(f.count("pt_sessions")).isZero();
+    }
+
+    @Test
     @DisplayName("TC-F9.2.1-01d: buổi PT ở chi nhánh của huấn luyện viên (CN02), gói CN02 → branch_id = CN02")
     void sessionBranchIsTrainerBranch() throws Exception {
         Trainer cn02Trainer = f.trainer(f.cn02);

@@ -26,7 +26,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import vn.edu.hust.nhom6.gym.TestcontainersConfiguration;
 import vn.edu.hust.nhom6.gym.common.time.MutableClock;
@@ -53,7 +53,7 @@ class CheckinCheckoutHistoryIntegrationTest {
     @Autowired JwtTokenService tokens;
     @Autowired MutableClock clock;
 
-    final ObjectMapper json = new ObjectMapper();
+    final JsonMapper json = JsonMapper.builder().build();
     CheckinFixtures c;
     Account hv;
 

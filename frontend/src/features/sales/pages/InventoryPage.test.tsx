@@ -1,8 +1,8 @@
-import { App } from 'antd'
+import { App, Grid } from 'antd'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../../../auth/AuthContext'
 import type { Role } from '../../../auth/roles'
 import { menuForRole } from '../../../layouts/staff-menu'
@@ -70,6 +70,8 @@ function renderInventoryPage(
     ),
   }
 }
+
+afterEach(() => vi.restoreAllMocks())
 
 describe('màn hình quản lý kho M-12a (F12)', () => {
   it('TC-F12.4.1-06b: lễ tân không có mục Kho trong menu, không mở được /kho và mở trực tiếp bị chặn', () => {
@@ -345,5 +347,26 @@ describe('màn hình quản lý kho M-12a (F12)', () => {
     expect(within(drawer).getByText('-3')).toBeInTheDocument()
     expect(within(drawer).getByText('-2')).toBeInTheDocument()
     expect(within(drawer).getAllByText('Nguyễn Văn Quản').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('TC-F12.4.1-01c: ở khung nhìn hẹp (360px), bỏ ghim phải cột Thao tác và ghim trái Mã hàng để đọc đủ dữ liệu', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue({ xs: true, sm: false, md: false })
+
+    for (const role of ['BRANCH_MANAGER', 'SUPER_ADMIN'] as const) {
+      const { container, unmount } = renderInventoryPage(role)
+      expect(await screen.findByText('NUOC-SUOI-500')).toBeInTheDocument()
+      expect(container.querySelectorAll('.ant-table-cell-fix-end')).toHaveLength(0)
+      expect(container.querySelectorAll('.ant-table-cell-fix-start').length).toBeGreaterThanOrEqual(
+        1,
+      )
+      expect(screen.getByRole('button', { name: 'Nhập hàng NUOC-SUOI-500' })).toBeInTheDocument()
+      unmount()
+    }
+
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue({ xs: true, sm: true, md: true, lg: true })
+    const desktop = renderInventoryPage('SUPER_ADMIN')
+    expect(await screen.findByText('NUOC-SUOI-500')).toBeInTheDocument()
+    expect(desktop.container.querySelectorAll('.ant-table-cell-fix-end').length).toBeGreaterThan(0)
+    expect(desktop.container.querySelectorAll('.ant-table-cell-fix-start')).toHaveLength(0)
   })
 })

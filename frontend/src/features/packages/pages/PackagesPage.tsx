@@ -1,5 +1,5 @@
 import { EditOutlined, PlusOutlined, ReloadOutlined, StopOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Modal, Select, Space, Table, Tag, Typography } from 'antd'
+import { Alert, App, Button, Grid, Modal, Select, Space, Table, Tag, Typography } from 'antd'
 import { useContext, useState } from 'react'
 import { AuthContext } from '../../../auth/AuthContext'
 import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
@@ -18,6 +18,8 @@ const initialQuery: PackageQuery = { page: 0, size: 20, status: 'ACTIVE' }
 export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
   const { message } = App.useApp()
   const auth = useContext(AuthContext)
+  const screens = Grid.useBreakpoint()
+  const pinActionsRight = Boolean(screens.md)
   const isManager = auth?.user?.role === 'BRANCH_MANAGER'
   const owner = auth?.user?.role === 'SUPER_ADMIN'
   const canManage = owner || isManager
@@ -151,7 +153,7 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
             rowKey="id"
             loading={list.loading}
             dataSource={list.data?.content ?? []}
-            scroll={{ x: canManage ? 1235 : 1045 }}
+            scroll={{ x: canManage ? (pinActionsRight ? 1315 : 1295) : 1125 }}
             locale={{
               emptyText: list.loading
                 ? 'Đang tải danh mục gói tập…'
@@ -218,11 +220,11 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
                     {
                       title: 'Thao tác',
                       key: 'actions',
-                      width: 200,
-                      fixed: 'right' as const,
+                      width: pinActionsRight ? 200 : 180,
+                      fixed: pinActionsRight ? ('right' as const) : undefined,
                       render: (_: unknown, item: GymPackage) =>
                         owner || item.branchId !== null ? (
-                          <Space size={0}>
+                          <Space size={0} wrap>
                             <Button
                               type="link"
                               icon={<EditOutlined />}
@@ -254,6 +256,7 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
               rowExpandable: (item) => Boolean(item.description),
               expandedRowRender: (item) => <p style={{ margin: 0 }}>{item.description}</p>,
               columnTitle: 'Mô tả',
+              columnWidth: 76,
             }}
             pagination={{
               current: list.query.page + 1,

@@ -24,15 +24,15 @@ Bảng nối 20 chức năng với 57 mã use case (54 còn hiệu lực, 3 đã
 | F8 – Lớp học nhóm | v2 | UC-F8.0, UC-F8.1, UC-F8.2, UC-F8.3, UC-F8.4, UC-F8.5, UC-F8.6, UC-F8.7, UC-F8.8 ([đặc tả](dac-ta-use-case-f8-lop-hoc-nhom.md)) | `system_configs`, `rooms`, `class_types`, `class_schedules`, `class_sessions`, `class_bookings`, `pt_sessions` |
 | F9 – Huấn luyện viên (PT) | v2 | UC-F9.1, UC-F9.2, UC-F9.3, UC-F9.4, UC-F9.5, UC-F9.6, UC-F9.7 ([đặc tả](dac-ta-use-case-f9-huan-luyen-vien.md)) | `system_configs`, `body_metrics`, `trainer_availabilities`, `pt_sessions`, `workout_plans`, `workout_logs`, `staff`, `audit_logs` |
 | F10 – Thông báo | v2 | UC-F10.1, UC-F10.2, UC-F10.3, UC-F10.4, UC-F10.5 ([đặc tả](dac-ta-use-case-f10-thong-bao.md)) | `notifications`, `class_bookings`, `class_types`, `rooms` |
-| F11 – Thiết bị | v3 | Chưa đặc tả (TV-09) | `equipment`, `maintenance_logs` |
-| F12 – Bán hàng tại quầy (POS) và kho | v3 | Chưa đặc tả (TV-09) | `products`, `inventories`, `stock_movements`, `invoices`, `invoice_items` |
-| F13 – Nhân sự và lương | v3 | Chưa đặc tả (TV-09) | `pt_sessions`, `staff`, `shifts`, `attendances`, `payrolls` |
-| F14 – Khuyến mãi | v3 | Chưa đặc tả (TV-09) | `promotions`, `invoices` |
-| F15 – Bảo lưu và chuyển nhượng gói | v3 | Chưa đặc tả (TV-09) | `system_configs`, `membership_freezes`, `membership_transfers`, `invoice_items` |
-| F16 – Báo cáo nâng cao | v3 | Chưa đặc tả (TV-09) | `invoice_items` |
-| F17 – Nhật ký hoạt động (audit log) | v3 | Chưa đặc tả (TV-09) | `audit_logs` |
-| F18 – Đa chi nhánh | v4 | Chưa đặc tả (TV-09) | `system_configs`, `branches` |
-| F19 – Gamification | v4 | Chưa đặc tả (TV-09) | `badges`, `member_badges` |
+| F11 – Thiết bị | v3 | UC-F11.1, UC-F11.2, UC-F11.3, UC-F11.4, UC-F11.5, UC-F11.6 ([đặc tả](dac-ta-use-case-f11-thiet-bi.md)) | `equipment`, `maintenance_logs` |
+| F12 – Bán hàng tại quầy (POS) và kho | v3 | UC-F12.1, UC-F12.2, UC-F12.3, UC-F12.4, UC-F12.5, UC-F12.6 ([đặc tả](dac-ta-use-case-f12-ban-hang-kho.md)) | `products`, `inventories`, `stock_movements`, `invoices`, `invoice_items` |
+| F13 – Nhân sự và lương | v3 | UC-F13.1, UC-F13.2, UC-F13.3, UC-F13.4, UC-F13.5 ([đặc tả](dac-ta-use-case-f13-nhan-su-luong.md)) | `pt_sessions`, `staff`, `shifts`, `attendances`, `payrolls` |
+| F14 – Khuyến mãi | v3 | UC-F14.1, UC-F14.2, UC-F14.3, UC-F14.4, UC-F14.5 ([đặc tả](dac-ta-use-case-f14-khuyen-mai.md)) | `promotions`, `invoices` |
+| F15 – Bảo lưu và chuyển nhượng gói | v3 | UC-F15.1, UC-F15.2, UC-F15.3, UC-F15.4, UC-F15.5, UC-F15.6 ([đặc tả](dac-ta-use-case-f15-bao-luu-va-chuyen-nhuong.md)) | `system_configs`, `membership_freezes`, `membership_transfers`, `invoice_items` |
+| F16 – Báo cáo nâng cao | v3 | UC-F16.1, UC-F16.2, UC-F16.3, UC-F16.4, UC-F16.5 ([đặc tả](dac-ta-use-case-f16-bao-cao-nang-cao.md)) | `invoice_items` |
+| F17 – Nhật ký hoạt động (audit log) | v3 | UC-F17.1, UC-F17.2, UC-F17.3 ([đặc tả](dac-ta-use-case-f17-nhat-ky-hoat-dong.md)) | `audit_logs` |
+| F18 – Đa chi nhánh | v4 | UC-F18.1, UC-F18.2, UC-F18.3, UC-F18.4, UC-F18.5, UC-F18.6, UC-F18.7, UC-F18.8 ([đặc tả](dac-ta-use-case-f18-da-chi-nhanh.md)) | `system_configs`, `branches` |
+| F19 – Gamification | v4 | UC-F19.1, UC-F19.2, UC-F19.3, UC-F19.4 ([đặc tả](dac-ta-use-case-f19-gamification.md)) | `badges`, `member_badges` |
 | F20 – Check-in bằng nhận diện khuôn mặt | v5 | Chưa đặc tả (TV-09) | `face_embeddings`, `checkins` |
 
 ## 3. Truy vết từng use case F1–F10

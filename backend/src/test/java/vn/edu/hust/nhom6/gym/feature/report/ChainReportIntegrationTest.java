@@ -18,8 +18,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import vn.edu.hust.nhom6.gym.TestcontainersConfiguration;
 import vn.edu.hust.nhom6.gym.common.time.MutableClock;
@@ -41,7 +41,7 @@ class ChainReportIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired JwtTokenService tokens;
     @Autowired MutableClock clock;
-    final ObjectMapper json = new ObjectMapper();
+    final JsonMapper json = JsonMapper.builder().build();
 
     ReportFixtures f;
     Long cn03;

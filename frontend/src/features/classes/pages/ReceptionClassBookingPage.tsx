@@ -212,6 +212,7 @@ export function ReceptionClassBookingPage({
         )}
 
         <Card
+          className="reception-sessions-card"
           title="Buổi lớp sắp tới"
           size="small"
           style={{ marginBottom: 16 }}

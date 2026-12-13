@@ -208,4 +208,23 @@ describe('đặt và hủy lớp hộ tại quầy M-05 (F8)', () => {
 
     expect(screen.getByRole('button', { name: 'Đặt hộ Yoga Buổi Sáng' })).toBeDisabled()
   })
+
+  it('TC-F8.1.1-01f: thẻ Buổi lớp sắp tới cho phép xuống dòng phần nhắc chọn hội viên để không cắt tiêu đề ở 360px', async () => {
+    const user = userEvent.setup()
+    const { container } = renderPage('RECEPTIONIST')
+
+    expect(await screen.findByText('Yoga Buổi Sáng')).toBeInTheDocument()
+    const card = container.querySelector('.reception-sessions-card')
+    expect(card).not.toBeNull()
+    const head = card?.querySelector('.ant-card-head') as HTMLElement
+    expect(within(head).getByText('Buổi lớp sắp tới')).toBeInTheDocument()
+    expect(within(head).getByText('Chọn hội viên trước khi bấm Đặt hộ')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Tìm hội viên'), 'HV000047')
+    await user.click(screen.getByRole('button', { name: 'Tìm hội viên' }))
+    await user.click(await screen.findByRole('button', { name: 'Chọn Nguyễn Minh Anh' }))
+
+    expect(within(head).getByText('Buổi lớp sắp tới')).toBeInTheDocument()
+    expect(within(head).queryByText('Chọn hội viên trước khi bấm Đặt hộ')).not.toBeInTheDocument()
+  })
 })

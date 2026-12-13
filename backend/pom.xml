@@ -15,7 +15,9 @@
 	<description>Web quản lý chuỗi phòng tập gym – IT3180 Nhóm 6</description>
 	<properties>
 		<java.version>21</java.version>
-		<springdoc.version>3.2.0</springdoc.version>
+		<!-- S3-52: Giữ Swagger UI cho demo staging. WebJar 5.35.1 chứa DOMPurify 3.4.17.
+		     Còn CVE-2026-140391 và CVE-2026-144292. Kiểm lại cả hai bundle khi nâng lên bản chứa DOMPurify >= 3.5.0. -->
+		<springdoc.version>3.2.1</springdoc.version>
 		<openpdf.version>2.2.4</openpdf.version>
 		<poi.version>6.0.0</poi.version>
 	</properties>

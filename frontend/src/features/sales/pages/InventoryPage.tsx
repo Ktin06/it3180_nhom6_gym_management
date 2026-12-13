@@ -9,7 +9,7 @@ import {
   StopOutlined,
   CheckCircleOutlined,
 } from '@ant-design/icons'
-import { Alert, App, Button, Card, Input, Modal, Select, Space, Table, Tag, Typography } from 'antd'
+import { Alert, App, Button, Card, Grid, Input, Modal, Select, Space, Table, Tag, Typography } from 'antd'
 import { useContext, useEffect, useState } from 'react'
 import { AuthContext } from '../../../auth/AuthContext'
 import type { Role } from '../../../auth/roles'
@@ -91,6 +91,8 @@ export function InventoryPage({
 }: InventoryPageProps = {}) {
   const { message } = App.useApp()
   const auth = useContext(AuthContext)
+  const screens = Grid.useBreakpoint()
+  const pinActionsRight = Boolean(screens.md)
   const role: Role | undefined = roleProp ?? auth?.user?.role
   const isChainOwner = role === 'SUPER_ADMIN'
   const isManager = role === 'BRANCH_MANAGER'
@@ -430,7 +432,9 @@ export function InventoryPage({
             rowKey="productId"
             loading={loading}
             dataSource={tableData?.content ?? []}
-            scroll={{ x: isChainOwner ? 1280 : 1080 }}
+            scroll={{
+              x: pinActionsRight ? (isChainOwner ? 1280 : 1080) : 1030,
+            }}
             locale={{
               emptyText: loading
                 ? 'Đang tải tồn kho…'
@@ -439,7 +443,12 @@ export function InventoryPage({
                   : 'Không có sản phẩm phù hợp.',
             }}
             columns={[
-              { title: 'Mã hàng', dataIndex: 'sku', width: 145 },
+              {
+                title: 'Mã hàng',
+                dataIndex: 'sku',
+                width: pinActionsRight ? 145 : 104,
+                fixed: pinActionsRight ? undefined : 'left',
+              },
               {
                 title: 'Sản phẩm',
                 dataIndex: 'name',
@@ -485,8 +494,8 @@ export function InventoryPage({
               {
                 title: 'Thao tác',
                 key: 'actions',
-                width: isChainOwner ? 430 : 320,
-                fixed: 'right',
+                width: pinActionsRight ? (isChainOwner ? 430 : 320) : 186,
+                fixed: pinActionsRight ? 'right' : undefined,
                 render: (_: unknown, row: InventoryRowDto) => (
                   <Space size={0} wrap>
                     <Button

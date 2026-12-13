@@ -1,6 +1,10 @@
 package vn.edu.hust.nhom6.gym.common.mail;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
@@ -10,10 +14,15 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
@@ -111,5 +120,27 @@ class BrevoEmailSenderTest {
                 "spring.profiles.active=staging",
                 "app.mail.brevo-api-key=")
             .run(ctx -> assertThat(ctx).doesNotHaveBean(EmailSender.class));
+    }
+
+    @Test
+    @DisplayName("TC-F10.1.1-07k: BrevoEmailSender luôn gắn requestFactory có timeout 5s/10s kể cả khi Spring Boot có bean RestClient.Builder")
+    @SuppressWarnings("unchecked")
+    void luonGanRequestFactoryCoTimeoutLenBuilderCoSan() {
+        RestClient.Builder injectedBuilder = mock(RestClient.Builder.class);
+        when(injectedBuilder.requestFactory(any(ClientHttpRequestFactory.class))).thenReturn(injectedBuilder);
+        when(injectedBuilder.build()).thenReturn(mock(RestClient.class));
+        ObjectProvider<RestClient.Builder> provider = mock(ObjectProvider.class);
+        when(provider.getIfAvailable(any())).thenReturn(injectedBuilder);
+
+        new BrevoEmailSender(new MailProperties("sender@example.com", "Gym Nhom 6"), "fake-key", provider);
+
+        ArgumentCaptor<ClientHttpRequestFactory> factoryCaptor = ArgumentCaptor.forClass(ClientHttpRequestFactory.class);
+        verify(injectedBuilder).requestFactory(factoryCaptor.capture());
+        assertThat(factoryCaptor.getValue()).isInstanceOf(SimpleClientHttpRequestFactory.class);
+        SimpleClientHttpRequestFactory factory = (SimpleClientHttpRequestFactory) factoryCaptor.getValue();
+        assertThat(ReflectionTestUtils.getField(factory, "connectTimeout"))
+            .isEqualTo((int) BrevoEmailSender.CONNECT_TIMEOUT.toMillis());
+        assertThat(ReflectionTestUtils.getField(factory, "readTimeout"))
+            .isEqualTo((int) BrevoEmailSender.READ_TIMEOUT.toMillis());
     }
 }

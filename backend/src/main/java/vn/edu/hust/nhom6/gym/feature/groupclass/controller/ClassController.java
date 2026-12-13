@@ -57,8 +57,8 @@ public class ClassController {
     @GetMapping("/class-types")
     @PreAuthorize("hasRole('BRANCH_MANAGER')")
     @Operation(summary = "Danh sách loại lớp để quản lý chọn khi tạo, sửa lịch lặp")
-    public List<ClassTypeOption> classTypes() {
-        return schedules.classTypes();
+    public List<ClassTypeOption> classTypes(Authentication auth) {
+        return schedules.classTypes(CurrentUser.from(auth));
     }
 
     @GetMapping("/members/me/class-sessions")
