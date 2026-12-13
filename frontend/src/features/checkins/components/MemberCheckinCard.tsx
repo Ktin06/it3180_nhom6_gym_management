@@ -23,7 +23,8 @@ export interface MemberCheckinCardProps {
 
 /**
  * Thẻ đối chiếu thông tin hội viên, ảnh đại diện lớn, toàn bộ gói tập ở mọi trạng thái,
- * lớp sắp diễn ra và nút xác nhận check-in (UC-F4.1, UC-F4.2, UC-F4.3).
+ * lớp sắp diễn ra, nhãn chi nhánh gốc khi khách tập khác chi nhánh và nút xác nhận check-in
+ * (UC-F4.1, UC-F4.2, UC-F4.3, BR-F18-07).
  */
 export function MemberCheckinCard({
   member,
@@ -35,6 +36,7 @@ export function MemberCheckinCard({
 }: MemberCheckinCardProps) {
   const isInactive = member.status === 'INACTIVE'
   const conflict = isConflictError(checkinError)
+  const homeBranchName = member.homeBranchName?.trim()
 
   return (
     <Card
@@ -47,6 +49,11 @@ export function MemberCheckinCard({
               {isInactive ? 'Ngừng hoạt động' : 'Đang hoạt động'}
             </Tag>
             {member.isCurrentlyCheckedIn && <Tag color="processing">Đang tập hôm nay</Tag>}
+            {homeBranchName && (
+              <Tag color="purple" className="checkin-visiting-tag">
+                {`Hội viên chi nhánh ${homeBranchName}`}
+              </Tag>
+            )}
           </Space>
         </div>
       }

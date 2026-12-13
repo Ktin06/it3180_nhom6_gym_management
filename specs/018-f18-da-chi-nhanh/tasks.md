@@ -161,7 +161,7 @@ description: "Danh sách việc F18 – Đa chi nhánh"
 - [x] T043 [P] [US8] (Đức Việt) Kiểm thử `BT/member/VisitingMemberAvatarTest.java`: LT `CN02` xem ảnh hội viên `CN01` có gói toàn chuỗi → `200`; không có → `404`; LT `CN02` xem chi tiết, sửa hồ sơ, chỉ số cơ thể → `404` (TC-F18.7.2-04a)
 - [x] T044 [US8] (Đức Việt) `MemberService.requireServableForCheckin(actor, memberId)` và dùng trong `MemberAvatarService` cho `GET /members/{id}/avatar` (research R5) trong `BE/member/service/`
 - [x] T045 [US8] (Đức Việt) `GET /api/v1/members` nhận `branchId` không bắt buộc cho CC, lọc theo data-model.md `members.home_branch_id`, `404` khi chi nhánh không có (contracts mục 9) trong `BE/member/controller/MemberController.java`, `BE/member/service/MemberService.java`; kiểm thử TC-F18.5.1-03b
-- [ ] T046 [US8] (Minh Quân) Giao diện `/checkins` hiện nhãn "Hội viên chi nhánh <tên>" khi hội viên không thuộc chi nhánh lễ tân, trong `FE/features/checkins/pages/CheckinPage.tsx`
+- [x] T046 [US8] (Minh Quân) Giao diện `/checkins` hiện nhãn "Hội viên chi nhánh <tên>" khi hội viên không thuộc chi nhánh lễ tân, trong `FE/features/checkins/pages/CheckinPage.tsx`
 
 ### Issue F8 – Phạm Gia Bảo (`ClassBookingService`)
 
@@ -424,4 +424,4 @@ Viết tắt: CC, QL, LT, HLV, HV như contracts. "Chi nhánh NV" = `staff.branc
 
 ## Phase 14: Convergence (S3-42, #384)
 
-- [ ] T079 [US8] Chốt với Hoàng Kim Tiến và người giữ API F4 cách trả tên chi nhánh gốc cho kết quả tìm hội viên chi nhánh khác trong `GET /api/v1/checkins/search-member`, giữ phạm vi BR-F18-07. Sau khi API trả dữ liệu đã chốt, hoàn tất nhãn và kiểm thử của T046 (UC-F18.7, T046, missing).
+- [x] T079 [US8] Chốt với Hoàng Kim Tiến và người giữ API F4 cách trả tên chi nhánh gốc cho kết quả tìm hội viên chi nhánh khác trong `GET /api/v1/checkins/search-member`, giữ phạm vi BR-F18-07. Sau khi API trả dữ liệu đã chốt, hoàn tất nhãn và kiểm thử của T046 (UC-F18.7, T046, missing).

@@ -25,9 +25,9 @@
 | F15 | 6 | 6 | 41 | 41 | 0 | 58 |
 | F16 | 5 | 6 | 40 | 40 | 0 | 61 |
 | F17 | 3 | 5 | 26 | 26 | 0 | 46 |
-| F18 | 8 | 9 | 50 | 50 | 0 | 77 |
+| F18 | 8 | 9 | 50 | 50 | 0 | 79 |
 | F19 | 4 | 4 | 33 | 33 | 0 | 53 |
-| **Tổng** | **105** | **114** | **794** | **794** | **0** | **1835** |
+| **Tổng** | **105** | **114** | **794** | **794** | **0** | **1837** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -2827,6 +2827,8 @@ Không có.
     - AC-F18.7.2-01 Lễ tân chi nhánh khác tìm thấy hội viên (BR-F18-07)
       - TC-F18.7.2-01a `BranchAccessServiceTest#activeChainTimeOrSessionAllowed`
       - TC-F18.7.2-01b `VisitingMemberCheckinIntegrationTest#searchVisitingMemberReturnsOnlyChainPackages`
+      - TC-F18.7.2-01c `CheckinServiceSearchTest#searchPopulatesHomeBranchNameOnlyWhenVisiting`
+      - TC-F18.7.2-01d `features/checkins/pages/CheckinPage.test.tsx › TC-F18.7.2-01d: F18 – hiện nhãn "Hội viên chi nhánh <tên>" k`
     - AC-F18.7.2-02 Check-in ở chi nhánh khác (BR-F18-07, BR-F18-11)
       - TC-F18.7.2-02a `VisitingMemberCheckinIntegrationTest#checkinAndCheckoutVisitingMemberAtOtherBranch`
     - AC-F18.7.2-03 Không có gói toàn chuỗi thì không tìm thấy (BR-F18-07)
@@ -4727,6 +4729,8 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F18.7.1-04a | AC-F18.7.1-04 | US-F18.7.1 | UC-F18.7 | BR-F18-10, BR-F18-09 | `ChainPackageSaleIntegrationTest#renewingChainPackageCreatesUpcomingAfterEndDate` |
 | TC-F18.7.2-01a | AC-F18.7.2-01 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `BranchAccessServiceTest#activeChainTimeOrSessionAllowed` |
 | TC-F18.7.2-01b | AC-F18.7.2-01 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberCheckinIntegrationTest#searchVisitingMemberReturnsOnlyChainPackages` |
+| TC-F18.7.2-01c | AC-F18.7.2-01 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `CheckinServiceSearchTest#searchPopulatesHomeBranchNameOnlyWhenVisiting` |
+| TC-F18.7.2-01d | AC-F18.7.2-01 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `features/checkins/pages/CheckinPage.test.tsx › TC-F18.7.2-01d: F18 – hiện nhãn "Hội viên chi nhánh <tên>" k` |
 | TC-F18.7.2-02a | AC-F18.7.2-02 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberCheckinIntegrationTest#checkinAndCheckoutVisitingMemberAtOtherBranch` |
 | TC-F18.7.2-03a | AC-F18.7.2-03 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `BranchAccessServiceTest#branchOnlyOrNonActiveOrPtChainDenied` |
 | TC-F18.7.2-03b | AC-F18.7.2-03 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberCheckinIntegrationTest#visitingMemberWithoutActiveOrFrozenChainTimeOrSessionGets404` |
@@ -4803,7 +4807,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 
 ## 6. Kiểm thử chưa mang mã TC
 
-Có 321 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
+Có 328 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
 
 | File | Số kiểm thử |
 | --- | --- |
@@ -4818,6 +4822,7 @@ Có 321 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật 
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/AuthControllerTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/AuthServiceTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/auth/JwtTokenServiceTest.java` | 5 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/branch/BranchAuthorizationMatrixIntegrationTest.java` | 6 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/branch/BranchServiceUnitTest.java` | 6 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/checkin/CheckinRecordedEventIntegrationTest.java` | 4 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/facility/EquipmentAndMaintenanceUnitTest.java` | 6 |
@@ -4852,6 +4857,7 @@ Có 321 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật 
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/trainer/PtSessionBookingApiIntegrationTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/trainer/PtSessionQueryServiceTest.java` | 5 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/feature/trainer/TrainerAvailabilityApiIntegrationTest.java` | 1 |
+| `backend/src/test/java/vn/edu/hust/nhom6/gym/PerformanceNf1Nf3IntegrationTest.java` | 1 |
 | `backend/src/test/java/vn/edu/hust/nhom6/gym/SeedDataMigrationIntegrationTest.java` | 1 |
 | `frontend/src/app/router.test.ts` | 3 |
 | `frontend/src/auth/AuthProvider.test.tsx` | 6 |

@@ -41,9 +41,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('200 OK', () => pm.response.to.have.status(200));",
-                  "pm.test('có branch, rows, totals', () => {",
+                  "pm.test('có scope BRANCH, branch, rows, totals', () => {",
                   "  const body = pm.response.json();",
-                  "  pm.expect(body).to.have.keys('branch', 'from', 'to', 'generatedAt', 'rows', 'totals');",
+                  "  pm.expect(body).to.include.keys('scope', 'branch', 'from', 'to', 'generatedAt', 'rows', 'totals');",
+                  "  pm.expect(body.scope).to.eql('BRANCH');",
                   "  pm.expect(body.totals).to.have.keys('packageRevenue', 'productRevenue', 'transferFeeRevenue', 'total');",
                   "});"
                 ]
