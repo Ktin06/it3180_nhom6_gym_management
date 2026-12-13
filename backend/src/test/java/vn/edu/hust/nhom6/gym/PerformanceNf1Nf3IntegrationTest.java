@@ -3,6 +3,7 @@ package vn.edu.hust.nhom6.gym;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDateTime;
@@ -14,6 +15,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,6 +26,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import vn.edu.hust.nhom6.gym.common.time.MutableClock;
 import vn.edu.hust.nhom6.gym.common.time.MutableClockConfiguration;
 import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
@@ -33,10 +36,12 @@ import vn.edu.hust.nhom6.gym.feature.invoice.SaleFixtures;
 /**
  * Đo hiệu năng phi chức năng NF1 và NF3 (S3-53, Issue #341):
  * <ul>
- *   <li>NF1: Tra cứu hội viên và check-in thủ công trên nền 10.000 hội viên (&lt; 2s).</li>
- *   <li>NF1 (F17 T049): Danh sách nhật ký 31 ngày trên nền 100.000 dòng {@code audit_logs} (&lt; 2s).</li>
- *   <li>NF1 (F19 T044): Thành tích và bảng xếp hạng trên nền 10.000 hội viên (&lt; 2s).</li>
- *   <li>NF3: 100 người dùng gửi yêu cầu đồng thời (100% thành công, 0 lỗi).</li>
+ *   <li>NF1: Tải trang danh sách hội viên (đầu/giữa/cuối không keyword), tra cứu hội viên và check-in thủ công
+ *       trên nền 10.000 hội viên (p95 &lt; 2.000 ms).</li>
+ *   <li>NF1 (F17 T049): Danh sách nhật ký 31 ngày trên nền 100.000 dòng {@code audit_logs} (p95 &lt; 2.000 ms).</li>
+ *   <li>NF1 (F19 T044): Thành tích và bảng xếp hạng trên nền 10.000 hội viên (p95 &lt; 2.000 ms).</li>
+ *   <li>NF3: 100 người dùng độc lập (100 tài khoản &amp; 100 JWT token riêng biệt) gửi yêu cầu đồng thời
+ *       (100/100 HTTP 200, 0 lỗi, p95 &lt; 2.000 ms).</li>
  * </ul>
  */
 @SpringBootTest
@@ -44,7 +49,8 @@ import vn.edu.hust.nhom6.gym.feature.invoice.SaleFixtures;
 @Import({TestcontainersConfiguration.class, MutableClockConfiguration.class})
 class PerformanceNf1Nf3IntegrationTest {
 
-    private static final long NF1_LIMIT_MS = 2_000L;
+    private static final long NF1_P95_LIMIT_MS = 2_000L;
+    private static final long WAIT_TIMEOUT_SECONDS = 30L;
 
     @Autowired
     MockMvc mvc;
@@ -62,8 +68,10 @@ class PerformanceNf1Nf3IntegrationTest {
     Long ownerUserId;
     Long receptionistUserId;
     Long memberUserId;
-    Long sampleCheckinMemberId;
     List<Long> checkinMemberIds;
+    List<ConcurrentUserActor> concurrentUsers;
+
+    private record ConcurrentUserActor(Long userId, UserRole role, int slotIndex) {}
 
     @BeforeEach
     void setUp() {
@@ -71,11 +79,9 @@ class PerformanceNf1Nf3IntegrationTest {
         fx = new SaleFixtures(jdbc, tokens);
         fx.reset();
         DatabaseCleaner.truncate(jdbc, "audit_logs", "checkins", "member_badges");
-        jdbc.update("UPDATE branches SET status = 'ACTIVE', open_time = '05:30', close_time = '22:00' WHERE id = ?", fx.cn01);
-
-        ownerUserId = fx.staff("owner.nf1@example.com", UserRole.SUPER_ADMIN, null);
-        receptionistUserId = fx.staff("lt.nf1@example.com", UserRole.RECEPTIONIST, fx.cn01);
-        memberUserId = fx.staff("hv.nf1@example.com", UserRole.MEMBER, null);
+        jdbc.update(
+                "UPDATE branches SET status = 'ACTIVE', open_time = '05:30', close_time = '22:00' WHERE id = ?",
+                fx.cn01);
 
         // 1. Seed 10.000 hội viên theo đúng dải HV970000..HV979999 của scripts/seed-nf1-members.sql
         jdbc.update("""
@@ -84,16 +90,36 @@ class PerformanceNf1Nf3IntegrationTest {
                 FROM generate_series(0, 9999) n
                 """, fx.cn01);
 
-        Long timePkgId = fx.pkg("NF1TIME", "TIME", null, 500_000, fx.cn01, "ACTIVE");
-        checkinMemberIds = jdbc.queryForList("""
+        // 2. Tạo 100 tài khoản độc lập phục vụ NF3 (10 SUPER_ADMIN, 20 RECEPTIONIST, 70 MEMBER gắn 70 hồ sơ riêng)
+        concurrentUsers = new ArrayList<>(100);
+        for (int i = 0; i < 10; i++) {
+            Long uid = fx.staff("owner.nf3." + i + "@example.com", UserRole.SUPER_ADMIN, null);
+            concurrentUsers.add(new ConcurrentUserActor(uid, UserRole.SUPER_ADMIN, i));
+        }
+        ownerUserId = concurrentUsers.get(0).userId();
+
+        for (int i = 0; i < 20; i++) {
+            Long uid = fx.staff("lt.nf3." + i + "@example.com", UserRole.RECEPTIONIST, fx.cn01);
+            concurrentUsers.add(new ConcurrentUserActor(uid, UserRole.RECEPTIONIST, i));
+        }
+        receptionistUserId = concurrentUsers.get(10).userId();
+
+        List<Long> first70Members = jdbc.queryForList("""
                 SELECT id FROM members
-                WHERE member_code BETWEEN 'HV970000' AND 'HV970019'
+                WHERE member_code BETWEEN 'HV970000' AND 'HV970069'
                 ORDER BY member_code
                 """, Long.class);
-        sampleCheckinMemberId = checkinMemberIds.get(0);
-        jdbc.update("UPDATE members SET user_id = ? WHERE id = ?", memberUserId, sampleCheckinMemberId);
+        checkinMemberIds = first70Members.subList(0, 20);
 
-        // Seed gói TIME cho 500 hội viên đầu (20 hội viên đầu dùng đo check-in, 500 hội viên có lịch sử check-in cho F19)
+        for (int i = 0; i < 70; i++) {
+            Long uid = fx.staff("hv.nf3." + i + "@example.com", UserRole.MEMBER, null);
+            jdbc.update("UPDATE members SET user_id = ? WHERE id = ?", uid, first70Members.get(i));
+            concurrentUsers.add(new ConcurrentUserActor(uid, UserRole.MEMBER, i));
+        }
+        memberUserId = concurrentUsers.get(30).userId();
+
+        // 3. Seed gói TIME cho 500 hội viên đầu và lịch sử check-in cho F19
+        Long timePkgId = fx.pkg("NF1TIME", "TIME", null, 500_000, fx.cn01, "ACTIVE");
         jdbc.update("""
                 INSERT INTO memberships (member_id, package_id, package_type, branch_id, sold_branch_id,
                     start_date, end_date, status)
@@ -102,7 +128,6 @@ class PerformanceNf1Nf3IntegrationTest {
                 WHERE m.member_code BETWEEN 'HV970000' AND 'HV970499'
                 """, timePkgId, fx.cn01, fx.cn01);
 
-        // Seed lịch sử check-in cho 500 hội viên đầu để bảng xếp hạng F19 có dữ liệu phân hạng thực tế
         jdbc.update("""
                 INSERT INTO checkins (member_id, membership_id, branch_id, created_by, method, checkin_date, checked_in_at)
                 SELECT ms.member_id, ms.id, ?, ?, 'MANUAL',
@@ -113,7 +138,7 @@ class PerformanceNf1Nf3IntegrationTest {
                 WHERE (ms.member_id + g.d) % 2 = 0
                 """, fx.cn01, receptionistUserId);
 
-        // 2. Seed 100.000 dòng audit_logs rải đều trong 60 ngày gần nhất (F17 T049)
+        // 4. Seed 100.000 dòng audit_logs rải đều trong 60 ngày gần nhất (F17 T049)
         jdbc.update("""
                 INSERT INTO audit_logs (user_id, branch_id, action, entity, entity_id, created_at, updated_at)
                 SELECT ?, ?, CASE WHEN n % 3 = 0 THEN 'UPDATE' WHEN n % 3 = 1 THEN 'CREATE' ELSE 'DEACTIVATE' END,
@@ -128,15 +153,16 @@ class PerformanceNf1Nf3IntegrationTest {
     }
 
     @Test
-    @DisplayName("S3-53: Đo hiệu năng NF1 (10k hội viên, check-in, 100k audit_logs, F19) và NF3 (100 người dùng đồng thời)")
+    @DisplayName("S3-53: Đo hiệu năng NF1 (10k hội viên tải trang/tra cứu/check-in, 100k audit_logs, F19) và NF3 (100 người dùng độc lập đồng thời)")
     void measureNf1AndNf3Benchmarks() throws Exception {
         long memberCount = jdbc.queryForObject("SELECT count(*) FROM members", Long.class);
         long auditCount = jdbc.queryForObject("SELECT count(*) FROM audit_logs", Long.class);
         assertThat(memberCount).isEqualTo(10_000L);
         assertThat(auditCount).isEqualTo(100_000L);
+        assertThat(concurrentUsers.stream().map(ConcurrentUserActor::userId).distinct().count()).isEqualTo(100L);
 
         // Warm-up JVM & Hibernate/HikariCP
-        mvc.perform(get("/api/v1/members").param("keyword", "HV970001")
+        mvc.perform(get("/api/v1/members").param("page", "0").param("size", "20")
                         .with(fx.bearer(receptionistUserId, UserRole.RECEPTIONIST)))
                 .andExpect(status().isOk());
         mvc.perform(get("/api/v1/audit-logs").param("fromDate", "2026-11-12").param("toDate", "2026-12-12")
@@ -146,18 +172,38 @@ class PerformanceNf1Nf3IntegrationTest {
                         .with(fx.bearer(memberUserId, UserRole.MEMBER)))
                 .andExpect(status().isOk());
 
-        // 1. NF1: Tra cứu danh sách hội viên (10.000 bản ghi)
+        // 1. NF1: Tải trang danh sách hội viên KHÔNG keyword (trang đầu 0, trang giữa 250, trang cuối 499)
+        int[] pages = {0, 250, 499};
+        List<Long> memberListPageMs = new ArrayList<>();
+        for (int r = 0; r < 6; r++) {
+            for (int page : pages) {
+                long t0 = System.nanoTime();
+                mvc.perform(get("/api/v1/members")
+                                .param("page", String.valueOf(page))
+                                .param("size", "20")
+                                .with(fx.bearer(receptionistUserId, UserRole.RECEPTIONIST)))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.totalElements").value(10_000))
+                        .andExpect(jsonPath("$.content.length()").value(20));
+                memberListPageMs.add((System.nanoTime() - t0) / 1_000_000L);
+            }
+        }
+
+        // 2. NF1: Tra cứu danh sách hội viên có keyword (mã HV & SĐT trên 10.000 bản ghi)
         List<Long> memberSearchMs = new ArrayList<>();
         for (int i = 0; i < 20; i++) {
-            String kw = (i % 2 == 0) ? "HV97" + String.format("%04d", 1000 + i * 317) : "097000" + String.format("%04d", 500 + i * 211);
+            String kw = (i % 2 == 0)
+                    ? "HV97" + String.format("%04d", 1000 + i * 317)
+                    : "097000" + String.format("%04d", 500 + i * 211);
             long t0 = System.nanoTime();
             mvc.perform(get("/api/v1/members").param("keyword", kw)
                             .with(fx.bearer(receptionistUserId, UserRole.RECEPTIONIST)))
-                    .andExpect(status().isOk());
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.content.length()").value(1));
             memberSearchMs.add((System.nanoTime() - t0) / 1_000_000L);
         }
 
-        // 2. NF1: Tra cứu hội viên tại quầy check-in (10.000 bản ghi)
+        // 3. NF1: Tra cứu hội viên tại quầy check-in (10.000 bản ghi)
         List<Long> checkinSearchMs = new ArrayList<>();
         for (int i = 0; i < 20; i++) {
             String kw = "HV97" + String.format("%04d", 2000 + i * 199);
@@ -168,7 +214,7 @@ class PerformanceNf1Nf3IntegrationTest {
             checkinSearchMs.add((System.nanoTime() - t0) / 1_000_000L);
         }
 
-        // 3. NF1: Check-in thủ công (20 lượt liên tiếp trên nền 10.000 hội viên)
+        // 4. NF1: Check-in thủ công (20 lượt liên tiếp trên nền 10.000 hội viên)
         List<Long> manualCheckinMs = new ArrayList<>();
         for (Long mId : checkinMemberIds) {
             long t0 = System.nanoTime();
@@ -180,7 +226,7 @@ class PerformanceNf1Nf3IntegrationTest {
             manualCheckinMs.add((System.nanoTime() - t0) / 1_000_000L);
         }
 
-        // 4. NF1 (F17 T049): Danh sách nhật ký 31 ngày trên 100.000 dòng audit_logs
+        // 5. NF1 (F17 T049): Danh sách nhật ký 31 ngày trên 100.000 dòng audit_logs
         List<Long> auditLogMs = new ArrayList<>();
         for (int i = 0; i < 20; i++) {
             long t0 = System.nanoTime();
@@ -194,7 +240,7 @@ class PerformanceNf1Nf3IntegrationTest {
             auditLogMs.add((System.nanoTime() - t0) / 1_000_000L);
         }
 
-        // 5. NF1 (F19 T044): API thành tích & bảng xếp hạng trên 10.000 hội viên
+        // 6. NF1 (F19 T044): API thành tích & bảng xếp hạng trên 10.000 hội viên
         List<Long> achievementsMs = new ArrayList<>();
         List<Long> leaderboardMs = new ArrayList<>();
         for (int i = 0; i < 20; i++) {
@@ -211,39 +257,51 @@ class PerformanceNf1Nf3IntegrationTest {
             leaderboardMs.add((System.nanoTime() - t1) / 1_000_000L);
         }
 
-        // 6. NF3: 100 người dùng đồng thời
-        int concurrentUsers = 100;
-        CountDownLatch ready = new CountDownLatch(concurrentUsers);
+        // 7. NF3: 100 người dùng độc lập (100 tài khoản + 100 JWT token riêng biệt) gửi yêu cầu đồng thời
+        int totalConcurrent = concurrentUsers.size();
+        List<RequestPostProcessor> prebuiltTokens = concurrentUsers.stream()
+                .map(u -> fx.bearer(u.userId(), u.role()))
+                .toList();
+
+        CountDownLatch ready = new CountDownLatch(totalConcurrent);
         CountDownLatch start = new CountDownLatch(1);
-        ExecutorService pool = Executors.newFixedThreadPool(concurrentUsers);
-        List<Long> concurrentMs = new ArrayList<>(concurrentUsers);
+        ExecutorService pool = Executors.newFixedThreadPool(totalConcurrent);
+        List<Long> concurrentMs = new ArrayList<>(totalConcurrent);
         long batchStart;
         long batchWallMs;
         try {
-            List<Future<Long>> futures = new ArrayList<>(concurrentUsers);
-            for (int i = 0; i < concurrentUsers; i++) {
-                final int idx = i;
+            List<Future<Long>> futures = new ArrayList<>(totalConcurrent);
+            for (int i = 0; i < totalConcurrent; i++) {
+                final ConcurrentUserActor actor = concurrentUsers.get(i);
+                final RequestPostProcessor bearer = prebuiltTokens.get(i);
                 Callable<Long> task = () -> {
                     ready.countDown();
-                    start.await();
+                    boolean started = start.await(WAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+                    assertThat(started).isTrue();
                     long t0 = System.nanoTime();
-                    int code = switch (idx % 4) {
-                        case 0 -> mvc.perform(get("/api/v1/members")
-                                        .param("keyword", "HV97" + String.format("%04d", 1000 + idx * 37))
-                                        .with(fx.bearer(receptionistUserId, UserRole.RECEPTIONIST)))
-                                .andReturn().getResponse().getStatus();
-                        case 1 -> mvc.perform(get("/api/v1/audit-logs")
+                    int code = switch (actor.role()) {
+                        case SUPER_ADMIN -> mvc.perform(get("/api/v1/audit-logs")
                                         .param("fromDate", "2026-11-12")
                                         .param("toDate", "2026-12-12")
+                                        .param("page", String.valueOf(actor.slotIndex() % 5))
                                         .param("size", "20")
-                                        .with(fx.bearer(ownerUserId, UserRole.SUPER_ADMIN)))
+                                        .with(bearer))
                                 .andReturn().getResponse().getStatus();
-                        case 2 -> mvc.perform(get("/api/v1/me/achievements")
-                                        .with(fx.bearer(memberUserId, UserRole.MEMBER)))
-                                .andReturn().getResponse().getStatus();
-                        default -> mvc.perform(get("/api/v1/me/leaderboard")
-                                        .with(fx.bearer(memberUserId, UserRole.MEMBER)))
-                                .andReturn().getResponse().getStatus();
+                        case RECEPTIONIST -> (actor.slotIndex() % 2 == 0)
+                                ? mvc.perform(get("/api/v1/members")
+                                                .param("page", String.valueOf(actor.slotIndex() * 10))
+                                                .param("size", "20")
+                                                .with(bearer))
+                                        .andReturn().getResponse().getStatus()
+                                : mvc.perform(get("/api/v1/members")
+                                                .param("keyword", "HV97" + String.format("%04d", 1000 + actor.slotIndex() * 97))
+                                                .with(bearer))
+                                        .andReturn().getResponse().getStatus();
+                        default -> (actor.slotIndex() % 2 == 0)
+                                ? mvc.perform(get("/api/v1/me/achievements").with(bearer))
+                                        .andReturn().getResponse().getStatus()
+                                : mvc.perform(get("/api/v1/me/leaderboard").with(bearer))
+                                        .andReturn().getResponse().getStatus();
                     };
                     long elapsed = (System.nanoTime() - t0) / 1_000_000L;
                     assertThat(code).isEqualTo(200);
@@ -251,11 +309,12 @@ class PerformanceNf1Nf3IntegrationTest {
                 };
                 futures.add(pool.submit(task));
             }
-            ready.await();
+            boolean allReady = ready.await(WAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            assertThat(allReady).isTrue();
             batchStart = System.nanoTime();
             start.countDown();
             for (Future<Long> f : futures) {
-                concurrentMs.add(f.get());
+                concurrentMs.add(f.get(WAIT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
             }
             batchWallMs = (System.nanoTime() - batchStart) / 1_000_000L;
         } finally {
@@ -264,27 +323,31 @@ class PerformanceNf1Nf3IntegrationTest {
 
         // In bảng kết quả chi tiết ra log CI để đối chiếu trực tiếp
         System.out.println("=== [S3-53 NF1/NF3 BENCHMARK SUMMARY] ===");
-        System.out.printf("ENV: OS=%s %s | Java=%s | CPUs=%d | MaxHeap=%dMB | Members=%d | AuditLogs=%d%n",
+        System.out.printf("ENV: OS=%s %s | Java=%s | CPUs=%d | MaxHeap=%dMB | Members=%d | AuditLogs=%d | DistinctUsers=%d%n",
                 System.getProperty("os.name"), System.getProperty("os.arch"),
                 System.getProperty("java.version"), Runtime.getRuntime().availableProcessors(),
-                Runtime.getRuntime().maxMemory() / (1024 * 1024), memberCount, auditCount);
+                Runtime.getRuntime().maxMemory() / (1024 * 1024), memberCount, auditCount, totalConcurrent);
+        printStats("NF1_MEMBER_LIST_PAGE_10K", memberListPageMs);
         printStats("NF1_MEMBER_SEARCH_10K", memberSearchMs);
         printStats("NF1_CHECKIN_SEARCH_10K", checkinSearchMs);
         printStats("NF1_MANUAL_CHECKIN_10K", manualCheckinMs);
         printStats("NF1_AUDIT_LOGS_100K_31D", auditLogMs);
         printStats("NF1_F19_ACHIEVEMENTS_10K", achievementsMs);
         printStats("NF1_F19_LEADERBOARD_10K", leaderboardMs);
-        printStats("NF3_CONCURRENT_100_USERS", concurrentMs);
+        printStats("NF3_CONCURRENT_100_DISTINCT_USERS", concurrentMs);
         System.out.printf("NF3_CONCURRENT_100_WALL_MS=%d%n", batchWallMs);
         System.out.println("=== [END S3-53 BENCHMARK] ===");
 
-        assertThat(percentile(memberSearchMs, 95)).isLessThan(NF1_LIMIT_MS);
-        assertThat(percentile(checkinSearchMs, 95)).isLessThan(NF1_LIMIT_MS);
-        assertThat(percentile(manualCheckinMs, 95)).isLessThan(NF1_LIMIT_MS);
-        assertThat(percentile(auditLogMs, 95)).isLessThan(NF1_LIMIT_MS);
-        assertThat(percentile(achievementsMs, 95)).isLessThan(NF1_LIMIT_MS);
-        assertThat(percentile(leaderboardMs, 95)).isLessThan(NF1_LIMIT_MS);
-        assertThat(concurrentMs).hasSize(concurrentUsers);
+        // Tiêu chí thống nhất với báo cáo: p95 < 2.000 ms cho toàn bộ kịch bản NF1 và NF3
+        assertThat(percentile(memberListPageMs, 95)).isLessThan(NF1_P95_LIMIT_MS);
+        assertThat(percentile(memberSearchMs, 95)).isLessThan(NF1_P95_LIMIT_MS);
+        assertThat(percentile(checkinSearchMs, 95)).isLessThan(NF1_P95_LIMIT_MS);
+        assertThat(percentile(manualCheckinMs, 95)).isLessThan(NF1_P95_LIMIT_MS);
+        assertThat(percentile(auditLogMs, 95)).isLessThan(NF1_P95_LIMIT_MS);
+        assertThat(percentile(achievementsMs, 95)).isLessThan(NF1_P95_LIMIT_MS);
+        assertThat(percentile(leaderboardMs, 95)).isLessThan(NF1_P95_LIMIT_MS);
+        assertThat(percentile(concurrentMs, 95)).isLessThan(NF1_P95_LIMIT_MS);
+        assertThat(concurrentMs).hasSize(totalConcurrent);
     }
 
     private static void printStats(String name, List<Long> values) {
