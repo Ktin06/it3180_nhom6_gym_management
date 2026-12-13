@@ -119,7 +119,8 @@ public class CheckinService {
     /**
      * Tra cứu theo mã hội viên hoặc số điện thoại (UC-F4.1, BR-F18-07). Hồ sơ ngừng hoạt động vẫn trả 200 kèm
      * {@code status} (E3). Với hội viên chi nhánh khác thỏa {@link BranchAccessService#canServeVisitingMember(Long)},
-     * danh sách gói chỉ gồm các gói toàn chuỗi ({@code branchId == null}).
+     * danh sách gói chỉ gồm các gói toàn chuỗi ({@code branchId == null}) và {@code homeBranchName} chứa tên chi
+     * nhánh gốc (trống với hội viên cùng chi nhánh).
      *
      * @throws InvalidRequestException (400) từ khóa rỗng hoặc sai định dạng (E1)
      * @throws NotFoundException (404) không có, hoặc hội viên chi nhánh khác không đủ điều kiện BR-F18-07 (E2)
@@ -141,7 +142,8 @@ public class CheckinService {
             now.minusMinutes(ARRIVAL_LATE_MINUTES), time.dayEnd(today)).map(ClassArrivalDto::of).orElse(null);
         return new MemberSearchDto(member.id(), member.memberCode(), member.fullName(), member.phone(),
             member.gender(), lookup.hasAvatar(memberId),
-            member.status(), checkins.existsOpen(memberId, branchId, today), held, upcoming);
+            member.status(), checkins.existsOpen(memberId, branchId, today), held, upcoming,
+            visiting ? member.homeBranchName() : null);
     }
 
     /** Chuẩn hóa từ khóa (UC-F4.1 bước 2): bỏ khoảng trắng, dấu chấm, gạch; mã viết hoa; SĐT {@code +84} về {@code 0}. */
