@@ -24,7 +24,7 @@ Theo [ADR 0009](../../decisions/0009-bo-so-do-phan-tich-thiet-ke.md) và [Issue 
 
 ## Quy ước đọc
 
-- Mỗi gói chia theo 4 lớp kiến trúc trái sang phải: `«Controller»` / `«Job»` / `«Listener»` → `«Service»` / `«Export»` → `«Repository»` → `«Entity»` / `«Event»` / `«Enum»`.
-- Mũi tên nét liền: phụ thuộc / tham chiếu trực tiếp cùng gói (`DI`). Mũi tên nét đứt: sử dụng / ánh xạ JPA Entity hoặc enum/event.
+- Mỗi gói chia theo 4 lớp kiến trúc trái sang phải: `«Controller»` / `«Job»` / `«Listener»` → `«Service»` / `«Export»` / `«Utility»` / `«Constants»` → `«Repository»` → `«Entity»` / `«Event»` / `«Enum»`.
+- Ký hiệu quan hệ: `◆─` (hợp thành `1` – `1..*`); mũi tên nét liền (phụ thuộc / tham chiếu trực tiếp `DI`); mũi tên nét đứt (sử dụng tiện ích, phát/nghe sự kiện trong cùng sơ đồ, hoặc ánh xạ JPA Entity / enum).
 - Thanh cuối mỗi khung ghi rõ các lớp dùng chung hoặc phụ thuộc chéo ngoài gói (`Phụ thuộc ngoài gói (DI/DTO)`).
 - Tệp `.drawio.svg` nhúng sẵn XML `<mxfile>` để mở sửa trực tiếp trong VS Code (*Draw.io Integration*) hoặc app.diagrams.net, đồng thời hiển thị SVG chuẩn trên GitHub và LaTeX.
