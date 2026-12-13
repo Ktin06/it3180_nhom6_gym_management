@@ -68,12 +68,14 @@ describe('tìm hội viên đặt lớp hộ liên chi nhánh M-05 (F8/F18)', ()
     expect(partialNameRows).toEqual([])
     expect(searchCheckin).not.toHaveBeenCalled()
 
-    // 3. Mã HV hoặc SĐT không có ở chi nhánh hiện tại -> fallback /checkins/search-member
-    const visitingByCode = await searchReceptionMembers(' hv997371 ', {
-      listMembers: vi.fn().mockResolvedValue(emptyPage()),
+    // 3. Mã HV hoặc SĐT không có ở chi nhánh hiện tại -> chuẩn hóa mã HV rồi fallback /checkins/search-member
+    const listVisiting = vi.fn().mockResolvedValue(emptyPage())
+    const visitingByCode = await searchReceptionMembers(' hv-997371 ', {
+      listMembers: listVisiting,
       searchCheckinMember: searchCheckin,
     })
-    expect(searchCheckin).toHaveBeenCalledWith('hv997371')
+    expect(listVisiting).toHaveBeenCalledWith({ keyword: 'HV997371', page: 0, size: 20 })
+    expect(searchCheckin).toHaveBeenCalledWith('HV997371')
     expect(visitingByCode).toEqual([
       {
         id: 207,
@@ -107,5 +109,40 @@ describe('tìm hội viên đặt lớp hộ liên chi nhánh M-05 (F8/F18)', ()
         searchCheckinMember: vi.fn().mockRejectedValue(axiosError(500)),
       }),
     ).rejects.toBeInstanceOf(AxiosError)
+  })
+
+  it('TC-F18.7.2-06e: chuẩn hóa mã HV có khoảng trắng, dấu gạch hoặc dấu chấm trước khi gọi /members để không gắn nhầm nhãn Gói toàn chuỗi', async () => {
+    for (const rawInput of ['HV 000047', 'HV-000047', 'hv.000.047']) {
+      const listMembers = vi.fn().mockResolvedValue({
+        ...emptyPage(),
+        content: [HOME_MEMBER],
+        totalElements: 1,
+        totalPages: 1,
+      })
+      const searchCheckin = vi.fn()
+
+      const rows = await searchReceptionMembers(rawInput, {
+        listMembers,
+        searchCheckinMember: searchCheckin,
+      })
+
+      expect(listMembers).toHaveBeenCalledWith({ keyword: 'HV000047', page: 0, size: 20 })
+      expect(searchCheckin).not.toHaveBeenCalled()
+      expect(rows).toEqual([HOME_MEMBER])
+      expect(rows[0].isVisitingMember).toBeUndefined()
+    }
+
+    // Từ khóa tìm theo tên giữ nguyên dấu cách
+    const listByName = vi.fn().mockResolvedValue({
+      ...emptyPage(),
+      content: [HOME_MEMBER],
+      totalElements: 1,
+      totalPages: 1,
+    })
+    await searchReceptionMembers(' Nguyễn Minh Anh ', {
+      listMembers: listByName,
+      searchCheckinMember: vi.fn(),
+    })
+    expect(listByName).toHaveBeenCalledWith({ keyword: 'Nguyễn Minh Anh', page: 0, size: 20 })
   })
 })

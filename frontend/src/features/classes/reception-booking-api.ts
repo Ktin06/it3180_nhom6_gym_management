@@ -40,15 +40,21 @@ export interface ReceptionMemberSearchDeps {
   searchCheckinMember?: (keyword: string) => Promise<MemberSearchResult>
 }
 
-function isExactCheckinLookupKeyword(keyword: string): boolean {
-  const normalized = keyword.replace(/[\s.-]/g, '').toUpperCase()
-  return /^HV\d{6}$/.test(normalized) || /^(?:\+?84|84|0)\d{9}$/.test(normalized)
+function normalizeMemberCode(keyword: string): string | null {
+  const compact = keyword.replace(/[\s.-]/g, '').toUpperCase()
+  return /^HV\d{6}$/.test(compact) ? compact : null
+}
+
+function isNormalizedPhoneLookup(keyword: string): boolean {
+  const compact = keyword.replace(/[\s.-]/g, '')
+  return /^(?:\+?84|84|0)\d{9}$/.test(compact)
 }
 
 /**
  * Tìm hội viên đặt lớp hộ (M-05, F8/F18 AC-F18.7.2-06):
- * ưu tiên danh sách hội viên chi nhánh (`/members`), nếu rỗng và từ khóa là mã HV hoặc SĐT 10 số
- * thì tra cứu thêm qua `/checkins/search-member` để hỗ trợ hội viên chi nhánh khác có gói toàn chuỗi.
+ * ưu tiên danh sách hội viên chi nhánh (`/members`), chuẩn hóa mã HV (bỏ khoảng trắng, dấu chấm/gạch)
+ * trước khi gọi `/members` để hội viên cùng chi nhánh không rơi nhầm sang nhánh vãng lai;
+ * giữ nguyên từ khóa tìm theo tên và chỉ fallback `/checkins/search-member` với mã HV hoặc SĐT 10 số.
  */
 export async function searchReceptionMembers(
   keyword: string,
@@ -58,13 +64,16 @@ export async function searchReceptionMembers(
   const listMembers = deps.listMembers ?? membersApi.list
   const searchCheckinMember = deps.searchCheckinMember ?? checkinsApi.searchMember
 
-  const res = await listMembers({ keyword: trimmed, page: 0, size: 20 })
-  if (res.content.length > 0 || !isExactCheckinLookupKeyword(trimmed)) {
+  const normalizedCode = normalizeMemberCode(trimmed)
+  const listKeyword = normalizedCode ?? trimmed
+  const res = await listMembers({ keyword: listKeyword, page: 0, size: 20 })
+  const checkinKeyword = normalizedCode ?? (isNormalizedPhoneLookup(trimmed) ? trimmed : null)
+  if (res.content.length > 0 || !checkinKeyword) {
     return res.content
   }
 
   try {
-    const found = await searchCheckinMember(trimmed)
+    const found = await searchCheckinMember(checkinKeyword)
     return [
       {
         id: found.memberId,
