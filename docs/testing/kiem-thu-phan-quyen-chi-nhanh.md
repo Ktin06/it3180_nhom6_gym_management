@@ -3,7 +3,7 @@
 - **Issue:** `#352` — `[Chung] S3-55 — Kiểm thử phân quyền theo chi nhánh trên mọi API`
 - **Người thực hiện:** Nguyễn Trọng Việt · **Người duyệt:** Hoàng Kim Tiến
 - **Phạm vi kiểm tra:** Toàn bộ **162 endpoint** thuộc **39 controller** của hệ thống từ **F1 đến F19** (bao gồm đầy đủ **12 API F13** theo `specs/013-f13-nhan-su-luong/tasks.md` T063), đối chiếu với bảng đầu vào S3-55 tại `specs/018-f18-da-chi-nhanh/tasks.md` (mục *Đầu vào S3-55*).
-- **Ngày thực hiện:** 10/12/2026 (trên commit `main` mới nhất sau code freeze Sprint 3).
+- **Ngày thực hiện:** 10/12/2026 · **Cập nhật xác minh lại sau khi sửa lỗi:** 13/12/2026 (trên `main` đã gộp các PR sửa lỗi `#444`, `#451`, `#452`).
 
 ---
 
@@ -13,16 +13,16 @@
 | --- | ---: | --- |
 | Tổng số controller đã kiểm tra | 39 | Toàn bộ `feature/**/controller/*Controller.java` (F1–F19) |
 | Tổng số endpoint đã kiểm tra | 162 | F1–F6 (41), F7–F10 (48), F11–F14 (44), F15–F19 (29) |
-| Đạt chuẩn cô lập chi nhánh & hội viên | 158 / 162 | Không phát hiện rò rỉ dữ liệu chéo chi nhánh hay chéo hội viên |
-| Lỗi phân quyền/chi nhánh cần mở issue `type:bug` | 4 lỗi | Chủ yếu liên quan chi nhánh `INACTIVE` (BR-F18-03) ở F8/F9 và edge-case chuyển chi nhánh `DRAFT` ở F13 |
-| Điểm cần lưu ý / khác biệt nhẹ giữa các module | 4 mục | Không phải lỗ hổng bảo mật; ghi rõ để đồng bộ hậu kỳ |
+| Đạt chuẩn cô lập chi nhánh & hội viên | 162 / 162 | Đạt 100% sau khi 4 lỗi phát hiện trong đợt kiểm thử đã được sửa xong trên `main` |
+| Lỗi phân quyền/chi nhánh phát hiện trong đợt kiểm thử | 4 lỗi (đã sửa 4/4) | Đã mở issue `type:bug` (`#440`–`#443`) và gộp bản sửa vào `main` (`#444`, `#451`, `#452`) |
+| Điểm cần lưu ý / khác biệt nhẹ giữa các module | 4 mục | Không phải lỗ hổng bảo mật; ghi rõ ở mục 6 |
 | Kiểm thử tích hợp bổ sung viết mới trong S3-55 | 6 ca (phủ 30+ assertion) | `BranchAuthorizationMatrixIntegrationTest.java` |
 
 **Kết luận tổng quát:**
 1. **Cô lập dữ liệu giữa nhân viên các chi nhánh (`BR-F18-04`):** Đạt **100%** trên mọi API đọc/ghi của F1–F19. Không có API nào cho phép nhân viên chi nhánh B đọc hoặc sửa dữ liệu chi nhánh A; tham số `branchId` do nhân viên gửi lên luôn bị bỏ qua (hoặc bị chặn `403` chặt hơn ở F13).
 2. **Cô lập dữ liệu giữa các hội viên:** Đạt **100%** trên mọi API hội viên (`F1`, `F2`, `F5 PDF`, `F7`, `F8`, `F9`, `F10`, `F19`). Hội viên A không thể xem, sửa, hủy hay đánh dấu đã đọc dữ liệu của hội viên B.
 3. **Ngoại lệ phục vụ chéo chi nhánh (`BR-F18-07`):** Được giới hạn chặt đúng 3 điểm đã chốt: **F4 check-in**, **F2 xem ảnh đại diện (`GET /members/{id}/avatar`)**, và **F8 đặt/xem/hủy lớp hộ**; không bị rò sang hồ sơ hội viên, chỉ số cơ thể, hóa đơn, bảo lưu hay chuyển nhượng.
-4. **Chi nhánh ngừng hoạt động (`BR-F18-03`):** Cơ chế tập trung qua `StaffService.requireBranchId` / `requireActiveStaff` chặn `403` cho hầu hết API; phát hiện **3 lỗi thiếu kiểm tra `branches.status = 'ACTIVE'`** ở F8 (`GET /class-types`, `POST /class-sessions/{id}/bookings` khi hội viên tự đặt) và F9 (`GET /trainers/{trainerId}/availabilities`, `POST /pt-sessions`), cùng **1 edge-case `DRAFT` payroll** ở F13 khi nhân viên chuyển chi nhánh.
+4. **Chi nhánh ngừng hoạt động (`BR-F18-03`) và chuyển chi nhánh F13:** Cơ chế tập trung qua `StaffService.requireBranchId` / `requireActiveStaff` chặn `403` trên các API nghiệp vụ. **4 lỗi** phát hiện trong lần rà soát ngày 10/12 (3 lỗi thiếu kiểm tra `branches.status = 'ACTIVE'` ở F8/F9 và 1 lỗi ghi đè bảng lương `DRAFT` sau chuyển chi nhánh ở F13) đều đã được mở issue `type:bug` (`#440`–`#443`), sửa xong và gộp vào `main` (`#444`, `#451`, `#452`).
 
 ---
 
@@ -72,13 +72,13 @@
 | F10 | `GET /me/notifications`, `/unread-count`, `PATCH /me/notifications/{id}/read` | HV | `403` | N/A | `403` | Cô lập theo JWT; đọc hộ thông báo HV khác → `403` | `NotificationApiIntegrationTest` | Đạt |
 | F8 | `GET /public/class-branches`, `GET /public/class-sessions` | Public | Ẩn CN `INACTIVE` | N/A | `INACTIVE`/sai → `404` | N/A | `ClassApiIntegrationTest`, `BranchStatusIntegrationTest` | Đạt |
 | F8 | `GET /class-sessions` | QL, CC | Ẩn CN khác | Bỏ qua | Toàn CN `ACTIVE` / `404` | 403 | `ClassApiIntegrationTest`, `BranchAuthorizationMatrixIntegrationTest` | Đạt |
-| F8 | `GET /class-types` | QL | Danh mục chung | N/A | `403` | 403 | `ClassApiIntegrationTest` | **LỖI (BUG-01)** — QL CN `INACTIVE` vẫn `200` |
+| F8 | `GET /class-types` | QL | Danh mục chung (QL CN `INACTIVE` → `403`) | N/A | `403` | 403 | `ClassApiIntegrationTest`, `BranchAuthorizationMatrixIntegrationTest` | Đạt *(đã sửa `#440` ở `#452`)* |
 | F8 | `GET /members/me/class-sessions`, `GET /trainers/me/class-sessions` | HV / HLV | HLV chỉ thấy buổi mình dạy tại CN mình | N/A | `403` | HV chỉ thấy chỗ đặt của mình | `ClassApiIntegrationTest` | Đạt |
 | F8 | `GET/POST/PUT /class-schedules[/{id},/{id}/deactivate]` | QL | `403` (lịch/phòng/HLV CN khác) | N/A | `403` | 403 | `ClassApiIntegrationTest` | Đạt |
-| F8 | `POST /class-sessions/{id}/bookings`, `GET/PUT /class-bookings/{id}[/cancel]` | HV, LT | `403` (trừ `BR-F18-07`: LT đặt/xem/hủy hộ khách toàn chuỗi tại CN mình) | N/A | `403` | `403` | `ClassApiIntegrationTest`, `VisitingMemberBookingIntegrationTest` | **LỖI (BUG-03)** — HV tự đặt buổi ở CN `INACTIVE` chưa bị chặn |
+| F8 | `POST /class-sessions/{id}/bookings`, `GET/PUT /class-bookings/{id}[/cancel]` | HV, LT | `403` (trừ `BR-F18-07`: LT đặt/xem/hủy hộ khách toàn chuỗi tại CN mình; CN `INACTIVE` bị chặn) | N/A | `403` | `403` | `ClassApiIntegrationTest`, `VisitingMemberBookingIntegrationTest` | Đạt *(đã sửa `#441` ở `#452`)* |
 | F8 | `PUT /class-sessions/{id}/{time,room,capacity,cancel}`, `GET/PUT /attendance`, `DELETE /members/{id}/class-booking-lock` | QL (+CC cho sửa buổi; +HLV cho điểm danh) | `403` | N/A | Sửa buổi: mọi CN; điểm danh & mở khóa: `403` | 403 | `ClassApiIntegrationTest` | Đạt |
 | F9 | `POST/PUT/DELETE /pt/availabilities[/{id}]`, `GET /pt/schedule` | HLV | `403` (slot HLV khác) | `403` nếu body `branchId` khác CN mình | `403` | 403 | `TrainerAvailabilityApiIntegrationTest` | Đạt |
-| F9 | `GET /trainers/{trainerId}/availabilities`, `POST /pt-sessions` | HV | `403` | N/A | `403` | Token-only; gói PT CN khác → `422` (gói PT toàn chuỗi → `201`) | `TrainerAvailabilityApiIntegrationTest`, `PtSessionBookingApiIntegrationTest` | **LỖI (BUG-02)** — Cho xem/đặt PT thuộc CN `INACTIVE` hoặc user `DISABLED` |
+| F9 | `GET /trainers/{trainerId}/availabilities`, `POST /pt-sessions` | HV | `403` | N/A | `403` | Token-only; gói PT CN khác → `422` (gói PT toàn chuỗi → `201`); HLV CN `INACTIVE` / `DISABLED` → `404` | `TrainerAvailabilityApiIntegrationTest`, `PtSessionBookingApiIntegrationTest` | Đạt *(đã sửa `#442` ở `#444`)* |
 | F9 | `POST /pt-sessions/{id}/cancel`, `PATCH /{confirm,no-show}` | `cancel`: HV, LT, QL; `confirm`/`no-show`: HLV, QL | `403` | N/A | `403` | `403` | `PtSessionCancelApiIntegrationTest`, `PtSessionCompletionApiIntegrationTest` | Đạt |
 | F9 | `GET /pt/students`, `GET/POST /pt/members/{id}/workout-plans`, `POST /workout-logs`, `GET /members/{id}/progress`, `GET /me/progress` | HLV (`progress`: +HV) | HLV không dạy: `404` (CN khác) / `403` (cùng CN) | N/A | `403` | `404` | `TrainerStudentAccessIntegrationTest`, `WorkoutPlanApiIntegrationTest`, `WorkoutLogApiIntegrationTest`, `ProgressApiIntegrationTest` | Đạt |
 | F9 | `GET /trainers`, `GET /members/me/pt-sessions`, `GET /members/{id}/pt-sessions`, `GET /pt-sessions/overdue` | Theo từng API | Ẩn CN khác / `404` | Bỏ qua | `GET /trainers`: toàn CN `ACTIVE` / `200 []`; còn lại: `403` | Cô lập theo JWT | `PtAuxiliaryApiIntegrationTest`, `BranchAuthorizationMatrixIntegrationTest` | Đạt |
@@ -100,7 +100,7 @@
 | F13 (#7) | `GET /hr/staff` | CC, QL | Ẩn CN khác | `403` (xem mục 6.3) | Thiếu: `400`; sai: `404` | 403 | `StaffSalaryIntegrationTest`, `HrScopeTest`, `BranchAuthorizationMatrixIntegrationTest` | Đạt |
 | F13 (#8) | `PUT /hr/staff/{id}/salary` | CC, QL | `403` (QL cũng không sửa mình/QL khác) | N/A | Mọi CN | 403 | `StaffSalaryIntegrationTest` | Đạt |
 | F13 (#9) | `GET /hr/payrolls` | CC, QL | Ẩn CN khác | `403` (xem mục 6.3) | Thiếu: `400`; sai: `404` | 403 | `PayrollServiceIntegrationTest`, `PayrollControllerTest`, `BranchAuthorizationMatrixIntegrationTest` | Đạt |
-| F13 (#10) | `POST /hr/payrolls/calculate` | QL | Chỉ tính CN mình | N/A | `403` | 403 | `PayrollServiceIntegrationTest`, `BranchAuthorizationMatrixIntegrationTest` | **LỖI (BUG-04)** — Edge-case ghi đè dòng `DRAFT` của CN cũ sau khi NV chuyển CN |
+| F13 (#10) | `POST /hr/payrolls/calculate` | QL | Chỉ tính CN mình (bỏ qua dòng thuộc CN khác kể cả `DRAFT`) | N/A | `403` | 403 | `PayrollServiceIntegrationTest` (`TC-F13.5.1-10b`), `BranchAuthorizationMatrixIntegrationTest` | Đạt *(đã sửa `#443` ở `#451`)* |
 | F13 (#11–#12) | `POST /hr/payrolls/{confirm,mark-paid}` | QL | Chỉ CN mình (`mark-paid` gửi ID CN khác → `422`) | N/A | `403` | 403 | `PayrollServiceIntegrationTest`, `PayrollControllerTest` | Đạt |
 | F14 | `POST/PUT/GET /promotions[/{id},/{id}/deactivate,/{id}/activate]` | CC, QL | CN khác: `404`; toàn chuỗi: `GET` `200`, ghi `403` | Bỏ qua | `POST`: toàn chuỗi / `422` (`INACTIVE`/sai); `GET`: toàn chuỗi / `200` rỗng | 403 | `PromotionCreateIntegrationTest`, `PromotionUpdateIntegrationTest`, `PromotionListIntegrationTest` | Đạt |
 | F14 | `POST/DELETE /invoices/{invoiceId}/promotion` | CC, QL, LT | Hóa đơn CN khác → `404`; mã CN khác → `422` | N/A | Mọi CN (mã vẫn phải khớp `invoice.branchId` hoặc toàn chuỗi) | 403 | `InvoicePromotionApplyIntegrationTest`, `BranchAuthorizationMatrixIntegrationTest` | Đạt |
@@ -127,37 +127,27 @@
 2. **Bất biến `payrolls.branch_id` khi chuyển chi nhánh nhân viên (yêu cầu T063):**
    - Trong `Payroll.java`, trường `branchId` chỉ gán một lần khi `Payroll.createDraft(...)` và không có setter.
    - Đã viết kiểm thử tích hợp `BranchAuthorizationMatrixIntegrationTest.hrCrossBranchAndPayrollBranchIdImmutableAfterStaffTransfer` xác nhận: khi nhân viên đã có bảng lương tháng `CONFIRMED` tại `CN01`, sau đó chuyển `staff.branch_id` sang `CN02` và quản lý `CN02` chạy `POST /api/v1/hr/payrolls/calculate`, bản ghi lương tháng đó vẫn giữ nguyên `payrolls.branch_id = CN01`.
-   - **Tuy nhiên**, nếu bản ghi lương ở `CN01` đang là `DRAFT` (chưa chốt) thì phát hiện edge-case **BUG-04** ở mục 5.
+   - Trường hợp dòng lương ở `CN01` đang là `DRAFT` (phát hiện ở **BUG-04 / `#443`**) cũng đã được sửa ở PR `#451` và xác minh bằng `TC-F13.5.1-10b` trong `PayrollServiceIntegrationTest`: `PayrollService.calculate` bỏ qua bản ghi có `existing.getBranchId()` khác chi nhánh đang tính, nên dòng `DRAFT` của `CN01` giữ nguyên cả `branch_id` lẫn số tiền.
 
 ---
 
-## 5. Danh sách lỗi phát hiện cần mở issue `type:bug`
+## 5. Danh sách lỗi phát hiện trong đợt kiểm thử và trạng thái khắc phục
 
-> Theo phạm vi task `test` (S3-55), PR này **không tự sửa mã nguồn nghiệp vụ** của các chức năng khác mà ghi nhận đầy đủ vị trí, nguyên nhân và hướng sửa để mở issue `type:bug` cho người phụ trách tương ứng.
+Trong đợt rà soát ngày 10/12/2026, S3-55 đã phát hiện **4 lỗi** liên quan chi nhánh `INACTIVE` (`BR-F18-03`) và tính lương sau chuyển chi nhánh (`T063`). Cả 4 lỗi đều đã được mở issue `type:bug`, sửa và gộp vào `main`:
 
-### BUG-01 (Trung bình — F8 / BR-F18-03): `GET /api/v1/class-types` không chặn quản lý thuộc chi nhánh `INACTIVE`
-- **Vị trí:** `backend/src/main/java/vn/edu/hust/nhom6/gym/feature/groupclass/controller/ClassController.java:57-62` (`ClassScheduleService.java:45-47`).
-- **Hiện trạng:** Method `classTypes()` không nhận `Authentication` và không gọi `staffService.requireBranchId(userId)`. Quản lý chi nhánh có `branches.status = 'INACTIVE'` (hoặc không có bản ghi `staff` hoạt động) vẫn nhận `200 OK` thay vì `403 Forbidden`.
-- **Kỳ vọng:** Phải gọi `schedules.managerBranch(CurrentUser.from(auth))` (qua `StaffService.requireBranchId`) để trả `403` thống nhất với các API F8 khác.
-- **Phụ trách đề xuất:** Người phụ trách BE F8.
+| Mã lỗi | Mô tả ngắn | Chức năng | Issue | PR đã sửa & gộp | Trạng thái |
+| --- | --- | --- | --- | --- | --- |
+| **BUG-01** | `GET /api/v1/class-types` không chặn `403` đối với quản lý chi nhánh `INACTIVE` | F8 (`BR-F18-03`) | `#440` | `#452` | Đã sửa |
+| **BUG-02** | Hội viên vẫn xem khung rảnh và đặt buổi PT với HLV thuộc chi nhánh `INACTIVE` / tài khoản `DISABLED` | F9 (`BR-F18-03`) | `#442` | `#444` | Đã sửa |
+| **BUG-03** | Hội viên tự đặt lớp `POST /api/v1/class-sessions/{id}/bookings` không kiểm tra chi nhánh còn `ACTIVE` | F8 (`BR-F18-03`) | `#441` | `#452` | Đã sửa |
+| **BUG-04** | `POST /api/v1/hr/payrolls/calculate` ghi đè số liệu dòng `DRAFT` của chi nhánh cũ sau khi nhân viên chuyển chi nhánh | F13 (`T063`) | `#443` | `#451` | Đã sửa |
 
-### BUG-02 (Trung bình — F9 / BR-F18-03): Hội viên vẫn xem khung rảnh và đặt buổi PT với HLV thuộc chi nhánh `INACTIVE` hoặc tài khoản `DISABLED`
-- **Vị trí:** `backend/src/main/java/vn/edu/hust/nhom6/gym/feature/trainer/repository/TrainerScheduleLookupRepository.java:62-75` (dùng bởi `TrainerAvailabilityService.java:173-179` cho `GET /api/v1/trainers/{trainerId}/availabilities` và `PtSessionService.java:94-96` cho `POST /api/v1/pt-sessions`).
-- **Hiện trạng:** Câu SQL `findTrainer` chỉ kiểm tra `s.status = 'ACTIVE'` và `u.role = 'TRAINER'`, bỏ sót `JOIN branches b` (`b.status = 'ACTIVE'`) và `u.status <> 'DISABLED'` (trong khi `PtSessionQueryRepository.java:40-50` đã kiểm tra đủ 2 điều kiện này). Do đó hội viên biết `trainerId` vẫn xem được lịch (`200`) và đặt buổi PT mới (`201`) tại chi nhánh đã ngừng hoạt động.
-- **Kỳ vọng:** Bổ sung `JOIN branches b ON b.id = s.branch_id` và điều kiện `b.status = 'ACTIVE' AND u.status <> 'DISABLED'` để trả `404`.
-- **Phụ trách đề xuất:** Người phụ trách BE F9.
+### Chi tiết từng lỗi đã khắc phục
 
-### BUG-03 (Trung bình — F8 / BR-F18-03): Hội viên tự đặt lớp `POST /api/v1/class-sessions/{id}/bookings` không kiểm tra chi nhánh của buổi học còn `ACTIVE`
-- **Vị trí:** `backend/src/main/java/vn/edu/hust/nhom6/gym/feature/groupclass/service/ClassBookingService.java:51-58, 66-101`.
-- **Hiện trạng:** Với vai trò `RECEPTIONIST`, `staff.requireBranchId` tự chặn chi nhánh `INACTIVE` (`403`). Nhưng với vai trò `MEMBER`, luồng `book()` không kiểm tra `branches.status = 'ACTIVE'` của `session.branchId()`. Nếu chi nhánh vừa chuyển sang `INACTIVE` mà còn buổi học `SCHEDULED`, hội viên gọi thẳng `POST /api/v1/class-sessions/{id}/bookings` vẫn đặt được.
-- **Kỳ vọng:** Kiểm tra chi nhánh của buổi học phải đang `ACTIVE` trước khi cho phép đặt mới (trả `422` hoặc `404` tương tự `GET /public/class-sessions`).
-- **Phụ trách đề xuất:** Người phụ trách BE F8.
-
-### BUG-04 (Thấp-Trung bình — F13 / T063): `POST /api/v1/hr/payrolls/calculate` ghi đè số liệu dòng `DRAFT` thuộc chi nhánh cũ nếu nhân viên chuyển chi nhánh trong tháng
-- **Vị trí:** `backend/src/main/java/vn/edu/hust/nhom6/gym/feature/hr/service/PayrollService.java:109-133`.
-- **Hiện trạng:** `payrollRepository.findByStaffIdInAndMonth(staffIds, month)` lấy dòng lương theo `(staff_id, month)` mà không kiểm tra `existing.getBranchId().equals(branch.id())`. Nếu nhân viên có dòng `DRAFT` tháng `M` tại `CN01`, sau đó chuyển sang `CN02` trước khi `CN01` chốt, khi quản lý `CN02` chạy `calculate` cho tháng `M`, hệ thống ghi đè số tiền trên dòng `DRAFT` của `CN01` (nhưng không đổi `branch_id` và không khóa `CN01`).
-- **Kỳ vọng:** Tại dòng 121, bỏ qua dòng lương đã tồn tại nếu `!Objects.equals(existing.getBranchId(), branch.id())` (tương tự khi trạng thái khác `DRAFT`).
-- **Phụ trách đề xuất:** Người phụ trách BE F13 (Phạm Gia Bảo).
+- **BUG-01 (`#440` → `#452`, F8 / BR-F18-03):** `ClassController.classTypes()` ban đầu không gọi `StaffService.requireBranchId`, khiến quản lý chi nhánh `INACTIVE` vẫn nhận `200 OK`. Đã bổ sung kiểm tra `managerBranch` trong PR `#452` và thêm `/api/v1/class-types` vào ca kiểm thử `BranchAuthorizationMatrixIntegrationTest`.
+- **BUG-02 (`#442` → `#444`, F9 / BR-F18-03):** `TrainerScheduleLookupRepository.findTrainer()` ban đầu thiếu `JOIN branches b` (`b.status = 'ACTIVE'`) và `u.status <> 'DISABLED'`, khiến `GET /api/v1/trainers/{trainerId}/availabilities` và `POST /api/v1/pt-sessions` không trả `404`. Đã sửa SQL và bổ sung kiểm thử tích hợp trong PR `#444`.
+- **BUG-03 (`#441` → `#452`, F8 / BR-F18-03):** `ClassBookingService.book()` ban đầu chưa kiểm tra trạng thái chi nhánh khi `MEMBER` tự đặt buổi học. Đã bổ sung chặn chi nhánh `INACTIVE` và kiểm thử tương ứng trong PR `#452`.
+- **BUG-04 (`#443` → `#451`, F13 / T063):** `PayrollService.calculate()` ban đầu chỉ kiểm tra `existing.getStatus() != PayrollStatus.DRAFT` mà chưa kiểm tra `!Objects.equals(existing.getBranchId(), branch.id())`. Đã bổ sung điều kiện lọc theo `branchId` và kiểm thử `TC-F13.5.1-10b` trong PR `#451`.
 
 ---
 

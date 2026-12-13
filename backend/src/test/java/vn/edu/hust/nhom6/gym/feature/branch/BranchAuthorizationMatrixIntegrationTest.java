@@ -116,7 +116,7 @@ class BranchAuthorizationMatrixIntegrationTest {
     }
 
     @Test
-    @DisplayName("S3-55 / BR-F18-03: nhân viên chi nhánh INACTIVE vẫn đăng nhập được nhưng bị 403 trên mọi API nghiệp vụ F2–F18")
+    @DisplayName("S3-55 / BR-F18-03: nhân viên chi nhánh INACTIVE vẫn đăng nhập được nhưng bị 403 trên 20 API đọc đại diện F2–F18")
     void inactiveBranchStaffCanLoginButIsForbiddenAcrossBusinessApis() throws Exception {
         String email = "ql.inactive.s355@example.com";
         Long userId = jdbc.queryForObject(
@@ -147,6 +147,7 @@ class BranchAuthorizationMatrixIntegrationTest {
             "/api/v1/invoices",
             "/api/v1/dashboard/stats",
             "/api/v1/class-sessions",
+            "/api/v1/class-types",
             "/api/v1/pt-sessions/overdue",
             "/api/v1/equipment",
             "/api/v1/inventories",
