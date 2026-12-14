@@ -56,7 +56,7 @@ Sơ đồ UML và wireframe vẽ bằng draw.io (trong VS Code dùng tiện ích
 | --- | --- |
 | [meetings/](meetings/) | Biên bản họp ([mẫu](meetings/0000-mau-bien-ban.md)) |
 | [plans/](plans/) | Kế hoạch và tiến độ: [Sprint 1](plans/sprint-1-tien-do.md), [Sprint 2](plans/sprint-2-ke-hoach.md), [Sprint 3](plans/sprint-3-ke-hoach.md) |
-| [testing/](testing/) | [Quy ước mã kiểm thử](testing/README.md), [ma trận truy vết](testing/ma-tran-truy-vet.md), kết quả đo [hiệu năng](testing/do-hieu-nang-nf1-nf3.md), [giao diện 360px](testing/kiem-giao-dien-nf4.md), [phân quyền chi nhánh](testing/kiem-thu-phan-quyen-chi-nhanh.md) và [sao lưu](testing/nf5-neon-backup.md) |
+| [testing/](testing/) | **[Báo cáo kiểm thử tổng hợp](testing/bao-cao-kiem-thu-tong-hop.md)**, [quy ước mã kiểm thử](testing/README.md), [ma trận truy vết](testing/ma-tran-truy-vet.md), kết quả đo [hiệu năng](testing/do-hieu-nang-nf1-nf3.md), [giao diện 360px](testing/kiem-giao-dien-nf4.md), [phân quyền chi nhánh](testing/kiem-thu-phan-quyen-chi-nhanh.md) và [sao lưu](testing/nf5-neon-backup.md) |
 | [guides/cai-dat-moi-truong.md](guides/cai-dat-moi-truong.md) | Hướng dẫn cài đặt môi trường cho Windows và macOS |
 | [guides/quy-tac-ma-nguon.md](guides/quy-tac-ma-nguon.md) | Quy tắc mã nguồn bắt buộc, quy tắc nghiệp vụ dễ làm sai, quy trình làm một chức năng |
 | [guides/huong-dan-spec-kit.md](guides/huong-dan-spec-kit.md) | Làm chức năng Sprint 3 bằng Spec Kit: thư mục `specs/` là bản chuẩn đến code freeze, cách chạy implement và converge |
