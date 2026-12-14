@@ -11,6 +11,7 @@
 - **Cập nhật 23/11/2026 (Nguyễn Trọng Việt):** viết lại mục H của UC-F9.1 đến UC-F9.7 theo cây truy vết ([ADR 0012](../../decisions/0012-quy-uoc-ma-truy-vet.md)): 7 user story, 63 AC có mã.
 - **Cập nhật 29/11/2026 (Hoàng Kim Tiến):** theo VD-26, "học viên mình dạy" chỉ tính buổi PT 1-1; bỏ AC-F9.4.1-02 (học viên lớp nhóm), sửa BR-F9.10; đường dẫn ghi chỉ số cơ thể theo API chung của F2.
 - **Cập nhật 03/12/2026 (Nguyễn Trọng Việt, S3-44a #347):** bổ sung 4 API phụ trợ giao diện (`GET /api/v1/trainers?branchId=`, `GET /api/v1/members/me/pt-sessions?from=&to=`, `GET /api/v1/members/{id}/pt-sessions`, `GET /api/v1/pt-sessions/overdue`) và 6 tiêu chí chấp nhận (`AC-F9.2.1-13`, `AC-F9.2.1-14`, `AC-F9.3.1-11`, `AC-F9.3.1-12`, `AC-F9.7.1-12`, `AC-F9.7.1-13`).
+- **Cập nhật 14/12/2026 (Nguyễn Anh Tú, S3-50 #374):** AC-F9.6.1-03, BR-F9.12 và ngoại lệ UC-F9.6: hội viên xem tiến độ của người khác trả `404` thay cho `403`, thống nhất với SRS F2 và hành vi đã kiểm trên staging.
 
 - **Nguồn yêu cầu:** US-F9.1 (#71), US-F9.2 (#72), US-F9.3 (#73), US-F9.4 (#74); quyết định ngày 03/11 (ADR 0005 mục 25–32, PR #82)
 
@@ -1201,11 +1202,13 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - **E1 – Dữ liệu đầu vào không hợp lệ (400):** khoảng thời gian sai.
 
-- **E2 – Không có quyền (403):** hội viên yêu cầu tiến độ của người khác, hoặc PT xem học viên mình không dạy; backend từ chối theo S3.
+- **E2 – Không có quyền (403):** PT xem hội viên cùng chi nhánh mà mình không dạy; backend từ chối theo S3.
+
+- **E3 – Không tìm thấy hoặc ngoài phạm vi (404):** hội viên yêu cầu tiến độ của người khác, PT xem hội viên chi nhánh khác, hoặc hội viên không tồn tại. Không cho biết hồ sơ có tồn tại hay không, thống nhất với SRS F2 (AC-F2.3.1-03).
 
 #### E. Quy tắc nghiệp vụ liên quan (Business Rules)
 
-- **BR-F9.12:** Hội viên chỉ xem được tiến độ cá nhân của chính mình (S3).
+- **BR-F9.12:** Hội viên chỉ xem được tiến độ cá nhân của chính mình; xem của người khác trả `404` (S3).
 
 - **BR-F9.10:** PT chỉ xem được học viên có buổi PT 1-1 chưa hủy với mình (S3, VD-26).
 
@@ -1294,11 +1297,11 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
   - **AC-F9.6.1-03: Không xem tiến độ của người khác** (BR-F9.10, BR-F9.12, S3)
 
-    - **Given** Hội viên An và Bình; PT Hòa không dạy Bình
+    - **Given** Hội viên An và Bình; PT Hòa cùng chi nhánh với Bình nhưng không dạy Bình
 
     - **When** An xem tiến độ của Bình; hoặc Hòa xem tiến độ của Bình
 
-    - **Then** Cả hai trường hợp trả `403` **"Bạn không có quyền thực hiện thao tác này."**; không có dữ liệu nào được trả
+    - **Then** An nhận `404`; Hòa nhận `403` **"Bạn chỉ thao tác được với học viên mình dạy."**; không có dữ liệu nào được trả
 
   - **AC-F9.6.1-04: Chưa có dữ liệu**
 
