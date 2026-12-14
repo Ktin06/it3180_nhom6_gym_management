@@ -1,28 +1,39 @@
 import { Alert, Button, Card, Empty, Input, Space, Tag, Typography } from 'antd'
 import { useState, type FormEvent } from 'react'
-import type { MemberSummary } from '../features/members/types/member'
 import { errorMessage } from '../services/api-error'
+import type { Status } from '../services/list-types'
 
-export interface StaffMemberLookupProps {
-  searchMembers: (keyword: string) => Promise<MemberSummary[]>
-  selectedMember: MemberSummary | null
-  onSelect: (member: MemberSummary) => void
+export interface StaffLookupMember {
+  id: number
+  memberCode: string
+  fullName: string
+  phone: string
+  status: Status
+  isVisitingMember?: boolean
+}
+
+export interface StaffMemberLookupProps<T extends StaffLookupMember = StaffLookupMember> {
+  searchMembers: (keyword: string) => Promise<T[]>
+  selectedMember: T | null
+  onSelect: (member: T) => void
   onClear?: () => void
   formatError?: (error: unknown) => string
+  emptyDescription?: string
 }
 
 /**
  * Bộ tìm kiếm và chọn hội viên dùng chung tại quầy cho M-05 (đặt lớp hộ) và M-06 (buổi PT hội viên).
  */
-export function StaffMemberLookup({
+export function StaffMemberLookup<T extends StaffLookupMember = StaffLookupMember>({
   searchMembers,
   selectedMember,
   onSelect,
   onClear,
   formatError = errorMessage,
-}: StaffMemberLookupProps) {
+  emptyDescription = 'Không tìm thấy hội viên phù hợp trong chi nhánh.',
+}: StaffMemberLookupProps<T>) {
   const [keyword, setKeyword] = useState('')
-  const [results, setResults] = useState<MemberSummary[]>([])
+  const [results, setResults] = useState<T[]>([])
   const [searched, setSearched] = useState(false)
   const [searching, setSearching] = useState(false)
   const [searchError, setSearchError] = useState<string>()
@@ -74,6 +85,7 @@ export function StaffMemberLookup({
             <span>
               Đang thao tác cho: <strong>{selectedMember.fullName}</strong> (
               {selectedMember.memberCode}) · SĐT {selectedMember.phone}
+              {selectedMember.isVisitingMember ? ' · Gói toàn chuỗi' : ''}
             </span>
           }
           action={
@@ -87,10 +99,7 @@ export function StaffMemberLookup({
       )}
 
       {searched && !results.length && !searchError && (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description="Không tìm thấy hội viên phù hợp trong chi nhánh."
-        />
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={emptyDescription} />
       )}
 
       {results.length > 0 && (
@@ -119,6 +128,7 @@ export function StaffMemberLookup({
                   <Tag color={member.status === 'ACTIVE' ? 'green' : 'default'}>
                     {member.status === 'ACTIVE' ? 'Hoạt động' : 'Ngừng hoạt động'}
                   </Tag>
+                  {member.isVisitingMember && <Tag color="blue">Gói toàn chuỗi</Tag>}
                 </div>
                 <Button
                   size="small"

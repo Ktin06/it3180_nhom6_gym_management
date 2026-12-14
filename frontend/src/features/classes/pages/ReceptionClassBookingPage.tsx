@@ -3,8 +3,8 @@ import { useCallback, useContext, useRef, useState } from 'react'
 import { AuthContext } from '../../../auth/AuthContext'
 import '../../../components/feature-pages.css'
 import { StaffMemberLookup } from '../../../components/StaffMemberLookup'
+import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import { useRemoteQuery } from '../../../services/use-remote-query'
-import type { MemberSummary } from '../../members/types/member'
 import { CalendarFilters, ClassCalendar, ClassQueryState } from '../ClassCalendar'
 import type { CalendarFilter, CalendarSession } from '../class-api'
 import { classTimeRange, currentWeek, useClassClock } from '../class-time'
@@ -13,6 +13,7 @@ import {
   receptionBookingErrorMessage,
   type ClassBookingDto,
   type ReceptionBookingGateway,
+  type ReceptionMemberSummary,
 } from '../reception-booking-api'
 import '../class-calendar.css'
 
@@ -55,27 +56,37 @@ export function ReceptionClassBookingPage({
   const auth = useContext(AuthContext)
   const role = auth?.user?.role
   const isReceptionist = role === 'RECEPTIONIST'
+  const { branchId: staffBranchId } = useSelectedBranch()
   const now = useClassClock()
 
   const loadBranches = useCallback(() => api.branches(), [api])
-  const loadSessions = useCallback((filter: Parameters<ReceptionBookingGateway['upcomingSessions']>[0]) => api.upcomingSessions(filter), [api])
+  const loadSessions = useCallback(
+    (filter: Parameters<ReceptionBookingGateway['upcomingSessions']>[0]) =>
+      api.upcomingSessions(filter),
+    [api],
+  )
 
   const initialFilter: CalendarFilter = currentWeek(now)
   const branches = useRemoteQuery(loadBranches, undefined)
   const calendar = useRemoteQuery(loadSessions, initialFilter)
 
-  const [selectedMember, setSelectedMember] = useState<MemberSummary | null>(null)
+  const [selectedMember, setSelectedMember] = useState<ReceptionMemberSummary | null>(null)
   const [bookingsByMember, setBookingsByMember] = useState<
     Record<number, Record<number, ClassBookingDto>>
   >({})
   const [pendingKey, setPendingKey] = useState<string>()
   const runningRef = useRef(false)
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'warning' | 'error'; text: string }>()
+  const [feedback, setFeedback] = useState<{
+    type: 'success' | 'warning' | 'error'
+    text: string
+  }>()
 
   const [lookupInput, setLookupInput] = useState('')
   const [lookedUpBooking, setLookedUpBooking] = useState<ClassBookingDto | null>(null)
 
-  const upcomingSessions = (calendar.data ?? []).filter((session) => sessionCanBeBooked(session, now))
+  const upcomingSessions = (calendar.data ?? []).filter((session) =>
+    sessionCanBeBooked(session, now),
+  )
   const memberBookings = selectedMember ? (bookingsByMember[selectedMember.id] ?? {}) : {}
 
   async function handleBook(session: CalendarSession) {
@@ -184,13 +195,15 @@ export function ReceptionClassBookingPage({
         <StaffMemberLookup
           searchMembers={api.searchMembers}
           selectedMember={selectedMember}
+          emptyDescription="Không tìm thấy hội viên phù hợp tại chi nhánh hoặc có gói toàn chuỗi hợp lệ."
           onSelect={(member) => {
             setSelectedMember(member)
             setFeedback(undefined)
+            const targetBranchId = staffBranchId ?? member.homeBranchId ?? undefined
             calendar.changeQuery({
               from: calendar.query.from,
               to: calendar.query.to,
-              branchId: member.homeBranchId,
+              ...(targetBranchId !== undefined ? { branchId: targetBranchId } : {}),
             })
           }}
           onClear={() => {
@@ -218,9 +231,7 @@ export function ReceptionClassBookingPage({
           style={{ marginBottom: 16 }}
           extra={
             !selectedMember && (
-              <Typography.Text type="warning">
-                Chọn hội viên trước khi bấm Đặt hộ
-              </Typography.Text>
+              <Typography.Text type="warning">Chọn hội viên trước khi bấm Đặt hộ</Typography.Text>
             )
           }
         >
@@ -244,8 +255,9 @@ export function ReceptionClassBookingPage({
             action={(session) => {
               const booked = memberBookings[session.id]
               const activeBooked = booked && booked.status === 'BOOKED' ? booked : undefined
-              const sameBranch =
-                !selectedMember || session.branchId === selectedMember.homeBranchId
+              const allowedBranchId = staffBranchId ?? selectedMember?.homeBranchId ?? null
+              const branchAllowed =
+                !selectedMember || allowedBranchId === null || session.branchId === allowedBranchId
               return (
                 <Space wrap>
                   {booked && (
@@ -255,8 +267,12 @@ export function ReceptionClassBookingPage({
                         : `Đã hủy (#${booked.id})`}
                     </Tag>
                   )}
-                  {selectedMember && !sameBranch && (
-                    <Tag color="warning">Khác chi nhánh hội viên</Tag>
+                  {selectedMember && !branchAllowed && (
+                    <Tag color="warning">
+                      {staffBranchId !== null
+                        ? 'Khác chi nhánh đang thao tác'
+                        : 'Khác chi nhánh hội viên'}
+                    </Tag>
                   )}
                   {activeBooked ? (
                     <Popconfirm
@@ -283,7 +299,7 @@ export function ReceptionClassBookingPage({
                       disabled={
                         !isReceptionist ||
                         !selectedMember ||
-                        !sameBranch ||
+                        !branchAllowed ||
                         pendingKey !== undefined
                       }
                       loading={pendingKey === `book-${session.id}`}
