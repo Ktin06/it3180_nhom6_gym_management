@@ -32,6 +32,8 @@ Phạm vi và quy tắc nghiệp vụ chuẩn: [docs/requirements/ban-chot-pham-
 | v4 | Chuỗi phòng tập | F18 Đa chi nhánh · F19 Gamification | Mục tiêu; cắt thứ hai nếu trễ |
 | v5 | Nhận diện khuôn mặt | F20 Check-in bằng nhận diện khuôn mặt | Cắt đầu tiên nếu trễ |
 
+**Kết quả:** đã làm F1–F19; F20 không làm ([kế hoạch Sprint 3](docs/plans/sprint-3-ke-hoach.md)).
+
 ## Công nghệ
 
 | Tầng | Công nghệ |
@@ -56,13 +58,16 @@ Phiên bản đầy đủ và lý do: [docs/decisions/0001-cong-nghe.md](docs/de
 ├── postman/             Bộ request kiểm thử API và environment local
 ├── docs/
 │   ├── requirements/    Bản chốt phạm vi, bối cảnh đề tài, SRS
-│   ├── design/          ERD (erd-v2.dbml là bản chuẩn), use case, activity, wireframe
+│   ├── design/          ERD (erd-v2.dbml là bản chuẩn), sơ đồ UML, kiến trúc, wireframe
 │   ├── decisions/       ADR – mỗi quyết định kiến trúc một file
 │   ├── meetings/        Biên bản họp
-│   ├── testing/         Kế hoạch, báo cáo kiểm thử
+│   ├── plans/           Kế hoạch và tiến độ từng sprint
+│   ├── testing/         Quy ước mã kiểm thử, ma trận truy vết, kết quả kiểm thử
 │   └── guides/          Hướng dẫn cài đặt môi trường, quy tắc mã nguồn
-├── report/              Báo cáo LaTeX (sẽ bổ sung)
-├── scripts/             Script tiện ích (tạo nhãn GitHub)
+├── specs/               Đặc tả F11–F19 viết bằng Spec Kit trong Sprint 3 (đã ghép vào SRS)
+├── report/              Slide báo cáo từng sprint, mẫu slide LaTeX
+├── scripts/             Script tiện ích: xuất ERD, từ điển dữ liệu, ma trận truy vết, chạy Postman
+├── tools/               Trang tiến độ Sprint 3
 ├── docker-compose.yml   PostgreSQL cho môi trường phát triển
 ├── .env.example         Mẫu biến môi trường (sao chép thành .env)
 └── CONTRIBUTING.md      Quy ước làm việc của nhóm

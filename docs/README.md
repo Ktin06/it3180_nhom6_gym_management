@@ -18,14 +18,14 @@ Mục lục thư mục `docs/`. Khi các tài liệu mâu thuẫn nhau, thứ t�
 | --- | --- |
 | [erd/erd-v2.dbml](design/erd/erd-v2.dbml) | **Bản chuẩn** của ERD (40 bảng, 8 nhóm); dán vào dbdiagram.io để xem sơ đồ |
 | [erd/thiet-ke-du-lieu.md](design/erd/thiet-ke-du-lieu.md) | Giải thích thiết kế dữ liệu, quy ước, ràng buộc cần kiểm thử |
-| [erd/tu-dien-du-lieu.md](design/erd/tu-dien-du-lieu.md) | Từ điển đủ 39 bảng, 422 cột, khóa, chỉ mục và ghi chú từ DBML |
+| [erd/tu-dien-du-lieu.md](design/erd/tu-dien-du-lieu.md) | Từ điển đủ 40 bảng, 426 cột, khóa, chỉ mục và ghi chú từ DBML |
 | [erd/xuat-ban-erd.md](design/erd/xuat-ban-erd.md) | Bản xuất dbdiagram.io PDF/PNG và hình theo nhóm; cách tái tạo và đưa vào báo cáo LaTeX |
 | [function/](design/function/) | Sơ đồ phân cấp chức năng ([ADR 0009](decisions/0009-bo-so-do-phan-tich-thiet-ke.md)): bản tổng quát (hệ thống → 5 version → F1–F20) và bốn bản chi tiết v1, v2, v3, v4–v5 tới từng use case |
-| [use-case/](design/use-case/) | Sơ đồ use case (sẽ bổ sung) |
+| [use-case/](design/use-case/) | 7 sơ đồ use case: bản tổng quát và một bản cho mỗi vai trò |
 | [class/](design/class/) | Sơ đồ lớp phân tích F1–F10 và bộ 11 sơ đồ lớp thiết kế theo gói backend F1–F19 (khớp mã nguồn đã đóng băng) |
 | [sequence/](design/sequence/) | Sơ đồ tuần tự cho 5 luồng chính: đăng nhập, bán gói tại quầy, check-in tại quầy, đặt chỗ lớp nhóm, đặt buổi PT |
-| [activity/](design/activity/) | Sơ đồ hoạt động (sẽ bổ sung) |
-| [wireframe/](design/wireframe/) | Wireframe màn hình (sẽ bổ sung) |
+| [activity/](design/activity/) | Sơ đồ hoạt động cho 3 luồng: check-in, đặt chỗ lớp nhóm, đặt lịch PT |
+| [wireframe/](design/wireframe/) | Wireframe các màn F1–F9 và [quy ước giao diện](design/wireframe/quy-uoc-giao-dien.md) |
 
 Sơ đồ UML và wireframe vẽ bằng draw.io (trong VS Code dùng tiện ích *Draw.io Integration*), lưu dạng `.drawio.svg` trong thư mục tương ứng, tên file chữ thường không dấu nối gạch ngang (ví dụ `wireframe/check-in-tai-quay.drawio.svg`). File này vừa mở ra sửa được bằng draw.io, vừa xem ngay trên GitHub và chèn được vào báo cáo LaTeX.
 
@@ -55,10 +55,10 @@ Sơ đồ UML và wireframe vẽ bằng draw.io (trong VS Code dùng tiện ích
 | Thư mục | Nội dung |
 | --- | --- |
 | [meetings/](meetings/) | Biên bản họp ([mẫu](meetings/0000-mau-bien-ban.md)) |
-| [plans/](plans/) | Tiến độ sprint so với kế hoạch ([Sprint 1](plans/sprint-1-tien-do.md)) |
-| [testing/](testing/) | Kế hoạch và báo cáo kiểm thử (sẽ bổ sung) |
+| [plans/](plans/) | Kế hoạch và tiến độ: [Sprint 1](plans/sprint-1-tien-do.md), [Sprint 2](plans/sprint-2-ke-hoach.md), [Sprint 3](plans/sprint-3-ke-hoach.md) |
+| [testing/](testing/) | [Quy ước mã kiểm thử](testing/README.md), [ma trận truy vết](testing/ma-tran-truy-vet.md), kết quả đo [hiệu năng](testing/do-hieu-nang-nf1-nf3.md), [giao diện 360px](testing/kiem-giao-dien-nf4.md), [phân quyền chi nhánh](testing/kiem-thu-phan-quyen-chi-nhanh.md) và [sao lưu](testing/nf5-neon-backup.md) |
 | [guides/cai-dat-moi-truong.md](guides/cai-dat-moi-truong.md) | Hướng dẫn cài đặt môi trường cho Windows và macOS |
 | [guides/quy-tac-ma-nguon.md](guides/quy-tac-ma-nguon.md) | Quy tắc mã nguồn bắt buộc, quy tắc nghiệp vụ dễ làm sai, quy trình làm một chức năng |
 | [guides/huong-dan-spec-kit.md](guides/huong-dan-spec-kit.md) | Làm chức năng Sprint 3 bằng Spec Kit: thư mục `specs/` là bản chuẩn đến code freeze, cách chạy implement và converge |
 
-Báo cáo LaTeX nằm ở thư mục [`report/`](../report/) (sẽ bổ sung).
+Slide báo cáo từng sprint và mẫu slide LaTeX nằm ở thư mục [`report/`](../report/).
