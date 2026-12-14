@@ -5,16 +5,16 @@ Giảng viên hướng dẫn: **TS. Bùi Thị Mai Anh**. Nhóm 6.
 
 ## Thành viên
 
-| Họ tên | Mã số sinh viên | Ghi chú |
+| Họ tên | Mã số sinh viên | Vai trò & Chức năng phụ trách chính |
 | --- | --- | --- |
-| Hoàng Kim Tiến | 202416367 | Trưởng nhóm (quản lý dự án) |
-| Bùi Trần Đức Việt | 202416402 | |
-| Nguyễn Anh Tú | 202400078 | |
-| Lê Phước Minh Quân | 202416324 | |
-| Thái Hùng Lân | 202416261 | |
-| Nguyễn Trọng Việt | 202416399 | |
-| Nguyễn Phú Trọng | 202400075 | |
-| Phạm Gia Bảo | 202416425 | |
+| Hoàng Kim Tiến | 202416367 | Trưởng nhóm (PM, Tech Lead) · Khung dự án, ERD 40 bảng, 15 ADR, Spec Kit F11–F19, bảng giá công khai (F3.3), duyệt/gộp PR, tổng hợp SRS & báo cáo |
+| Bùi Trần Đức Việt | 202416402 | Backend #1 · F1 (Tài khoản, JWT, khóa đăng nhập, quên mật khẩu), F2.2, F10 (WebSocket & email Brevo), N3 `AuditLogService`, F13 (Nhân sự & lương), F16 (Báo cáo & xuất Excel/PDF), F17 (Nhật ký hoạt động), F18 (Báo cáo toàn chuỗi), đo hiệu năng NF1/NF3 |
+| Nguyễn Anh Tú | 202400078 | Frontend #1 & Tài liệu · SRS tổng quan, từ điển dữ liệu, N1 khung route/menu, giao diện F2, F3, F10, F11, F14, F15, F17, F18, sinh ma trận truy vết (`S3-41`) |
+| Lê Phước Minh Quân | 202416324 | Frontend #3 (S1–S2 Backend) · F4 (Check-in tại quầy), F6 (Dashboard cơ bản), N5 sự kiện check-in, sơ đồ UML/tuần tự & 11 sơ đồ lớp thiết kế, giao diện F12 (POS & kho), F16 (Báo cáo), đặt lớp/PT hộ (F8/F9) |
+| Thái Hùng Lân | 202416261 | Backend #2 (Tài chính & giao dịch) · F2/F3 (Hồ sơ, ảnh đại diện DB, gói tập & gia hạn), F5 (Hóa đơn, VietQR, PDF), N2 hóa đơn nhiều dòng, F12 (POS & kho), F15 (Bảo lưu & chuyển nhượng), F18 (Gói toàn chuỗi) |
+| Nguyễn Trọng Việt | 202416399 | Backend #3 (Nghiệp vụ & đa chi nhánh) · F7 (Cổng hội viên), F9 (Huấn luyện viên, lịch PT, giáo án, chỉ số cơ thể), F11 (Thiết bị & bảo trì), F14 (Khuyến mãi), F18 (Đa chi nhánh & phân quyền), F19 (Gamification), kiểm thử phân quyền 162 API (`S3-55`) |
+| Nguyễn Phú Trọng | 202400075 | QA, Hạ tầng & Dữ liệu · Gộp schema/khóa ngoại/chỉ mục, dữ liệu mẫu (`seed`), hoàn tiền F5.2, triển khai Staging & bộ Postman, sao lưu Neon hằng ngày (NF5), quét bảo mật S10, ảnh minh chứng (`S3-40`) |
+| Phạm Gia Bảo | 202416425 | Frontend #2 · F8 (Lớp học nhóm: Backend S2 & giao diện), hoàn thiện giao diện F8/F9, giao diện F13 (Nhân sự & lương) và F19 (Gamification), duyệt chính PR Frontend, kiểm giao diện 360px (NF4) |
 
 ## Mô tả
 
