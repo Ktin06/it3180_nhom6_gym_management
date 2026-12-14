@@ -25,9 +25,9 @@
 | F15 | 6 | 6 | 41 | 41 | 0 | 58 |
 | F16 | 5 | 6 | 40 | 40 | 0 | 61 |
 | F17 | 3 | 5 | 26 | 26 | 0 | 46 |
-| F18 | 8 | 9 | 50 | 50 | 0 | 79 |
+| F18 | 8 | 9 | 50 | 50 | 0 | 82 |
 | F19 | 4 | 4 | 33 | 33 | 0 | 53 |
-| **Tổng** | **105** | **114** | **794** | **794** | **0** | **1837** |
+| **Tổng** | **105** | **114** | **794** | **794** | **0** | **1840** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -2842,6 +2842,9 @@ Không có.
     - AC-F18.7.2-06 Đặt lớp ở chi nhánh khác (BR-F18-07, BR-F18-11)
       - TC-F18.7.2-06a `VisitingMemberBookingIntegrationTest#visitingMemberBookViewAndCancelAtOtherBranch`
       - TC-F18.7.2-06b `VisitingMemberBookingIntegrationTest#receptionistCannotBookOtherBranchSessionAndSessionOnlyMemberRejected`
+      - TC-F18.7.2-06c `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F18.7.2-06c: lễ tân CN02 chọn hội viên gói toàn chuỗi từ `
+      - TC-F18.7.2-06d `features/classes/reception-booking-api.test.ts › TC-F18.7.2-06d: ưu tiên hội viên cùng chi nhánh và chỉ fallb`
+      - TC-F18.7.2-06e `features/classes/reception-booking-api.test.ts › TC-F18.7.2-06e: chuẩn hóa mã HV có khoảng trắng, dấu gạch ho`
     - AC-F18.7.2-07 Gói toàn chuỗi đang bảo lưu (BR-F18-07)
       - TC-F18.7.2-07a `BranchAccessServiceTest#frozenChainTimeOrSessionAllowed`
       - TC-F18.7.2-07b `VisitingMemberCheckinIntegrationTest#frozenChainPackageFoundAndRejectedWithFreezeMessage`
@@ -4739,6 +4742,9 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F18.7.2-05a | AC-F18.7.2-05 | US-F18.7.2 | UC-F18.7 | BR-F18-11, BR-F18-07 | `ChainSessionDeductionTest#chainSessionDeductsOncePerDayAcrossBranches` |
 | TC-F18.7.2-06a | AC-F18.7.2-06 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberBookingIntegrationTest#visitingMemberBookViewAndCancelAtOtherBranch` |
 | TC-F18.7.2-06b | AC-F18.7.2-06 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberBookingIntegrationTest#receptionistCannotBookOtherBranchSessionAndSessionOnlyMemberRejected` |
+| TC-F18.7.2-06c | AC-F18.7.2-06 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `features/classes/pages/ReceptionClassBookingPage.test.tsx › TC-F18.7.2-06c: lễ tân CN02 chọn hội viên gói toàn chuỗi từ ` |
+| TC-F18.7.2-06d | AC-F18.7.2-06 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `features/classes/reception-booking-api.test.ts › TC-F18.7.2-06d: ưu tiên hội viên cùng chi nhánh và chỉ fallb` |
+| TC-F18.7.2-06e | AC-F18.7.2-06 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `features/classes/reception-booking-api.test.ts › TC-F18.7.2-06e: chuẩn hóa mã HV có khoảng trắng, dấu gạch ho` |
 | TC-F18.7.2-07a | AC-F18.7.2-07 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `BranchAccessServiceTest#frozenChainTimeOrSessionAllowed` |
 | TC-F18.7.2-07b | AC-F18.7.2-07 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberCheckinIntegrationTest#frozenChainPackageFoundAndRejectedWithFreezeMessage` |
 | TC-F18.7.2-08a | AC-F18.7.2-08 | US-F18.7.2 | UC-F18.7 | BR-F18-11, BR-F18-07 | `ChainSessionDeductionTest#deductsEarlierExpiringSessionPackageBetweenBranchAndChain` |
@@ -4807,7 +4813,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 
 ## 6. Kiểm thử chưa mang mã TC
 
-Có 328 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
+Có 329 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật (JWT, cấu hình, ràng buộc database; được phép ghi mã `S…` hay `BR-…` thay mã TC) và kiểm thử của chức năng chưa gắn mã.
 
 | File | Số kiểm thử |
 | --- | --- |
@@ -4897,6 +4903,7 @@ Có 328 kiểm thử chưa mang mã TC. Gồm kiểm thử thuần kỹ thuật 
 | `frontend/src/layouts/member-menu.test.ts` | 2 |
 | `frontend/src/layouts/staff-menu.test.ts` | 2 |
 | `frontend/src/layouts/UserMenu.test.tsx` | 1 |
+| `frontend/src/pages/home/RoleHomePage.test.tsx` | 1 |
 | `frontend/src/routes/ProtectedRoute.test.tsx` | 2 |
 | `frontend/src/routes/route-access.test.ts` | 5 |
 | `frontend/src/services/http.test.ts` | 12 |

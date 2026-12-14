@@ -11,7 +11,7 @@
 
 | Hạng mục kiểm thử | Quy mô / Tiêu chí | Kết quả thực tế | Bằng chứng nguồn |
 | --- | --- | --- | --- |
-| **Truy vết yêu cầu (`UC → US → AC → TC`)** | 105 UC · 114 US · 794 AC | **794/794 AC có TC (100%)**, **1.837 TC**, 0 lỗi truy vết | [ma-tran-truy-vet.md](ma-tran-truy-vet.md) ([PR #459](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/459)) |
+| **Truy vết yêu cầu (`UC → US → AC → TC`)** | 105 UC · 114 US · 794 AC | **794/794 AC có TC (100%)**, **1.840 TC**, 0 lỗi truy vết | [ma-tran-truy-vet.md](ma-tran-truy-vet.md) ([PR #459](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/459)) |
 | **Kiểm thử tự động Backend (JUnit 5)** | Unit + Integration (Testcontainers PostgreSQL 16) | **205 file Java** (`./mvnw -B verify` xanh trên CI) | [`backend/src/test/java/`](../../backend/src/test/java/) |
 | **Kiểm thử tự động Frontend (Vitest + E2E)** | Unit/UI + E2E Playwright phiên nhiều tab | **82 file Vitest** (739+ ca) + **3 kịch bản E2E Playwright** | [`frontend/src/`](../../frontend/src/) · [`frontend/e2e/`](../../frontend/e2e/) |
 | **Kiểm thử API (Postman / Newman)** | Phủ đủ F1–F19 | **20 collection** (**452 request**) + 1 environment + fixture S3-13 | [`postman/`](../../postman/) ([PR #427](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/427), [PR #460](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/460)) |
@@ -43,15 +43,15 @@
 
 ## 3. Kết quả Ma trận truy vết yêu cầu (`UC → US → AC → TC`)
 
-Trích xuất tự động từ [`docs/testing/ma-tran-truy-vet.md`](ma-tran-truy-vet.md) bằng lệnh `node scripts/export-truy-vet.cjs --check` tại lượt cuối ngày 12/12/2026 ([PR #459](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/459)):
+Trích xuất tự động từ [`docs/testing/ma-tran-truy-vet.md`](ma-tran-truy-vet.md) bằng lệnh `node scripts/export-truy-vet.cjs --check` tại lượt cuối ngày 14/12/2026 ([PR #465](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/465)):
 
 | Nhóm Version | Chức năng | Số UC | Số US | Tổng AC | AC đã có TC | AC chưa có TC | Tổng TC |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | **v1** (Vận hành quầy) | F1–F6 | 31 | 33 | 211 | 211 | 0 | 663 |
 | **v2** (Hội viên, Lớp, PT, Thông báo) | F7–F10 | 26 | 25 | 182 | 182 | 0 | 533 |
 | **v3** (Vận hành nâng cao) | F11–F17 | 36 | 43 | 318 | 318 | 0 | 509 |
-| **v4** (Đa chi nhánh & Gamification) | F18–F19 | 12 | 13 | 83 | 83 | 0 | 132 |
-| **Tổng cộng** | **F1–F19 (19/20)** | **105** | **114** | **794** | **794 (100%)** | **0** | **1.837** |
+| **v4** (Đa chi nhánh & Gamification) | F18–F19 | 12 | 13 | 83 | 83 | 0 | 135 |
+| **Tổng cộng** | **F1–F19 (19/20)** | **105** | **114** | **794** | **794 (100%)** | **0** | **1.840** |
 
 - **Kiểm tra toàn vẹn truy vết:** `0` TC trỏ sai AC, `0` mã AC bị trùng trong SRS, `0` US không thuộc UC nào.
 
@@ -127,7 +127,7 @@ Toàn bộ **12/12 issue lỗi** (`type:bug`) trên GitHub đã được xử l�
 - **Bằng chứng tích hợp F2–F3 & Sprint 1:** 5 tệp JSON kết quả chạy staging/live ngày 15/11 tại [`docs/guides/evidence/`](../guides/evidence/) và báo cáo bàn giao [`report/BaoCaoSprint1/ban-giao-sprint-1.md`](../../report/BaoCaoSprint1/ban-giao-sprint-1.md).
 - **Tài liệu chuẩn bị hồi quy (Regression Checklist):**
   1. Checklist tự review PR: [`docs/guides/checklist-review.md`](../guides/checklist-review.md)
-  2. Ma trận truy vết 794 AC / 1.837 TC: [`docs/testing/ma-tran-truy-vet.md`](ma-tran-truy-vet.md)
+  2. Ma trận truy vết 794 AC / 1.840 TC: [`docs/testing/ma-tran-truy-vet.md`](ma-tran-truy-vet.md)
   3. Kịch bản chạy thử `quickstart.md` trong 9 bộ Spec Kit: [`specs/`](../../specs/)
 
 ---
