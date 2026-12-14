@@ -9,5 +9,6 @@
 # Ảnh chụp màn hình dùng trong BaoCaoSprint1/SlideBaoCaoSprint1.tex.
 !/BaoCaoSprint1/anh-slide/*.png
 
-# Slide PDF báo cáo Sprint 3.
+# Slide PDF báo cáo các sprint.
+!/BaoCaoSprint2/SlideBaoCaoSprint2.pdf
 !/BaoCaoSprint3/SlideBaoCaoSprint3.pdf
