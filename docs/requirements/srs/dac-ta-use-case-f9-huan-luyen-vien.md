@@ -1158,6 +1158,14 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **Then** Không có token hoặc token sai trả `401`; các trường hợp còn lại trả `403`
 
+  - **AC-F9.5.1-07: Xem lại nhật ký tập đã ghi trong tab Nhật ký tập** (BR-F9.10)
+
+    - **Given** PT Hòa đã đăng nhập và mở màn Học viên của tôi (`/pt/hoc-vien`), chọn học viên An
+
+    - **When** Mở tab Nhật ký tập (hoặc tải lại trang rồi mở lại tab); và sau khi ghi thêm một nhật ký tập mới thành công
+
+    - **Then** Giao diện tải nhật ký tập trong 30 ngày gần nhất qua `GET /api/v1/members/{memberId}/progress?from=&to=` và hiển thị danh sách **Nhật ký đã ghi** (ngày, bài tập, hiệp × lần, mức tạ) theo thứ tự mới nhất trước; sau khi ghi mới thành công danh sách được tải lại và dòng mới nhất nằm trên cùng; nếu chưa có bản ghi nào thì hiển thị **"Chưa có nhật ký tập trong 30 ngày gần đây"**
+
 ---
 
 ### 3.6. UC-F9.6: Xem tiến độ học viên

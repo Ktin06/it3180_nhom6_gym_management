@@ -350,7 +350,96 @@ describe('TrainerStudentsPage (Học viên, giáo án, nhật ký, chỉ số, t
   it('TC-F9.4.1-01i: phụ đề nói đúng phạm vi học viên là người có buổi PT với mình, không nhắc lớp nhóm', async () => {
     renderStudentsPage(makeGateway())
 
-    expect(await screen.findByText('Chỉ hiển thị học viên có buổi PT 1-1 với bạn.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Chỉ hiển thị học viên có buổi PT 1-1 với bạn.'),
+    ).toBeInTheDocument()
     expect(screen.queryByText(/lớp nhóm do bạn dạy/)).not.toBeInTheDocument()
+  })
+
+  it('TC-F9.5.1-07a: mở tab Nhật ký tập hiện nhật ký 30 ngày gần nhất mới nhất trước, ghi mới thì dòng mới nằm trên cùng', async () => {
+    const user = userEvent.setup()
+    const olderLog = makeLog({
+      id: 1,
+      loggedAt: '2026-11-10',
+      exercise: 'Squat',
+      sets: 4,
+      reps: 10,
+      weight: 60,
+      createdAt: '2026-11-10T03:00:00Z',
+    })
+    const newerLog = makeLog({
+      id: 2,
+      loggedAt: '2026-11-19',
+      exercise: 'Deadlift',
+      sets: 3,
+      reps: 8,
+      weight: 80,
+      createdAt: '2026-11-19T03:00:00Z',
+    })
+    const createdLog = makeLog({
+      id: 3,
+      loggedAt: '2026-11-21',
+      exercise: 'Bench Press',
+      sets: 4,
+      reps: 12,
+      weight: 50,
+      createdAt: '2026-11-21T05:10:00Z',
+    })
+
+    const getProgressMock = vi
+      .fn()
+      .mockResolvedValueOnce(makeProgress({ workoutLogs: [olderLog, newerLog] }))
+      .mockResolvedValueOnce(makeProgress({ workoutLogs: [olderLog, newerLog, createdLog] }))
+    const api = makeGateway({
+      getProgress: getProgressMock,
+      createWorkoutLog: vi.fn(async () => createdLog),
+    })
+
+    renderStudentsPage(api)
+    await screen.findByRole('button', { name: /Nguyễn Văn An/i })
+    await user.click(screen.getByRole('tab', { name: 'Nhật ký tập' }))
+    const panel = await screen.findByRole('tabpanel', { name: 'Nhật ký tập' })
+
+    const initialItems = await within(panel).findAllByTestId('workout-log-item')
+    expect(initialItems).toHaveLength(2)
+    expect(initialItems[0]).toHaveTextContent('19/11/2026')
+    expect(initialItems[0]).toHaveTextContent('Deadlift')
+    expect(initialItems[0]).toHaveTextContent('3 hiệp × 8 lần')
+    expect(initialItems[0]).toHaveTextContent('80 kg')
+    expect(initialItems[1]).toHaveTextContent('10/11/2026')
+    expect(initialItems[1]).toHaveTextContent('Squat')
+    expect(getProgressMock).toHaveBeenCalledWith(5, {
+      from: '2026-10-23',
+      to: '2026-11-21',
+    })
+
+    await user.type(within(panel).getByLabelText('Tên bài tập'), 'Bench Press')
+    await user.click(within(panel).getByRole('button', { name: /Lưu nhật ký/ }))
+
+    await waitFor(() => {
+      expect(getProgressMock).toHaveBeenCalledTimes(2)
+    })
+    const updatedItems = await within(panel).findAllByTestId('workout-log-item')
+    expect(updatedItems).toHaveLength(3)
+    expect(updatedItems[0]).toHaveTextContent('21/11/2026')
+    expect(updatedItems[0]).toHaveTextContent('Bench Press')
+    expect(updatedItems[1]).toHaveTextContent('Deadlift')
+    expect(updatedItems[2]).toHaveTextContent('Squat')
+  })
+
+  it('TC-F9.5.1-07b: tab Nhật ký tập không có dữ liệu 30 ngày gần nhất thì hiện câu thông báo rỗng', async () => {
+    const user = userEvent.setup()
+    const api = makeGateway({
+      getProgress: vi.fn(async () => makeProgress({ workoutLogs: [] })),
+    })
+
+    renderStudentsPage(api)
+    await screen.findByRole('button', { name: /Nguyễn Văn An/i })
+    await user.click(screen.getByRole('tab', { name: 'Nhật ký tập' }))
+    const panel = await screen.findByRole('tabpanel', { name: 'Nhật ký tập' })
+
+    expect(
+      await within(panel).findByText('Chưa có nhật ký tập trong 30 ngày gần đây'),
+    ).toBeInTheDocument()
   })
 })

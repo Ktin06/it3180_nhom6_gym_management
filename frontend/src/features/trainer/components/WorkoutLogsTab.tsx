@@ -1,7 +1,8 @@
-import { Alert, Button, Card, Input, Select, Space, Typography } from 'antd'
-import { type FormEvent, useState } from 'react'
+import { Alert, Button, Card, Empty, Input, Select, Skeleton, Space, Typography } from 'antd'
+import { type FormEvent, useCallback, useState } from 'react'
+import { useRemoteQuery } from '../../../services/use-remote-query'
 import { trainerApiDetailMessage, trainerApiFieldErrors } from '../api/trainer-api'
-import { formatVnDate, formatVnDateTime, vnDateIso } from '../trainer-time'
+import { addIsoDays, formatVnDate, formatVnDateTime, vnDateIso } from '../trainer-time'
 import type {
   PtSessionScheduleItem,
   TrainerStudentsGateway,
@@ -9,14 +10,42 @@ import type {
   WorkoutLogInput,
 } from '../types/trainer'
 
+const RECENT_LOG_DAYS = 30
+
+function sortWorkoutLogsNewestFirst(logs: WorkoutLog[]): WorkoutLog[] {
+  return [...logs].sort((a, b) => {
+    if (a.loggedAt !== b.loggedAt) return b.loggedAt.localeCompare(a.loggedAt)
+    if (a.createdAt !== b.createdAt) return b.createdAt.localeCompare(a.createdAt)
+    return b.id - a.id
+  })
+}
+
+function formatVolume(sets: number | null, reps: number | null): string | null {
+  if (sets !== null && reps !== null) return `${sets} hiệp × ${reps} lần`
+  if (sets !== null) return `${sets} hiệp`
+  if (reps !== null) return `${reps} lần`
+  return null
+}
+
 interface WorkoutLogsTabProps {
   memberId: number
   donePtSessions: PtSessionScheduleItem[]
-  api: Pick<TrainerStudentsGateway, 'createWorkoutLog'>
+  api: Pick<TrainerStudentsGateway, 'createWorkoutLog' | 'getProgress'>
   now: () => Date
 }
 
 export function WorkoutLogsTab({ memberId, donePtSessions, api, now }: WorkoutLogsTabProps) {
+  const loadLogs = useCallback(
+    async (id: number) => {
+      const to = vnDateIso(now())
+      const from = addIsoDays(to, -(RECENT_LOG_DAYS - 1))
+      const response = await api.getProgress(id, { from, to })
+      return sortWorkoutLogsNewestFirst(response.workoutLogs)
+    },
+    [api, now],
+  )
+  const logsQuery = useRemoteQuery(loadLogs, memberId)
+
   const [ptSessionId, setPtSessionId] = useState<number | undefined>()
   const [loggedAt, setLoggedAt] = useState(() => vnDateIso(now()))
   const [exercise, setExercise] = useState('')
@@ -27,7 +56,6 @@ export function WorkoutLogsTab({ memberId, donePtSessions, api, now }: WorkoutLo
   const [formError, setFormError] = useState<string>()
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [successText, setSuccessText] = useState<string>()
-  const [recentLogs, setRecentLogs] = useState<WorkoutLog[]>([])
 
   function handleSelectSession(value: number | undefined) {
     setPtSessionId(value)
@@ -56,13 +84,13 @@ export function WorkoutLogsTab({ memberId, donePtSessions, api, now }: WorkoutLo
     }
 
     try {
-      const created = await api.createWorkoutLog(memberId, payload)
-      setRecentLogs((prev) => [created, ...prev])
+      await api.createWorkoutLog(memberId, payload)
       setExercise('')
       setSets('')
       setReps('')
       setWeight('')
       setSuccessText('Đã ghi nhận nhật ký tập.')
+      logsQuery.reload()
     } catch (cause) {
       const errors = trainerApiFieldErrors(cause)
       if (Object.keys(errors).length > 0) {
@@ -121,7 +149,10 @@ export function WorkoutLogsTab({ memberId, donePtSessions, api, now }: WorkoutLo
 
             <div className="feature-form-grid">
               <div>
-                <label htmlFor={`log-date-${memberId}`} style={{ display: 'block', marginBottom: 4 }}>
+                <label
+                  htmlFor={`log-date-${memberId}`}
+                  style={{ display: 'block', marginBottom: 4 }}
+                >
                   Ngày tập
                 </label>
                 <Input
@@ -161,7 +192,10 @@ export function WorkoutLogsTab({ memberId, donePtSessions, api, now }: WorkoutLo
 
             <div className="feature-form-grid">
               <div>
-                <label htmlFor={`log-sets-${memberId}`} style={{ display: 'block', marginBottom: 4 }}>
+                <label
+                  htmlFor={`log-sets-${memberId}`}
+                  style={{ display: 'block', marginBottom: 4 }}
+                >
                   Số hiệp (tùy chọn)
                 </label>
                 <Input
@@ -178,7 +212,10 @@ export function WorkoutLogsTab({ memberId, donePtSessions, api, now }: WorkoutLo
               </div>
 
               <div>
-                <label htmlFor={`log-reps-${memberId}`} style={{ display: 'block', marginBottom: 4 }}>
+                <label
+                  htmlFor={`log-reps-${memberId}`}
+                  style={{ display: 'block', marginBottom: 4 }}
+                >
                   Số lần (tùy chọn)
                 </label>
                 <Input
@@ -196,7 +233,10 @@ export function WorkoutLogsTab({ memberId, donePtSessions, api, now }: WorkoutLo
             </div>
 
             <div>
-              <label htmlFor={`log-weight-${memberId}`} style={{ display: 'block', marginBottom: 4 }}>
+              <label
+                htmlFor={`log-weight-${memberId}`}
+                style={{ display: 'block', marginBottom: 4 }}
+              >
                 Mức tạ (kg, tùy chọn)
               </label>
               <Input
@@ -210,7 +250,9 @@ export function WorkoutLogsTab({ memberId, donePtSessions, api, now }: WorkoutLo
                 status={fieldErrors.weight ? 'error' : undefined}
                 onChange={(e) => setWeight(e.target.value)}
               />
-              {fieldErrors.weight && <div className="trainer-field-error">{fieldErrors.weight}</div>}
+              {fieldErrors.weight && (
+                <div className="trainer-field-error">{fieldErrors.weight}</div>
+              )}
             </div>
 
             <div>
@@ -222,23 +264,41 @@ export function WorkoutLogsTab({ memberId, donePtSessions, api, now }: WorkoutLo
         </form>
       </Card>
 
-      {recentLogs.length > 0 && (
-        <Card size="small" title="Nhật ký vừa ghi">
+      <Card size="small" title="Nhật ký đã ghi">
+        {logsQuery.loading && <Skeleton active />}
+        {Boolean(logsQuery.error) && (
+          <Alert
+            type="error"
+            showIcon
+            title={trainerApiDetailMessage(logsQuery.error)}
+            action={
+              <Button size="small" onClick={logsQuery.reload}>
+                Thử lại
+              </Button>
+            }
+          />
+        )}
+        {!logsQuery.loading && !logsQuery.error && (logsQuery.data?.length ?? 0) === 0 && (
+          <Empty description="Chưa có nhật ký tập trong 30 ngày gần đây" />
+        )}
+        {!logsQuery.loading && !logsQuery.error && (logsQuery.data?.length ?? 0) > 0 && (
           <Space orientation="vertical" size={8} style={{ width: '100%' }}>
-            {recentLogs.map((item) => (
-              <div key={item.id}>
-                <Typography.Text strong>{item.exercise}</Typography.Text>{' '}
-                <Typography.Text type="secondary">
-                  · {formatVnDate(item.loggedAt)}
-                  {item.sets !== null ? ` · ${item.sets} hiệp` : ''}
-                  {item.reps !== null ? ` × ${item.reps} lần` : ''}
-                  {item.weight !== null ? ` · ${item.weight} kg` : ''}
-                </Typography.Text>
-              </div>
-            ))}
+            {(logsQuery.data ?? []).map((item) => {
+              const volume = formatVolume(item.sets, item.reps)
+              return (
+                <Card key={item.id} size="small" data-testid="workout-log-item">
+                  <Typography.Text strong>{formatVnDate(item.loggedAt)}</Typography.Text> —{' '}
+                  <Typography.Text strong>{item.exercise}</Typography.Text>
+                  <Typography.Text type="secondary">
+                    {volume !== null ? ` · ${volume}` : ''}
+                    {item.weight !== null ? ` · ${item.weight} kg` : ''}
+                  </Typography.Text>
+                </Card>
+              )
+            })}
           </Space>
-        </Card>
-      )}
+        )}
+      </Card>
     </Space>
   )
 }
