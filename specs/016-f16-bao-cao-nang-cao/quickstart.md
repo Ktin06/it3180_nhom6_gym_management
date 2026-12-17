@@ -14,7 +14,7 @@ Kịch bản chứng minh F16 chạy đúng từ đầu đến cuối. Dùng là
 | --- | --- | --- | --- |
 | 1 | QL `GET /reports/packages?from=2026-11-01&to=2026-11-30` | `200`; `totals.total` bằng tổng `invoices.total` `PAID` chi nhánh 1 tháng 11 (đối chiếu bằng SQL) | AC-F16.1.1-01, -04 |
 | 2 | Như 1, thêm `branchId=2` | Số liệu như bước 1 | AC-F16.1.1-05 |
-| 3 | CC gọi như 1, không `branchId`; rồi `branchId=999`; rồi `branchId=2` | `400`; `404`; `200` số liệu chi nhánh 2 | AC-F16.1.2-01, -02 |
+| 3 | CC gọi như 1, không `branchId`; rồi `branchId=999`; rồi `branchId=2` | `200` với `scope = CHAIN`, số liệu cộng mọi chi nhánh (BR-F18-12); `404`; `200` số liệu chi nhánh 2 | AC-F16.1.2-01, -02 |
 | 4 | Lễ tân gọi như 1 | `403` | AC-F16.1.2-03 |
 | 5 | QL gọi với `to` = ngày mai; rồi kỳ 367 ngày | `422` với thông báo tương ứng | AC-F16.1.2-04 |
 | 6 | QL `GET /reports/trainers` tháng 11 | `200`; `commission` của một huấn luyện viên bằng `SUM(commission_amount)` buổi `DONE` của người đó ở chi nhánh 1 | AC-F16.2.1-01 |

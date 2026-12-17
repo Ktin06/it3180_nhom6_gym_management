@@ -19,7 +19,7 @@ Vai trò viết tắt: QL = Quản lý chi nhánh, CC = Chủ chuỗi. Lễ tân
 | --- | --- | --- | --- |
 | `from` | Có | `YYYY-MM-DD` (ngày Việt Nam) | Thiếu, sai định dạng: `400` |
 | `to` | Có | `YYYY-MM-DD` | Thiếu, sai định dạng: `400`; `from > to`, `to > hôm nay`, kỳ > 366 ngày: `422` (BR-F16-02) |
-| `branchId` | CC bắt buộc; QL bỏ qua | số dương | Không dương: `400`; CC thiếu: `400`; không tồn tại: `404` (BR-F16-01) |
+| `branchId` | CC không bắt buộc (bỏ trống là toàn chuỗi, BR-F18-12); QL bỏ qua | số dương | Không dương: `400`; không tồn tại: `404` (BR-F16-01) |
 
 Phần đầu chung của mọi phản hồi xem (API 1–4):
 
@@ -31,6 +31,8 @@ Phần đầu chung của mọi phản hồi xem (API 1–4):
   "generatedAt": "2026-12-02T03:15:00Z"
 }
 ```
+
+F18 thêm trường `scope` vào phần đầu: `BRANCH` khi xem một chi nhánh, `CHAIN` khi chủ chuỗi bỏ trống `branchId`; với `CHAIN` thì `branch` rỗng (BR-F18-12).
 
 Tiền là số nguyên VND (kiểu `long` cho tổng, R4). Tỷ lệ là phần trăm 1 chữ số thập phân hoặc `null` (R5).
 
@@ -123,7 +125,6 @@ Lỗi trả `ProblemDetail` JSON như API xem (giao diện đọc lỗi từ blo
 | Mã | Khi nào | Thông báo |
 | --- | --- | --- |
 | `400` | Thiếu, sai định dạng `from`, `to`, `branchId`, `type`, `format` | Theo trường, hoặc như bảng trên |
-| `400` | CC không gửi `branchId` | *"Chủ chuỗi cần chọn chi nhánh để xem báo cáo."* |
 | `401` | Không có token, token hết hạn | |
 | `403` | Không phải QL, CC | *"Bạn không có quyền thực hiện thao tác này."* |
 | `404` | `branchId` không tồn tại | *"Không tìm thấy chi nhánh."* |
