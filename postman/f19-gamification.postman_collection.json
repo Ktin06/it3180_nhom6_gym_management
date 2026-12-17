@@ -87,14 +87,14 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('200 OK', () => pm.response.to.have.status(200));",
-                  "const data = pm.response.json();",
+                  "const body = pm.response.json();",
                   "pm.test('Đủ trường thành tích', () => {",
-                  "  pm.expect(data).to.have.property('currentStreak');",
-                  "  pm.expect(data).to.have.property('longestStreak');",
-                  "  pm.expect(data).to.have.property('totalDays');",
-                  "  pm.expect(data).to.have.property('streakStatus');",
-                  "  pm.expect(data.earned).to.be.an('array');",
-                  "  pm.expect(data.inProgress).to.be.an('array');",
+                  "  pm.expect(body).to.have.property('currentStreak');",
+                  "  pm.expect(body).to.have.property('longestStreak');",
+                  "  pm.expect(body).to.have.property('totalDays');",
+                  "  pm.expect(body).to.have.property('streakStatus');",
+                  "  pm.expect(body.earned).to.be.an('array');",
+                  "  pm.expect(body.inProgress).to.be.an('array');",
                   "});"
                 ]
               }
