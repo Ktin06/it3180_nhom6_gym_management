@@ -73,7 +73,7 @@ export interface ClassReportDto extends ReportHeader {
 }
 
 export interface RetentionRow {
-  packageType: ReportPackageType | null
+  packageType?: ReportPackageType | null
   expired: number
   renewed: number
   rate: number | null
