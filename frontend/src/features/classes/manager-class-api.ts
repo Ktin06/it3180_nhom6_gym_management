@@ -2,6 +2,11 @@ import { http } from '../../services/http'
 import type { PageResponse, Status } from '../../services/list-types'
 import type { CalendarFilter, CalendarSession } from './class-api'
 
+export interface ManagementSession extends CalendarSession {
+  capacity: number
+  occupied: number
+}
+
 export interface ClassTypeOption {
   id: number
   name: string
@@ -37,9 +42,9 @@ export interface ClassSchedule extends ScheduleInput {
 }
 
 export const managerClassApi = {
-  // Lịch của màn quản lý có cả buổi COMPLETED để mở điểm danh; lịch công khai không trả buổi này.
+  // Lịch của màn quản lý có cả buổi COMPLETED để mở điểm danh và sĩ số; lịch công khai không trả các trường này.
   sessions: async (params: CalendarFilter) =>
-    (await http.get<CalendarSession[]>('/class-sessions', { params })).data,
+    (await http.get<ManagementSession[]>('/class-sessions', { params })).data,
   schedules: async (page: number) =>
     (
       await http.get<PageResponse<ClassSchedule>>('/class-schedules', {

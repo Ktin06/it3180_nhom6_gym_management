@@ -124,7 +124,7 @@
   ],
   "item": [
     {
-      "name": "Lịch buổi học của quản lý",
+      "name": "TC-F8.7.1-13a Lịch buổi học của quản lý",
       "request": {
         "method": "GET",
         "header": [],
@@ -146,7 +146,15 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Mỗi buổi có sức chứa và số chỗ đang chiếm\", () => {",
+              "  const list = pm.response.json();",
+              "  pm.expect(list).to.be.an(\"array\");",
+              "  list.forEach((s) => {",
+              "    pm.expect(s.capacity).to.be.a(\"number\").and.above(0);",
+              "    pm.expect(s.occupied).to.be.a(\"number\").and.at.least(0);",
+              "  });",
+              "});"
             ]
           }
         }

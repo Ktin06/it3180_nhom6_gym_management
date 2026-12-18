@@ -562,6 +562,10 @@ Màn hình quản lý lịch lặp, phân công và thay đổi buổi. #198 xá
     - **Given** Đổi phòng, đổi giờ hoặc hủy buổi đã ghi thành công và xử lý thông báo ở F10 gặp lỗi
     - **When** F10 xử lý sự kiện
     - **Then** Dữ liệu buổi và chỗ theo kết quả F8 được giữ nguyên; F10 chịu trách nhiệm xử lý thông báo.
+  - **AC-F8.7.1-13: Màn quản lý hiện sĩ số và giới hạn sức chứa** (BR-F8.7-02, BR-F8.1-03)
+    - **Given** Buổi học trên màn quản lý có sức chứa hiện tại `y` và `x` chỗ đang chiếm (`BOOKED`, `ATTENDED`, `NO_SHOW`)
+    - **When** Quản lý chi nhánh hoặc chủ chuỗi xem danh sách buổi và mở form Sửa sức chứa
+    - **Then** Thẻ buổi hiển thị sĩ số `x/y`; form điền sẵn `y` và ghi chú không nhập thấp hơn `x` chỗ đang chiếm. Lịch công khai và lịch huấn luyện viên giữ nguyên không trả sĩ số hay chỗ đặt.
 
 ### 3.9. UC-F8.8: Sinh buổi học từ lịch lặp
 

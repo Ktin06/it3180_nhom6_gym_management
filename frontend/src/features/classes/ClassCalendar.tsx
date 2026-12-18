@@ -121,9 +121,11 @@ export function ClassQueryState({
 
 export function ClassCalendar<T extends CalendarSession>({
   sessions,
+  meta,
   action,
 }: {
   sessions: T[]
+  meta?: (session: T) => ReactNode
   action: (session: T) => ReactNode
 }) {
   const { token } = theme.useToken()
@@ -158,6 +160,7 @@ export function ClassCalendar<T extends CalendarSession>({
             <Typography.Text style={{ color: token.colorTextSecondary }}>
               {session.trainerName}
             </Typography.Text>
+            {meta?.(session)}
             <div className="class-calendar-actions">{action(session)}</div>
           </Card>
         ))}

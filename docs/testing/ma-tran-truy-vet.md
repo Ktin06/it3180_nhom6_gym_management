@@ -15,7 +15,7 @@
 | F5 | 5 | 5 | 51 | 51 | 0 | 164 |
 | F6 | 5 | 5 | 16 | 16 | 0 | 26 |
 | F7 | 5 | 5 | 34 | 34 | 0 | 77 |
-| F8 | 9 | 9 | 55 | 55 | 0 | 140 |
+| F8 | 9 | 9 | 56 | 56 | 0 | 142 |
 | F9 | 7 | 7 | 68 | 68 | 0 | 255 |
 | F10 | 5 | 4 | 25 | 25 | 0 | 61 |
 | F11 | 6 | 7 | 47 | 47 | 0 | 60 |
@@ -27,7 +27,7 @@
 | F17 | 3 | 5 | 26 | 26 | 0 | 46 |
 | F18 | 8 | 9 | 50 | 50 | 0 | 82 |
 | F19 | 4 | 4 | 33 | 33 | 0 | 53 |
-| **Tổng** | **105** | **114** | **794** | **794** | **0** | **1840** |
+| **Tổng** | **105** | **114** | **795** | **795** | **0** | **1842** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -1336,6 +1336,9 @@ Không có.
       - TC-F8.7.1-11f `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07i, TC-F8.7.1-11f: kết quả sửa sức chứa và hủy bu`
     - AC-F8.7.1-12 Lỗi xử lý thông báo không đảo ngược thay đổi (BR-F8.4-03, BR-F8-03, BR-F8.7-05)
       - TC-F8.7.1-12a `ClassApiIntegrationTest#notificationFailureIsIsolatedAndRollbackDoesNotPublish`
+    - AC-F8.7.1-13 Màn quản lý hiện sĩ số và giới hạn sức chứa (BR-F8.7-02, BR-F8.1-03)
+      - TC-F8.7.1-13a `ClassApiIntegrationTest#managementCalendarReturnsCapacityAndOccupiedWhilePublicAndTrainerStayScoped`
+      - TC-F8.7.1-13b `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-13b: thẻ buổi hiện sĩ số và form sửa sức chứa điền`
 - **UC-F8.8** Sinh buổi học từ lịch lặp
   - **US-F8.8.1** Sinh buổi học từ lịch lặp (#163) ✅ mọi AC có TC
     - AC-F8.8.1-01 Sinh đúng thứ, dữ liệu và múi giờ (BR-F8.8-01, BR-F8.8-03)
@@ -3845,6 +3848,8 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F8.7.1-11e | AC-F8.7.1-11 | US-F8.7.1 | UC-F8.7 | BR-F8.7-05, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-11e: đang chờ hủy buổi mà rời trang rồi quay lại t` |
 | TC-F8.7.1-11f | AC-F8.7.1-11 | US-F8.7.1 | UC-F8.7 | BR-F8.7-05, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.4-03, BR-F8-03, BR-F8.8-02 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-07i, TC-F8.7.1-11f: kết quả sửa sức chứa và hủy bu` |
 | TC-F8.7.1-12a | AC-F8.7.1-12 | US-F8.7.1 | UC-F8.7 | BR-F8.4-03, BR-F8-03, BR-F8.7-05, BR-F8.7-01, BR-F8.7-02, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.1-03, BR-F8.8-02 | `ClassApiIntegrationTest#notificationFailureIsIsolatedAndRollbackDoesNotPublish` |
+| TC-F8.7.1-13a | AC-F8.7.1-13 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.1-03, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `ClassApiIntegrationTest#managementCalendarReturnsCapacityAndOccupiedWhilePublicAndTrainerStayScoped` |
+| TC-F8.7.1-13b | AC-F8.7.1-13 | US-F8.7.1 | UC-F8.7 | BR-F8.7-02, BR-F8.1-03, BR-F8.7-01, BR-F8.7-03, BR-F8-04, BR-F8.7-06, BR-F8.7-04, BR-F8.4-03, BR-F8-03, BR-F8.8-02, BR-F8.7-05 | `features/classes/pages/ManagerClassesPage.test.tsx › TC-F8.7.1-13b: thẻ buổi hiện sĩ số và form sửa sức chứa điền` |
 | TC-F8.8.1-01a | AC-F8.8.1-01 | US-F8.8.1 | UC-F8.8 | BR-F8.8-01, BR-F8.8-03, BR-F8.8-02, BR-F8.7-06 | `ClassApiIntegrationTest#scheduleGenerationIsIdempotentSnapshotsAndDeactivationPreserveSessions` |
 | TC-F8.8.1-02a | AC-F8.8.1-02 | US-F8.8.1 | UC-F8.8 | BR-F8.8-02, BR-F8.8-01, BR-F8.8-03, BR-F8.7-06 | `ClassApiIntegrationTest#concurrentGenerationAndChangedSessionDoNotCreateDuplicates` |
 | TC-F8.8.1-03a | AC-F8.8.1-03 | US-F8.8.1 | UC-F8.8 | BR-F8.8-01, BR-F8.8-03, BR-F8.8-02, BR-F8.7-06 | `ClassApiIntegrationTest#generationSkipsInactiveAndOutOfValidityDates` |
