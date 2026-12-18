@@ -22,6 +22,10 @@
       "value": ""
     },
     {
+      "key": "managerBranchId",
+      "value": ""
+    },
+    {
       "key": "createdPackageCode",
       "value": ""
     },
@@ -319,7 +323,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Kiểm tra phản hồi', () => { pm.response.to.have.status(201); const r=pm.response.json(); pm.expect(r.status).to.eql('ACTIVE'); pm.expect(r.branchId).to.be.a('number'); pm.expect(r.createdAt).to.be.a('string'); pm.expect(r.updatedAt).to.be.a('string'); pm.expect(pm.response.headers.get('Location')).to.eql('/api/v1/packages/'+r.id); pm.collectionVariables.set('createdPackageCode',r.code); });",
-                  "if (pm.response.code === 201) pm.collectionVariables.set('packageId', pm.response.json().id);"
+                  "if (pm.response.code === 201) { const r = pm.response.json(); pm.collectionVariables.set('packageId', r.id); pm.collectionVariables.set('managerBranchId', r.branchId); }"
                 ]
               }
             }
@@ -457,7 +461,7 @@
           ]
         },
         {
-          "name": "400 – Không nhận branchId từ client",
+          "name": "201 – Bỏ qua branchId client gửi (BR-F18-04)",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/v1/packages",
@@ -469,16 +473,25 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"F3-FORGED\",\n  \"name\": \"Gói kiểm tra Postman\",\n  \"type\": \"TIME\",\n  \"durationDays\": 30,\n  \"price\": 500000,\n  \"branchId\": 999\n}"
+              "raw": "{\n  \"code\": \"{{newPackageCode}}\",\n  \"name\": \"Gói kiểm tra Postman\",\n  \"type\": \"TIME\",\n  \"durationDays\": 30,\n  \"price\": 500000,\n  \"branchId\": 999\n}"
             }
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('newPackageCode','F3-BR-'+Date.now()+'-'+Math.floor(Math.random()*10000));"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Kiểm tra phản hồi',()=>{pm.response.to.have.status(400);pm.expect(pm.response.json().errors).to.be.an('object');});"
+                  "pm.test('Kiểm tra phản hồi',()=>{pm.response.to.have.status(201);const r=pm.response.json();pm.expect(r.status).to.eql('ACTIVE');pm.expect(r.branchId).to.be.a('number');pm.expect(r.branchId).to.not.eql(999);const expectedBranchId=Number(pm.collectionVariables.get('managerBranchId'));if(expectedBranchId)pm.expect(r.branchId).to.eql(expectedBranchId);pm.expect(pm.response.headers.get('Location')).to.eql('/api/v1/packages/'+r.id);});"
                 ]
               }
             }
