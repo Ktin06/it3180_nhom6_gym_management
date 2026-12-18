@@ -14,6 +14,7 @@ import vn.edu.hust.nhom6.gym.common.time.VnTime;
 import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 import vn.edu.hust.nhom6.gym.feature.groupclass.dto.ClassDtos.BranchOption;
 import vn.edu.hust.nhom6.gym.feature.groupclass.dto.ClassDtos.CalendarSession;
+import vn.edu.hust.nhom6.gym.feature.groupclass.dto.ClassDtos.ManagementSession;
 import vn.edu.hust.nhom6.gym.feature.groupclass.dto.ClassDtos.MemberCalendar;
 import vn.edu.hust.nhom6.gym.feature.groupclass.repository.ClassCalendarRepository;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
@@ -57,7 +58,7 @@ public class ClassCalendarService {
     }
 
     /** Chủ chuỗi lọc theo branchId hoặc xem mọi chi nhánh; branchId quản lý gửi lên bị bỏ qua (BR-F18-04). */
-    public List<CalendarSession> managementSessions(CurrentUser actor, Long branchId, LocalDate from, LocalDate to) {
+    public List<ManagementSession> managementSessions(CurrentUser actor, Long branchId, LocalDate from, LocalDate to) {
         if (!actor.isOwner() && !actor.is(UserRole.BRANCH_MANAGER)) {
             throw new ForbiddenException("Chỉ quản lý chi nhánh hoặc chủ chuỗi được xem lịch quản lý.");
         }

@@ -1040,6 +1040,46 @@ class ClassApiIntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-F8.7.1-13a: Lịch quản lý trả sức chứa và số chỗ đang chiếm, lịch công khai và HLV không đổi")
+    void managementCalendarReturnsCapacityAndOccupiedWhilePublicAndTrainerStayScoped() throws Exception {
+        long id = session(NOW.plusHours(2), 12);
+        for (String status : List.of("BOOKED", "ATTENDED", "NO_SHOW")) {
+            long seatUser = user("mgmt-seat-" + status.toLowerCase() + "-" + System.nanoTime(), "MEMBER");
+            jdbc.update("INSERT INTO class_bookings(class_session_id,member_id,created_by,status) VALUES (?,?,?,?)",
+                id, member(seatUser), seatUser, status);
+        }
+        jdbc.update("""
+            INSERT INTO class_bookings(class_session_id,member_id,created_by,status,cancelled_at,cancel_reason,is_late_cancel)
+            VALUES (?,?,?,'CANCELLED',now(),'BY_MEMBER',false)
+            """, id, member, user);
+
+        String day = NOW.toLocalDate().toString();
+        mvc.perform(get("/api/v1/class-sessions").header("Authorization", bearer(manager, "BRANCH_MANAGER"))
+                .param("from", day).param("to", day))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].id").value(id))
+            .andExpect(jsonPath("$[0].capacity").value(12))
+            .andExpect(jsonPath("$[0].occupied").value(3));
+
+        long owner = user("owner-cap", "SUPER_ADMIN");
+        mvc.perform(get("/api/v1/class-sessions").header("Authorization", bearer(owner, "SUPER_ADMIN"))
+                .param("branchId", String.valueOf(branch)).param("from", day).param("to", day))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].capacity").value(12))
+            .andExpect(jsonPath("$[0].occupied").value(3));
+
+        mvc.perform(get("/api/v1/public/class-sessions").param("branchId", String.valueOf(branch))
+                .param("from", day).param("to", day))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].capacity").doesNotExist()).andExpect(jsonPath("$[0].occupied").doesNotExist());
+
+        mvc.perform(get("/api/v1/trainers/me/class-sessions").header("Authorization", bearer(trainerUser, "TRAINER"))
+                .param("from", day).param("to", day))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].capacity").doesNotExist()).andExpect(jsonPath("$[0].occupied").doesNotExist());
+    }
+
+    @Test
     @DisplayName("TC-F8.6.1-06e: Lịch công khai và lịch hội viên không trả buổi đã hoàn thành")
     void sharedCalendarsKeepHidingCompletedSessions() throws Exception {
         long booked = session(NOW.plusHours(2), 2);

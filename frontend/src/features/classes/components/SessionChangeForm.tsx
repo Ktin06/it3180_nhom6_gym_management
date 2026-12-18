@@ -1,9 +1,8 @@
-import { Alert, Button, Input, Select } from 'antd'
+import { Alert, Button, Input, Select, Typography } from 'antd'
 import { useState, type FormEvent } from 'react'
-import type { CalendarSession } from '../class-api'
 import { classClock, classDateKey } from '../class-time'
 import { INVALID_DATE_TEXT, isIsoDate } from '../../../services/time-text'
-import { managerClassApi, type RoomOption } from '../manager-class-api'
+import { managerClassApi, type ManagementSession, type RoomOption } from '../manager-class-api'
 import {
   changeTitles,
   dayDiff,
@@ -29,7 +28,7 @@ export function SessionChangeForm({
   onSubmit,
   onCancel,
 }: {
-  session: CalendarSession
+  session: ManagementSession
   kind: SessionChange
   rooms: RoomOption[]
   /** Chính form này đang gửi: khóa ô nhập để nội dung gõ thêm không bị mất khi form đóng. */
@@ -43,8 +42,9 @@ export function SessionChangeForm({
   // đổi giờ buổi); ô đã gõ thì giữ đúng điều đã gõ. Điều người dùng thấy trên form luôn là điều sẽ được gửi.
   const [edits, setEdits] = useState<TimeEdits>({})
   const [roomId, setRoomId] = useState<number>()
-  const [capacity, setCapacity] = useState('')
+  const [capacityEdit, setCapacityEdit] = useState<string>()
   const [error, setError] = useState('')
+  const capacity = capacityEdit ?? String(session.capacity)
 
   const latestDay = classDateKey(session.startAt)
   const date = edits.date ?? latestDay
@@ -100,6 +100,10 @@ export function SessionChangeForm({
       const value = Number(capacity)
       if (!Number.isInteger(value) || value < 1) {
         setError('Sức chứa phải là số nguyên lớn hơn 0.')
+        return
+      }
+      if (value < session.occupied) {
+        setError(`Sức chứa mới không được thấp hơn ${session.occupied} chỗ đang chiếm.`)
         return
       }
       onSubmit(() => managerClassApi.changeCapacity(session.id, value), 'Đã sửa sức chứa.')
@@ -168,16 +172,20 @@ export function SessionChangeForm({
         </div>
       )}
       {kind === 'capacity' && (
-        <label className="class-calendar-field">
-          Sức chứa mới
+        <div className="class-calendar-field">
+          <label htmlFor={`capacity-${session.id}`}>Sức chứa mới</label>
           <Input
+            id={`capacity-${session.id}`}
             type="number"
-            min={1}
+            min={Math.max(1, session.occupied)}
             disabled={saving}
             value={capacity}
-            onChange={(e) => unlessSaving(setCapacity)(e.target.value)}
+            onChange={(e) => unlessSaving(setCapacityEdit)(e.target.value)}
           />
-        </label>
+          <Typography.Text type="secondary">
+            Không thấp hơn {session.occupied} chỗ đang chiếm.
+          </Typography.Text>
+        </div>
       )}
       <Button type="primary" htmlType="submit" loading={saving} disabled={blocked && !saving}>
         Lưu thay đổi

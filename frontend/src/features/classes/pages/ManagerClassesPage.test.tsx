@@ -7,15 +7,15 @@ import { beginSession } from '../../../auth/session-store'
 import * as auth from '../../../auth/useAuth'
 import { http } from '../../../services/http'
 import { membersApi } from '../../members/api/members'
-import { classApi, type CalendarSession } from '../class-api'
+import { classApi } from '../class-api'
 import * as classTime from '../class-time'
-import { managerClassApi, type ClassSchedule } from '../manager-class-api'
+import { managerClassApi, type ClassSchedule, type ManagementSession } from '../manager-class-api'
 import { ManagerClassesPage } from './ManagerClassesPage'
 
 // 10:00 thứ Sáu 04/12/2026 giờ Việt Nam.
 const NOW = new Date('2026-12-04T03:00:00Z')
 
-function session(overrides: Partial<CalendarSession> = {}): CalendarSession {
+function session(overrides: Partial<ManagementSession> = {}): ManagementSession {
   return {
     id: 30,
     branchId: 1,
@@ -26,6 +26,8 @@ function session(overrides: Partial<CalendarSession> = {}): CalendarSession {
     startAt: '2026-12-05T11:00:00Z',
     endAt: '2026-12-05T12:00:00Z',
     status: 'SCHEDULED',
+    capacity: 20,
+    occupied: 0,
     ...overrides,
   }
 }
@@ -118,6 +120,13 @@ const dayB = () => screen.findByRole('region', { name: /6 tháng 12/ })
 const button = (within_: HTMLElement, name: string) =>
   within(within_).getByRole('button', { name: new RegExp(`${name}$`) })
 
+async function typeCapacity(user: ReturnType<typeof userEvent.setup>, value: string) {
+  const input = screen.getByLabelText('Sức chứa mới')
+  await user.clear(input)
+  await user.type(input, value)
+  return input
+}
+
 function page(content: ClassSchedule[]) {
   return { content, page: 0, size: 20, totalElements: content.length, totalPages: 1 }
 }
@@ -186,7 +195,7 @@ describe('quản lý lớp học M-04', () => {
     const user = renderPage()
 
     await user.click(await screen.findByRole('button', { name: 'Sửa sức chứa' }))
-    await user.type(screen.getByLabelText('Sức chứa mới'), '30')
+    await typeCapacity(user, '30')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
     expect(await screen.findByText('Sức chứa vượt sức chứa phòng (20 chỗ).')).toBeVisible()
@@ -342,7 +351,7 @@ describe('quản lý lớp học M-04', () => {
     const user = renderPage()
 
     await user.click(await screen.findByRole('button', { name: 'Sửa sức chứa' }))
-    await user.type(screen.getByLabelText('Sức chứa mới'), '18')
+    await typeCapacity(user, '18')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
     const from = screen.getByLabelText('Từ ngày')
     await user.clear(from)
@@ -373,7 +382,7 @@ describe('quản lý lớp học M-04', () => {
     const user = renderPage()
 
     await user.click((await screen.findAllByRole('button', { name: 'Sửa sức chứa' }))[0])
-    await user.type(screen.getByLabelText('Sức chứa mới'), '18')
+    await typeCapacity(user, '18')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
     await user.click(screen.getByRole('button', { name: 'Đổi giờ' }))
     const start = within(screen.getByRole('form', { name: 'Đổi giờ' })).getByLabelText('Bắt đầu')
@@ -427,7 +436,7 @@ describe('quản lý lớp học M-04', () => {
     const user = renderPage()
 
     await user.click(button(await dayA(), 'Sửa sức chứa'))
-    await user.type(screen.getByLabelText('Sức chứa mới'), '18')
+    await typeCapacity(user, '18')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
     await user.click(button(await dayB(), 'Đổi giờ'))
     const start = () =>
@@ -450,7 +459,7 @@ describe('quản lý lớp học M-04', () => {
   })
 
   it('TC-F8.7.1-11c: hủy buổi xong mà lịch mới chưa về thì buổi đã hiện Đã hủy và không còn nút sửa hay hủy', async () => {
-    const reload = deferred<CalendarSession[]>()
+    const reload = deferred<ManagementSession[]>()
     vi.spyOn(managerClassApi, 'sessions')
       .mockResolvedValueOnce([session()])
       .mockReturnValueOnce(reload.promise)
@@ -626,8 +635,7 @@ describe('quản lý lớp học M-04', () => {
     const user = renderPage()
 
     await user.click(await screen.findByRole('button', { name: 'Sửa sức chứa' }))
-    const input = screen.getByLabelText('Sức chứa mới')
-    await user.type(input, '18')
+    const input = await typeCapacity(user, '18')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
     await waitFor(() => expect(input).toBeDisabled())
@@ -645,7 +653,7 @@ describe('quản lý lớp học M-04', () => {
   })
 
   it('TC-F8.7.1-07e: lưu sức chứa xong mà lịch mới chưa về thì các nút của buổi đó khóa, có lịch mới thì mở lại', async () => {
-    const reload = deferred<CalendarSession[]>()
+    const reload = deferred<ManagementSession[]>()
     vi.spyOn(managerClassApi, 'sessions')
       .mockResolvedValueOnce([session(), sessionB])
       .mockReturnValueOnce(reload.promise)
@@ -654,7 +662,7 @@ describe('quản lý lớp học M-04', () => {
 
     const day = await dayA()
     await user.click(button(day, 'Sửa sức chứa'))
-    await user.type(screen.getByLabelText('Sức chứa mới'), '18')
+    await typeCapacity(user, '18')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
     expect(await screen.findByText('Đã sửa sức chứa.')).toBeVisible()
@@ -669,7 +677,7 @@ describe('quản lý lớp học M-04', () => {
   })
 
   it('TC-F8.7.1-07f: sức chứa bị từ chối mà lịch mới chưa về thì form còn nguyên số vừa nhập, nút lưu khóa tới khi có lịch mới', async () => {
-    const reload = deferred<CalendarSession[]>()
+    const reload = deferred<ManagementSession[]>()
     vi.spyOn(managerClassApi, 'sessions')
       .mockResolvedValueOnce([session()])
       .mockReturnValueOnce(reload.promise)
@@ -679,7 +687,7 @@ describe('quản lý lớp học M-04', () => {
     const user = renderPage()
 
     await user.click(await screen.findByRole('button', { name: 'Sửa sức chứa' }))
-    await user.type(screen.getByLabelText('Sức chứa mới'), '30')
+    await typeCapacity(user, '30')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
     expect(await screen.findByText('Sức chứa vượt sức chứa phòng (20 chỗ).')).toBeVisible()
@@ -704,7 +712,7 @@ describe('quản lý lớp học M-04', () => {
     const user = renderInApp()
 
     await user.click(button(await dayA(), 'Sửa sức chứa'))
-    await user.type(screen.getByLabelText('Sức chứa mới'), '18')
+    await typeCapacity(user, '18')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
     await leavePageAndReturn(user)
 
@@ -768,7 +776,7 @@ describe('quản lý lớp học M-04', () => {
     const user = renderPage('SUPER_ADMIN')
 
     await user.click(await screen.findByRole('button', { name: 'Sửa sức chứa' }))
-    await user.type(screen.getByLabelText('Sức chứa mới'), '18')
+    await typeCapacity(user, '18')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
     await user.click(screen.getByRole('combobox', { name: 'Chi nhánh' }))
     await user.click(await screen.findByTitle('Chi nhánh 2'))
@@ -794,7 +802,7 @@ describe('quản lý lớp học M-04', () => {
     const user = renderPage()
 
     await user.click(await screen.findByRole('button', { name: 'Sửa sức chứa' }))
-    await user.type(screen.getByLabelText('Sức chứa mới'), '18')
+    await typeCapacity(user, '18')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
     await user.click(screen.getByRole('button', { name: 'Xem lịch' }))
 
@@ -1098,7 +1106,7 @@ describe('quản lý lớp học M-04', () => {
     const user = renderPage()
 
     await user.click(button(await dayA(), 'Sửa sức chứa'))
-    await user.type(screen.getByLabelText('Sức chứa mới'), '18')
+    await typeCapacity(user, '18')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
     await user.click(button(await dayB(), 'Đổi giờ'))
     const form = () => screen.getByRole('form', { name: 'Đổi giờ' })
@@ -1250,7 +1258,7 @@ describe('quản lý lớp học M-04', () => {
     const user = renderPage()
 
     await user.click(await screen.findByRole('button', { name: 'Sửa sức chứa' }))
-    await user.type(screen.getByLabelText('Sức chứa mới'), '18')
+    await typeCapacity(user, '18')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
     const saved = await screen.findByText('Đã sửa sức chứa.')
     expect(saved.closest('.ant-alert')).toHaveTextContent(
@@ -1326,5 +1334,30 @@ describe('quản lý lớp học M-04', () => {
     expect(unlocked.closest('.ant-alert')).toHaveTextContent(
       'Lượt gỡ khóa đặt lớp của Trần Thị Mai (HV000007)',
     )
+  })
+
+  it('TC-F8.7.1-13b: thẻ buổi hiện sĩ số và form sửa sức chứa điền sẵn giá trị cũ kèm giới hạn chỗ đang chiếm', async () => {
+    vi.spyOn(managerClassApi, 'sessions').mockResolvedValue([
+      session({ capacity: 20, occupied: 7 }),
+    ])
+    const changeCapacity = vi.spyOn(managerClassApi, 'changeCapacity').mockResolvedValue()
+    const user = renderPage()
+
+    expect(await screen.findByText('Sĩ số 7/20')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Sửa sức chứa' }))
+    const form = screen.getByRole('form', { name: 'Sửa sức chứa' })
+    expect(within(form).getByLabelText('Sức chứa mới')).toHaveValue(20)
+    expect(within(form).getByText('Không thấp hơn 7 chỗ đang chiếm.')).toBeVisible()
+
+    await typeCapacity(user, '6')
+    await user.click(within(form).getByRole('button', { name: 'Lưu thay đổi' }))
+    expect(
+      await within(form).findByText('Sức chứa mới không được thấp hơn 7 chỗ đang chiếm.'),
+    ).toBeVisible()
+    expect(changeCapacity).not.toHaveBeenCalled()
+
+    await typeCapacity(user, '7')
+    await user.click(within(form).getByRole('button', { name: 'Lưu thay đổi' }))
+    await waitFor(() => expect(changeCapacity).toHaveBeenCalledWith(30, 7))
   })
 })

@@ -37,6 +37,10 @@ public final class ClassDtos {
     public record CalendarSession(Long id, Long branchId, String branchName, String className, String roomName,
         String trainerName, OffsetDateTime startAt, OffsetDateTime endAt, String status) {}
 
+    public record ManagementSession(Long id, Long branchId, String branchName, String className, String roomName,
+        String trainerName, OffsetDateTime startAt, OffsetDateTime endAt, String status, Integer capacity,
+        Integer occupied) {}
+
     public record MemberSession(Long id, Long branchId, String branchName, String className, String roomName,
         String trainerName, OffsetDateTime startAt, OffsetDateTime endAt, String status, Integer capacity,
         Integer remaining, Long bookingId, String bookingStatus, OffsetDateTime originalStartAt) {}
