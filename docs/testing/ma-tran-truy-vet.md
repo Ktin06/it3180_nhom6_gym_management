@@ -16,18 +16,18 @@
 | F6 | 5 | 5 | 16 | 16 | 0 | 26 |
 | F7 | 5 | 5 | 34 | 34 | 0 | 77 |
 | F8 | 9 | 9 | 56 | 56 | 0 | 142 |
-| F9 | 7 | 7 | 68 | 68 | 0 | 255 |
+| F9 | 7 | 7 | 69 | 69 | 0 | 257 |
 | F10 | 5 | 4 | 25 | 25 | 0 | 61 |
 | F11 | 6 | 7 | 47 | 47 | 0 | 60 |
 | F12 | 6 | 7 | 53 | 53 | 0 | 94 |
 | F13 | 5 | 7 | 63 | 63 | 0 | 108 |
 | F14 | 5 | 5 | 48 | 48 | 0 | 82 |
 | F15 | 6 | 6 | 41 | 41 | 0 | 58 |
-| F16 | 5 | 6 | 40 | 40 | 0 | 61 |
+| F16 | 5 | 6 | 41 | 41 | 0 | 62 |
 | F17 | 3 | 5 | 26 | 26 | 0 | 46 |
 | F18 | 8 | 9 | 50 | 50 | 0 | 82 |
 | F19 | 4 | 4 | 33 | 33 | 0 | 53 |
-| **Tổng** | **105** | **114** | **795** | **795** | **0** | **1842** |
+| **Tổng** | **105** | **114** | **797** | **797** | **0** | **1845** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -1615,6 +1615,9 @@ Không có.
       - TC-F9.5.1-05a `WorkoutLogApiIntegrationTest#forbiddenAndNotFound`
     - AC-F9.5.1-06 Từ chối người không phải PT
       - TC-F9.5.1-06a `WorkoutLogApiIntegrationTest#otherRolesForbidden`
+    - AC-F9.5.1-07 Xem lại nhật ký tập đã ghi trong tab Nhật ký tập (BR-F9.10)
+      - TC-F9.5.1-07a `features/trainer/pages/TrainerStudentsPage.test.tsx › TC-F9.5.1-07a: mở tab Nhật ký tập hiện nhật ký 30 ngày gần n`
+      - TC-F9.5.1-07b `features/trainer/pages/TrainerStudentsPage.test.tsx › TC-F9.5.1-07b: tab Nhật ký tập không có dữ liệu 30 ngày gần `
 - **UC-F9.6** Xem tiến độ học viên
   - **US-F9.6.1** Xem tiến độ học viên (#169) ✅ mọi AC có TC
     - AC-F9.6.1-01 Hội viên xem tiến độ của chính mình (BR-F9.12)
@@ -2613,6 +2616,8 @@ Không có.
     - AC-F16.4.1-09 Gói hết hạn chưa đủ 30 ngày (BR-F16-09)
       - TC-F16.4.1-09a `RetentionReportIntegrationTest#pendingWindowBoundary`
       - TC-F16.4.1-09b `features/reports/pages/ReportsPage.test.tsx › TC-F16.4.1-08b, TC-F16.4.1-09b: bảng giữ chân hiện ghi chú k`
+    - AC-F16.4.1-10 Dòng tổng mọi loại gói (BR-F16-09)
+      - TC-F16.4.1-10a `features/reports/pages/ReportsPage.test.tsx › TC-F16.4.1-10a: dòng tổng Tỷ lệ giữ chân hiện nhãn Tất cả lo`
 - **UC-F16.5** Xuất báo cáo ra Excel và PDF
   - **US-F16.5.1** Quản lý xuất báo cáo (Không có issue riêng (ADR 0015)) ✅ mọi AC có TC
     - AC-F16.5.1-01 Xuất Excel khớp số trên màn hình (BR-F16-11)
@@ -4057,6 +4062,8 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.5.1-04b | AC-F9.5.1-04 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `WorkoutLogApiIntegrationTest#invalidInput` |
 | TC-F9.5.1-05a | AC-F9.5.1-05 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `WorkoutLogApiIntegrationTest#forbiddenAndNotFound` |
 | TC-F9.5.1-06a | AC-F9.5.1-06 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `WorkoutLogApiIntegrationTest#otherRolesForbidden` |
+| TC-F9.5.1-07a | AC-F9.5.1-07 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `features/trainer/pages/TrainerStudentsPage.test.tsx › TC-F9.5.1-07a: mở tab Nhật ký tập hiện nhật ký 30 ngày gần n` |
+| TC-F9.5.1-07b | AC-F9.5.1-07 | US-F9.5.1 | UC-F9.5 | BR-F9.10, BR-F9.11 | `features/trainer/pages/TrainerStudentsPage.test.tsx › TC-F9.5.1-07b: tab Nhật ký tập không có dữ liệu 30 ngày gần ` |
 | TC-F9.6.1-01a | AC-F9.6.1-01 | US-F9.6.1 | UC-F9.6 | BR-F9.12, BR-F9.10, BR-F9.13 | `ProgressApiIntegrationTest#memberSeesOnlyOwn` |
 | TC-F9.6.1-01b | AC-F9.6.1-01 | US-F9.6.1 | UC-F9.6 | BR-F9.12, BR-F9.10, BR-F9.13 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.6.1-01b: tab tiến độ đọc tiến độ của chính hội viên` |
 | TC-F9.6.1-02a | AC-F9.6.1-02 | US-F9.6.1 | UC-F9.6 | BR-F9.10, BR-F9.12, BR-F9.13 | `ProgressApiIntegrationTest#trainerSeesStudentProgress` |
@@ -4620,6 +4627,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F16.4.1-08b | AC-F16.4.1-08 | US-F16.4.1 | UC-F16.4 | BR-F16-01, BR-F16-02, BR-F16-09, BR-F16-10 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.4.1-08b, TC-F16.4.1-09b: bảng giữ chân hiện ghi chú k` |
 | TC-F16.4.1-09a | AC-F16.4.1-09 | US-F16.4.1 | UC-F16.4 | BR-F16-09, BR-F16-01, BR-F16-02, BR-F16-10 | `RetentionReportIntegrationTest#pendingWindowBoundary` |
 | TC-F16.4.1-09b | AC-F16.4.1-09 | US-F16.4.1 | UC-F16.4 | BR-F16-09, BR-F16-01, BR-F16-02, BR-F16-10 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.4.1-08b, TC-F16.4.1-09b: bảng giữ chân hiện ghi chú k` |
+| TC-F16.4.1-10a | AC-F16.4.1-10 | US-F16.4.1 | UC-F16.4 | BR-F16-09, BR-F16-01, BR-F16-02, BR-F16-10 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.4.1-10a: dòng tổng Tỷ lệ giữ chân hiện nhãn Tất cả lo` |
 | TC-F16.5.1-01a | AC-F16.5.1-01 | US-F16.5.1 | UC-F16.5 | BR-F16-11, BR-F16-01, BR-F16-02, BR-F16-10 | `ReportExportIntegrationTest#exportPackagesXlsxMatchesViewApi` |
 | TC-F16.5.1-01b | AC-F16.5.1-01 | US-F16.5.1 | UC-F16.5 | BR-F16-11, BR-F16-01, BR-F16-02, BR-F16-10 | `features/reports/api/reports-api.test.ts › TC-F16.5.1-01b: exportReport gọi đúng endpoint với responseT` |
 | TC-F16.5.1-01c | AC-F16.5.1-01 | US-F16.5.1 | UC-F16.5 | BR-F16-11, BR-F16-01, BR-F16-02, BR-F16-10 | `ReportTableFactoryTest#excelWriterFormatsNumbersPercentNullAndEmptyReport` |
