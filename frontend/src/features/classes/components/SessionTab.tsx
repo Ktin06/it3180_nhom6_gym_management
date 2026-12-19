@@ -1,11 +1,11 @@
-import { Alert, Button, Popconfirm, Select } from 'antd'
+import { Alert, Button, Popconfirm, Select, Typography } from 'antd'
 import { useState } from 'react'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { CalendarFilters, CalendarLink, ClassCalendar, ClassQueryState } from '../ClassCalendar'
 import { besideTrigger, rowState, useClassActions, useStampedList } from '../class-actions'
-import { classApi, type CalendarFilter, type CalendarSession } from '../class-api'
+import { classApi, type CalendarFilter } from '../class-api'
 import { classDateKey, classNow, useClassClock } from '../class-time'
-import { managerClassApi } from '../manager-class-api'
+import { managerClassApi, type ManagementSession } from '../manager-class-api'
 import { changeTitles, sessionRequestTitle, type SessionChange } from '../session-change'
 import { ClassNotices } from './ClassNotices'
 import { SessionChangeForm } from './SessionChangeForm'
@@ -40,20 +40,20 @@ function BranchSessions({
   const clock = Math.max(now.getTime(), checkedAt)
   const loaded = calendar.shown
   // Buổi vừa hủy xong hiện ngay Đã hủy, không chờ danh sách mới.
-  const sessions = loaded?.data.map((session): CalendarSession => {
+  const sessions = loaded?.data.map((session): ManagementSession => {
     const { becomes } = rowState(ledger, session.id, loaded.revision)
-    return becomes === 'CANCELLED' ? { ...session, status: 'CANCELLED' } : session
+    return becomes === 'CANCELLED' ? { ...session, status: 'CANCELLED', occupied: 0 } : session
   })
 
   /** Hộp thoại hay form mở từ trước giờ bắt đầu mà bấm sau giờ bắt đầu thì không gửi. */
-  const refuseStarted = (session: CalendarSession) => () => {
+  const refuseStarted = (session: ManagementSession) => () => {
     const at = classNow().getTime()
     if (Date.parse(session.startAt) > at) return undefined
     setCheckedAt(at)
     return 'Chỉ buổi chưa bắt đầu mới có thể thay đổi hoặc hủy.'
   }
 
-  function sessionActions(session: CalendarSession) {
+  function sessionActions(session: ManagementSession) {
     if (session.status === 'CANCELLED' || !loaded) return null
     const upcoming = Date.parse(session.startAt) > clock
     const dayOver = classDateKey(new Date(clock)) > classDateKey(session.startAt)
@@ -157,7 +157,17 @@ function BranchSessions({
         empty={!sessions?.length}
         emptyLabel="Không có buổi học trong khoảng ngày đã chọn."
       />
-      <ClassCalendar sessions={sessions ?? []} action={sessionActions} />
+      <ClassCalendar
+        sessions={sessions ?? []}
+        meta={(session) => (
+          <div>
+            <Typography.Text type="secondary">
+              Sĩ số {session.occupied}/{session.capacity}
+            </Typography.Text>
+          </div>
+        )}
+        action={sessionActions}
+      />
     </>
   )
 }

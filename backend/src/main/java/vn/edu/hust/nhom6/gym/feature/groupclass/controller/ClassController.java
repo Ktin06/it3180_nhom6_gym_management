@@ -45,9 +45,9 @@ public class ClassController {
 
     @GetMapping("/class-sessions")
     @PreAuthorize("hasAnyRole('BRANCH_MANAGER','SUPER_ADMIN')")
-    @Operation(summary = "Lịch buổi học cho màn quản lý, gồm cả buổi đã hoàn thành",
+    @Operation(summary = "Lịch buổi học cho màn quản lý, gồm cả buổi đã hoàn thành và sĩ số",
         description = "Quản lý luôn nhận chi nhánh mình, branchId bị bỏ qua; chủ chuỗi lọc theo branchId hoặc xem mọi chi nhánh.")
-    public List<CalendarSession> managementCalendar(Authentication auth,
+    public List<ManagementSession> managementCalendar(Authentication auth,
             @RequestParam(required = false) @Positive Long branchId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {

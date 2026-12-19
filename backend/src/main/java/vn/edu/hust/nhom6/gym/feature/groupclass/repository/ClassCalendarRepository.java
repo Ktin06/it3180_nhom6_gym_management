@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.feature.groupclass.dto.ClassDtos.BranchOption;
 import vn.edu.hust.nhom6.gym.feature.groupclass.dto.ClassDtos.CalendarSession;
+import vn.edu.hust.nhom6.gym.feature.groupclass.dto.ClassDtos.ManagementSession;
 import vn.edu.hust.nhom6.gym.feature.groupclass.dto.ClassDtos.MemberSession;
 
 @Repository
@@ -18,6 +19,11 @@ public class ClassCalendarRepository {
     private static final String SESSION_COLUMNS = """
         s.id,s.branch_id,b.name branch_name,t.name class_name,r.name room_name,st.full_name trainer_name,
         s.start_at,s.end_at,s.status
+        """;
+
+    private static final String OCCUPIED_COUNT = """
+        (SELECT count(*) FROM class_bookings occupied
+            WHERE occupied.class_session_id=s.id AND occupied.status IN ('BOOKED','ATTENDED','NO_SHOW'))
         """;
 
     private static final String SESSION_TABLES = """
@@ -54,11 +60,12 @@ public class ClassCalendarRepository {
             + " " + PUBLIC_FILTERS + ORDERED, dates(start, end).addValue("branch", branch).getValues(), CalendarSession.class);
     }
 
-    /** Mọi trạng thái, gồm COMPLETED: màn quản lý cần mở điểm danh của buổi đã hoàn thành. */
-    public List<CalendarSession> managementSessions(Long branch, OffsetDateTime start, OffsetDateTime end) {
-        return classes.rows("SELECT " + SESSION_COLUMNS + SESSION_TABLES + " WHERE " + DATE_RANGE
+    /** Mọi trạng thái, gồm COMPLETED: màn quản lý cần mở điểm danh và xem sĩ số (BR-F8.1-03). */
+    public List<ManagementSession> managementSessions(Long branch, OffsetDateTime start, OffsetDateTime end) {
+        return classes.rows("SELECT " + SESSION_COLUMNS + ",s.capacity," + OCCUPIED_COUNT + " occupied "
+            + SESSION_TABLES + " WHERE " + DATE_RANGE
             + " AND b.status='ACTIVE' AND (:branch::bigint IS NULL OR s.branch_id=:branch)" + ORDERED,
-            dates(start, end).addValue("branch", branch).getValues(), CalendarSession.class);
+            dates(start, end).addValue("branch", branch).getValues(), ManagementSession.class);
     }
 
     public List<CalendarSession> trainerSessions(long actorId, long branch, OffsetDateTime start, OffsetDateTime end) {
@@ -76,9 +83,7 @@ public class ClassCalendarRepository {
     public List<MemberSession> memberSessions(long member, Long branch, OffsetDateTime start, OffsetDateTime end) {
         return classes.rows("SELECT " + SESSION_COLUMNS + """
             ,s.capacity,own.id booking_id,own.status booking_status,s.original_start_at,
-            GREATEST(0,s.capacity-(SELECT count(*) FROM class_bookings occupied
-                WHERE occupied.class_session_id=s.id AND occupied.status IN ('BOOKED','ATTENDED','NO_SHOW'))) remaining
-            """ + SESSION_TABLES + """
+            GREATEST(0,s.capacity-""" + OCCUPIED_COUNT + ") remaining " + SESSION_TABLES + """
             LEFT JOIN LATERAL (
                 SELECT cb.id,cb.status FROM class_bookings cb WHERE cb.class_session_id=s.id AND cb.member_id=:member
                 ORDER BY (cb.status<>'CANCELLED') DESC,cb.id DESC LIMIT 1
