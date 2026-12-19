@@ -37,10 +37,10 @@ F16 **chỉ đọc**: không tạo, sửa dữ liệu nào, không ghi nhật k�
 | Vai trò | Được làm |
 | --- | --- |
 | Quản lý chi nhánh | Xem và xuất bốn báo cáo của chi nhánh mình |
-| Chủ chuỗi | Chọn một chi nhánh rồi xem và xuất như quản lý. Xem toàn chuỗi (cộng mọi chi nhánh) là việc S3-28 của F18 |
+| Chủ chuỗi | Chọn một chi nhánh rồi xem và xuất như quản lý. Bỏ trống chi nhánh thì xem toàn chuỗi (cộng mọi chi nhánh), phần này do F18 thêm (S3-28, BR-F18-12) |
 | Lễ tân, Huấn luyện viên, Hội viên | Không vào được M-16, mọi API F16 trả `403` |
 
-**Ngoài phạm vi:** báo cáo toàn chuỗi và so sánh giữa chi nhánh (F18, S3-28); doanh thu theo từng sản phẩm, giá vốn, lãi gộp, xuất nhập tồn (F12 chỉ có tổng bán hàng trong F16); chi phí bảo trì (F11), lương (F13); dự báo, phân tích nguy cơ bỏ tập (bản chốt phạm vi dòng 137, không AI); gửi báo cáo tự động qua email; báo cáo đặt lịch chạy định kỳ.
+**Ngoài phạm vi:** báo cáo toàn chuỗi (F18 thêm trên cùng API, BR-F18-12) và so sánh giữa chi nhánh (F18, S3-28); doanh thu theo từng sản phẩm, giá vốn, lãi gộp, xuất nhập tồn (F12 chỉ có tổng bán hàng trong F16); chi phí bảo trì (F11), lương (F13); dự báo, phân tích nguy cơ bỏ tập (bản chốt phạm vi dòng 137, không AI); gửi báo cáo tự động qua email; báo cáo đặt lịch chạy định kỳ.
 
 ---
 
@@ -57,7 +57,7 @@ F16 **chỉ đọc**: không tạo, sửa dữ liệu nào, không ghi nhật k�
 UC-F16.1 đến UC-F16.4 dùng chung bộ lọc và quy tắc phân quyền (BR-F16-01, BR-F16-02). Các ngoại lệ chung (E1, E2, E3, E5 dưới đây) áp cho cả bốn, mỗi UC chỉ ghi phần riêng.
 
 **Ngoại lệ chung của UC-F16.1 đến UC-F16.5:**
-- **E1 – 400:** thiếu `from` hoặc `to`; sai định dạng ngày (`YYYY-MM-DD`); `branchId` không phải số dương. Chủ chuỗi không gửi `branchId`: *"Chủ chuỗi cần chọn chi nhánh để xem báo cáo."*
+- **E1 – 400:** thiếu `from` hoặc `to`; sai định dạng ngày (`YYYY-MM-DD`); `branchId` không phải số dương. Chủ chuỗi không gửi `branchId` không phải lỗi: hệ thống trả báo cáo toàn chuỗi (BR-F16-01, BR-F18-12).
 - **E2 – 401/403:** chưa đăng nhập (401); vai trò không phải Quản lý chi nhánh, Chủ chuỗi (403) *"Bạn không có quyền thực hiện thao tác này."*
 - **E3 – 404:** chủ chuỗi chọn chi nhánh không tồn tại: *"Không tìm thấy chi nhánh."* (thông báo có sẵn của `BranchLookupService`, dùng chung với F6)
 - **E5 – 422:** vi phạm BR-F16-02, mỗi trường hợp một thông báo:
@@ -142,8 +142,8 @@ UC-F16.1 đến UC-F16.4 dùng chung bộ lọc và quy tắc phân quyền (BR-
     - **Then** Biểu đồ có 2 cột theo thứ tự "PT 10 buổi", "Gym 1 tháng"; cột "PT 10 buổi" dài nhất; mỗi cột ghi tên gói và doanh thu dạng `3.000.000 đ`; kỳ rỗng thì biểu đồ hiện *"Không có số liệu trong kỳ đã chọn."*
 
 ##### US-F16.1.2: Lọc kỳ và chi nhánh dùng chung
-- **User story:** Là **chủ chuỗi**, tôi muốn **chọn chi nhánh và kỳ cho mọi báo cáo**, để **xem từng chi nhánh trước khi có báo cáo toàn chuỗi**.
-- **BR liên quan:** BR-F16-01, BR-F16-02
+- **User story:** Là **chủ chuỗi**, tôi muốn **chọn chi nhánh và kỳ cho mọi báo cáo**, để **xem riêng từng chi nhánh hoặc cả chuỗi**.
+- **BR liên quan:** BR-F16-01, BR-F16-02, BR-F18-12
 - **Version / Sprint:** v3 / Sprint 3
 - **Issue:** Không có issue riêng (ADR 0015)
 - **Tiêu chí chấp nhận:**
@@ -152,10 +152,10 @@ UC-F16.1 đến UC-F16.4 dùng chung bộ lọc và quy tắc phân quyền (BR-
     - **Given** Chủ chuỗi đã đăng nhập; chi nhánh 2 có số liệu
     - **When** Xem báo cáo với `branchId = 2`
     - **Then** Trả `200`, số liệu của chi nhánh 2
-  - **AC-F16.1.2-02: Chủ chuỗi thiếu chi nhánh hoặc chi nhánh không tồn tại** (BR-F16-01)
+  - **AC-F16.1.2-02: Chủ chuỗi bỏ trống chi nhánh xem toàn chuỗi; chi nhánh không tồn tại** (BR-F16-01, BR-F18-12)
     - **Given** Chủ chuỗi
     - **When** Gửi không có `branchId`; rồi gửi `branchId = 999` (không tồn tại)
-    - **Then** Lần lượt trả `400` *"Chủ chuỗi cần chọn chi nhánh để xem báo cáo."* và `404` *"Không tìm thấy chi nhánh."* (thông báo có sẵn của `BranchLookupService`, dùng chung với F6)
+    - **Then** Lần đầu trả `200`, `scope = CHAIN`, `branch` rỗng, số liệu cộng mọi chi nhánh (BR-F18-12); lần sau trả `404` *"Không tìm thấy chi nhánh."* (thông báo có sẵn của `BranchLookupService`, dùng chung với F6)
   - **AC-F16.1.2-03: Vai trò không được xem** (BR-F16-01)
     - **Given** Người gọi là lễ tân, huấn luyện viên, hội viên; hoặc không có token
     - **When** Gọi bất kỳ API F16
@@ -449,7 +449,7 @@ UC-F16.1 đến UC-F16.4 dùng chung bộ lọc và quy tắc phân quyền (BR-
 
 - **BR-F16-01:** Phân quyền (S3), giống Dashboard F6:
   - `BRANCH_MANAGER`: luôn xem chi nhánh của mình (`staff.branch_id`); `branchId` gửi lên bị bỏ qua.
-  - `SUPER_ADMIN`: bắt buộc gửi `branchId`; thiếu trả `400`, chi nhánh không tồn tại trả `404`. Chi nhánh `INACTIVE` vẫn xem được để xem số liệu cũ. Khi S3-28 (F18) gộp, chủ chuỗi được bỏ trống `branchId` để xem toàn chuỗi; F16 không làm phần này.
+  - `SUPER_ADMIN`: gửi `branchId` để xem một chi nhánh; chi nhánh không tồn tại trả `404`. Chi nhánh `INACTIVE` vẫn xem được để xem số liệu cũ. Bỏ trống `branchId` thì xem toàn chuỗi (`scope = CHAIN`) theo BR-F18-12 của F18 (S3-28); câu "chủ chuỗi bắt buộc gửi `branchId`, thiếu trả `400`" của bản trước không còn áp dụng.
   - `RECEPTIONIST`, `TRAINER`, `MEMBER`: `403` trên mọi API F16.
 - **BR-F16-02:** Kỳ báo cáo gồm `from` và `to` là **ngày theo giờ Việt Nam**, tính cả hai ngày. Thời điểm (`timestamptz`) được đổi sang ngày Việt Nam trước khi so (như BR-F6.4); mốc "hôm nay" do ứng dụng tính, không dùng `CURRENT_DATE` của PostgreSQL. Ràng buộc kiểm **theo thứ tự**, gặp lỗi đầu tiên thì dừng và trả thông báo của lỗi đó: (1) `from ≤ to`; (2) `to ≤ hôm nay`; (3) `to − from + 1 ≤ 366` ngày. Giới hạn 366 ngày là hằng số trong mã (bản chốt không có dấu `*`), để báo cáo phản hồi kịp NF1 và vừa một năm nhuận. Màn hình mặc định từ ngày 1 tháng hiện tại đến hôm nay.
 - **BR-F16-03:** Doanh thu chỉ tính hóa đơn `invoices.status = PAID`, chi nhánh là `invoices.branch_id`, ngày là ngày Việt Nam của `invoices.paid_at`. Hóa đơn `PENDING`, `CANCELLED`, `REFUNDED` không tính. Truy vấn dùng `LEFT JOIN members` để không bỏ sót hóa đơn khách lẻ, hóa đơn bán hàng (`member_id` rỗng, BR-F12-16). Với cùng một ngày, "Tổng cộng" của F16 bằng doanh thu ngày đó trên Dashboard F6 (F6 cộng `payments.amount` theo `payments.paid_at`; mỗi hóa đơn `PAID` có một phiếu thu, `invoices.paid_at` gán cùng lúc), để người kiểm thử đối chiếu được. Báo cáo đọc trạng thái **hiện tại**: hóa đơn bị hoàn tiền sau kỳ thì không còn trong báo cáo của kỳ đó nữa, vì hoàn tiền chỉ để sửa thu nhầm (bản chốt phạm vi dòng 131).
@@ -666,7 +666,7 @@ Vai trò viết tắt: QL = Quản lý chi nhánh, CC = Chủ chuỗi. Lễ tân
 | --- | --- | --- | --- |
 | `from` | Có | `YYYY-MM-DD` (ngày Việt Nam) | Thiếu, sai định dạng: `400` |
 | `to` | Có | `YYYY-MM-DD` | Thiếu, sai định dạng: `400`; `from > to`, `to > hôm nay`, kỳ > 366 ngày: `422` (BR-F16-02) |
-| `branchId` | CC bắt buộc; QL bỏ qua | số dương | Không dương: `400`; CC thiếu: `400`; không tồn tại: `404` (BR-F16-01) |
+| `branchId` | CC không bắt buộc (bỏ trống là toàn chuỗi, BR-F18-12); QL bỏ qua | số dương | Không dương: `400`; không tồn tại: `404` (BR-F16-01) |
 
 Phần đầu chung của mọi phản hồi xem (API 1–4):
 
@@ -678,6 +678,8 @@ Phần đầu chung của mọi phản hồi xem (API 1–4):
   "generatedAt": "2026-12-02T03:15:00Z"
 }
 ```
+
+F18 thêm trường `scope` vào phần đầu: `BRANCH` khi xem một chi nhánh, `CHAIN` khi chủ chuỗi bỏ trống `branchId`; với `CHAIN` thì `branch` rỗng (BR-F18-12).
 
 Tiền là số nguyên VND (kiểu `long` cho tổng, R4). Tỷ lệ là phần trăm 1 chữ số thập phân hoặc `null` (R5).
 
@@ -770,7 +772,6 @@ Lỗi trả `ProblemDetail` JSON như API xem (giao diện đọc lỗi từ blo
 | Mã | Khi nào | Thông báo |
 | --- | --- | --- |
 | `400` | Thiếu, sai định dạng `from`, `to`, `branchId`, `type`, `format` | Theo trường, hoặc như bảng trên |
-| `400` | CC không gửi `branchId` | *"Chủ chuỗi cần chọn chi nhánh để xem báo cáo."* |
 | `401` | Không có token, token hết hạn | |
 | `403` | Không phải QL, CC | *"Bạn không có quyền thực hiện thao tác này."* |
 | `404` | `branchId` không tồn tại | *"Không tìm thấy chi nhánh."* |

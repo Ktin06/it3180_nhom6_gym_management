@@ -2543,7 +2543,7 @@ Không có.
     - AC-F16.1.2-01 Chủ chuỗi chọn chi nhánh (BR-F16-01)
       - TC-F16.1.2-01a `ReportAccessIntegrationTest#ownerCanSelectBranch`
       - TC-F16.1.2-01b `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-01b, TC-F18.8.1-01b: báo cáo mặc định toàn chuỗi `
-    - AC-F16.1.2-02 Chủ chuỗi thiếu chi nhánh hoặc chi nhánh không tồn tại (BR-F16-01)
+    - AC-F16.1.2-02 Chủ chuỗi bỏ trống chi nhánh xem toàn chuỗi; chi nhánh không tồn tại (BR-F16-01, BR-F18-12)
       - TC-F16.1.2-02a `ReportAccessIntegrationTest#ownerMissingOrUnknownBranch`
     - AC-F16.1.2-03 Vai trò không được xem (BR-F16-01)
       - TC-F16.1.2-03a `ReportAccessIntegrationTest#forbiddenAndUnauthorizedRoles`
@@ -4578,17 +4578,17 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F16.1.1-07a | AC-F16.1.1-07 | US-F16.1.1 | UC-F16.1 | BR-F16-01, BR-F16-05, BR-F16-10, BR-F16-12 | `PackageReportIntegrationTest#emptyPeriodReturnsZeroTotals` |
 | TC-F16.1.1-07b | AC-F16.1.1-07 | US-F16.1.1 | UC-F16.1 | BR-F16-01, BR-F16-05, BR-F16-10, BR-F16-12 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.1-04b, TC-F16.1.1-07b: hiển thị bảng theo gói, 3 dò` |
 | TC-F16.1.1-08a | AC-F16.1.1-08 | US-F16.1.1 | UC-F16.1 | BR-F16-12, BR-F16-01, BR-F16-05, BR-F16-10 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.1-08a: biểu đồ cột CSS hiển thị đúng thứ tự doanh t` |
-| TC-F16.1.2-01a | AC-F16.1.2-01 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02 | `ReportAccessIntegrationTest#ownerCanSelectBranch` |
-| TC-F16.1.2-01b | AC-F16.1.2-01 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-01b, TC-F18.8.1-01b: báo cáo mặc định toàn chuỗi ` |
-| TC-F16.1.2-02a | AC-F16.1.2-02 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02 | `ReportAccessIntegrationTest#ownerMissingOrUnknownBranch` |
-| TC-F16.1.2-03a | AC-F16.1.2-03 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02 | `ReportAccessIntegrationTest#forbiddenAndUnauthorizedRoles` |
-| TC-F16.1.2-03b | AC-F16.1.2-03 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-03b: lễ tân không có mục Báo cáo trong menu và bị` |
-| TC-F16.1.2-04a | AC-F16.1.2-04 | US-F16.1.2 | UC-F16.1 | BR-F16-02, BR-F16-01 | `ReportScopeResolverTest#periodBoundariesAndMessages` |
-| TC-F16.1.2-04b | AC-F16.1.2-04 | US-F16.1.2 | UC-F16.1 | BR-F16-02, BR-F16-01 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-04b: chặn ngày kết thúc sau hôm nay, ngày bắt đầu` |
-| TC-F16.1.2-04c | AC-F16.1.2-04 | US-F16.1.2 | UC-F16.1 | BR-F16-02, BR-F16-01 | `ReportScopeResolverTest#multipleViolationsFollowRuleOrder` |
-| TC-F16.1.2-05a | AC-F16.1.2-05 | US-F16.1.2 | UC-F16.1 | BR-F16-02, BR-F16-01 | `ReportAccessIntegrationTest#missingOrInvalidParameters` |
-| TC-F16.1.2-06a | AC-F16.1.2-06 | US-F16.1.2 | UC-F16.1 | BR-F16-10, BR-F16-01, BR-F16-02 | `ReportReadOnlyIntegrationTest#viewApisAreStrictlyReadOnly` |
-| TC-F16.1.2-06b | AC-F16.1.2-06 | US-F16.1.2 | UC-F16.1 | BR-F16-10, BR-F16-01, BR-F16-02 | `ReportExportIntegrationTest#exportApiIsStrictlyReadOnly` |
+| TC-F16.1.2-01a | AC-F16.1.2-01 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02, BR-F18-12 | `ReportAccessIntegrationTest#ownerCanSelectBranch` |
+| TC-F16.1.2-01b | AC-F16.1.2-01 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02, BR-F18-12 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-01b, TC-F18.8.1-01b: báo cáo mặc định toàn chuỗi ` |
+| TC-F16.1.2-02a | AC-F16.1.2-02 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F18-12, BR-F16-02 | `ReportAccessIntegrationTest#ownerMissingOrUnknownBranch` |
+| TC-F16.1.2-03a | AC-F16.1.2-03 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02, BR-F18-12 | `ReportAccessIntegrationTest#forbiddenAndUnauthorizedRoles` |
+| TC-F16.1.2-03b | AC-F16.1.2-03 | US-F16.1.2 | UC-F16.1 | BR-F16-01, BR-F16-02, BR-F18-12 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-03b: lễ tân không có mục Báo cáo trong menu và bị` |
+| TC-F16.1.2-04a | AC-F16.1.2-04 | US-F16.1.2 | UC-F16.1 | BR-F16-02, BR-F16-01, BR-F18-12 | `ReportScopeResolverTest#periodBoundariesAndMessages` |
+| TC-F16.1.2-04b | AC-F16.1.2-04 | US-F16.1.2 | UC-F16.1 | BR-F16-02, BR-F16-01, BR-F18-12 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-04b: chặn ngày kết thúc sau hôm nay, ngày bắt đầu` |
+| TC-F16.1.2-04c | AC-F16.1.2-04 | US-F16.1.2 | UC-F16.1 | BR-F16-02, BR-F16-01, BR-F18-12 | `ReportScopeResolverTest#multipleViolationsFollowRuleOrder` |
+| TC-F16.1.2-05a | AC-F16.1.2-05 | US-F16.1.2 | UC-F16.1 | BR-F16-02, BR-F16-01, BR-F18-12 | `ReportAccessIntegrationTest#missingOrInvalidParameters` |
+| TC-F16.1.2-06a | AC-F16.1.2-06 | US-F16.1.2 | UC-F16.1 | BR-F16-10, BR-F16-01, BR-F16-02, BR-F18-12 | `ReportReadOnlyIntegrationTest#viewApisAreStrictlyReadOnly` |
+| TC-F16.1.2-06b | AC-F16.1.2-06 | US-F16.1.2 | UC-F16.1 | BR-F16-10, BR-F16-01, BR-F16-02, BR-F18-12 | `ReportExportIntegrationTest#exportApiIsStrictlyReadOnly` |
 | TC-F16.2.1-01a | AC-F16.2.1-01 | US-F16.2.1 | UC-F16.2 | BR-F16-06, BR-F16-07, BR-F16-01, BR-F16-02, BR-F16-10 | `TrainerReportIntegrationTest#countsPtSessionsAndCommission` |
 | TC-F16.2.1-01b | AC-F16.2.1-01 | US-F16.2.1 | UC-F16.2 | BR-F16-06, BR-F16-07, BR-F16-01, BR-F16-02, BR-F16-10 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.2.1-01b, TC-F16.3.1-01b, TC-F16.3.1-04b: chuyển tab h` |
 | TC-F16.2.1-02a | AC-F16.2.1-02 | US-F16.2.1 | UC-F16.2 | BR-F16-07, BR-F16-01, BR-F16-02, BR-F16-06, BR-F16-10 | `TrainerReportIntegrationTest#commissionUsesSnapshottedAmount` |
