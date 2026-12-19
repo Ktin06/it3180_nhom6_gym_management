@@ -113,7 +113,7 @@ Chức năng **F4 – Check-in tại quầy** là nghiệp vụ cốt lõi tại
     - **When** Người dùng gửi yêu cầu tra cứu.
     - **Then** Hệ thống trả về `400 Bad Request` kèm thông báo lỗi E1: *"Vui lòng nhập mã hội viên hợp lệ (ví dụ: HV000123) hoặc số điện thoại 10 chữ số."*; giao diện hiển thị câu thông báo lỗi này.
   - **AC-F4.1.1-04: Không tìm thấy hội viên hoặc hội viên thuộc chi nhánh khác** (E2, S3)
-    - **Given** Không có bản ghi hội viên khớp trong hệ thống, hoặc hội viên thuộc chi nhánh khác (`home_branch_id` khác chi nhánh của nhân viên thao tác).
+    - **Given** Không có bản ghi hội viên khớp trong hệ thống, hoặc hội viên thuộc chi nhánh khác (`home_branch_id` khác chi nhánh của nhân viên thao tác) và không thỏa **BR-F18-07**.
     - **When** Lễ tân thực hiện tra cứu.
     - **Then** Hệ thống trả về `404 Not Found` cùng câu thông báo thống nhất (E2): *"Không tìm thấy thông tin hội viên trong hệ thống. Vui lòng kiểm tra lại mã hoặc số điện thoại."* (không phân biệt giữa không tồn tại và khác chi nhánh để bảo mật dữ liệu – S3).
   - **AC-F4.1.1-05: Hồ sơ hội viên ngừng hoạt động** (E3)
@@ -282,9 +282,9 @@ Chức năng **F4 – Check-in tại quầy** là nghiệp vụ cốt lõi tại
     - **When** Chiều cùng ngày hội viên quay lại check-in lần nữa.
     - **Then** Hệ thống tái sử dụng đúng gói `SESSION` đã trừ buổi sáng nay để gắn vào lượt check-in mới (`session_deducted = false`), tuyệt đối không trừ buổi của gói thứ hai.
   - **AC-F4.2.1-15: Từ chối khi hồ sơ hội viên INACTIVE hoặc ngoài phạm vi** (E7, S3)
-    - **Given** Hồ sơ hội viên có `status = 'INACTIVE'` (dù vẫn còn gói tập `ACTIVE`); hoặc mã hội viên không tồn tại, hoặc hội viên thuộc chi nhánh khác.
+    - **Given** Hồ sơ hội viên có `status = 'INACTIVE'` (dù vẫn còn gói tập `ACTIVE`); hoặc mã hội viên không tồn tại, hoặc hội viên thuộc chi nhánh khác và không thỏa **BR-F18-07**.
     - **When** Thực hiện check-in.
-    - **Then** Trường hợp `INACTIVE`: trả về `422 Unprocessable Content` kèm thông báo E7: *"Hồ sơ hội viên này đã ngừng hoạt động. Vui lòng liên hệ quản lý để được hỗ trợ."* Trường hợp hội viên không tồn tại hoặc thuộc chi nhánh khác: trả về `404 Not Found` (S3).
+    - **Then** Trường hợp `INACTIVE`: trả về `422 Unprocessable Content` kèm thông báo E7: *"Hồ sơ hội viên này đã ngừng hoạt động. Vui lòng liên hệ quản lý để được hỗ trợ."* Trường hợp hội viên không tồn tại hoặc thuộc chi nhánh khác (không thỏa **BR-F18-07**): trả về `404 Not Found` (S3).
   - **AC-F4.2.1-16: Kiểm tra giờ mở cửa phòng tập** (BR-F4.4, E1)
     - **Given** Chi nhánh có cấu hình giờ mở cửa từ 06:00 đến 22:00 đọc từ cơ sở dữ liệu.
     - **When** Thực hiện check-in vào các mốc thời gian: 05:59, 06:00, 21:59, 22:00.

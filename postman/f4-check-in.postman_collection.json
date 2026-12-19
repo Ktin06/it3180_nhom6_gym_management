@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "F4 – Check-in tại quầy: tra cứu, check-in, check-out, lịch sử",
-    "description": "API của thẻ S2-11.1 và S2-11.2 (UC-F4.1 → UC-F4.5). baseUrl là địa chỉ máy chủ. Chạy tuần tự, trong giờ mở cửa CN01 (05:30 – 22:00 theo dữ liệu mẫu). Nhập token tại máy, không lưu lên Git. receptionistToken: lễ tân CN01; ownerToken: chủ chuỗi. Thư mục Tra cứu lưu memberId vào biến cho thư mục Check-in; Check-in lưu lastCheckinId cho thư mục Check-out. Check-in ghi dữ liệu thật (trừ buổi của HV999005): chạy lại cùng ngày thì KB2 trả sessionDeducted = false. Ghi arrived_at (UC-F4.3): xem classArrivals trong kết quả khi hội viên có chỗ BOOKED ở buổi CN01 bắt đầu trong [now − 15 phút, now + 60 phút].",
+    "description": "API của thẻ S2-11.1 và S2-11.2 (UC-F4.1 → UC-F4.5). baseUrl là địa chỉ máy chủ. Chạy tuần tự, trong giờ mở cửa CN01 (05:30 – 22:00 theo dữ liệu mẫu). Nhập token tại máy, không lưu lên Git. receptionistToken: lễ tân CN01; receptionistCn02Token: lễ tân CN02; ownerToken: chủ chuỗi. Thư mục Tra cứu lưu memberId vào biến cho thư mục Check-in; Check-in lưu lastCheckinId cho thư mục Check-out. Check-in ghi dữ liệu thật (trừ buổi của HV999005): chạy lại cùng ngày thì KB2 trả sessionDeducted = false. Ghi arrived_at (UC-F4.3): xem classArrivals trong kết quả khi hội viên có chỗ BOOKED ở buổi CN01 bắt đầu trong [now − 15 phút, now + 60 phút].",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -159,17 +159,17 @@
           ]
         },
         {
-          "name": "US-F4.1.1 E2 404 – Hội viên CN02 (HV999012)",
+          "name": "US-F4.1.1 E2 404 – Hội viên CN01 chỉ có gói riêng (HV997372) khi lễ tân CN02 tìm",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/checkins/search-member?keyword=HV999012",
-            "description": "Hội viên chi nhánh khác xử lý như không tìm thấy (S3).",
+            "url": "{{baseUrl}}/api/v1/checkins/search-member?keyword=HV997372",
+            "description": "Hội viên thuộc chi nhánh khác (CN01), chỉ có gói riêng CN01-TIME-30 và không thỏa BR-F18-07 nên lễ tân CN02 tra cứu xử lý như không tìm thấy (E2, S3).",
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{receptionistToken}}",
+                  "value": "{{receptionistCn02Token}}",
                   "type": "string"
                 }
               ]
