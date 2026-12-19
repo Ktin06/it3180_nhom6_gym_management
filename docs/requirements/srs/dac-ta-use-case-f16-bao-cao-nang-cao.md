@@ -376,6 +376,10 @@ UC-F16.1 đến UC-F16.4 dùng chung bộ lọc và quy tắc phân quyền (BR-
     - **Given** Hôm nay 02/12/2026; gói `TIME` hết hạn 25/11/2026, hội viên chưa mua gói mới
     - **When** Xem kỳ 01/11/2026–30/11/2026
     - **Then** Gói đó tính là chưa gia hạn; phản hồi có `pendingWindow = true` vì `to + 30 ngày` sau hôm nay, màn hình hiện ghi chú *"Hội viên còn tới 30 ngày sau ngày hết hạn để gia hạn, tỷ lệ của kỳ này có thể còn tăng."*
+  - **AC-F16.4.1-10: Dòng tổng mọi loại gói** (BR-F16-09)
+    - **Given** Kỳ 01/10/2026–31/10/2026 có 4 gói `TIME` (3 gia hạn), 0 gói `SESSION`, 2 gói `PT` (1 gia hạn); API trả `"total": { "expired": 6, "renewed": 4, "rate": 66.7 }` (bỏ khóa `packageType` khi rỗng theo mục 7.4)
+    - **When** Mở tab **Tỷ lệ giữ chân** và tải báo cáo của kỳ đó
+    - **Then** Dòng cuối bảng hiện nhãn in đậm *"Tất cả loại gói"* ở cột **Loại gói**, số `6`, `4` và tỷ lệ in đậm `66,7%`
 
 ---
 

@@ -129,7 +129,7 @@ export function createMockReportsApi(): ReportsGateway {
           { packageType: 'SESSION', expired: 0, renewed: 0, rate: null },
           { packageType: 'PT', expired: 2, renewed: 1, rate: 50.0 },
         ],
-        total: { packageType: null, expired: 6, renewed: 4, rate: 66.7 },
+        total: { expired: 6, renewed: 4, rate: 66.7 },
       }
     },
     async exportReport(type, format, query) {

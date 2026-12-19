@@ -254,7 +254,7 @@ describe('màn hình báo cáo nâng cao M-16 (F16)', () => {
             { packageType: 'SESSION', expired: 0, renewed: 0, rate: null },
             { packageType: 'PT', expired: 2, renewed: 1, rate: 50.0 },
           ],
-          total: { packageType: null, expired: 6, renewed: 4, rate: 66.7 },
+          total: { expired: 6, renewed: 4, rate: 66.7 },
         }}
       />,
     )
@@ -281,7 +281,7 @@ describe('màn hình báo cáo nâng cao M-16 (F16)', () => {
             { packageType: 'SESSION', expired: 0, renewed: 0, rate: null },
             { packageType: 'PT', expired: 0, renewed: 0, rate: null },
           ],
-          total: { packageType: null, expired: 0, renewed: 0, rate: null },
+          total: { expired: 0, renewed: 0, rate: null },
         }}
       />,
     )
@@ -315,5 +315,17 @@ describe('màn hình báo cáo nâng cao M-16 (F16)', () => {
     exportSpy.mockRejectedValueOnce(axiosProblem(422, 'Kỳ báo cáo tối đa 366 ngày.'))
     await user.click(screen.getByRole('button', { name: /Xuất PDF/ }))
     expect(await screen.findByText('Kỳ báo cáo tối đa 366 ngày.')).toBeInTheDocument()
+  })
+
+  it('TC-F16.4.1-10a: dòng tổng Tỷ lệ giữ chân hiện nhãn Tất cả loại gói và tỷ lệ in đậm khi API bỏ khóa packageType', async () => {
+    const user = userEvent.setup()
+    renderReportsPage('BRANCH_MANAGER')
+
+    await user.click(screen.getByRole('tab', { name: 'Tỷ lệ giữ chân' }))
+
+    const totalLabel = await screen.findByText('Tất cả loại gói')
+    expect(totalLabel.closest('strong')).not.toBeNull()
+    expect(screen.getByText('66,7%').closest('strong')).not.toBeNull()
+    expect(screen.getByText('75,0%').closest('strong')).toBeNull()
   })
 })

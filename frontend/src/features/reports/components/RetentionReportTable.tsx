@@ -34,21 +34,15 @@ export function RetentionReportTable({
         scroll={{ x: 560 }}
         pagination={false}
         locale={{
-          emptyText: loading
-            ? 'Đang tải tỷ lệ giữ chân…'
-            : 'Không có số liệu trong kỳ đã chọn.',
+          emptyText: loading ? 'Đang tải tỷ lệ giữ chân…' : 'Không có số liệu trong kỳ đã chọn.',
         }}
         columns={[
           {
             title: 'Loại gói',
             dataIndex: 'packageType',
             width: 200,
-            render: (type: ReportPackageType | null) =>
-              type === null ? (
-                <strong>Tất cả loại gói</strong>
-              ) : (
-                REPORT_PACKAGE_TYPE_LABELS[type]
-              ),
+            render: (type?: ReportPackageType | null) =>
+              type == null ? <strong>Tất cả loại gói</strong> : REPORT_PACKAGE_TYPE_LABELS[type],
           },
           { title: 'Số gói hết hạn', dataIndex: 'expired', width: 130, align: 'right' },
           { title: 'Đã gia hạn', dataIndex: 'renewed', width: 120, align: 'right' },
@@ -58,7 +52,7 @@ export function RetentionReportTable({
             width: 130,
             align: 'right',
             render: (rate: number | null, row) =>
-              row.packageType === null ? (
+              row.packageType == null ? (
                 <strong>{formatReportRate(rate)}</strong>
               ) : (
                 formatReportRate(rate)
