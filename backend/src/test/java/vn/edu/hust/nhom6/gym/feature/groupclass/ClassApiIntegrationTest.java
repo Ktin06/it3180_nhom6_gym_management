@@ -327,6 +327,27 @@ class ClassApiIntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-F8.3.1-02c: Hủy muộn lớp ở chi nhánh khác thì quản lý chi nhánh gốc thấy cả dòng khóa và gỡ khóa")
+    void lockAtOtherBranchIsLoggedUnderHomeBranch() throws Exception {
+        jdbc.update("INSERT INTO system_configs(branch_id,config_key,config_value) VALUES (?,'PENALTY_LIMIT_PER_MONTH','1')",
+            otherBranch);
+        long id = session(NOW.plusMinutes(60), 1);
+        jdbc.update("UPDATE class_sessions SET branch_id=? WHERE id=?", otherBranch, id);
+        var booking = bookings.book(actor(), id, member);
+        assertThat(bookings.cancel(actor(), booking.id()).bookingLockedUntil()).isNotNull();
+
+        attendance.unlock(manager(), member);
+
+        // Quản lý CN01 là chi nhánh gốc của hội viên; buổi lớp thuộc chi nhánh khác.
+        mvc.perform(get("/api/v1/audit-logs").param("entity", "members")
+                .header("Authorization", bearer(manager, "BRANCH_MANAGER")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content.length()").value(2))
+            .andExpect(jsonPath("$.content[0].action").value("CLASS_BOOKING_UNLOCK"))
+            .andExpect(jsonPath("$.content[1].action").value("CLASS_BOOKING_LOCK"));
+    }
+
+    @Test
     @DisplayName("TC-F8.3.1-05a: Sang tháng Việt Nam không cộng vi phạm tháng cũ")
     void oldCalendarMonthViolationsDoNotCountAtVietnamMidnight() {
         at(OffsetDateTime.parse("2026-12-01T00:00:00+07:00"));
