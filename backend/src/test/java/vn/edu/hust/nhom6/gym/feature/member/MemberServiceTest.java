@@ -249,13 +249,13 @@ class MemberServiceTest {
         visiting.setHomeBranchId(1L);
         when(repository.findByIdAndDeletedAtIsNull(88L)).thenReturn(Optional.of(visiting));
         when(staff.requireBranchId(10L)).thenReturn(2L);
-        when(branchAccess.canServeVisitingMember(88L)).thenReturn(true);
+        when(branchAccess.canServeVisitingMemberAt(88L, 2L)).thenReturn(true);
 
         assertThat(service.requireServableForCheckin(receptionist, 88L)).isSameAs(visiting);
         assertThatThrownBy(() -> service.detail(receptionist, 88L))
             .isInstanceOf(NotFoundException.class);
 
-        when(branchAccess.canServeVisitingMember(88L)).thenReturn(false);
+        when(branchAccess.canServeVisitingMemberAt(88L, 2L)).thenReturn(false);
         assertThatThrownBy(() -> service.requireServableForCheckin(receptionist, 88L))
             .isInstanceOf(NotFoundException.class);
     }

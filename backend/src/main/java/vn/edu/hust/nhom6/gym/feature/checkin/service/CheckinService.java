@@ -130,7 +130,7 @@ public class CheckinService {
         Long memberId = findByKeyword(keyword).orElseThrow(() -> new NotFoundException(MEMBER_NOT_FOUND));
         MemberRow member = lookup.findMember(memberId).orElseThrow(() -> new NotFoundException(MEMBER_NOT_FOUND));
         boolean visiting = !member.homeBranchId().equals(branchId);
-        if (visiting && !branchAccess.canServeVisitingMember(memberId)) {
+        if (visiting && !branchAccess.canServeVisitingMemberAt(memberId, branchId)) {
             throw new NotFoundException(MEMBER_NOT_FOUND);
         }
         OffsetDateTime now = time.now();
@@ -195,7 +195,7 @@ public class CheckinService {
         } catch (PessimisticLockingFailureException ex) {
             throw new ConflictException(CONCURRENT);
         }
-        if (!member.getHomeBranchId().equals(branchId) && !branchAccess.canServeVisitingMember(memberId)) {
+        if (!member.getHomeBranchId().equals(branchId) && !branchAccess.canServeVisitingMemberAt(memberId, branchId)) {
             throw new NotFoundException(MEMBER_NOT_FOUND);
         }
         if (member.getStatus() != MemberStatus.ACTIVE) {
