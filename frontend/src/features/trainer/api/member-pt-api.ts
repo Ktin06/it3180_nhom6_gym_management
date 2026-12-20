@@ -8,7 +8,6 @@ export interface PtTrainerOption {
 }
 export interface PtBranchOption {
   id: number
-  code: string
   name: string
 }
 export interface PtMembershipSummary {

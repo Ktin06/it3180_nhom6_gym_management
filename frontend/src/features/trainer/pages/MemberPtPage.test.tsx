@@ -810,8 +810,8 @@ describe('buổi PT của hội viên M-03', () => {
       { packageType: 'PT', branchId: null, status: 'ACTIVE' },
     ])
     vi.spyOn(memberPtApi, 'branches').mockResolvedValue([
-      { id: 1, code: 'CN01', name: 'Chi nhánh Bách Khoa' },
-      { id: 2, code: 'CN02', name: 'Chi nhánh Cầu Giấy' },
+      { id: 1, name: 'Chi nhánh Bách Khoa' },
+      { id: 2, name: 'Chi nhánh Cầu Giấy' },
     ])
     const trainersSpy = vi
       .spyOn(memberPtApi, 'trainers')
@@ -821,7 +821,7 @@ describe('buổi PT của hội viên M-03', () => {
     render(<MemberPtPage />)
     const branchSelect = await screen.findByRole('combobox', { name: 'Chi nhánh' })
     await user.click(branchSelect)
-    await user.click(await screen.findByTitle('Chi nhánh Cầu Giấy (CN02)'))
+    await user.click(await screen.findByTitle('Chi nhánh Cầu Giấy'))
 
     await waitFor(() => expect(trainersSpy).toHaveBeenLastCalledWith(2))
     await user.click(await screen.findByRole('combobox', { name: 'Huấn luyện viên' }))
