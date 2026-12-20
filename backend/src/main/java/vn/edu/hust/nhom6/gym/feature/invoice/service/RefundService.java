@@ -25,6 +25,7 @@ import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.RefundRequest;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.RefundResultDto;
 import vn.edu.hust.nhom6.gym.feature.invoice.entity.Invoice;
+import vn.edu.hust.nhom6.gym.feature.invoice.entity.InvoiceItemType;
 import vn.edu.hust.nhom6.gym.feature.invoice.entity.InvoiceStatus;
 import vn.edu.hust.nhom6.gym.feature.invoice.entity.Payment;
 import vn.edu.hust.nhom6.gym.feature.invoice.entity.PaymentStatus;
@@ -52,6 +53,7 @@ public class RefundService {
     static final String MEMBERSHIP_USED = "Gói tập của hóa đơn đã được sử dụng nên không thể hoàn tiền. "
         + "Hội viên có thể bảo lưu hoặc chuyển nhượng gói.";
     static final String CLASS_BOOKED = "Hội viên còn chỗ đặt lớp nhóm chưa hủy. Hủy chỗ đặt trước khi hoàn tiền.";
+    static final String TRANSFER_FEE_NOT_REFUNDABLE = "Không thể hoàn tiền hóa đơn phí chuyển nhượng gói tập.";
 
     private final InvoiceService invoiceService;
     private final InvoiceRepository invoices;
@@ -100,6 +102,9 @@ public class RefundService {
         Invoice invoice = invoiceService.getInScope(invoiceId, me);
         if (invoice.getStatus() != InvoiceStatus.PAID) {
             throw new BusinessRuleException(NOT_PAID);
+        }
+        if (invoice.getItems().stream().anyMatch(item -> item.getItemType() == InvoiceItemType.TRANSFER_FEE)) {
+            throw new BusinessRuleException(TRANSFER_FEE_NOT_REFUNDABLE);
         }
         if (invoice.getMemberId() != null) {
             members.lockForUpdate(invoice.getMemberId());

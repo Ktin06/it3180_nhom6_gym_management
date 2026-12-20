@@ -138,11 +138,12 @@ class MembershipTransferCompleteIntegrationTest {
         assertThat(newM.get("freeze_count")).isEqualTo(1);
         assertThat(newM.get("invoice_item_id")).isNull();
 
-        Integer auditCount = jdbc.queryForObject("""
-            SELECT COUNT(*) FROM audit_logs
+        var completeAudit = jdbc.queryForMap("""
+            SELECT old_value::text AS old_val, new_value::text AS new_val FROM audit_logs
             WHERE entity = 'membership_transfers' AND entity_id = ? AND action = 'COMPLETE'
-            """, Integer.class, transferId);
-        assertThat(auditCount).isEqualTo(1);
+            """, transferId);
+        assertThat(completeAudit.get("old_val").toString()).contains(end.toString());
+        assertThat(completeAudit.get("new_val").toString()).contains(end.toString());
     }
 
     @Test
@@ -180,6 +181,12 @@ class MembershipTransferCompleteIntegrationTest {
         assertThat(invStatus).isEqualTo("CANCELLED");
         assertThat(trStatus).isEqualTo("CANCELLED");
         assertThat(mStatus).isEqualTo("ACTIVE");
+
+        Integer cancelAuditCount = jdbc.queryForObject("""
+            SELECT COUNT(*) FROM audit_logs
+            WHERE entity = 'invoices' AND entity_id = ? AND action = 'CANCEL' AND user_id = ?
+            """, Integer.class, invoiceId, receptionistId);
+        assertThat(cancelAuditCount).isEqualTo(1);
     }
 
     @Test
@@ -366,6 +373,48 @@ class MembershipTransferCompleteIntegrationTest {
 
         assertThat(jdbc.queryForObject("SELECT status FROM invoices WHERE id = ?", String.class, invoiceId)).isEqualTo("PENDING");
         assertThat(jdbc.queryForObject("SELECT status FROM membership_transfers WHERE id = ?", String.class, transferId)).isEqualTo("PENDING");
+    }
+
+    @Test
+    @DisplayName("TC-F15.5.1-08a: Không cho hoàn tiền hóa đơn phí chuyển nhượng đã PAID (trả 422, giữ nguyên PAID và gói người nhận)")
+    void rejectsRefundOnPaidTransferFeeInvoice() throws Exception {
+        Long mId = createMembership(fromMemberId, sessionPkgId, "SESSION", cn01, "ACTIVE",
+            TODAY.minusDays(10), TODAY.plusDays(45), 6, 0);
+        Long transferId = createTransferViaApi(mId, toMemberId);
+        Long invoiceId = jdbc.queryForObject("SELECT invoice_id FROM membership_transfers WHERE id = ?", Long.class, transferId);
+
+        mvc.perform(post("/api/v1/invoices/{id}/payments", invoiceId)
+                .header(HttpHeaders.AUTHORIZATION, ltAuth())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"method": "CASH"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("PAID"));
+
+        Long toMembershipId = jdbc.queryForObject(
+            "SELECT to_membership_id FROM membership_transfers WHERE id = ?", Long.class, transferId);
+
+        Long managerId = createUser("ql.f15p@gym.vn", UserRole.BRANCH_MANAGER);
+        createStaff(managerId, cn01, "Quản lý CN01");
+        String managerAuth = JwtTestSupport.bearerToken(managerId, "ql.f15p@gym.vn", UserRole.BRANCH_MANAGER);
+
+        mvc.perform(post("/api/v1/invoices/{id}/refund", invoiceId)
+                .header(HttpHeaders.AUTHORIZATION, managerAuth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"refundReason": "Thử hoàn tiền hóa đơn phí chuyển nhượng"}
+                    """))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.detail").value("Không thể hoàn tiền hóa đơn phí chuyển nhượng gói tập."));
+
+        assertThat(jdbc.queryForObject("SELECT status FROM invoices WHERE id = ?", String.class, invoiceId)).isEqualTo("PAID");
+        assertThat(jdbc.queryForObject("SELECT status FROM memberships WHERE id = ?", String.class, toMembershipId)).isEqualTo("ACTIVE");
+        Integer refundAuditCount = jdbc.queryForObject("""
+            SELECT COUNT(*) FROM audit_logs
+            WHERE entity = 'invoices' AND entity_id = ? AND action = 'REFUND'
+            """, Integer.class, invoiceId);
+        assertThat(refundAuditCount).isZero();
     }
 
     // ---------------------------------------------------------------------------------------------
