@@ -933,4 +933,4 @@ Gọi từ `CheckinService` (F4), `MemberService` (F2, ảnh đại diện), `Cl
 - **A2:** Chi nhánh mặc định là chi nhánh mã `CN01` (`BranchLookupService.DEFAULT_BRANCH_CODE`), không có cột riêng đánh dấu mặc định.
 - **A3:** Không có migration mới: bảng `branches`, cột `branch_id` rỗng được và chỉ mục `uq_one_active_per_type` đã có từ V1–V3.
 - **A4:** Gói toàn chuỗi không giới hạn số lượt dùng ở chi nhánh khác chi nhánh gốc (câu hỏi đã chốt "để đến v4" trong thiết kế dữ liệu; v4 chọn không giới hạn để giữ đơn giản).
-- **A5:** Các trang có sẵn ô chọn chi nhánh riêng (dashboard F6, hóa đơn F5) giữ nguyên trong Sprint 3; chuyển sang hook M-18b là việc làm tiếp.
+- **A5:** Dashboard F6 dùng ô chọn chi nhánh chung M-18b (`useSelectedBranch`); chỉ còn trang hóa đơn F5 giữ ô chọn chi nhánh riêng.

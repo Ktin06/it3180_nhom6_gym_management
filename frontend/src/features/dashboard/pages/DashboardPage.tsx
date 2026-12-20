@@ -1,20 +1,20 @@
 import { ReloadOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Card, Select, Skeleton, Typography } from 'antd'
-import { useContext, useEffect, useState } from 'react'
+import { Alert, App, Button, Card, Skeleton, Typography } from 'antd'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../../auth/AuthContext'
 import type { Role } from '../../../auth/roles'
+import { RequireSingleBranch } from '../../../components/RequireSingleBranch'
+import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import { canOpen } from '../../../routes/route-access'
-import { checkinsApi } from '../../checkins/api/checkins'
 import { errorMessage } from '../../../services/api-error'
+import { checkinsApi } from '../../checkins/api/checkins'
 import { dashboardApi } from '../api/dashboard'
 import { ExpiringMembershipsTable } from '../components/ExpiringMembershipsTable'
 import { HourlyCheckinChart } from '../components/HourlyCheckinChart'
 import { LatestCheckinsTable } from '../components/LatestCheckinsTable'
 import { vndFormat } from '../dashboard-format'
 import type {
-  BranchOption,
-  DashboardBranch,
   DashboardGateway,
   DashboardStats,
   ExpiringMembership,
@@ -24,6 +24,9 @@ import type {
 import '../../../components/feature-pages.css'
 import './DashboardPage.css'
 
+/** Chu kỳ tự tải lại dữ liệu Dashboard trong nền khi tab đang hiển thị (SRS F6, BR-F6.1). */
+export const DASHBOARD_REFRESH_INTERVAL_MS = 30_000
+
 interface DashboardSnapshot {
   stats: DashboardStats
   hourly: HourlyCheckin[]
@@ -32,120 +35,77 @@ interface DashboardSnapshot {
 }
 
 interface DashboardRequest {
-  branchId: number | undefined
   nonce: number
+  silent: boolean
 }
 
-function toBranchOption(branch: DashboardBranch): BranchOption {
-  const base = `${branch.name} (${branch.code})`
-  return {
-    id: branch.id,
-    label: branch.status === 'INACTIVE' ? `${base} – Ngừng hoạt động` : base,
-  }
+interface CheckoutLock {
+  checkinId: number
+  untilNonce: number | null
 }
 
 export interface DashboardPageProps {
   api?: DashboardGateway
   loadAvatar?: (memberId: number) => Promise<Blob>
-  branchOptions?: BranchOption[]
   role?: Role
+  refreshIntervalMs?: number
 }
 
-/**
- * Màn hình Dashboard cơ bản theo chi nhánh (F6 – S2-12.2):
- * - Lễ tân và quản lý chi nhánh: tự tải dữ liệu chi nhánh mình, không có ô chọn chi nhánh.
- * - Chủ chuỗi (SUPER_ADMIN): tải danh sách chi nhánh từ GET /api/v1/dashboard/branches để chọn;
- *   chưa chọn chi nhánh thì chưa gọi 4 API số liệu.
- * - Check-out nhanh dùng lại checkinsApi.checkout trong features/checkins/api/checkins.ts.
- */
-export function DashboardPage({
-  api = dashboardApi,
+interface DashboardContentProps {
+  api: DashboardGateway
+  branchId?: number
+  canCheckout: boolean
+  canRenew: boolean
+  loadAvatar?: (memberId: number) => Promise<Blob>
+  refreshIntervalMs: number
+}
+
+function DashboardContent({
+  api,
+  branchId,
+  canCheckout,
+  canRenew,
   loadAvatar,
-  branchOptions,
-  role: roleProp,
-}: DashboardPageProps) {
+  refreshIntervalMs,
+}: DashboardContentProps) {
   const { message } = App.useApp()
-  const auth = useContext(AuthContext)
   const navigate = useNavigate()
 
-  const role: Role = roleProp ?? auth?.user?.role ?? 'RECEPTIONIST'
-  const isSuperAdmin = role === 'SUPER_ADMIN'
-  const canCheckout = role === 'RECEPTIONIST' || role === 'BRANCH_MANAGER'
-  const canRenew = canOpen(role, '/ban-goi')
-
-  const [branchesNonce, setBranchesNonce] = useState(0)
-  const [branchLoadState, setBranchLoadState] = useState<{
-    nonce: number
-    options?: BranchOption[]
-    error?: unknown
-  }>()
-
-  const [request, setRequest] = useState<DashboardRequest>({
-    branchId: undefined,
-    nonce: 0,
-  })
+  const nonceRef = useRef(0)
+  const inFlightRef = useRef(false)
+  const [request, setRequest] = useState<DashboardRequest>({ nonce: 0, silent: false })
   const [result, setResult] = useState<{
-    request: DashboardRequest
+    nonce: number
     data?: DashboardSnapshot
     error?: unknown
   }>()
-
-  const [checkoutBusyId, setCheckoutBusyId] = useState<number | null>(null)
+  const [checkoutLock, setCheckoutLock] = useState<CheckoutLock | null>(null)
   const [checkoutNotice, setCheckoutNotice] = useState<{
     type: 'success' | 'error'
     text: string
   } | null>(null)
 
-  const shouldLoadBranches = isSuperAdmin && branchOptions === undefined
+  function triggerReload(silent: boolean) {
+    const nextNonce = ++nonceRef.current
+    setRequest({ nonce: nextNonce, silent })
+    return nextNonce
+  }
 
   useEffect(() => {
-    if (!shouldLoadBranches) {
-      return
-    }
     let active = true
-    api.branches().then(
-      (rows) => {
-        if (!active) return
-        setBranchLoadState({
-          nonce: branchesNonce,
-          options: rows.map(toBranchOption),
-        })
-      },
-      (error: unknown) => {
-        if (!active) return
-        setBranchLoadState({ nonce: branchesNonce, error })
-      },
-    )
-    return () => {
-      active = false
-    }
-  }, [api, branchesNonce, shouldLoadBranches])
-
-  const currentBranches =
-    shouldLoadBranches && branchLoadState?.nonce === branchesNonce ? branchLoadState : undefined
-  const resolvedBranchOptions = branchOptions ?? currentBranches?.options ?? []
-  const loadingBranches = shouldLoadBranches && !currentBranches
-  const branchesError = shouldLoadBranches ? currentBranches?.error : undefined
-
-  const waitingForBranch = isSuperAdmin && request.branchId === undefined
-
-  useEffect(() => {
-    if (waitingForBranch) {
-      return
-    }
-    let active = true
-    const queryBranchId = isSuperAdmin ? request.branchId : undefined
+    inFlightRef.current = true
 
     Promise.all([
-      api.stats(queryBranchId),
-      api.hourlyCheckins(queryBranchId),
-      api.expiringMemberships({ branchId: queryBranchId, limit: 10 }),
-      api.latestCheckins({ branchId: queryBranchId, limit: 10 }),
+      api.stats(branchId),
+      api.hourlyCheckins(branchId),
+      api.expiringMemberships({ branchId, limit: 10 }),
+      api.latestCheckins({ branchId, limit: 10 }),
     ]).then(
       ([statsData, hourlyData, expiringData, latestData]) => {
         if (!active) return
+        inFlightRef.current = false
         setResult({
-          request,
+          nonce: request.nonce,
           data: {
             stats: statsData,
             hourly: hourlyData,
@@ -153,45 +113,85 @@ export function DashboardPage({
             latest: latestData,
           },
         })
+        setCheckoutLock((lock) =>
+          lock && lock.untilNonce !== null && request.nonce >= lock.untilNonce ? null : lock,
+        )
       },
       (error: unknown) => {
         if (!active) return
-        setResult({ request, error })
+        inFlightRef.current = false
+        setResult((prev) => ({
+          nonce: request.nonce,
+          data: request.silent ? prev?.data : undefined,
+          error,
+        }))
+        setCheckoutLock((lock) =>
+          lock && lock.untilNonce !== null && request.nonce >= lock.untilNonce ? null : lock,
+        )
       },
     )
 
     return () => {
       active = false
+      inFlightRef.current = false
     }
-  }, [api, isSuperAdmin, request, waitingForBranch])
+  }, [api, branchId, request])
 
-  const current = result?.request === request ? result : undefined
-  const loading = !waitingForBranch && !current
-  const loadError = waitingForBranch ? undefined : current?.error
-  const snapshot = waitingForBranch ? undefined : (current?.data ?? result?.data)
-  const stats = snapshot?.stats ?? null
-  const hourly = snapshot?.hourly ?? []
-  const expiring = snapshot?.expiring ?? []
-  const latest = snapshot?.latest ?? []
+  useEffect(() => {
+    if (refreshIntervalMs <= 0) return
+    let timerId: number | undefined
 
-  function reloadDashboard() {
-    setRequest((prev) => ({ branchId: prev.branchId, nonce: prev.nonce + 1 }))
-  }
+    const start = () => {
+      if (timerId !== undefined || document.visibilityState === 'hidden') return
+      timerId = window.setInterval(() => {
+        if (document.visibilityState === 'hidden' || inFlightRef.current) return
+        triggerReload(true)
+      }, refreshIntervalMs)
+    }
+
+    const stop = () => {
+      if (timerId !== undefined) {
+        window.clearInterval(timerId)
+        timerId = undefined
+      }
+    }
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        stop()
+      } else {
+        start()
+      }
+    }
+
+    start()
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [refreshIntervalMs])
+
+  const loading = !request.silent && result?.nonce !== request.nonce
+  const loadError = result?.error
+  const snapshot = result?.data
+  const stats = snapshot?.stats
+  const checkoutBusyId = checkoutLock?.checkinId ?? null
 
   async function handleQuickCheckout(item: LatestCheckin) {
-    if (!canCheckout) return
-    setCheckoutBusyId(item.checkinId)
+    if (!canCheckout || checkoutLock !== null) return
+    setCheckoutLock({ checkinId: item.checkinId, untilNonce: null })
     setCheckoutNotice(null)
     try {
       const checkoutResult = await checkinsApi.checkout(item.checkinId)
       const successText = `${checkoutResult.message} (${item.fullName} · ${checkoutResult.durationMinutes} phút)`
       setCheckoutNotice({ type: 'success', text: successText })
       void message?.success?.(checkoutResult.message)
-      reloadDashboard()
+      const nextNonce = triggerReload(false)
+      setCheckoutLock({ checkinId: item.checkinId, untilNonce: nextNonce })
     } catch (cause) {
       setCheckoutNotice({ type: 'error', text: errorMessage(cause) })
-    } finally {
-      setCheckoutBusyId(null)
+      setCheckoutLock(null)
     }
   }
 
@@ -210,56 +210,25 @@ export function DashboardPage({
   }
 
   return (
-    <section className="feature-page" aria-labelledby="dashboard-heading">
-      <div className="feature-heading">
-        <div>
-          <h2 id="dashboard-heading">Dashboard vận hành trong ngày</h2>
-          <p>Theo dõi hội viên đang tập, mật độ check-in theo giờ, doanh thu và gói sắp hết.</p>
-        </div>
-
-        <div className="dashboard-controls">
-          {isSuperAdmin && (
-            <div className="dashboard-branch-picker">
-              <label htmlFor="dashboard-branch-select">Chọn chi nhánh</label>
-              <Select<number>
-                id="dashboard-branch-select"
-                aria-label="Chọn chi nhánh"
-                placeholder={loadingBranches ? 'Đang tải chi nhánh...' : 'Chọn chi nhánh'}
-                loading={loadingBranches}
-                disabled={loadingBranches && resolvedBranchOptions.length === 0}
-                allowClear
-                value={request.branchId}
-                options={resolvedBranchOptions.map((option) => ({
-                  value: option.id,
-                  label: option.label,
-                }))}
-                onChange={(value) => {
-                  setCheckoutNotice(null)
-                  setRequest((prev) => ({ branchId: value, nonce: prev.nonce + 1 }))
-                }}
-              />
-            </div>
-          )}
-
-          <Button
-            icon={<ReloadOutlined />}
-            loading={loading}
-            disabled={waitingForBranch}
-            onClick={reloadDashboard}
-            style={{ minHeight: 36 }}
-          >
-            Tải lại
-          </Button>
-        </div>
+    <>
+      <div className="dashboard-controls" style={{ justifyContent: 'flex-end', marginBottom: 16 }}>
+        <Button
+          icon={<ReloadOutlined />}
+          loading={loading}
+          onClick={() => triggerReload(false)}
+          style={{ minHeight: 36 }}
+        >
+          Tải lại
+        </Button>
       </div>
 
-      {Boolean(branchesError) && (
+      {Boolean(loadError) && (
         <Alert
           type="error"
           showIcon
-          title={errorMessage(branchesError)}
+          title={errorMessage(loadError)}
           action={
-            <Button size="small" onClick={() => setBranchesNonce((n) => n + 1)}>
+            <Button size="small" onClick={() => triggerReload(false)}>
               Thử lại
             </Button>
           }
@@ -267,117 +236,99 @@ export function DashboardPage({
         />
       )}
 
-      {waitingForBranch ? (
+      {checkoutNotice && (
         <Alert
-          type="info"
+          type={checkoutNotice.type}
           showIcon
-          title="Vui lòng chọn chi nhánh để xem Dashboard."
-          description="Chủ chuỗi cần chọn một chi nhánh cụ thể ở góc trên để tải số liệu trong ngày."
+          closable
+          data-testid="checkout-notice"
+          title={checkoutNotice.text}
+          onClose={() => setCheckoutNotice(null)}
+          style={{ marginBottom: 16 }}
         />
-      ) : (
+      )}
+
+      {!snapshot && loading ? (
         <>
-          {Boolean(loadError) && (
-            <Alert
-              type="error"
-              showIcon
-              title={errorMessage(loadError)}
-              action={
-                <Button size="small" onClick={reloadDashboard}>
-                  Thử lại
-                </Button>
-              }
-              style={{ marginBottom: 16 }}
-            />
-          )}
-
-          {checkoutNotice && (
-            <Alert
-              type={checkoutNotice.type}
-              showIcon
-              closable
-              data-testid="checkout-notice"
-              title={checkoutNotice.text}
-              onClose={() => setCheckoutNotice(null)}
-              style={{ marginBottom: 16 }}
-            />
-          )}
-
           <div className="dashboard-kpi-grid">
             <Card className="dashboard-kpi-card" data-testid="kpi-currently-in-gym">
               <div className="dashboard-kpi-title">
                 <span>Hội viên đang tập</span>
                 <span className="dashboard-live-dot" aria-hidden="true" />
               </div>
-              {loading && !stats ? (
-                <Skeleton.Input active size="small" />
-              ) : (
-                <>
-                  <div className="dashboard-kpi-value">{stats?.currentlyInGym ?? 0}</div>
-                  <div className="dashboard-kpi-sub">Đang có mặt chưa check-out</div>
-                </>
-              )}
+              <Skeleton.Input active size="small" />
+            </Card>
+            <Card className="dashboard-kpi-card" data-testid="kpi-today-checkins">
+              <div className="dashboard-kpi-title">
+                <span>Lượt check-in hôm nay</span>
+              </div>
+              <Skeleton.Input active size="small" />
+            </Card>
+            <Card className="dashboard-kpi-card" data-testid="kpi-today-revenue">
+              <div className="dashboard-kpi-title">
+                <span>Doanh thu hôm nay</span>
+              </div>
+              <Skeleton.Input active size="small" />
+            </Card>
+            <Card className="dashboard-kpi-card" data-testid="kpi-expiring-packages">
+              <div className="dashboard-kpi-title">
+                <span>Gói sắp hết</span>
+              </div>
+              <Skeleton.Input active size="small" />
+            </Card>
+          </div>
+          <HourlyCheckinChart data={[]} loading />
+        </>
+      ) : snapshot && stats ? (
+        <>
+          <div className="dashboard-kpi-grid">
+            <Card className="dashboard-kpi-card" data-testid="kpi-currently-in-gym">
+              <div className="dashboard-kpi-title">
+                <span>Hội viên đang tập</span>
+                <span className="dashboard-live-dot" aria-hidden="true" />
+              </div>
+              <div className="dashboard-kpi-value">{stats.currentlyInGym}</div>
+              <div className="dashboard-kpi-sub">Đang có mặt chưa check-out</div>
             </Card>
 
             <Card className="dashboard-kpi-card" data-testid="kpi-today-checkins">
               <div className="dashboard-kpi-title">
                 <span>Lượt check-in hôm nay</span>
               </div>
-              {loading && !stats ? (
-                <Skeleton.Input active size="small" />
-              ) : (
-                <>
-                  <div className="dashboard-kpi-value">{stats?.todayCheckinCount ?? 0}</div>
-                  <div className="dashboard-kpi-sub">Tổng lượt vào phòng tập trong ngày</div>
-                </>
-              )}
+              <div className="dashboard-kpi-value">{stats.todayCheckinCount}</div>
+              <div className="dashboard-kpi-sub">Tổng lượt vào phòng tập trong ngày</div>
             </Card>
 
             <Card className="dashboard-kpi-card" data-testid="kpi-today-revenue">
               <div className="dashboard-kpi-title">
                 <span>Doanh thu hôm nay</span>
               </div>
-              {loading && !stats ? (
-                <Skeleton.Input active size="small" />
-              ) : (
-                <>
-                  <div className="dashboard-kpi-value">
-                    {vndFormat.format(stats?.todayRevenue ?? 0)}
-                  </div>
-                  <div className="dashboard-kpi-sub">
-                    <span>Tiền mặt: {vndFormat.format(stats?.cashRevenue ?? 0)}</span>
-                    <span>Chuyển khoản: {vndFormat.format(stats?.transferRevenue ?? 0)}</span>
-                  </div>
-                </>
-              )}
+              <div className="dashboard-kpi-value">{vndFormat.format(stats.todayRevenue)}</div>
+              <div className="dashboard-kpi-sub">
+                <span>Tiền mặt: {vndFormat.format(stats.cashRevenue)}</span>
+                <span>Chuyển khoản: {vndFormat.format(stats.transferRevenue)}</span>
+              </div>
             </Card>
 
             <Card className="dashboard-kpi-card" data-testid="kpi-expiring-packages">
               <div className="dashboard-kpi-title">
                 <span>Gói sắp hết</span>
               </div>
-              {loading && !stats ? (
-                <Skeleton.Input active size="small" />
-              ) : (
-                <>
-                  <div className="dashboard-kpi-value is-warning">
-                    {stats?.expiringPackagesCount ?? 0}
-                  </div>
-                  <div className="dashboard-kpi-sub">
-                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                      Sắp hết hạn 7 ngày hoặc sắp hết buổi
-                    </Typography.Text>
-                  </div>
-                </>
-              )}
+              <div className="dashboard-kpi-value is-warning">{stats.expiringPackagesCount}</div>
+              <div className="dashboard-kpi-sub">
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  Sắp hết hạn 7 ngày hoặc sắp hết buổi
+                </Typography.Text>
+              </div>
             </Card>
           </div>
 
-          <HourlyCheckinChart data={hourly} loading={loading && hourly.length === 0} />
+          <HourlyCheckinChart data={snapshot.hourly} loading={false} />
 
           <div className="dashboard-tables-grid">
             <LatestCheckinsTable
-              items={latest}
-              loading={loading && latest.length === 0}
+              items={snapshot.latest}
+              loading={false}
               canCheckout={canCheckout}
               checkoutBusyId={checkoutBusyId}
               onQuickCheckout={(item) => void handleQuickCheckout(item)}
@@ -385,14 +336,70 @@ export function DashboardPage({
             />
 
             <ExpiringMembershipsTable
-              items={expiring}
-              loading={loading && expiring.length === 0}
+              items={snapshot.expiring}
+              loading={false}
               canRenew={canRenew}
               onRenew={handleRenew}
               loadAvatar={loadAvatar}
             />
           </div>
         </>
+      ) : null}
+    </>
+  )
+}
+
+/**
+ * Màn hình Dashboard cơ bản theo chi nhánh (F6 – S2-12.2):
+ * - Lễ tân và quản lý chi nhánh: tự tải dữ liệu chi nhánh mình, không có ô chọn chi nhánh.
+ * - Chủ chuỗi (SUPER_ADMIN): dùng ô chọn chi nhánh chung trên thanh trên (M-18b, useSelectedBranch +
+ *   RequireSingleBranch); khi đang chọn Toàn chuỗi thì hiện lời nhắc và chưa gọi 4 API số liệu.
+ * - Tự tải lại âm thầm mỗi 30 giây khi tab đang mở, dừng khi tab bị ẩn.
+ * - Check-out nhanh dùng lại checkinsApi.checkout trong features/checkins/api/checkins.ts.
+ */
+export function DashboardPage({
+  api = dashboardApi,
+  loadAvatar,
+  role: roleProp,
+  refreshIntervalMs = DASHBOARD_REFRESH_INTERVAL_MS,
+}: DashboardPageProps) {
+  const auth = useContext(AuthContext)
+  const { branchId } = useSelectedBranch()
+
+  const role: Role = roleProp ?? auth?.user?.role ?? 'RECEPTIONIST'
+  const isSuperAdmin = role === 'SUPER_ADMIN'
+  const canCheckout = role === 'RECEPTIONIST' || role === 'BRANCH_MANAGER'
+  const canRenew = canOpen(role, '/ban-goi')
+
+  return (
+    <section className="feature-page" aria-labelledby="dashboard-heading">
+      <div className="feature-heading">
+        <div>
+          <h2 id="dashboard-heading">Dashboard vận hành trong ngày</h2>
+          <p>Theo dõi hội viên đang tập, mật độ check-in theo giờ, doanh thu và gói sắp hết.</p>
+        </div>
+      </div>
+
+      {isSuperAdmin ? (
+        <RequireSingleBranch>
+          <DashboardContent
+            key={branchId ?? 'none'}
+            branchId={branchId ?? undefined}
+            api={api}
+            loadAvatar={loadAvatar}
+            canCheckout={canCheckout}
+            canRenew={canRenew}
+            refreshIntervalMs={refreshIntervalMs}
+          />
+        </RequireSingleBranch>
+      ) : (
+        <DashboardContent
+          api={api}
+          loadAvatar={loadAvatar}
+          canCheckout={canCheckout}
+          canRenew={canRenew}
+          refreshIntervalMs={refreshIntervalMs}
+        />
       )}
     </section>
   )

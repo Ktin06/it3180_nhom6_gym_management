@@ -68,7 +68,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
      AND checked_in_at >= :dayStart AND checked_in_at < :dayEnd
      AND checked_out_at IS NULL;
    ```
-4. Hệ thống trả về con số đếm và hiển thị trên thẻ Stat Card "Hội viên đang tập" kèm chỉ báo trạng thái hoạt động (chấm xanh nhấp nháy).
+4. Hệ thống trả về con số đếm và hiển thị trên thẻ Stat Card "Hội viên đang tập" kèm chỉ báo trạng thái hoạt động. Giao diện tự động tải lại dữ liệu trong nền mỗi **30 giây** khi tab đang hiển thị (dừng khi tab bị ẩn, không làm nháy màn hình).
 
 #### D. Các luồng thay thế và ngoại lệ
 
@@ -396,7 +396,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
 
 ## 4. Quy tắc nghiệp vụ liên quan (Business Rules)
 
-- **BR-F6.1 (Thời gian thực):** Chỉ số hội viên đang có mặt phải phản ánh trạng thái tức thời của các lượt check-in chưa check-out trong ngày (`checked_out_at IS NULL`).
+- **BR-F6.1 (Thời gian thực):** Chỉ số hội viên đang có mặt phải phản ánh trạng thái tức thời của các lượt check-in chưa check-out trong ngày (`checked_out_at IS NULL`). Giao diện Dashboard tự động tải lại dữ liệu trong nền theo chu kỳ **30 giây**, dừng khi tab trình duyệt bị ẩn (`document.visibilityState === 'hidden'`), giữ nguyên dữ liệu đang hiển thị trong lúc tải nền để không làm nháy màn hình; nếu chưa có số liệu mà tải lỗi thì ẩn các thẻ KPI để không hiển thị số `0` giả.
 - **BR-F6.2 (Toàn vẹn doanh thu):** Mọi tính toán doanh thu phải dựa trên các khoản thanh toán đã xác nhận (`payments.status = 'CONFIRMED'`) thuộc hóa đơn đã thanh toán (`invoices.status = 'PAID'`). Bắt buộc dùng `LEFT JOIN` với bảng `members` để không bỏ sót các hóa đơn khách lẻ (Quy tắc số 8).
 - **BR-F6.3 (Đơn vị tiền tệ):** Tiền là số nguyên VND (kiểu `integer`), không dùng số thực để tránh sai số dấu phẩy động (Quy tắc số 6).
 - **BR-F6.4 (Khung ngày giờ):** Toàn bộ phân nhóm ngày và giờ trên Dashboard được chuyển đổi theo múi giờ Việt Nam (`UTC+7`, `Asia/Ho_Chi_Minh`), dù dữ liệu lưu trữ trong CSDL dưới dạng UTC (`timestamptz`). Tham số `:today` là ngày hiện tại theo giờ Việt Nam; `:dayStart`, `:dayEnd` là 00:00 hôm nay và 00:00 ngày mai theo giờ Việt Nam (đổi sang `OffsetDateTime`). Cả ba do ứng dụng tính (`ZoneId.of("Asia/Ho_Chi_Minh")`) rồi truyền vào truy vấn; không dùng `CURRENT_DATE` của PostgreSQL vì máy chủ chạy theo UTC.
