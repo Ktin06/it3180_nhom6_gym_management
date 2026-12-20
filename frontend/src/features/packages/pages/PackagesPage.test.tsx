@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../../../auth/AuthContext'
+import { BranchContext } from '../../../hooks/useSelectedBranch'
 import type { Role } from '../../../auth/roles'
 import { createMockPackagesApi, mockPackagesApi } from '../api/mock-packages'
 import type { PackagesGateway } from '../types/package'
@@ -231,5 +232,79 @@ describe('danh mục gói', () => {
     const desktop = renderWithRole('SUPER_ADMIN', createMockPackagesApi())
     expect(await screen.findByText('TIME-1M')).toBeInTheDocument()
     expect(desktop.container.querySelectorAll('.ant-table-cell-fix-end').length).toBeGreaterThan(0)
+  })
+
+  it('TC-F18.6.1-01c: chủ chuỗi chọn CN01, CN02 hoặc Toàn chuỗi ở ô chung thì gửi đúng branchId khi tải danh mục gói', async () => {
+    const list = vi.fn().mockResolvedValue({
+      content: [],
+      page: 0,
+      size: 20,
+      totalElements: 0,
+      totalPages: 0,
+    })
+    const api = createMockPackagesApi()
+    api.list = list
+
+    const renderWithBranch = (branchId: number | null) => (
+      <AuthContext.Provider
+        value={{
+          status: 'authenticated',
+          user: { email: 'owner@gym.vn', role: 'SUPER_ADMIN' },
+          sessionError: null,
+          login: vi.fn(),
+          register: vi.fn(),
+          logout: vi.fn(),
+          retrySession: vi.fn(),
+          completePasswordChange: vi.fn(),
+        }}
+      >
+        <BranchContext.Provider
+          value={{
+            branchId,
+            branches: [],
+            owner: true,
+            isChain: branchId === null,
+            loading: false,
+            needsSingleBranch: () => false,
+            selectBranch: vi.fn(),
+            reload: vi.fn(),
+          }}
+        >
+          <App>
+            <PackagesPage api={api} />
+          </App>
+        </BranchContext.Provider>
+      </AuthContext.Provider>
+    )
+
+    const view = render(renderWithBranch(null))
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith({
+        page: 0,
+        size: 20,
+        status: 'ACTIVE',
+        branchId: undefined,
+      }),
+    )
+
+    view.rerender(renderWithBranch(2))
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith({ page: 0, size: 20, status: 'ACTIVE', branchId: 2 }),
+    )
+
+    view.rerender(renderWithBranch(1))
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith({ page: 0, size: 20, status: 'ACTIVE', branchId: 1 }),
+    )
+
+    view.rerender(renderWithBranch(null))
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith({
+        page: 0,
+        size: 20,
+        status: 'ACTIVE',
+        branchId: undefined,
+      }),
+    )
   })
 })

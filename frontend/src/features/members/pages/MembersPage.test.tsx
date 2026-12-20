@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../../../auth/AuthContext'
+import { BranchContext } from '../../../hooks/useSelectedBranch'
 import { createMockMembersApi } from '../api/mock-members'
 import { MembersPage } from './MembersPage'
 import type { MemberDetail } from '../types/member'
@@ -288,12 +289,8 @@ describe('danh sách hội viên', () => {
 
     expect(await screen.findByText('HV000030')).toBeInTheDocument()
     expect(screen.getByText('da-co@example.com')).toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: 'Tạo tài khoản HV000028' }),
-    ).not.toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: 'Tạo tài khoản HV000029' }),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Tạo tài khoản HV000028' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Tạo tài khoản HV000029' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Tạo tài khoản HV000030' }))
     await screen.findByText('Không tải được hồ sơ')
@@ -311,5 +308,65 @@ describe('danh sách hội viên', () => {
       await screen.findByText('Đã gửi email đặt mật khẩu tới hv30@example.com.'),
     ).toBeInTheDocument()
     await waitFor(() => expect(list).toHaveBeenCalledTimes(2))
+  })
+
+  it('TC-F18.5.1-03d: chủ chuỗi chọn CN01, CN02 hoặc Toàn chuỗi ở ô chung thì gửi đúng branchId khi tải hội viên', async () => {
+    const list = vi.fn().mockResolvedValue({
+      content: [],
+      page: 0,
+      size: 20,
+      totalElements: 0,
+      totalPages: 0,
+    })
+    const api = createMockMembersApi()
+    api.list = list
+
+    const renderWithBranch = (branchId: number | null) => (
+      <AuthContext.Provider
+        value={{
+          status: 'authenticated',
+          user: { email: 'owner@gym.vn', role: 'SUPER_ADMIN' },
+          sessionError: null,
+          login: vi.fn(),
+          register: vi.fn(),
+          logout: vi.fn(),
+          retrySession: vi.fn(),
+          completePasswordChange: vi.fn(),
+        }}
+      >
+        <BranchContext.Provider
+          value={{
+            branchId,
+            branches: [],
+            owner: true,
+            isChain: branchId === null,
+            loading: false,
+            needsSingleBranch: () => false,
+            selectBranch: vi.fn(),
+            reload: vi.fn(),
+          }}
+        >
+          <App>
+            <MembersPage api={api} />
+          </App>
+        </BranchContext.Provider>
+      </AuthContext.Provider>
+    )
+
+    const view = render(renderWithBranch(null))
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith({ page: 0, size: 20, branchId: undefined }),
+    )
+
+    view.rerender(renderWithBranch(2))
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith({ page: 0, size: 20, branchId: 2 }))
+
+    view.rerender(renderWithBranch(1))
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith({ page: 0, size: 20, branchId: 1 }))
+
+    view.rerender(renderWithBranch(null))
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith({ page: 0, size: 20, branchId: undefined }),
+    )
   })
 })
