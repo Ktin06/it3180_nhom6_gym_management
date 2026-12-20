@@ -287,7 +287,7 @@ Giao diện M-18a và ô chọn chi nhánh M-18b trên thanh trên do Nguyễn A
 
 #### D. Luồng thay thế và ngoại lệ
 - **A1 – Nhân viên đăng nhập:** ô chọn thay bằng tên chi nhánh của nhân viên, không bấm được. Hook trả về chi nhánh của nhân viên.
-- **A2 – Trang cần đúng một chi nhánh khi đang chọn "Toàn chuỗi":** trang (ví dụ dashboard F6, kho F12, ca làm F13) không gọi API, chỉ hiện lời nhắc *"Chọn một chi nhánh trên thanh trên để xem trang này."*
+- **A2 – Trang cần đúng một chi nhánh khi đang chọn "Toàn chuỗi":** trang (ví dụ dashboard F6, kho F12, ca làm F13, buổi học F8 của chủ chuỗi) không gọi API, chỉ hiện lời nhắc *"Chọn một chi nhánh trên thanh trên để xem trang này."*
 - **A3 – Chi nhánh đã chọn không còn trong danh sách** (ví dụ dữ liệu bị dựng lại): ô chọn quay về "Toàn chuỗi".
 - **A4 – Đăng xuất hoặc đổi tài khoản:** lựa chọn bị xóa; người đăng nhập sau thấy mặc định của vai trò mình.
 
