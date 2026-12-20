@@ -1320,7 +1320,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **When** `from` muộn hơn `to`; hoặc `from`, `to` sai định dạng ngày
 
-    - **Then** `400 Bad Request` kèm lỗi theo tham số; không có dữ liệu nào được trả
+    - **Then** `400 Bad Request` kèm lỗi theo tham số; không có dữ liệu nào được trả. Giao diện hiện lỗi ngay dưới ô "Từ ngày" hoặc "Đến ngày" tương ứng
 
   - **AC-F9.6.1-06: Chỉ dựa trên dữ liệu thực, không có gợi ý AI** (BR-F9.13)
 

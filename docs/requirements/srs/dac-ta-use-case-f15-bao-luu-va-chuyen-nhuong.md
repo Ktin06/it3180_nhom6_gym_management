@@ -528,7 +528,7 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
 ## 5. Bảng dữ liệu liên quan
 
 Nguồn: `erd-v2.dbml`, migration `V3_05`, `V3_06`, `V3_07`, `V6_06`. **Không có migration mới** (research R1).
-File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây đặt vào mục F của UC ghi ở cột "Dùng ở".
+Mục này là **mục F** (dữ liệu) của các UC ở mục 3: mỗi bảng dưới đây thuộc mục F của UC ghi ở cột "Dùng ở".
 
 ### 5.1. Bảng và cột
 
@@ -632,9 +632,6 @@ Thứ tự ghi: gói cũ `TRANSFERRED` và flush **trước**, rồi mới lưu 
 
 ## 6. Tích hợp với chức năng liên quan
 
-> Mục F (dữ liệu) và G (API) của từng UC do bước `plan` sinh ra (`data-model.md`, `contracts/`), ghép vào khi xuất SRS.
-
-
 - **N2 (S3-11, Hùng Lân):** tạo hóa đơn có dòng `TRANSFER_FEE`.
 - **N3 (S3-12, Đức Việt):** ghi nhật ký hoạt động.
 - **F5:** gọi F15 khi thu tiền hoặc hủy hóa đơn có dòng `TRANSFER_FEE`.
@@ -647,7 +644,7 @@ Thứ tự ghi: gói cũ `TRANSFERRED` và flush **trước**, rồi mới lưu 
 
 ## 7. API
 
-File này là **mục G** của SRS. Mọi API có `Authorization: Bearer <access_token>`, lỗi trả `ProblemDetail` tiếng Việt.
+Mục này là **mục G** (API) của các UC ở mục 3. Mọi API có `Authorization: Bearer <access_token>`, lỗi trả `ProblemDetail` tiếng Việt.
 
 Vai trò viết tắt: LT = Lễ tân, QL = Quản lý chi nhánh, CC = Chủ chuỗi.
 
@@ -781,7 +778,7 @@ Lỗi: `400`; `401`; `403`; `404` (*"Gói tập không tồn tại trên hệ th
 
 ### 8.2. Giả định cần người duyệt xác nhận
 
-> **Trưởng nhóm xác nhận 02/12:** đồng ý mọi giả định dưới đây. Các giả định này nay là quy tắc của chức năng; khi ghép SRS giữ nguyên mục này.
+> **Trưởng nhóm xác nhận 02/12:** đồng ý mọi giả định dưới đây. Các giả định này nay là quy tắc của chức năng.
 
 1. Bảo lưu được đặt trước (`from_date` sau hôm nay), tác vụ nền đổi `ACTIVE` ↔ `FROZEN` đúng ngày.
 2. Không chuyển nhượng khi còn lịch lớp, buổi PT đã đặt (BR-F15-07). Lý do: tránh lịch đã đặt thuộc gói của người khác. (Phần bảo lưu đã chốt ở mục Clarifications.)
