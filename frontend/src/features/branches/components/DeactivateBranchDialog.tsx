@@ -26,6 +26,8 @@ export function DeactivateBranchDialog({
   onConfirm: () => void
 }) {
   const stats = useRemoteQuery(branchesApi.openItems, branch.id)
+  const keys = Object.keys(openItemsLabels) as (keyof typeof openItemsLabels)[]
+  const hasOpenItems = stats.data ? keys.some((key) => (stats.data?.[key] ?? 0) > 0) : false
   return (
     <Modal
       open
@@ -50,9 +52,9 @@ export function DeactivateBranchDialog({
           action={<Button onClick={stats.reload}>Thử lại</Button>}
         />
       )}
-      {stats.data && (
+      {hasOpenItems && (
         <dl className="branch-open-items">
-          {(Object.keys(openItemsLabels) as (keyof typeof openItemsLabels)[]).map((key) => (
+          {keys.map((key) => (
             <div key={key}>
               <dt>{openItemsLabels[key]}</dt>
               <dd>{stats.data?.[key]}</dd>
