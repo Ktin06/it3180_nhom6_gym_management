@@ -13,11 +13,11 @@ import { Alert, App, Button, Card, Grid, Input, Modal, Select, Space, Table, Tag
 import { useContext, useEffect, useState } from 'react'
 import { AuthContext } from '../../../auth/AuthContext'
 import type { Role } from '../../../auth/roles'
+import { RequireSingleBranch } from '../../../components/RequireSingleBranch'
 import '../../../components/feature-pages.css'
+import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import { errorMessage } from '../../../services/api-error'
 import type { PageResponse } from '../../../services/list-types'
-import { dashboardApi } from '../../dashboard/api/dashboard'
-import type { DashboardBranch } from '../../dashboard/types/dashboard'
 import { inventoriesApi } from '../api/inventories-api'
 import { productsApi } from '../api/products-api'
 import { MinQuantityModal } from '../components/MinQuantityModal'
@@ -44,12 +44,6 @@ interface FilterState {
   nonce: number
 }
 
-interface BranchLoadState {
-  nonce: number
-  branches?: DashboardBranch[]
-  error?: unknown
-}
-
 interface InventoryLoadResult {
   key: string
   data?: PageResponse<InventoryRowDto>
@@ -60,7 +54,6 @@ interface InventoryLoadResult {
 export interface InventoryPageProps {
   products?: ProductsGateway
   inventories?: InventoriesGateway
-  loadBranches?: () => Promise<DashboardBranch[]>
   role?: Role
 }
 
@@ -73,34 +66,65 @@ const INITIAL_FILTERS: FilterState = {
   nonce: 0,
 }
 
-function branchLabel(branch: DashboardBranch): string {
-  const base = `${branch.name} (${branch.code})`
-  return branch.status === 'INACTIVE' ? `${base} – Ngừng hoạt động` : base
-}
-
 /**
  * Màn hình quản lý kho và danh mục sản phẩm (F12, M-12a `/kho`).
- * - Chủ chuỗi: chọn chi nhánh (mặc định chi nhánh đang hoạt động đầu tiên), thêm/sửa/ngừng/mở bán sản phẩm và thao tác kho.
+ * - Chủ chuỗi: xem và thao tác kho theo chi nhánh được chọn trên thanh trên, quản lý danh mục sản phẩm.
  * - Quản lý chi nhánh: xem danh mục và thao tác nhập, điều chỉnh, đặt mức cảnh báo, xem lịch sử chi nhánh mình.
  */
 export function InventoryPage({
   products = productsApi,
   inventories = inventoriesApi,
-  loadBranches = dashboardApi.branches,
   role: roleProp,
 }: InventoryPageProps = {}) {
-  const { message } = App.useApp()
   const auth = useContext(AuthContext)
+  const { branchId } = useSelectedBranch()
+  const role = roleProp ?? auth?.user?.role
+
+  if (role === 'SUPER_ADMIN') {
+    return (
+      <RequireSingleBranch>
+        {branchId !== null && (
+          <InventoryBranch
+            key={branchId}
+            products={products}
+            inventories={inventories}
+            branchId={branchId}
+          />
+        )}
+      </RequireSingleBranch>
+    )
+  }
+
+  if (role === 'BRANCH_MANAGER') {
+    return <InventoryBranch products={products} inventories={inventories} />
+  }
+
+  return (
+    <section className="feature-page" aria-labelledby="inventory-denied-heading">
+      <h2 id="inventory-denied-heading">Quản lý kho</h2>
+      <Alert
+        type="error"
+        showIcon
+        title="Bạn không có quyền truy cập trang kho."
+        description="Chỉ quản lý chi nhánh và chủ chuỗi mới được truy cập màn hình kho."
+      />
+    </section>
+  )
+}
+
+function InventoryBranch({
+  products,
+  inventories,
+  branchId,
+}: {
+  products: ProductsGateway
+  inventories: InventoriesGateway
+  branchId?: number
+}) {
+  const { message } = App.useApp()
   const screens = Grid.useBreakpoint()
   const pinActionsRight = Boolean(screens.md)
-  const role: Role | undefined = roleProp ?? auth?.user?.role
-  const isChainOwner = role === 'SUPER_ADMIN'
-  const isManager = role === 'BRANCH_MANAGER'
-  const canAccess = isChainOwner || isManager
-
-  const [branchesNonce, setBranchesNonce] = useState(0)
-  const [branchLoadState, setBranchLoadState] = useState<BranchLoadState>()
-  const [selectedBranchId, setSelectedBranchId] = useState<number>()
+  const isChainOwner = branchId !== undefined
 
   const [searchInput, setSearchInput] = useState('')
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS)
@@ -118,30 +142,8 @@ export function InventoryPage({
   const [historyRow, setHistoryRow] = useState<InventoryRowDto>()
   const [actionError, setActionError] = useState<string>()
 
-  useEffect(() => {
-    if (!isChainOwner) return
-    let active = true
-    loadBranches().then(
-      (rows) => active && setBranchLoadState({ nonce: branchesNonce, branches: rows }),
-      (error: unknown) => active && setBranchLoadState({ nonce: branchesNonce, error }),
-    )
-    return () => {
-      active = false
-    }
-  }, [branchesNonce, isChainOwner, loadBranches])
-
-  const currentBranches =
-    isChainOwner && branchLoadState?.nonce === branchesNonce ? branchLoadState : undefined
-  const branches = currentBranches?.branches ?? []
-  const defaultBranchId = (branches.find((b) => b.status === 'ACTIVE') ?? branches[0])?.id
-  const effectiveBranchId = isChainOwner ? (selectedBranchId ?? defaultBranchId) : undefined
-  const loadingBranches = isChainOwner && !currentBranches
-  const branchesError = isChainOwner ? currentBranches?.error : undefined
-
-  const waitingForBranch = isChainOwner && effectiveBranchId === undefined
   const stockStatusParam = filters.stockStatus.join(',')
   const reqKey = JSON.stringify({
-    branchId: effectiveBranchId ?? null,
     q: filters.q,
     stockStatus: stockStatusParam,
     productStatus: filters.productStatus ?? null,
@@ -151,20 +153,19 @@ export function InventoryPage({
   })
 
   useEffect(() => {
-    if (!canAccess || waitingForBranch) return
     let active = true
     const stockFilter = stockStatusParam ? (stockStatusParam.split(',') as StockStatus[]) : undefined
 
     Promise.all([
       inventories.list({
-        branchId: effectiveBranchId,
+        branchId,
         q: filters.q || undefined,
         stockStatus: stockFilter,
         productStatus: filters.productStatus,
         page: filters.page,
         size: filters.size,
       }),
-      inventories.summary(effectiveBranchId),
+      inventories.summary(branchId),
     ]).then(
       ([data, summary]) => active && setLoadResult({ key: reqKey, data, summary }),
       (error: unknown) => active && setLoadResult({ key: reqKey, error }),
@@ -174,8 +175,7 @@ export function InventoryPage({
       active = false
     }
   }, [
-    canAccess,
-    effectiveBranchId,
+    branchId,
     filters.nonce,
     filters.page,
     filters.productStatus,
@@ -184,29 +184,14 @@ export function InventoryPage({
     inventories,
     reqKey,
     stockStatusParam,
-    waitingForBranch,
   ])
 
-  if (!canAccess) {
-    return (
-      <section className="feature-page" aria-labelledby="inventory-denied-heading">
-        <h2 id="inventory-denied-heading">Quản lý kho</h2>
-        <Alert
-          type="error"
-          showIcon
-          title="Bạn không có quyền truy cập trang kho."
-          description="Chỉ quản lý chi nhánh và chủ chuỗi mới được truy cập màn hình kho."
-        />
-      </section>
-    )
-  }
-
   const currentResult = loadResult?.key === reqKey ? loadResult : undefined
-  const loading = !waitingForBranch && !currentResult
-  const loadError = waitingForBranch ? undefined : currentResult?.error
+  const loading = !currentResult
+  const loadError = currentResult?.error
   const tableData = currentResult?.data ?? loadResult?.data
   const summary = currentResult?.summary ?? loadResult?.summary
-  const actionBranchId = isChainOwner ? (effectiveBranchId ?? null) : null
+  const actionBranchId = branchId ?? null
 
   function reloadAll() {
     setFilters((prev) => ({ ...prev, nonce: prev.nonce + 1 }))
@@ -300,26 +285,6 @@ export function InventoryPage({
 
       <div className="feature-content">
         <div className="feature-filters">
-          {isChainOwner && (
-            <div className="feature-filter">
-              <label htmlFor="inventory-branch">Chi nhánh</label>
-              <Select<number>
-                id="inventory-branch"
-                loading={loadingBranches}
-                value={effectiveBranchId}
-                placeholder="Chọn chi nhánh"
-                options={branches.map((branch) => ({
-                  value: branch.id,
-                  label: branchLabel(branch),
-                }))}
-                onChange={(branchId) => {
-                  setSelectedBranchId(branchId)
-                  setFilters((prev) => ({ ...prev, page: 0 }))
-                }}
-              />
-            </div>
-          )}
-
           <div className="feature-filter feature-search">
             <label htmlFor="inventory-search">Tìm sản phẩm</label>
             <Space.Compact style={{ width: '100%' }}>
@@ -384,20 +349,6 @@ export function InventoryPage({
             Tải lại
           </Button>
         </div>
-
-        {Boolean(branchesError) && (
-          <Alert
-            type="error"
-            showIcon
-            title={errorMessage(branchesError)}
-            action={
-              <Button size="small" onClick={() => setBranchesNonce((n) => n + 1)}>
-                Thử lại
-              </Button>
-            }
-            style={{ marginBottom: 16 }}
-          />
-        )}
 
         {Boolean(loadError) && (
           <Alert
@@ -503,7 +454,7 @@ export function InventoryPage({
                       size="small"
                       icon={<ImportOutlined />}
                       aria-label={`Nhập hàng ${row.sku}`}
-                      disabled={row.productStatus === 'INACTIVE' || waitingForBranch}
+                      disabled={row.productStatus === 'INACTIVE'}
                       onClick={() => setImportingRow(row)}
                     >
                       Nhập hàng
@@ -513,7 +464,6 @@ export function InventoryPage({
                       size="small"
                       icon={<SlidersOutlined />}
                       aria-label={`Điều chỉnh ${row.sku}`}
-                      disabled={waitingForBranch}
                       onClick={() => setAdjustingRow(row)}
                     >
                       Điều chỉnh
@@ -523,7 +473,6 @@ export function InventoryPage({
                       size="small"
                       icon={<SettingOutlined />}
                       aria-label={`Mức cảnh báo ${row.sku}`}
-                      disabled={waitingForBranch}
                       onClick={() => setMinQtyRow(row)}
                     >
                       Mức cảnh báo
@@ -533,7 +482,6 @@ export function InventoryPage({
                       size="small"
                       icon={<HistoryOutlined />}
                       aria-label={`Lịch sử ${row.sku}`}
-                      disabled={waitingForBranch}
                       onClick={() => setHistoryRow(row)}
                     >
                       Lịch sử
@@ -703,7 +651,7 @@ export function InventoryPage({
         <StockMovementDrawer
           key={`history-${historyRow.productId}`}
           row={historyRow}
-          branchId={effectiveBranchId}
+          branchId={branchId}
           inventories={inventories}
           onClose={() => setHistoryRow(undefined)}
         />

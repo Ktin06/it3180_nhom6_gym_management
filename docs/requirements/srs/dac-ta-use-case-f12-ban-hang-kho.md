@@ -353,13 +353,13 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 3. Quản lý bấm một sản phẩm để xem lịch sử kho (BR-F12-08).
 
 #### D. Luồng thay thế và ngoại lệ
-- **A1 – Chủ chuỗi:** chọn chi nhánh để xem; không chọn thì trả `400` (tồn kho luôn theo một chi nhánh).
+- **A1 – Chủ chuỗi:** chọn chi nhánh trên thanh trên để xem kho. Khi chọn "Toàn chuỗi", màn kho nhắc chọn một chi nhánh và không gọi API kho. Gọi trực tiếp API kho với vai trò chủ chuỗi mà thiếu `branchId` vẫn trả `400` (BR-F18-14, BR-F12-13).
 - **E1 – 400:** tham số lọc sai; khoảng ngày lịch sử sai (từ ngày sau đến ngày); `size` ngoài 1–100 (AC-F12.4.1-07).
 - **E2 – 401/403:** lễ tân, huấn luyện viên, hội viên (403).
 - **E3 – 404:** xem lịch sử của sản phẩm không tồn tại.
 
 #### E. Quy tắc nghiệp vụ liên quan
-- BR-F12-07, BR-F12-08, BR-F12-13.
+- BR-F12-07, BR-F12-08, BR-F12-13, BR-F18-14.
 - **Phi chức năng:** NF1 – danh sách tồn và lịch sử phản hồi dưới 2 giây với 200 sản phẩm và 10.000 dòng lịch sử.
 
 #### G. Thiết kế giao diện và API liên quan
@@ -370,7 +370,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 
 ##### US-F12.4.1: Quản lý theo dõi tồn kho và hàng sắp hết
 - **User story:** Là **quản lý chi nhánh**, tôi muốn **thấy ngay món nào sắp hết hoặc đã hết**, để **nhập hàng kịp, không để khách hỏi mua mà không có**.
-- **BR liên quan:** BR-F12-07, BR-F12-08, BR-F12-13
+- **BR liên quan:** BR-F12-07, BR-F12-08, BR-F12-13, BR-F18-14
 - **Version / Sprint:** v3 / Sprint 3
 - **Tiêu chí chấp nhận:**
   - **AC-F12.4.1-01: Tình trạng tồn** (BR-F12-07)
@@ -391,8 +391,8 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
     - **Then** Thấy 3 dòng từ mới đến cũ gồm "Điều chỉnh −2" kèm lý do, "Xuất bán 3" kèm mã hóa đơn HD000120 và "Nhập 48" kèm giá nhập. Mỗi dòng có tên người thao tác và thời điểm theo giờ Việt Nam. API lịch sử kho trả `quantityAfter = null` cho cả ba dòng
   - **AC-F12.4.1-05: Phạm vi chi nhánh** (BR-F12-13)
     - **Given** Chi nhánh 1 tồn X là 10; chi nhánh 2 tồn X là 50
-    - **When** Quản lý chi nhánh 1 xem tồn, gửi kèm `branchId = 2`; chủ chuỗi xem chi nhánh 2
-    - **Then** Quản lý thấy 10; chủ chuỗi thấy 50
+    - **When** Quản lý chi nhánh 1 gọi API tồn kho kèm `branchId = 2`. Chủ chuỗi mở M-12a rồi đổi ô chọn trên thanh trên từ chi nhánh 1 sang chi nhánh 2
+    - **Then** Quản lý thấy tồn 10. Với chủ chuỗi, bảng tồn và số sản phẩm cần nhập tải theo chi nhánh 2, sản phẩm X hiện tồn 50. Biểu mẫu thao tác kho đang mở của chi nhánh 1 đóng lại. Các thao tác kho và lịch sử mở sau đó dùng chi nhánh 2
   - **AC-F12.4.1-06: Lễ tân không vào màn kho** (BR-F12-13)
     - **Given** Lễ tân đã đăng nhập
     - **When** Gọi API tồn kho hoặc lịch sử kho; mở `/kho`
@@ -401,6 +401,10 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
     - **Given** Quản lý chi nhánh 1; sản phẩm `NUOC-SUOI-500`
     - **When** Xem lịch sử với `fromDate = 03/12/2026`, `toDate = 01/12/2026`; rồi với `size = 0` và `size = 101`; rồi `fromDate = toDate = 02/12/2026`, `size = 100`
     - **Then** Ba lần đầu trả `400`; lần cuối trả `200` với các dòng trong ngày 02/12 theo giờ Việt Nam
+  - **AC-F12.4.1-08: Chọn Toàn chuỗi khi xem kho** (BR-F18-14)
+    - **Given** Chủ chuỗi đã đăng nhập
+    - **When** Mở M-12a khi thanh trên đang chọn "Toàn chuỗi", hoặc đổi từ một chi nhánh sang "Toàn chuỗi" khi đang xem kho
+    - **Then** Màn kho hiện lời nhắc "Chọn một chi nhánh trên thanh trên để xem trang này.", không hiện dữ liệu tồn kho và không gọi API kho
 
 ---
 
