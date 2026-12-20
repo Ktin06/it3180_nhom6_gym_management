@@ -231,6 +231,8 @@ class TrainerReportIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.rows[0].fullName").value("Bùi Bình"))
             .andExpect(jsonPath("$.rows[1].fullName").value("Đỗ An"))
-            .andExpect(jsonPath("$.rows[2].fullName").value("Vũ Hà"));
+            // ReportFixtures.reset() tạo sẵn 1 HLV "Nhân viên test" ở CN01.
+            .andExpect(jsonPath("$.rows[2].fullName").value("Nhân viên test"))
+            .andExpect(jsonPath("$.rows[3].fullName").value("Vũ Hà"));
     }
 }
