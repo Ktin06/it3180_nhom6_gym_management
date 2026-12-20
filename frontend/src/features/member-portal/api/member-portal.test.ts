@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { http } from '../../../services/http'
-import { publicPackagesApi } from '../../packages/api/public-packages'
 import { invoicesApi } from '../../invoices/api/invoices'
 import { memberPortalApi } from './member-portal'
 
@@ -43,15 +42,15 @@ describe('memberPortalApi', () => {
     expect(postSpy).toHaveBeenCalledWith('/me/renewal-requests', { membershipId: 12 })
   })
 
-  it('TC-F7.4.1-01c: listPublicPackages dùng lại publicPackagesApi.list và downloadInvoicePdf dùng lại invoicesApi.pdf', async () => {
-    const pkgSpy = vi.spyOn(publicPackagesApi, 'list').mockResolvedValue([])
+  it('TC-F7.4.1-01c, TC-F7.4.1-09b: listPublicPackages gọi GET /me/packages và downloadInvoicePdf dùng lại invoicesApi.pdf', async () => {
+    const getSpy = vi.spyOn(http, 'get').mockResolvedValue({ data: [] })
     const pdfBlob = new Blob(['%PDF-1.4'], { type: 'application/pdf' })
     const pdfSpy = vi.spyOn(invoicesApi, 'pdf').mockResolvedValue(pdfBlob)
 
     await memberPortalApi.listPublicPackages()
     const blob = await memberPortalApi.downloadInvoicePdf(88)
 
-    expect(pkgSpy).toHaveBeenCalledTimes(1)
+    expect(getSpy).toHaveBeenCalledWith('/me/packages')
     expect(pdfSpy).toHaveBeenCalledWith(88)
     expect(blob).toBe(pdfBlob)
   })

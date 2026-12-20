@@ -361,7 +361,7 @@ Vai trò được phép dùng: **Hội viên** (đã đăng nhập, có hồ sơ
    | `memberships` | `status` | `varchar` | NOT NULL, default `PENDING` | Gói chờ thanh toán; hết hạn chờ thì `CANCELLED` |
    | `memberships` | `start_date`, `end_date` | `date` | NOT NULL | Ngày dự kiến, tính lại khi hóa đơn PAID |
 #### G. Thiết kế giao diện và API liên quan
-- **API Endpoint:** `POST /api/v1/me/purchase-requests` **(đề xuất)**
+- **API Endpoint:** `GET /api/v1/me/packages` (danh sách gói `ACTIVE` theo chi nhánh gốc của hội viên và gói toàn chuỗi), `POST /api/v1/me/purchase-requests`
 - **Header:** `Authorization: Bearer \<access_token>`
 - **Request Body (DTO):**
    ```json
@@ -414,6 +414,14 @@ Vai trò được phép dùng: **Hội viên** (đã đăng nhập, có hồ sơ
       - **Given** Request thiếu `packageId`, `packageId` không phải số nguyên dương, hoặc JSON sai cú pháp; hoặc người gọi không phải Hội viên có hồ sơ; hoặc không gửi token
       - **When** Gọi `POST /api/v1/me/purchase-requests`
       - **Then** Lần lượt trả `400` kèm lỗi theo trường, `403` **"Bạn không có quyền thực hiện thao tác này."**, `401`; không có hóa đơn hay gói nào được tạo
+   - **AC-F7.4.1-09: Danh sách gói mua được trên cổng hội viên lọc theo chi nhánh gốc** (BR-F7.1, BR-F18-09)
+      - **Given** Hệ thống có gói `ACTIVE` riêng của `CN01`, gói `ACTIVE` riêng của `CN02` và gói `ACTIVE` toàn chuỗi; hội viên Bình thuộc chi nhánh gốc `CN02` đã đăng nhập
+      - **When** Bình gọi `GET /api/v1/me/packages`
+      - **Then** `200 OK`; kết quả chỉ gồm gói `ACTIVE` của `CN02` và gói toàn chuỗi, không có gói riêng của `CN01`; nếu chi nhánh gốc của hội viên đã `INACTIVE` thì trả danh sách rỗng
+   - **AC-F7.4.1-10: Chặn mua và gia hạn khi chi nhánh gốc đã ngừng hoạt động** (BR-F18-03)
+      - **Given** Hội viên Bình thuộc chi nhánh gốc `CN02` đang ở trạng thái `INACTIVE`
+      - **When** Bình gọi `POST /api/v1/me/purchase-requests` hoặc `POST /api/v1/me/renewal-requests`
+      - **Then** Cả hai đều trả `422 Unprocessable Content` kèm thông báo hướng dẫn liên hệ (**"Chi nhánh gốc của bạn đã ngừng hoạt động, không thể gửi yêu cầu mua hoặc gia hạn. Vui lòng liên hệ bộ phận hỗ trợ."**); không tạo hóa đơn chờ hay gói chờ nào
 **---**
 
 ### 3.5. UC-F7.5: Gửi yêu cầu gia hạn gói

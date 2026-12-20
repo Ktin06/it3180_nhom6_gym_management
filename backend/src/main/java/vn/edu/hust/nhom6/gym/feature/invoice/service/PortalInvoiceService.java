@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
 import vn.edu.hust.nhom6.gym.common.time.VnTime;
+import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.PackageInvoiceDto;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.PortalInvoiceDto;
 import vn.edu.hust.nhom6.gym.feature.invoice.entity.Invoice;
@@ -38,10 +39,13 @@ import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigService;
 @RequiredArgsConstructor
 public class PortalInvoiceService {
     private static final String MEMBER_INACTIVE = "Hội viên đã ngừng hoạt động, không thể bán gói tập.";
+    static final String BRANCH_INACTIVE =
+        "Chi nhánh gốc của bạn đã ngừng hoạt động, không thể gửi yêu cầu mua hoặc gia hạn. Vui lòng liên hệ bộ phận hỗ trợ.";
 
     private final InvoiceRepository invoices;
     private final InvoiceService invoiceService;
     private final MemberService members;
+    private final BranchLookupService branches;
     private final PackageCatalogService packages;
     private final MembershipService memberships;
     private final SystemConfigService configs;
@@ -70,6 +74,9 @@ public class PortalInvoiceService {
      */
     @Transactional
     public PortalInvoiceDto createForMember(Long userId, Long memberId, Long homeBranchId, Long packageId) {
+        if (!branches.isActive(homeBranchId)) {
+            throw new BusinessRuleException(BRANCH_INACTIVE);
+        }
         if (members.lockForUpdate(memberId).getStatus() != MemberStatus.ACTIVE) {
             // Kiểm tra trước: hội viên ngừng hoạt động nhận đúng lý do (cùng câu với createPackageInvoice).
             throw new BusinessRuleException(MEMBER_INACTIVE);
