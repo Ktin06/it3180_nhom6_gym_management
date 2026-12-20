@@ -234,7 +234,9 @@ public class MembershipFreezeService {
                 membership.unfreeze();
             }
             membership.extendEndDate(-returnedDays);
-            shiftUpcomingMemberships(membership, -returnedDays);
+            if (!isExhaustedSession(membership)) {
+                shiftUpcomingMemberships(membership, -returnedDays);
+            }
             entities.flush();
 
             auditLogs.record(
@@ -260,7 +262,9 @@ public class MembershipFreezeService {
             membership.unfreeze();
         }
         membership.extendEndDate(-returnedDays);
-        shiftUpcomingMemberships(membership, -returnedDays);
+        if (!isExhaustedSession(membership)) {
+            shiftUpcomingMemberships(membership, -returnedDays);
+        }
         entities.flush();
 
         auditLogs.record(
@@ -277,6 +281,11 @@ public class MembershipFreezeService {
         return new FreezeCancelDto(
             freeze.getId(), freeze.getStatus(), freeze.getToDate(), returnedDays,
             membership.getStatus(), membership.getEndDate());
+    }
+
+    private static boolean isExhaustedSession(Membership membership) {
+        return membership.getPackageType() == PackageType.SESSION
+            && (membership.getRemainingSessions() == null || membership.getRemainingSessions() <= 0);
     }
 
     private List<FreezeDecisionDto.ShiftedUpcomingDto> shiftUpcomingMemberships(Membership membership, int days) {

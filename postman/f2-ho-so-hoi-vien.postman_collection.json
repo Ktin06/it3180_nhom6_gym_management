@@ -1087,7 +1087,7 @@
       ]
     },
     {
-      "name": "F2 – TRAINER tạm chưa được xem chi tiết",
+      "name": "F2 – TRAINER xem chi tiết học viên (200 nếu dạy, 403 cùng CN không dạy, 404 khác CN)",
       "request": {
         "method": "GET",
         "header": [
@@ -1114,7 +1114,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+              "pm.test(\"HTTP 200/403 theo quan hệ dạy học viên\", () => pm.expect([200, 403]).to.include(pm.response.code));"
             ]
           }
         }

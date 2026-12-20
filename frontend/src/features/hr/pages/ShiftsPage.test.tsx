@@ -5,6 +5,7 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { beginSession } from '../../../auth/session-store'
 import * as auth from '../../../auth/useAuth'
+import { BranchContext } from '../../../hooks/useSelectedBranch'
 import * as classTime from '../../classes/class-time'
 import { dashboardApi } from '../../dashboard/api/dashboard'
 import { hrApi } from '../api/hr-api'
@@ -82,23 +83,53 @@ function deferred<T>() {
   return { promise, resolve, reject }
 }
 
-function renderPage(role: 'BRANCH_MANAGER' | 'SUPER_ADMIN' = 'BRANCH_MANAGER') {
+function makeBranchContext(branchId: number | null) {
+  return {
+    branchId,
+    branches: [],
+    owner: true,
+    isChain: branchId === null,
+    loading: false,
+    needsSingleBranch: () => branchId === null,
+    selectBranch: () => {},
+    reload: () => {},
+  }
+}
+
+function renderPage(role: 'BRANCH_MANAGER' | 'SUPER_ADMIN' = 'BRANCH_MANAGER', branchId: number | null = 1) {
   vi.spyOn(auth, 'useAuth').mockReturnValue({
     user: { email: 'ql@gym.vn', role },
   } as ReturnType<typeof auth.useAuth>)
-  render(
-    <MemoryRouter initialEntries={['/nhan-su/ca-lam']}>
-      <nav>
-        <Link to="/nhan-su/ca-lam">Ca làm</Link>
-        <Link to="/khac">Trang khác</Link>
-      </nav>
-      <Routes>
-        <Route path="/nhan-su/ca-lam" element={<ShiftsPage />} />
-        <Route path="/khac" element={<p>Nội dung trang khác</p>} />
-      </Routes>
-    </MemoryRouter>,
+  const view = render(
+    <BranchContext.Provider value={makeBranchContext(branchId)}>
+      <MemoryRouter initialEntries={['/nhan-su/ca-lam']}>
+        <nav>
+          <Link to="/nhan-su/ca-lam">Ca làm</Link>
+          <Link to="/khac">Trang khác</Link>
+        </nav>
+        <Routes>
+          <Route path="/nhan-su/ca-lam" element={<ShiftsPage />} />
+          <Route path="/khac" element={<p>Nội dung trang khác</p>} />
+        </Routes>
+      </MemoryRouter>
+    </BranchContext.Provider>,
   )
-  return userEvent.setup()
+  return Object.assign(userEvent.setup(), { rerenderBranch: (nextBranchId: number | null) =>
+    view.rerender(
+      <BranchContext.Provider value={makeBranchContext(nextBranchId)}>
+        <MemoryRouter initialEntries={['/nhan-su/ca-lam']}>
+          <nav>
+            <Link to="/nhan-su/ca-lam">Ca làm</Link>
+            <Link to="/khac">Trang khác</Link>
+          </nav>
+          <Routes>
+            <Route path="/nhan-su/ca-lam" element={<ShiftsPage />} />
+            <Route path="/khac" element={<p>Nội dung trang khác</p>} />
+          </Routes>
+        </MemoryRouter>
+      </BranchContext.Provider>,
+    ),
+  })
 }
 
 async function leavePageAndReturn(user: ReturnType<typeof userEvent.setup>) {
@@ -159,15 +190,14 @@ describe('Ca làm của chi nhánh (F13, M-13a)', () => {
   })
 
   it('TC-F13.1.1-09b: chủ chuỗi chọn chi nhánh và chỉ xem lịch ca', async () => {
-    const user = renderPage('SUPER_ADMIN')
+    const user = renderPage('SUPER_ADMIN', 1)
 
     const future = await thursday()
     expect(within(future).queryByRole('button')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Xếp ca' })).not.toBeInTheDocument()
     expect(hrApi.shifts).toHaveBeenLastCalledWith(expect.objectContaining({ branchId: 1 }))
 
-    await user.click(screen.getByRole('combobox', { name: 'Chi nhánh' }))
-    await user.click(await screen.findByTitle('CN2 – Chi nhánh 2'))
+    user.rerenderBranch(2)
     await waitFor(() =>
       expect(hrApi.shifts).toHaveBeenLastCalledWith(expect.objectContaining({ branchId: 2 })),
     )

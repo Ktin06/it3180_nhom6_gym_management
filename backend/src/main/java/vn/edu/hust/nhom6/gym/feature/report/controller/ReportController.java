@@ -119,7 +119,7 @@ public class ReportController {
         description = "Xuất đúng số liệu của báo cáo tương ứng (packages, trainers, classes, retention) "
             + "sang định dạng xlsx hoặc pdf kèm tên file chuẩn BR-F16-11.")
     @ApiResponse(responseCode = "200", description = "Nội dung file Excel (.xlsx) hoặc PDF (.pdf)")
-    @ApiResponse(responseCode = "400", description = "Loại báo cáo/định dạng sai, thiếu/sai from, to, branchId hoặc chủ chuỗi thiếu branchId")
+    @ApiResponse(responseCode = "400", description = "Loại báo cáo/định dạng sai hoặc thiếu/sai from, to, branchId")
     @ApiResponse(responseCode = "401", description = "Chưa xác thực hoặc JWT sai")
     @ApiResponse(responseCode = "403", description = "Không phải quản lý chi nhánh hoặc chủ chuỗi")
     @ApiResponse(responseCode = "404", description = "Chi nhánh không tồn tại")

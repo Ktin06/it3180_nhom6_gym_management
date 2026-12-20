@@ -71,7 +71,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(InvalidRequestException.class)
     public ProblemDetail handleInvalidRequest(InvalidRequestException ex) {
-        return problem(HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ", ex.getMessage());
+        ProblemDetail detail = problem(HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ", ex.getMessage());
+        if (!ex.getFieldErrors().isEmpty()) {
+            detail.setProperty("errors", ex.getFieldErrors());
+        }
+        return detail;
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

@@ -154,7 +154,8 @@ class BodyMetricApiIntegrationTest {
     void noMetric() throws Exception {
         record(receptionist, UserRole.RECEPTIONIST, student.memberId(), "{\"measuredAt\": \"2026-11-21\", \"note\": \"x\"}")
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.detail").value("Vui lòng nhập ít nhất một chỉ số cơ thể."));
+            .andExpect(jsonPath("$.detail").value("Vui lòng nhập ít nhất một chỉ số cơ thể."))
+            .andExpect(jsonPath("$.errors.metrics").value("Vui lòng nhập ít nhất một chỉ số cơ thể."));
         assertThat(f.count("body_metrics")).isZero();
     }
 
@@ -163,7 +164,8 @@ class BodyMetricApiIntegrationTest {
     void futureDate() throws Exception {
         record(receptionist, UserRole.RECEPTIONIST, student.memberId(), "{\"measuredAt\": \"2026-11-22\", \"weight\": 60}")
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.detail").value("Ngày đo không được sau hôm nay."));
+            .andExpect(jsonPath("$.detail").value("Ngày đo không được sau hôm nay."))
+            .andExpect(jsonPath("$.errors.measuredAt").value("Ngày đo không được sau hôm nay."));
     }
 
     @ParameterizedTest(name = "{0}")
