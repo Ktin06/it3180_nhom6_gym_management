@@ -38,6 +38,7 @@ class MemberServiceTest {
     @Mock BranchLookupService branches;
     @Mock BranchAccessService branchAccess;
     @Mock TrainerStudentAccess trainerAccess;
+    @Mock MemberPhoneLookup phoneLookup;
     @Mock Validator validator;
     MemberService service;
     final CurrentUser receptionist = new CurrentUser(10L, UserRole.RECEPTIONIST);
@@ -46,7 +47,7 @@ class MemberServiceTest {
     @BeforeEach
     void setUp() {
         service = new MemberService(repository, avatars, accounts, staff, branches, branchAccess,
-            trainerAccess, new MemberMapper(), validator);
+            trainerAccess, phoneLookup, new MemberMapper(), validator);
     }
 
     @Test
@@ -65,26 +66,43 @@ class MemberServiceTest {
     }
 
     @Test
-    @DisplayName("TC-F2.1.1-02f: trùng SĐT không tiêu tốn sequence mã hội viên")
+    @DisplayName("TC-F2.1.1-02f: trùng SĐT khi tạo tại quầy không tiêu tốn sequence và báo kèm mã hội viên")
     void duplicatePhoneDoesNotConsumeSequence() {
         when(staff.requireBranchId(10L)).thenReturn(7L);
-        when(repository.existsByPhone("0912345678")).thenReturn(true);
+        Member existing = new Member();
+        existing.setMemberCode("HV000042");
+        when(repository.findByPhone("0912345678")).thenReturn(Optional.of(existing));
         assertThatThrownBy(() -> service.create(receptionist,
-            new CreateMemberRequest("An", "0912345678", null, null))).isInstanceOf(ConflictException.class);
+            new CreateMemberRequest("An", "0912345678", null, null)))
+            .isInstanceOf(ConflictException.class)
+            .hasMessage("Số điện thoại này đã được đăng ký cho hội viên HV000042.");
         verify(repository, never()).nextMemberCode();
         verify(repository, never()).saveAndFlush(any());
     }
 
     @Test
-    @DisplayName("TC-F1.1.1-02c, TC-F2.1.1-02g: trùng SĐT đồng thời trả 409 kèm hướng dẫn liên hệ quầy")
+    @DisplayName("TC-F1.1.1-02c: trùng SĐT khi tự đăng ký trả thông báo SRS F1 và không lộ mã hội viên")
+    void selfRegisterDuplicatePhoneDoesNotLeakMemberCode() {
+        when(repository.existsByPhone("0912345678")).thenReturn(true);
+        assertThatThrownBy(() -> service.registerMemberProfile(99L, "An", "0912345678", null, null))
+            .isInstanceOf(ConflictException.class)
+            .hasMessage(MemberService.PHONE_HAS_PROFILE)
+            .hasMessageNotContaining("HV");
+    }
+
+    @Test
+    @DisplayName("TC-F2.1.1-02g: trùng SĐT đồng thời khi tạo tại quầy trả 409 kèm mã hội viên nếu tra được")
     void concurrentDuplicatePhoneStillGetsFrontDeskGuidance() {
         when(staff.requireBranchId(10L)).thenReturn(7L);
+        when(repository.findByPhone("0912345678")).thenReturn(Optional.empty());
+        when(phoneLookup.findMemberCodeByPhone("0912345678")).thenReturn(Optional.of("HV000099"));
         when(repository.nextMemberCode()).thenReturn(1L);
         when(repository.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("lỗi",
             new RuntimeException("duplicate key value violates unique constraint \"uq_members_phone\"")));
         assertThatThrownBy(() -> service.create(receptionist,
             new CreateMemberRequest("An", "0912345678", null, null)))
-            .isInstanceOf(ConflictException.class).hasMessageContaining("liên hệ quầy lễ tân");
+            .isInstanceOf(ConflictException.class)
+            .hasMessage("Số điện thoại này đã được đăng ký cho hội viên HV000099.");
     }
 
     @Test

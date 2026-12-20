@@ -61,7 +61,7 @@ Chức năng **F1 – Tài khoản và phân quyền** cung cấp cơ chế xác
   - **E1 – Dữ liệu đầu vào không hợp lệ (400 Bad Request):** Email sai định dạng, mật khẩu dưới 8 ký tự hoặc thiếu chữ/số hoặc quá 72 byte UTF-8, số điện thoại không hợp lệ → Trả `ProblemDetail` (400) kèm danh sách lỗi theo từng trường (`errors`).
   - **E2 – Email đã được sử dụng (409 Conflict):** `email` đã tồn tại trong `users` (so sánh không phân biệt hoa thường) → Từ chối và trả `ProblemDetail` (409): *"Email này đã được đăng ký tài khoản."*
   - **E3 – Số điện thoại đã thuộc hồ sơ hội viên có sẵn (409 Conflict):** `phone` đã tồn tại trong `members` (do lễ tân lập hồ sơ tại quầy trước đó hoặc hội viên khác đã dùng) → **Không tự động gắn tài khoản mới vào hồ sơ cũ** (tránh lộ dữ liệu cá nhân theo S3). Từ chối và trả `ProblemDetail` (409): *"Số điện thoại này đã có hồ sơ hội viên tại phòng tập. Vui lòng liên hệ quầy lễ tân để được kích hoạt tài khoản."*
-  - **E4 – Chi nhánh mặc định ngừng hoạt động hoặc lỗi giữa chừng:** Giao dịch hoàn tác toàn bộ; không lưu bản ghi `users` lẫn `members`.
+  - **E4 – Chi nhánh mặc định ngừng hoạt động (`404 Not Found`) hoặc lỗi giữa chừng:** Khi chi nhánh mặc định `CN01` ngừng hoạt động trả `404 Not Found`; giao dịch hoàn tác toàn bộ, không lưu bản ghi `users` lẫn `members`.
 
 #### H. User story và tiêu chí chấp nhận (Acceptance Criteria)
 
@@ -312,7 +312,7 @@ Chức năng **F1 – Tài khoản và phân quyền** cung cấp cơ chế xác
 - **Luồng chính:**
   1. Bộ lọc xác thực JWT đọc token từ header `Authorization: Bearer <token>`, xác thực chữ ký HS256 bằng `JWT_SECRET`, kiểm tra hạn `exp`, cấu trúc `sub` (mã người dùng kiểu số) và claim `role`.
   2. Hệ thống ánh xạ claim `role` sang quyền tương ứng (`ROLE_SUPER_ADMIN`, `ROLE_BRANCH_MANAGER`, `ROLE_RECEPTIONIST`, `ROLE_TRAINER`, `ROLE_MEMBER`) và xác định người gọi từ token (không tin vai trò hay mã người dùng từ client gửi trong body).
-  3. Tầng controller và service kiểm tra vai trò, kiểm tra phân công chi nhánh đang hoạt động đối với nhân viên (không tự gán chi nhánh mặc định), kiểm tra trạng thái tài khoản (`ACTIVE`) và kiểm tra quyền sở hữu dữ liệu (ví dụ `MEMBER` chỉ xem được dữ liệu của chính mình).
+  3. Tầng controller và service kiểm tra vai trò, kiểm tra phân công chi nhánh đang hoạt động đối với nhân viên (không tự gán chi nhánh mặc định), kiểm tra trạng thái tài khoản (`ACTIVE`) và kiểm tra quyền sở hữu dữ liệu (ví dụ `MEMBER` chỉ xem được dữ liệu của chính mình). Khi tài khoản bị khóa/ngừng hoạt động, đăng nhập và làm mới phiên bị chặn ngay; access token (JWT) của phiên đang mở hết hiệu lực sau tối đa **15 phút** (BR-F1-04).
 - **Luồng ngoại lệ:**
   - **E1 – Chưa đăng nhập / JWT không hợp lệ (401 Unauthorized):** Không gửi token, sai chữ ký, hết hạn, thiếu vai trò hoặc `sub` không hợp lệ → Trả `401 Unauthorized` dạng `ProblemDetail` tiếng Việt (không bao giờ trả `500`).
   - **E2 – Không đủ quyền theo vai trò hoặc chưa gắn chi nhánh (403 Forbidden):** Đã đăng nhập nhưng không đủ vai trò (ví dụ Huấn luyện viên gọi API nhân viên quầy, Hội viên gọi API quản lý), hoặc nhân viên chưa được phân chi nhánh / nhân viên `INACTIVE` / chi nhánh `INACTIVE` → Trả `403 Forbidden` dạng `ProblemDetail` tiếng Việt.
@@ -340,7 +340,7 @@ Chức năng **F1 – Tài khoản và phân quyền** cung cấp cơ chế xác
   - **AC-F1.6.1-04: Tài khoản ngừng hoạt động mất quyền và bị thu hồi phiên ngay** (BR-F1-04, BR-F1-05)
     - **Given** Tài khoản bị chuyển sang trạng thái `DISABLED` (ví dụ khi ngừng hoạt động hồ sơ hội viên tại UC-F2.4, xem chi tiết `AC-F2.4.1-03`)
     - **When** Tài khoản đó cố đăng nhập lại (với đúng mật khẩu) hoặc dùng refresh token cũ để làm mới phiên
-    - **Then** Đăng nhập bị từ chối `403 Forbidden` (`AC-F1.2.1-05`) và làm mới phiên bị từ chối `401 Unauthorized` (`AC-F1.3.1-03`)
+    - **Then** Đăng nhập bị từ chối `403 Forbidden` (`AC-F1.2.1-05`) và làm mới phiên bị từ chối `401 Unauthorized` (`AC-F1.3.1-03`) ngay lập tức; phiên đang mở (JWT đã cấp) hết hiệu lực sau tối đa **15 phút**
 
 ---
 
@@ -375,12 +375,12 @@ Chi tiết đối chiếu với [Bản chốt phạm vi](../ban-chot-pham-vi.md)
 
 | Phương thức & Đường dẫn | Quyền truy cập | Mô tả | Mã phản hồi |
 | --- | --- | --- | --- |
-| `POST /api/v1/auth/register` | Công khai (Khách) | Khách tự đăng ký tài khoản + hồ sơ hội viên | `201`, `400`, `409` |
+| `POST /api/v1/auth/register` | Công khai (Khách) | Khách tự đăng ký tài khoản + hồ sơ hội viên | `201`, `400`, `404`, `409` |
 | `POST /api/v1/auth/login` | Công khai | Đăng nhập bằng email & mật khẩu, nhận JWT + cookie `refresh_token` | `200`, `400`, `401`, `403` |
 | `POST /api/v1/auth/refresh` | Công khai (cần cookie) | Làm mới Access Token và xoay vòng Refresh Token | `200`, `401` |
 | `POST /api/v1/auth/logout` | Công khai / Đã đăng nhập | Thu hồi Refresh Token và xóa cookie | `204` |
 | `GET /api/v1/auth/me` | Mọi vai trò đã đăng nhập | Lấy thông tin tài khoản hiện tại từ JWT | `200`, `401` |
-| `POST /api/v1/auth/change-password` | Mọi vai trò đã đăng nhập | Đổi mật khẩu và thu hồi toàn bộ refresh token | `204`, `400`, `401`, `422` |
+| `POST /api/v1/auth/change-password` | Mọi vai trò đã đăng nhập | Đổi mật khẩu và thu hồi toàn bộ refresh token | `204`, `400`, `401`, `403`, `422` |
 | `POST /api/v1/auth/forgot-password` | Công khai | Yêu cầu gửi liên kết đặt lại mật khẩu qua email (câu thông báo chung) | `200`, `400` |
 | `POST /api/v1/auth/reset-password` | Công khai | Đặt lại mật khẩu bằng token dùng một lần, mở khóa tạm và thu hồi toàn bộ refresh token | `204`, `400`, `422` |
 

@@ -161,10 +161,14 @@ class MyShiftIntegrationTest {
     @DisplayName("TC-F13.3.1-03a: Chủ chuỗi và hội viên gọi API ca của tôi bị 403")
     void rejectsOwnerAndMember() throws Exception {
         mvc.perform(get("/api/v1/hr/my-shifts")
+                        .param("from", "2026-12-07")
+                        .param("to", "2026-12-13")
                         .with(fx.bearer(owner, UserRole.SUPER_ADMIN)))
                 .andExpect(status().isForbidden());
 
         mvc.perform(get("/api/v1/hr/my-shifts")
+                        .param("from", "2026-12-07")
+                        .param("to", "2026-12-13")
                         .with(fx.bearer(memberUser, UserRole.MEMBER)))
                 .andExpect(status().isForbidden());
     }
