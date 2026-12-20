@@ -45,7 +45,7 @@ public class WorkoutLogService {
     public WorkoutLogDto create(CurrentUser trainer, Long memberId, WorkoutLogRequest request) {
         TrainerStudentAccess.TrainerIdentity me = access.requireTrainerTeaching(trainer, memberId);
         if (request.loggedAt().isAfter(vnTime.today())) {
-            throw new InvalidRequestException("Ngày tập không được sau hôm nay.");
+            throw InvalidRequestException.ofField("loggedAt", "Ngày tập không được sau hôm nay.");
         }
         if (request.ptSessionId() != null) {
             requireLoggableSession(request.ptSessionId(), me.staffId(), memberId, request.loggedAt());
