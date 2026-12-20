@@ -5,9 +5,12 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { beginSession } from '../../../auth/session-store'
 import * as auth from '../../../auth/useAuth'
+import { BranchProvider } from '../../../layouts/BranchProvider'
+import { BranchSwitcher } from '../../../layouts/BranchSwitcher'
 import { http } from '../../../services/http'
+import { branchesApi } from '../../branches/api/branches-api'
+import type { Branch } from '../../branches/types/branch'
 import { membersApi } from '../../members/api/members'
-import { dashboardApi } from '../../dashboard/api/dashboard'
 import { classApi } from '../class-api'
 import * as classTime from '../class-time'
 import { managerClassApi, type ClassSchedule, type ManagementSession } from '../manager-class-api'
@@ -66,10 +69,28 @@ function renderPage(role: 'BRANCH_MANAGER' | 'SUPER_ADMIN' = 'BRANCH_MANAGER') {
   } as ReturnType<typeof auth.useAuth>)
   render(
     <MemoryRouter>
-      <ManagerClassesPage />
+      {role === 'SUPER_ADMIN' ? (
+        <BranchProvider>
+          <BranchSwitcher />
+          <ManagerClassesPage />
+        </BranchProvider>
+      ) : (
+        <ManagerClassesPage />
+      )}
     </MemoryRouter>,
   )
   return userEvent.setup()
+}
+
+/** Chủ chuỗi chọn chi nhánh trên thanh trên (M-18b), không còn ô chọn riêng trong M-04. */
+async function chooseTopBranch(id: number | '') {
+  const select = await screen.findByRole('combobox', { name: 'Chi nhánh đang xem' })
+  await waitFor(() => expect(select).toBeEnabled())
+  fireEvent.change(select, { target: { value: String(id) } })
+}
+
+function branch(id: number, status: Branch['status'] = 'ACTIVE'): Branch {
+  return { id, code: `CN0${id}`, name: `Chi nhánh ${id}`, status } as Branch
 }
 
 /** Màn quản lý lớp cạnh một trang khác dưới cùng router, để thử ca rời trang rồi quay lại. */
@@ -145,7 +166,7 @@ beforeEach(() => {
   vi.spyOn(classTime, 'useClassClock').mockReturnValue(NOW)
   vi.spyOn(classTime, 'classNow').mockReturnValue(NOW)
   vi.spyOn(managerClassApi, 'sessions').mockResolvedValue([session()])
-  vi.spyOn(dashboardApi, 'branches').mockResolvedValue([{ id: 1, code: 'CN01', name: 'Chi nhánh 1', status: 'ACTIVE' }])
+  vi.spyOn(branchesApi, 'list').mockResolvedValue([branch(1)])
   vi.spyOn(managerClassApi, 'rooms').mockResolvedValue([
     { id: 1, branchId: 1, name: 'Phòng A', capacity: 20, status: 'ACTIVE' },
     { id: 2, branchId: 1, name: 'Phòng B', capacity: 25, status: 'ACTIVE' },
@@ -261,11 +282,38 @@ describe('quản lý lớp học M-04', () => {
 
   it('TC-F8.7.1-08d: chủ chuỗi chỉ có phần buổi học, không có lịch lặp hay gỡ khóa', async () => {
     renderPage('SUPER_ADMIN')
+    await chooseTopBranch(1)
 
     expect(await screen.findByRole('button', { name: 'Đổi phòng' })).toBeVisible()
     expect(managerClassApi.rooms).toHaveBeenCalledWith(1)
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
     expect(managerClassApi.schedules).not.toHaveBeenCalled()
+  })
+
+  it('TC-F18.4.1-01f, TC-F18.4.1-02b: M-04 của chủ chuỗi theo chi nhánh trên thanh chung, Toàn chuỗi thì nhắc chọn chi nhánh', async () => {
+    vi.spyOn(branchesApi, 'list').mockResolvedValue([branch(1), branch(2, 'INACTIVE')])
+    vi.spyOn(managerClassApi, 'sessions').mockImplementation(async (filter) =>
+      filter.branchId === 2 ? [session({ branchId: 2, branchName: 'Chi nhánh 2' })] : [],
+    )
+    renderPage('SUPER_ADMIN')
+
+    expect(
+      await screen.findByText('Chọn một chi nhánh trên thanh trên để xem trang này.'),
+    ).toBeVisible()
+    expect(managerClassApi.sessions).not.toHaveBeenCalled()
+    expect(screen.queryByRole('combobox', { name: 'Chi nhánh' })).not.toBeInTheDocument()
+
+    // Chi nhánh đã ngừng vẫn chọn được để hủy các buổi còn người đặt (AC-F8.7.1-08).
+    await chooseTopBranch(2)
+    expect(await screen.findByRole('button', { name: 'Hủy buổi' })).toBeVisible()
+    expect(managerClassApi.sessions).toHaveBeenCalledWith(expect.objectContaining({ branchId: 2 }))
+    expect(managerClassApi.rooms).toHaveBeenCalledWith(2)
+
+    await chooseTopBranch('')
+    expect(
+      await screen.findByText('Chọn một chi nhánh trên thanh trên để xem trang này.'),
+    ).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Hủy buổi' })).not.toBeInTheDocument()
   })
 
   it('TC-F8.7.1-05d: sửa lịch lặp giữ loại lớp cũ và báo buổi đã sinh giữ nguyên', async () => {
@@ -763,10 +811,7 @@ describe('quản lý lớp học M-04', () => {
   })
 
   it('TC-F8.7.1-08e: chủ chuỗi đổi chi nhánh rồi quay lại khi yêu cầu còn chờ thì buổi vẫn khóa và kết quả vẫn hiện', async () => {
-    vi.spyOn(dashboardApi, 'branches').mockResolvedValue([
-      { id: 1, code: 'CN01', name: 'Chi nhánh 1', status: 'ACTIVE' },
-      { id: 2, code: 'CN02', name: 'Chi nhánh 2', status: 'INACTIVE' },
-    ])
+    vi.spyOn(branchesApi, 'list').mockResolvedValue([branch(1), branch(2, 'INACTIVE')])
     vi.spyOn(managerClassApi, 'sessions').mockImplementation(async (filter) =>
       filter.branchId === 1 ? [session()] : [],
     )
@@ -775,15 +820,14 @@ describe('quản lý lớp học M-04', () => {
       .spyOn(managerClassApi, 'changeCapacity')
       .mockReturnValue(saving.promise)
     const user = renderPage('SUPER_ADMIN')
+    await chooseTopBranch(1)
 
     await user.click(await screen.findByRole('button', { name: 'Sửa sức chứa' }))
     await typeCapacity(user, '18')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
-    await user.click(screen.getByRole('combobox', { name: 'Chi nhánh' }))
-    await user.click(await screen.findByTitle('Chi nhánh 2'))
+    await chooseTopBranch(2)
     expect(await screen.findByText('Không có buổi học trong khoảng ngày đã chọn.')).toBeVisible()
-    await user.click(screen.getByRole('combobox', { name: 'Chi nhánh' }))
-    await user.click(await screen.findByTitle('Chi nhánh 1'))
+    await chooseTopBranch(1)
 
     const day = await dayA()
     expect(button(day, 'Hủy buổi')).toBeDisabled()
