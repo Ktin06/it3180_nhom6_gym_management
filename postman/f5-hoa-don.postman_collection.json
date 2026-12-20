@@ -1498,7 +1498,7 @@
           "name": "TC-F5.2.1-13a–13d 422 – Không thu tiền hội viên ngừng hoạt động hoặc xóa mềm",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{unavailableMemberInvoiceId}}/payments",
+            "url": "{{baseUrl}}/api/v1/invoices/{{unavailableMemberInvoiceId}}/payments",
             "description": "Dùng invoice PENDING đã chuẩn bị; hồ sơ gắn invoice vừa chuyển INACTIVE hoặc có deleted_at. Hóa đơn khách lẻ không thuộc ca bị chặn này.",
             "auth": {
               "type": "bearer",

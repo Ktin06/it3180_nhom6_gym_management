@@ -2,9 +2,13 @@
   "info": {
     "name": "F2 – Hồ sơ hội viên (WBS 1.7.1)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Bộ request chỉ F2. Cấp accessToken qua environment riêng từ F1 đã triển khai; không có request đăng nhập hay mật khẩu trong collection này. Luồng nhân viên cần tích hợp MemberBranchAccess; email/đồng bộ trạng thái cần MemberAccountAccess. Chạy tạo rồi tìm/sửa, đổi memberPhone khi chạy lại. Các request phân quyền cuối cần token của MEMBER, TRAINER và nhân viên khác chi nhánh."
+    "description": "Bộ request chỉ F2. Cấp accessToken qua environment riêng từ F1 đã triển khai; không có request đăng nhập hay mật khẩu trong collection này. Luồng nhân viên cần tích hợp MemberBranchAccess; email/đồng bộ trạng thái cần MemberAccountAccess. Chạy tạo rồi tìm/sửa, đổi memberPhone khi chạy lại. Các request phân quyền cuối cần token của MEMBER, TRAINER và nhân viên khác chi nhánh. Thư mục chỉ số cơ thể (UC-F2.5) chạy ngay sau thư mục ảnh đại diện để dùng memberId của HV999001."
   },
   "variable": [
+    {
+      "key": "bodyMetricId",
+      "value": ""
+    },
     {
       "key": "baseUrl",
       "value": "http://localhost:8080"
@@ -465,6 +469,281 @@
                 "exec": [
                   "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
                   "pm.test(\"Có lỗi id\", () => pm.expect(pm.response.json().errors).to.have.property(\"id\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "UC-F2.5 – Chỉ số cơ thể (US-F2.5.1)",
+      "description": "Chạy sau thư mục ảnh đại diện: dùng memberId của HV999001 (member1@example.com) do bước Chuẩn bị lưu. accessToken là lễ tân CN01; memberAccessToken là member1; otherBranchAccessToken là nhân viên CN02. Ngày đo tự tính theo giờ Việt Nam.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Ngày đo theo giờ Việt Nam: hôm nay hợp lệ, ngày mai bị từ chối (BR-F2-12).",
+              "const vnDate = (offset) => new Date(Date.now() + 7 * 3600 * 1000 + offset * 86400000).toISOString().slice(0, 10);",
+              "pm.variables.set('bodyMetricToday', vnDate(0));",
+              "pm.variables.set('bodyMetricTomorrow', vnDate(1));"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "AC-F2.5.1-01 201 – Lễ tân ghi chỉ số cơ thể",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/members/{{memberId}}/body-metrics",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"measuredAt\": \"{{bodyMetricToday}}\",\n  \"weight\": 65.5,\n  \"height\": 170,\n  \"bodyFat\": 18.25,\n  \"note\": \"Postman F2-10\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Lưu đúng chỉ số và người ghi\", () => {",
+                  "  pm.expect(b.memberId).to.eql(Number(pm.environment.get(\"memberId\") || pm.collectionVariables.get(\"memberId\")));",
+                  "  pm.expect(Number(b.weight)).to.eql(65.5);",
+                  "  pm.expect(Number(b.height)).to.eql(170);",
+                  "  pm.expect(b.recordedBy).to.be.a(\"number\");",
+                  "});",
+                  "pm.collectionVariables.set(\"bodyMetricId\", String(b.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F2.5.1-02 400 – Không có chỉ số nào",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/members/{{memberId}}/body-metrics",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"measuredAt\": \"{{bodyMetricToday}}\",\n  \"note\": \"Thiếu chỉ số\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F2.5.1-02 400 – Ngày đo sau hôm nay, cân nặng quá 2 chữ số thập phân",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/members/{{memberId}}/body-metrics",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"measuredAt\": \"{{bodyMetricTomorrow}}\",\n  \"weight\": 65.555\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Có lỗi theo trường weight\", () => pm.expect(pm.response.json().errors).to.have.property(\"weight\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F2.5.1-03 200 – Xem lịch sử, mới nhất trước",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/members/{{memberId}}/body-metrics",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json();",
+                  "pm.test(\"Lần vừa ghi đứng đầu, xếp measuredAt giảm dần\", () => {",
+                  "  pm.expect(String(rows[0].id)).to.eql(pm.collectionVariables.get(\"bodyMetricId\"));",
+                  "  rows.slice(1).forEach((r, i) => pm.expect(r.measuredAt <= rows[i].measuredAt).to.eql(true));",
+                  "});",
+                  "pm.test(\"Không lẫn hội viên khác\", () => rows.forEach(r => pm.expect(r.memberId).to.eql(rows[0].memberId)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F2.5.1-04 200 – Hội viên xem chỉ số của chính mình",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/members/{{memberId}}/body-metrics",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{memberAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Có lần vừa ghi\", () => pm.expect(pm.response.json().map(r => String(r.id))).to.include(pm.collectionVariables.get(\"bodyMetricId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F2.5.1-04 403 – Hội viên không tự ghi chỉ số",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/members/{{memberId}}/body-metrics",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{memberAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"measuredAt\": \"{{bodyMetricToday}}\",\n  \"weight\": 60\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F2.5.1-04 404 – Nhân viên khác chi nhánh xem chỉ số",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/members/{{memberId}}/body-metrics",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherBranchAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
                 ]
               }
             }

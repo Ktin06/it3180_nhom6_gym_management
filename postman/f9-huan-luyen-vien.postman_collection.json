@@ -1587,7 +1587,7 @@
           "name": "AC-F9.2.1-13 200 – Hội viên xem danh sách huấn luyện viên đang hoạt động",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/trainers",
+            "url": "{{baseUrl}}/api/v1/trainers",
             "description": "Trả các huấn luyện viên ACTIVE (id, staffCode, fullName, specialties, branchId) mặc định theo chi nhánh gốc hội viên; hỗ trợ ?branchId=.",
             "auth": {
               "type": "bearer",
@@ -1624,7 +1624,7 @@
           "name": "AC-F9.2.1-13 200 – Quản lý chi nhánh xem danh sách huấn luyện viên chi nhánh mình",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/trainers",
+            "url": "{{baseUrl}}/api/v1/trainers",
             "description": "Quản lý chi nhánh luôn nhận huấn luyện viên ACTIVE của chi nhánh mình (bỏ qua branchId gửi lên).",
             "auth": {
               "type": "bearer",
@@ -1655,7 +1655,7 @@
           "name": "AC-F9.2.1-14 403 – Lễ tân không được gọi danh sách huấn luyện viên",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/trainers",
+            "url": "{{baseUrl}}/api/v1/trainers",
             "description": "Chỉ mở cho MEMBER, BRANCH_MANAGER, SUPER_ADMIN.",
             "auth": {
               "type": "bearer",
@@ -1685,7 +1685,7 @@
           "name": "AC-F9.7.1-12 200 – Hội viên xem buổi PT của chính mình theo khoảng ngày",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/members/me/pt-sessions?from=2026-11-01&to=2026-12-31",
+            "url": "{{baseUrl}}/api/v1/members/me/pt-sessions?from=2026-11-01&to=2026-12-31",
             "description": "Mã hội viên lấy từ token; from, to theo ngày Việt Nam (tùy chọn).",
             "auth": {
               "type": "bearer",
@@ -1716,7 +1716,7 @@
           "name": "AC-F9.7.1-13 200 – Lễ tân xem buổi PT của một hội viên trong chi nhánh",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/members/{{studentId}}/pt-sessions",
+            "url": "{{baseUrl}}/api/v1/members/{{studentId}}/pt-sessions",
             "description": "Lễ tân hoặc quản lý chi nhánh xem buổi PT của hội viên thuộc chi nhánh mình.",
             "auth": {
               "type": "bearer",
@@ -1747,7 +1747,7 @@
           "name": "AC-F9.3.1-11 200 – Quản lý chi nhánh xem buổi PT quá hạn chưa xác nhận",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/pt-sessions/overdue",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/overdue",
             "description": "Các buổi BOOKED của chi nhánh quản lý có ngày tập giờ Việt Nam đã qua 23:59 (BR-F9.19).",
             "auth": {
               "type": "bearer",
@@ -1782,7 +1782,7 @@
           "name": "AC-F9.3.1-12 403 – Lễ tân không được xem buổi PT quá hạn chưa xác nhận",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/pt-sessions/overdue",
+            "url": "{{baseUrl}}/api/v1/pt-sessions/overdue",
             "description": "Chỉ mở cho BRANCH_MANAGER (BR-F9.19).",
             "auth": {
               "type": "bearer",

@@ -1,10 +1,105 @@
 {
   "info": {
     "name": "F10 – Thông báo trong web (S2-22)",
-    "description": "3 API thông báo trong web cho hội viên (UC-F10.5, BR-F10.7, BR-F10.8). baseUrl là địa chỉ máy chủ. Nhập memberToken (hội viên), otherMemberToken (hội viên khác) và staffToken (nhân viên) tại máy, không lưu token thật lên Git. Biến notificationId tự điền sau request lấy danh sách.",
+    "description": "3 API thông báo trong web cho hội viên (UC-F10.5, BR-F10.7, BR-F10.8). baseUrl là địa chỉ máy chủ. Thư mục đầu tiên đăng nhập và lưu memberToken (hội viên), otherMemberToken (hội viên khác), staffToken (nhân viên); chỉ cần đặt biến password (mật khẩu tài khoản mẫu) lúc chạy, ví dụ newman --env-var password=..., không lưu mật khẩu lên Git. Biến notificationId tự điền sau request lấy danh sách.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
+    {
+      "name": "Đăng nhập (chạy đầu tiên, lưu token)",
+      "item": [
+        {
+          "name": "Đăng nhập Hội viên (lưu memberToken)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) pm.collectionVariables.set('memberToken', body.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng nhập Hội viên khác (lưu otherMemberToken)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{otherMemberEmail}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) pm.collectionVariables.set('otherMemberToken', body.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng nhập Lễ tân (lưu staffToken)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{staffEmail}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) pm.collectionVariables.set('staffToken', body.accessToken);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "Xem và đánh dấu đã đọc – US-F10.5.1 (chạy tuần tự)",
       "item": [
@@ -270,6 +365,28 @@
               }
             }
           ]
+        },
+        {
+          "name": "US-F10.5.1 E2 401 – Không có token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/me/notifications?page=0&size=20",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
@@ -278,6 +395,22 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:8080"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "memberEmail",
+      "value": "member1@example.com"
+    },
+    {
+      "key": "otherMemberEmail",
+      "value": "member2@example.com"
+    },
+    {
+      "key": "staffEmail",
+      "value": "receptionist@example.com"
     },
     {
       "key": "memberToken",
