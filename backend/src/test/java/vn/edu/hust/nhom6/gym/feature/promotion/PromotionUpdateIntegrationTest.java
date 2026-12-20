@@ -252,6 +252,32 @@ class PromotionUpdateIntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-F14.2.1-07b: chỉ sửa mức giảm thì nhật ký kèm type; sửa trường khác thì không kèm")
+    void valueChangeAuditCarriesType() throws Exception {
+        Long id = insertPromo(cn01, "AUD3", "FIXED", 50000, null, null,
+            "2026-12-01T00:00:00+07:00", "2026-12-31T23:59:00+07:00", null, 0, "ACTIVE", 0);
+        for (String body : List.of(
+                """
+                {"type":"FIXED","value":70000,"startAt":"2026-12-01T00:00:00+07:00","endAt":"2026-12-31T23:59:00+07:00","version":0}""",
+                """
+                {"type":"FIXED","value":70000,"usageLimit":5,"startAt":"2026-12-01T00:00:00+07:00","endAt":"2026-12-31T23:59:00+07:00","version":1}""")) {
+            mvc.perform(put("/api/v1/promotions/{id}", id)
+                    .with(sale.bearer(managerCn01, UserRole.BRANCH_MANAGER))
+                    .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk());
+        }
+
+        List<Map<String, Object>> logs = jdbc.queryForList("""
+            SELECT old_value = '{"type":"FIXED","value":50000}'::jsonb AS old_ok,
+                new_value = '{"type":"FIXED","value":70000}'::jsonb AS new_ok,
+                new_value = '{"usageLimit":5}'::jsonb AS limit_only
+            FROM audit_logs WHERE entity = 'promotions' ORDER BY id""");
+        assertThat(logs).hasSize(2);
+        assertThat(logs.get(0)).containsEntry("old_ok", true).containsEntry("new_ok", true);
+        assertThat(logs.get(1)).containsEntry("limit_only", true);
+    }
+
+    @Test
     @DisplayName("TC-F14.2.1-08a: sửa usageLimit của mã đã hết hạn khi giữ nguyên endAt → 200; đổi endAt về quá khứ → 422")
     void editExpiredPromotionKeepsOldEndAtOrRejectsNewPastEndAt() throws Exception {
         Long id = insertPromo(cn01, "EXP1", "FIXED", 50_000, null, null,
