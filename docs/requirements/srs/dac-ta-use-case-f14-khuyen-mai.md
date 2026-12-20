@@ -65,7 +65,7 @@ Phòng tập phát mã giảm giá để kéo khách mua gói hoặc mua hàng t
 - **Thất bại:** không có dòng mới.
 
 #### C. Luồng sự kiện chính
-1. Quản lý mở M-14, bấm "Tạo mã", nhập: mã, loại (`PERCENT` hoặc `FIXED`), giá trị, mức giảm tối đa (chỉ loại phần trăm, không bắt buộc), giá trị hóa đơn tối thiểu (không bắt buộc), thời điểm bắt đầu, thời điểm kết thúc, số lượt tối đa (không bắt buộc). Chủ chuỗi chọn thêm chi nhánh.
+1. Quản lý mở M-14, bấm "Tạo mã", nhập: mã, loại (`PERCENT` hoặc `FIXED`), giá trị, mức giảm tối đa (chỉ loại phần trăm, không bắt buộc), giá trị hóa đơn tối thiểu (không bắt buộc), thời điểm bắt đầu, thời điểm kết thúc, số lượt tối đa (không bắt buộc). Chủ chuỗi có thể chọn một chi nhánh đang hoạt động.
 2. Hệ thống chuẩn hóa mã (BR-F14-01) và kiểm định dạng (E1), quyền (E2).
 3. Hệ thống kiểm mã chưa tồn tại (E4) và các quy tắc BR-F14-02 (E5).
 4. Hệ thống lưu mã, ghi nhật ký, trả `201 Created`.
@@ -82,7 +82,7 @@ Phòng tập phát mã giảm giá để kéo khách mua gói hoặc mua hàng t
   - Thời điểm kết thúc không sau thời điểm bắt đầu: *"Thời điểm kết thúc phải sau thời điểm bắt đầu."*
   - Thời điểm kết thúc không sau hiện tại: *"Thời điểm kết thúc phải sau thời điểm hiện tại."*
   - Số lượt tối đa nhỏ hơn 1: *"Số lượt tối đa phải từ 1 trở lên."*
-  - Chi nhánh chủ chuỗi chọn không tồn tại: *"Chi nhánh không tồn tại trên hệ thống."*
+  - Chi nhánh chủ chuỗi chọn không tồn tại hoặc đã ngừng: *"Chi nhánh không tồn tại trên hệ thống."*
 
 #### E. Quy tắc nghiệp vụ liên quan
 - BR-F14-01, BR-F14-02, BR-F14-09, BR-F14-11.
@@ -131,6 +131,7 @@ Phòng tập phát mã giảm giá để kéo khách mua gói hoặc mua hàng t
     - **Given** Quản lý chi nhánh 1; chủ chuỗi
     - **When** Quản lý gửi kèm `branchId = 2` hoặc `branchId` rỗng; chủ chuỗi gửi `branchId` rỗng
     - **Then** Mã của quản lý luôn có `branch_id = 1`; mã của chủ chuỗi có `branch_id` rỗng (toàn chuỗi)
+    - **And** Ô chọn khi tạo mã chỉ liệt kê chi nhánh đang hoạt động. Gửi mã chi nhánh đã ngừng trả `422`.
   - **AC-F14.1.1-09: Phân quyền** (BR-F14-09)
     - **Given** Người gọi là lễ tân, huấn luyện viên, hội viên; hoặc không có token
     - **When** Gửi tạo mã

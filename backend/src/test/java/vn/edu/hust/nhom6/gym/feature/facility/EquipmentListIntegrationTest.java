@@ -16,6 +16,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import vn.edu.hust.nhom6.gym.TestcontainersConfiguration;
 import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
@@ -46,6 +47,20 @@ class EquipmentListIntegrationTest {
         jdbc.update("UPDATE branches SET status = 'ACTIVE' WHERE code IN ('CN01', 'CN02')");
         cn01 = sale.cn01;
         cn02 = sale.cn02;
+    }
+
+    @Test
+    @Transactional
+    @DisplayName("TC-F11.1.1-04b: Phân biệt chi nhánh đã ngừng và chi nhánh không tồn tại trên ba API danh sách")
+    void ownerCanReadClosedBranchButUnknownBranchReturnsNotFound() throws Exception {
+        Long owner = sale.staff("owner.list@example.com", UserRole.SUPER_ADMIN, null);
+        jdbc.update("UPDATE branches SET status='INACTIVE' WHERE id=?", cn02);
+        for (String path : new String[]{"/api/v1/rooms", "/api/v1/equipment", "/api/v1/maintenance-logs"}) {
+            mvc.perform(get(path).param("branchId", "99999").with(sale.bearer(owner, UserRole.SUPER_ADMIN)))
+                .andExpect(status().isNotFound());
+            mvc.perform(get(path).param("branchId", cn02.toString()).with(sale.bearer(owner, UserRole.SUPER_ADMIN)))
+                .andExpect(status().isOk());
+        }
     }
 
     private Long room(Long branchId, String name) {

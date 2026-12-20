@@ -72,7 +72,12 @@ function problem(status: number, detail: string) {
 beforeEach(() => {
   vi.spyOn(http, 'get').mockImplementation(async (path) => {
     if (path === '/branches') {
-      return { data: [{ id: 1, code: 'CN01', name: 'Bách Khoa', status: 'ACTIVE' }] }
+      return {
+        data: [
+          { id: 1, code: 'CN01', name: 'Bách Khoa', status: 'ACTIVE' },
+          { id: 2, code: 'CN02', name: 'Đã ngừng', status: 'INACTIVE' },
+        ],
+      }
     }
     if (path === '/promotions/7') return { data: percent }
     if (path === '/promotions/8') return { data: chain }
@@ -168,6 +173,7 @@ it('TC-F14.1.1-08b: chủ chuỗi có thể tạo mã cho một chi nhánh hoặ
   expect(form.getByLabelText('Chi nhánh')).toHaveValue('')
   expect(form.getByRole('option', { name: 'Toàn chuỗi' })).toBeInTheDocument()
   await form.findByRole('option', { name: 'Bách Khoa (CN01)' })
+  expect(form.queryByRole('option', { name: 'Đã ngừng (CN02)' })).not.toBeInTheDocument()
   fill(form, { 'Mã giảm giá': 'MOTCN', 'Mức giảm (%)': '10', ...validDates, 'Chi nhánh': '1' })
   save(form)
   await waitFor(() =>

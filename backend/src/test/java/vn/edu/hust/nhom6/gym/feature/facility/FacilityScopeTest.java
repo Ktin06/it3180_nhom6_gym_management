@@ -16,6 +16,7 @@ import org.springframework.security.access.AccessDeniedException;
 import vn.edu.hust.nhom6.gym.common.exception.ForbiddenException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
+import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 import vn.edu.hust.nhom6.gym.feature.facility.service.FacilityScope;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
@@ -24,13 +25,14 @@ import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService.StaffIdentity;
 /** Kiểm thử đơn vị cho {@link FacilityScope} (F11 T003, research R4, BR-F11-01). */
 class FacilityScopeTest {
 
+    BranchLookupService branches = mock(BranchLookupService.class);
     StaffService staffService;
     FacilityScope scope;
 
     @BeforeEach
     void setUp() {
         staffService = mock(StaffService.class);
-        scope = new FacilityScope(staffService);
+        scope = new FacilityScope(branches, staffService);
     }
 
     @Test
@@ -50,6 +52,7 @@ class FacilityScopeTest {
     void ownerUsesRequestedBranchOrAll() {
         CurrentUser owner = new CurrentUser(1L, UserRole.SUPER_ADMIN);
 
+        when(branches.exists(2L)).thenReturn(true);
         assertThat(scope.resolveBranch(owner, null)).isNull();
         assertThat(scope.resolveBranch(owner, 2L)).isEqualTo(2L);
         verifyNoInteractions(staffService);
