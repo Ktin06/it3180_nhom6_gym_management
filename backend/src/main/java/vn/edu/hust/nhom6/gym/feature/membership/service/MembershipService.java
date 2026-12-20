@@ -297,8 +297,7 @@ public class MembershipService {
     public Membership requireOwnedBy(Long membershipId, Long memberId) {
         return memberships.findById(membershipId)
             .filter(membership -> membership.getMemberId().equals(memberId))
-            .orElseThrow(() -> new NotFoundException(
-                "Gói tập của hội viên không tồn tại trên hệ thống."));
+            .orElseThrow(() -> new NotFoundException("Gói tập không tồn tại trên hệ thống."));
     }
 
     /** Loại gói + phạm vi chi nhánh (rỗng = toàn chuỗi); hai gói cùng khóa thì tính là "cùng loại". */

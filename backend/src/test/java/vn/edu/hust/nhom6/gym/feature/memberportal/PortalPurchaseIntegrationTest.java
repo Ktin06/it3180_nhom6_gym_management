@@ -295,7 +295,7 @@ class PortalPurchaseIntegrationTest {
         Long theirs = f.membership(other.memberId(), timePkg, "TIME", f.cn01, "ACTIVE", LocalDate.of(2026, 11, 1),
             LocalDate.of(2026, 11, 30), null);
         renew(me, "{\"membershipId\": " + theirs + "}").andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.detail").value("Gói tập của hội viên không tồn tại trên hệ thống."));
+            .andExpect(jsonPath("$.detail").value("Gói tập không tồn tại trên hệ thống."));
         assertThat(f.count("invoices")).isZero();
     }
 
@@ -317,7 +317,7 @@ class PortalPurchaseIntegrationTest {
     @DisplayName("TC-F7.5.1-04b: Gói của hội viên không tồn tại thì 404")
     void renewUnknownMembershipIs404() throws Exception {
         renew(me, "{\"membershipId\": 999999}").andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.detail").value("Gói tập của hội viên không tồn tại trên hệ thống."));
+            .andExpect(jsonPath("$.detail").value("Gói tập không tồn tại trên hệ thống."));
     }
 
     @Test
