@@ -23,6 +23,8 @@ import vn.edu.hust.nhom6.gym.feature.memberportal.dto.MyMembershipDto;
 import vn.edu.hust.nhom6.gym.feature.memberportal.repository.MemberPortalQueryRepository;
 import vn.edu.hust.nhom6.gym.feature.memberportal.repository.MemberPortalQueryRepository.InvoiceItemRow;
 import vn.edu.hust.nhom6.gym.feature.memberportal.repository.MemberPortalQueryRepository.InvoiceRow;
+import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.PublicPackageDto;
+import vn.edu.hust.nhom6.gym.feature.packagecatalog.service.PublicPackageService;
 import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigKeys;
 import vn.edu.hust.nhom6.gym.feature.systemconfig.service.SystemConfigService;
 
@@ -41,6 +43,13 @@ public class MemberPortalQueryService {
     private final MemberService members;
     private final MemberPortalQueryRepository queries;
     private final SystemConfigService configs;
+    private final PublicPackageService publicPackages;
+
+    /** {@code GET /api/v1/me/packages} (UC-F7.4, AC-F7.4.1-09): gói ACTIVE của chi nhánh gốc và gói toàn chuỗi. */
+    public List<PublicPackageDto> myAvailablePackages(CurrentUser me) {
+        Member member = members.requireByUserId(me.userId());
+        return publicPackages.listActiveForBranch(member.getHomeBranchId());
+    }
 
     /** {@code GET /api/v1/me/memberships} (UC-F7.1). */
     public List<MyMembershipDto> myMemberships(CurrentUser me) {

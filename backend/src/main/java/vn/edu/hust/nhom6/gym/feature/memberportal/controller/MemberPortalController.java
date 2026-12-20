@@ -22,6 +22,7 @@ import vn.edu.hust.nhom6.gym.feature.memberportal.dto.MyCheckinDto;
 import vn.edu.hust.nhom6.gym.feature.memberportal.dto.MyInvoiceDto;
 import vn.edu.hust.nhom6.gym.feature.memberportal.dto.MyMembershipDto;
 import vn.edu.hust.nhom6.gym.feature.memberportal.service.MemberPortalQueryService;
+import vn.edu.hust.nhom6.gym.feature.packagecatalog.dto.PublicPackageDto;
 
 /**
  * Các API chỉ đọc của cổng hội viên (F7 UC-F7.1–UC-F7.3). Tách riêng khỏi {@link PurchaseRequestController} (S2-14.1).
@@ -34,6 +35,17 @@ import vn.edu.hust.nhom6.gym.feature.memberportal.service.MemberPortalQueryServi
 @PreAuthorize("hasRole('MEMBER')")
 public class MemberPortalController {
     private final MemberPortalQueryService queries;
+
+    @GetMapping("/packages")
+    @Operation(summary = "Xem danh sách gói tập mua được theo chi nhánh gốc của tôi (UC-F7.4)",
+        description = "Hội viên lấy từ token. Trả gói ACTIVE thuộc chi nhánh gốc của hội viên và gói toàn chuỗi; "
+            + "chi nhánh gốc đã ngừng hoạt động thì trả danh sách rỗng.")
+    @ApiResponse(responseCode = "200", description = "Danh sách gói mua được, có thể rỗng")
+    @ApiResponse(responseCode = "401", description = "Chưa đăng nhập")
+    @ApiResponse(responseCode = "403", description = "Không phải hội viên, hoặc tài khoản chưa gắn hồ sơ")
+    public List<PublicPackageDto> availablePackages(Authentication auth) {
+        return queries.myAvailablePackages(CurrentUser.from(auth));
+    }
 
     @GetMapping("/memberships")
     @Operation(summary = "Xem danh sách gói tập của tôi (UC-F7.1)",
