@@ -1189,4 +1189,125 @@ describe('chi tiết hóa đơn và thanh toán F5', () => {
       unmount()
     }
   })
+
+  it('TC-F5.5.1-01e: tải lại trang hóa đơn đã hoàn vẫn hiện tên người hoàn từ refundedByName thay vì Quản lý #id', async () => {
+    const api = makeApi({
+      detail: vi.fn().mockResolvedValue(
+        makeInvoice({
+          status: 'REFUNDED',
+          paidAt: '2026-11-20T01:00:00Z',
+          refundedBy: 3,
+          refundedByName: 'Trần Quản Lý',
+          refundedAt: '2026-11-20T02:00:00Z',
+          refundReason: 'Bán nhầm gói',
+        }),
+      ),
+    })
+
+    renderDetail(api, 'BRANCH_MANAGER')
+    expect(await screen.findByText('HD000088')).toBeInTheDocument()
+    expect(screen.getByText('Trần Quản Lý')).toBeInTheDocument()
+    expect(screen.queryByText('Quản lý #3')).not.toBeInTheDocument()
+  })
+
+  it('TC-F15.4.1-08b: hóa đơn phí chuyển nhượng ẩn ô mã giảm giá khi PENDING và ẩn nút Hoàn tiền khi PAID', async () => {
+    const transferFeeItems = [
+      {
+        id: 501,
+        itemType: 'TRANSFER_FEE',
+        packageId: null,
+        productId: null,
+        description: 'Phí chuyển nhượng gói tập',
+        quantity: 1,
+        unitPrice: 200000,
+        amount: 200000,
+        discountAmount: 0,
+      },
+    ]
+
+    const pendingRender = renderDetail(
+      makeApi({
+        detail: vi.fn().mockResolvedValue(
+          makeInvoice({ status: 'PENDING', subtotal: 200000, total: 200000, items: transferFeeItems }),
+        ),
+      }),
+      'RECEPTIONIST',
+    )
+    expect(await screen.findByText('HD000088')).toBeInTheDocument()
+    expect(screen.queryByPlaceholderText(/mã giảm giá/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Áp dụng/i })).not.toBeInTheDocument()
+    pendingRender.unmount()
+
+    const paidRender = renderDetail(
+      makeApi({
+        detail: vi.fn().mockResolvedValue(
+          makeInvoice({
+            status: 'PAID',
+            paidAt: '2026-11-20T09:15:00Z',
+            subtotal: 200000,
+            total: 200000,
+            items: transferFeeItems,
+          }),
+        ),
+      }),
+      'BRANCH_MANAGER',
+    )
+    expect(await screen.findByText('HD000088')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Hoàn tiền/i })).not.toBeInTheDocument()
+    paidRender.unmount()
+  })
+
+  it('TC-F15.5.1-01b: thu phí chuyển nhượng xong hiện thông báo gói tập đã chuyển nhượng từ completedTransfer', async () => {
+    const user = userEvent.setup()
+    const transferFeeItems = [
+      {
+        id: 501,
+        itemType: 'TRANSFER_FEE',
+        packageId: null,
+        productId: null,
+        description: 'Phí chuyển nhượng gói tập',
+        quantity: 1,
+        unitPrice: 200000,
+        amount: 200000,
+        discountAmount: 0,
+      },
+    ]
+    const api = makeApi({
+      detail: vi
+        .fn()
+        .mockResolvedValueOnce(
+          makeInvoice({ status: 'PENDING', subtotal: 200000, total: 200000, items: transferFeeItems }),
+        )
+        .mockResolvedValueOnce(
+          makeInvoice({
+            status: 'PAID',
+            paidAt: '2026-11-20T09:15:00Z',
+            subtotal: 200000,
+            total: 200000,
+            items: transferFeeItems,
+          }),
+        ),
+      pay: vi.fn().mockResolvedValue({
+        paymentId: 201,
+        invoiceId: 88,
+        invoiceCode: 'HD000088',
+        method: 'CASH',
+        amount: 200000,
+        status: 'PAID',
+        paidAt: '2026-11-20T09:15:00Z',
+        receivedBy: 2,
+        receivedByName: 'Nguyễn Văn Lễ Tân',
+        activatedMemberships: [],
+        completedTransfer: { transferId: 12, toMembershipId: 99 },
+      }),
+    })
+
+    renderDetail(api, 'RECEPTIONIST')
+    expect(await screen.findByText('HD000088')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /Xác nhận đã nhận tiền/ }))
+    expect(
+      await screen.findByText(/Gói tập đã được chuyển nhượng thành công sang hội viên nhận \(mã gói #99\)\./),
+    ).toBeInTheDocument()
+  })
 })

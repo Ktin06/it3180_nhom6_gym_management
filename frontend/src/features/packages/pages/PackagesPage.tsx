@@ -1,6 +1,6 @@
 import { EditOutlined, PlusOutlined, ReloadOutlined, StopOutlined } from '@ant-design/icons'
 import { Alert, App, Button, Grid, Modal, Select, Space, Table, Tag, Typography } from 'antd'
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { AuthContext } from '../../../auth/AuthContext'
 import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import type { Status } from '../../../services/list-types'
@@ -23,12 +23,20 @@ export function PackagesPage({ api = packagesApi }: { api?: PackagesGateway }) {
   const isManager = auth?.user?.role === 'BRANCH_MANAGER'
   const owner = auth?.user?.role === 'SUPER_ADMIN'
   const canManage = owner || isManager
-  const { branches } = useSelectedBranch()
-  const list = useRemoteQuery(api.list, initialQuery)
+  const { branches, branchId: selectedBranchId, owner: ownerFromBranch } = useSelectedBranch()
+  const isOwner = owner || ownerFromBranch
+  const effectiveBranchId = isOwner && selectedBranchId !== null ? selectedBranchId : undefined
+  const list = useRemoteQuery(api.list, { ...initialQuery, branchId: effectiveBranchId })
   const [editing, setEditing] = useState<GymPackage | null>()
   const [deactivating, setDeactivating] = useState<GymPackage>()
   const [deactivatingPending, setDeactivatingPending] = useState(false)
   const [actionError, setActionError] = useState<string>()
+
+  useEffect(() => {
+    if (list.query.branchId !== effectiveBranchId) {
+      list.changeQuery({ ...list.query, branchId: effectiveBranchId, page: 0 })
+    }
+  }, [effectiveBranchId, list])
 
   function openCreate() {
     setActionError(undefined)

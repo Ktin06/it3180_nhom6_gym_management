@@ -1,6 +1,6 @@
 import { Card, Statistic, Typography } from 'antd'
 import { classNow } from '../../classes/class-time'
-import { vnDateIso } from '../../trainer/trainer-time'
+import { formatVnDate, vnDateIso } from '../../trainer/trainer-time'
 import type { Achievements } from '../types/gamification'
 
 function reminder({ streakStatus, lastCheckinDate }: Achievements) {
@@ -17,6 +17,9 @@ export function StreakCard({ achievements }: { achievements: Achievements }) {
     { title: 'Chuỗi dài nhất', value: achievements.longestStreak },
     { title: 'Tổng số ngày tập', value: achievements.totalDays },
   ]
+  const lastDateLabel = achievements.lastCheckinDate
+    ? formatVnDate(achievements.lastCheckinDate)
+    : '—'
   return (
     <Card>
       <div className="gamification-stats">
@@ -26,6 +29,9 @@ export function StreakCard({ achievements }: { achievements: Achievements }) {
           </div>
         ))}
       </div>
+      <Typography.Paragraph type="secondary" style={{ marginBottom: 4 }}>
+        Ngày tập gần nhất: <Typography.Text strong>{lastDateLabel}</Typography.Text>
+      </Typography.Paragraph>
       <Typography.Paragraph strong>{reminder(achievements)}</Typography.Paragraph>
     </Card>
   )

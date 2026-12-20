@@ -135,6 +135,19 @@ describe('Thành tích của hội viên (F19, M-19)', () => {
     render(<AchievementsPage />)
 
     expect(await screen.findByText('Check-in lần đầu để nhận huy hiệu đầu tiên')).toBeVisible()
+    expect(screen.getByText('Ngày tập gần nhất:')).toBeVisible()
+    expect(screen.getByText('—')).toBeVisible()
+  })
+
+  it('TC-F19.2.1-01c: hiện dòng Ngày tập gần nhất khi có lastCheckinDate', async () => {
+    vi.mocked(gamificationApi.achievements).mockResolvedValue({
+      ...achievements,
+      lastCheckinDate: '2026-12-06',
+    })
+    render(<AchievementsPage />)
+
+    expect(await screen.findByText('Ngày tập gần nhất:')).toBeVisible()
+    expect(screen.getByText('06/12/2026')).toBeVisible()
   })
 
   it('lỗi tải thì hiện câu của máy chủ và thử lại được', async () => {

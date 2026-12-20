@@ -1,13 +1,16 @@
 import { App, Grid } from 'antd'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../../../auth/AuthContext'
 import type { Role } from '../../../auth/roles'
+import { BranchProvider } from '../../../layouts/BranchProvider'
+import { BranchSwitcher } from '../../../layouts/BranchSwitcher'
 import { menuForRole } from '../../../layouts/staff-menu'
 import { canOpen } from '../../../routes/route-access'
-import type { DashboardBranch } from '../../dashboard/types/dashboard'
+import { branchesApi } from '../../branches/api/branches-api'
+import type { Branch } from '../../branches/types/branch'
 import { createMockSalesApi } from '../api/mock-sales'
 import type { InventoriesGateway, ProductsGateway } from '../types/sales'
 import { InventoryPage } from './InventoryPage'
@@ -24,28 +27,45 @@ function axiosProblem(status: number, detail: string) {
   return error
 }
 
-const DEFAULT_BRANCHES: DashboardBranch[] = [
-  { id: 1, code: 'CN01', name: 'Cơ sở 1', status: 'ACTIVE' },
-  { id: 2, code: 'CN02', name: 'Cơ sở 2', status: 'ACTIVE' },
-]
+const BRANCHES: Branch[] = [1, 2].map((id) => ({
+  id,
+  code: `CN0${id}`,
+  name: `Cơ sở ${id}`,
+  status: 'ACTIVE',
+  address: null,
+  phone: null,
+  capacity: null,
+  openTime: '06:00',
+  closeTime: '22:00',
+  isDefault: id === 1,
+  createdAt: '2026-12-01T00:00:00Z',
+  updatedAt: '2026-12-01T00:00:00Z',
+}))
+
+async function chooseInventoryBranch(branchId: 1 | 2) {
+  await screen.findByRole('option', { name: `Cơ sở ${branchId} (CN0${branchId})` })
+  fireEvent.change(screen.getByRole('combobox', { name: 'Chi nhánh đang xem' }), {
+    target: { value: String(branchId) },
+  })
+}
 
 function renderInventoryPage(
   role: Role,
   options?: {
     products?: ProductsGateway
     inventories?: InventoriesGateway
-    loadBranches?: () => Promise<DashboardBranch[]>
   },
 ) {
   const mock = createMockSalesApi()
   const products = options?.products ?? mock.products
   const inventories = options?.inventories ?? mock.inventories
-  const loadBranches = options?.loadBranches ?? vi.fn().mockResolvedValue(DEFAULT_BRANCHES)
+  vi.spyOn(branchesApi, 'list').mockResolvedValue(
+    role === 'SUPER_ADMIN' ? BRANCHES : BRANCHES.slice(0, 1),
+  )
 
   return {
     products,
     inventories,
-    loadBranches,
     ...render(
       <App>
         <AuthContext.Provider
@@ -60,11 +80,10 @@ function renderInventoryPage(
             completePasswordChange: vi.fn(),
           }}
         >
-          <InventoryPage
-            products={products}
-            inventories={inventories}
-            loadBranches={loadBranches}
-          />
+          <BranchProvider>
+            <BranchSwitcher />
+            <InventoryPage products={products} inventories={inventories} />
+          </BranchProvider>
         </AuthContext.Provider>
       </App>,
     ),
@@ -121,10 +140,10 @@ describe('màn hình quản lý kho M-12a (F12)', () => {
     expect(screen.queryByText('GANG-TAY')).not.toBeInTheDocument()
   })
 
-  it('TC-F12.1.1-09b, TC-F12.4.1-05b: quản lý chỉ xem danh mục; chủ chuỗi chọn chi nhánh mặc định và quản lý được danh mục', async () => {
-    const user = userEvent.setup()
+  it('TC-F12.1.1-09b, TC-F12.4.1-05b: quản lý dùng kho chi nhánh mình; chủ chuỗi xem tồn theo ô chọn trên thanh trên', async () => {
     const mock = createMockSalesApi()
     const listSpy = vi.spyOn(mock.inventories, 'list')
+    const summarySpy = vi.spyOn(mock.inventories, 'summary')
     const { unmount } = renderInventoryPage('BRANCH_MANAGER', {
       inventories: mock.inventories,
       products: mock.products,
@@ -134,20 +153,85 @@ describe('màn hình quản lý kho M-12a (F12)', () => {
     expect(screen.queryByRole('button', { name: /Thêm sản phẩm/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Sửa / })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Ngừng bán / })).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Chi nhánh')).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Chi nhánh đang xem' })).not.toBeInTheDocument()
+    expect(listSpy).toHaveBeenCalledWith(expect.objectContaining({ branchId: undefined }))
+    expect(summarySpy).toHaveBeenCalledWith(undefined)
     unmount()
 
     renderInventoryPage('SUPER_ADMIN', { inventories: mock.inventories, products: mock.products })
+    await chooseInventoryBranch(1)
 
     expect(await screen.findByRole('button', { name: /Thêm sản phẩm/ })).toBeInTheDocument()
-    expect(await screen.findByText('NUOC-SUOI-500')).toBeInTheDocument()
+    const firstRow = await screen.findByRole('row', { name: /NUOC-SUOI-500/ })
+    expect(within(firstRow).getByText('20')).toBeVisible()
     expect(listSpy).toHaveBeenCalledWith(expect.objectContaining({ branchId: 1 }))
+    expect(summarySpy).toHaveBeenLastCalledWith(1)
+    expect(screen.queryByLabelText('Chi nhánh', { exact: true })).not.toBeInTheDocument()
 
-    const branchSelect = screen.getByLabelText('Chi nhánh')
-    await user.click(branchSelect)
-    await user.click(await screen.findByTitle('Cơ sở 2 (CN02)'))
+    await chooseInventoryBranch(2)
 
-    await waitFor(() => expect(listSpy).toHaveBeenLastCalledWith(expect.objectContaining({ branchId: 2 })))
+    const secondRow = await screen.findByRole('row', { name: /NUOC-SUOI-500/ })
+    expect(within(secondRow).getByText('50')).toBeVisible()
+    expect(listSpy).toHaveBeenLastCalledWith(expect.objectContaining({ branchId: 2, page: 0 }))
+    expect(summarySpy).toHaveBeenLastCalledWith(2)
+  })
+
+  it('TC-F12.4.1-08a: Toàn chuỗi hiện lời nhắc và không gọi API kho', async () => {
+    const mock = createMockSalesApi()
+    const listSpy = vi.spyOn(mock.inventories, 'list')
+    const summarySpy = vi.spyOn(mock.inventories, 'summary')
+    renderInventoryPage('SUPER_ADMIN', { inventories: mock.inventories })
+
+    const prompt = 'Chọn một chi nhánh trên thanh trên để xem trang này.'
+    expect(await screen.findByText(prompt)).toBeVisible()
+    expect(listSpy).not.toHaveBeenCalled()
+    expect(summarySpy).not.toHaveBeenCalled()
+
+    await chooseInventoryBranch(2)
+    expect(await screen.findByText('NUOC-SUOI-500')).toBeVisible()
+    listSpy.mockClear()
+    summarySpy.mockClear()
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Chi nhánh đang xem' }), {
+      target: { value: '' },
+    })
+    expect(screen.getByText(prompt)).toBeVisible()
+    expect(screen.queryByText('NUOC-SUOI-500')).not.toBeInTheDocument()
+    expect(listSpy).not.toHaveBeenCalled()
+    expect(summarySpy).not.toHaveBeenCalled()
+  })
+
+  it('TC-F12.4.1-05c: đổi chi nhánh đóng biểu mẫu cũ và thao tác kho dùng chi nhánh mới', async () => {
+    const user = userEvent.setup()
+    const mock = createMockSalesApi()
+    const importSpy = vi.spyOn(mock.inventories, 'importStock')
+    const movementsSpy = vi.spyOn(mock.inventories, 'movements')
+    renderInventoryPage('SUPER_ADMIN', { inventories: mock.inventories })
+
+    await chooseInventoryBranch(1)
+    await user.click(await screen.findByRole('button', { name: 'Nhập hàng NUOC-SUOI-500' }))
+    const oldDialog = within(await screen.findByRole('dialog'))
+    await oldDialog.findByLabelText('Số lượng nhập')
+
+    await chooseInventoryBranch(2)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(importSpy).not.toHaveBeenCalled()
+
+    await user.click(await screen.findByRole('button', { name: 'Nhập hàng NUOC-SUOI-500' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    await user.type(dialog.getByLabelText('Số lượng nhập'), '3')
+    await user.click(dialog.getByRole('button', { name: 'Xác nhận nhập' }))
+    await waitFor(() =>
+      expect(importSpy).toHaveBeenCalledWith(expect.objectContaining({ branchId: 2, quantity: 3 })),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await user.click(screen.getByRole('button', { name: 'Lịch sử NUOC-SUOI-500' }))
+    await waitFor(() =>
+      expect(movementsSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ branchId: 2, productId: 1 }),
+      ),
+    )
   })
 
   it('TC-F12.1.1-01b: chủ chuỗi tạo mới sản phẩm gửi đúng SKU và giá bán', async () => {
@@ -156,6 +240,7 @@ describe('màn hình quản lý kho M-12a (F12)', () => {
     const createSpy = vi.spyOn(mock.products, 'create')
 
     renderInventoryPage('SUPER_ADMIN', { inventories: mock.inventories, products: mock.products })
+    await chooseInventoryBranch(1)
     expect(await screen.findByText('NUOC-SUOI-500')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /Thêm sản phẩm/ }))
@@ -183,6 +268,7 @@ describe('màn hình quản lý kho M-12a (F12)', () => {
     const updateSpy = vi.spyOn(mock.products, 'update')
 
     renderInventoryPage('SUPER_ADMIN', { inventories: mock.inventories, products: mock.products })
+    await chooseInventoryBranch(1)
     expect(await screen.findByText('NUOC-SUOI-500')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Sửa NUOC-SUOI-500' }))
@@ -204,6 +290,7 @@ describe('màn hình quản lý kho M-12a (F12)', () => {
     const activateSpy = vi.spyOn(mock.products, 'activate')
 
     renderInventoryPage('SUPER_ADMIN', { inventories: mock.inventories, products: mock.products })
+    await chooseInventoryBranch(1)
     expect(await screen.findByText('NUOC-SUOI-500')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Ngừng bán NUOC-SUOI-500' }))
@@ -354,6 +441,7 @@ describe('màn hình quản lý kho M-12a (F12)', () => {
 
     for (const role of ['BRANCH_MANAGER', 'SUPER_ADMIN'] as const) {
       const { container, unmount } = renderInventoryPage(role)
+      if (role === 'SUPER_ADMIN') await chooseInventoryBranch(1)
       expect(await screen.findByText('NUOC-SUOI-500')).toBeInTheDocument()
       expect(container.querySelectorAll('.ant-table-cell-fix-end')).toHaveLength(0)
       expect(container.querySelectorAll('.ant-table-cell-fix-start').length).toBeGreaterThanOrEqual(
@@ -365,6 +453,7 @@ describe('màn hình quản lý kho M-12a (F12)', () => {
 
     vi.spyOn(Grid, 'useBreakpoint').mockReturnValue({ xs: true, sm: true, md: true, lg: true })
     const desktop = renderInventoryPage('SUPER_ADMIN')
+    await chooseInventoryBranch(1)
     expect(await screen.findByText('NUOC-SUOI-500')).toBeInTheDocument()
     expect(desktop.container.querySelectorAll('.ant-table-cell-fix-end').length).toBeGreaterThan(0)
     expect(desktop.container.querySelectorAll('.ant-table-cell-fix-start')).toHaveLength(0)

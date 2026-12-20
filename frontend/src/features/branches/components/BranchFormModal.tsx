@@ -46,6 +46,10 @@ export function BranchFormModal({
       closeTime: String(values.closeTime ?? ''),
       capacity,
     }
+    if (input.openTime && input.closeTime && input.closeTime <= input.openTime) {
+      form.setFields([{ name: 'closeTime', errors: ['Giờ đóng cửa phải sau giờ mở cửa.'] }])
+      return
+    }
     inFlight.current = true
     setPending(true)
     setError(undefined)
@@ -135,7 +139,19 @@ export function BranchFormModal({
             <Form.Item
               name="closeTime"
               label="Giờ đóng cửa"
-              rules={[{ required: true, message: 'Nhập giờ đóng cửa.' }]}
+              dependencies={['openTime']}
+              rules={[
+                { required: true, message: 'Nhập giờ đóng cửa.' },
+                ({ getFieldValue }) => ({
+                  validator(_, value: string | undefined) {
+                    const openTime = getFieldValue('openTime') as string | undefined
+                    if (openTime && value && value <= openTime) {
+                      return Promise.reject(new Error('Giờ đóng cửa phải sau giờ mở cửa.'))
+                    }
+                    return Promise.resolve()
+                  },
+                }),
+              ]}
             >
               <Input type="time" />
             </Form.Item>

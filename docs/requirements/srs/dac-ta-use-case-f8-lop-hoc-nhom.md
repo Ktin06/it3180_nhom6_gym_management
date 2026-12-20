@@ -257,7 +257,7 @@ Thao tác Hủy chỗ trong lịch đã đặt của hội viên hoặc tại qu
   - **AC-F8.3.1-02: Hủy muộn đạt ngưỡng khóa** (BR-F8.3-01, BR-F8.3-02)
     - **Given** Buổi chưa đổi giờ, còn dưới 2 giờ và hội viên đã có hai vi phạm hợp lệ trong tháng với ngưỡng mặc định 3
     - **When** Hội viên hủy chỗ
-    - **Then** Ghi hủy muộn và khóa 7 ngày theo mặc định. Yêu cầu đặt mới trong thời gian khóa bị từ chối với lý do.
+    - **Then** Ghi hủy muộn và khóa 7 ngày theo mặc định. Yêu cầu đặt mới trong thời gian khóa bị từ chối với lý do. Dòng nhật ký khóa ghi chi nhánh gốc của hội viên, kể cả khi buổi lớp ở chi nhánh khác (BR-F17-03, BR-F18-06).
   - **AC-F8.3.1-03: Hủy chỗ buổi đã đổi giờ** (BR-F8.3-01, BR-F8-03)
     - **Given** Buổi đã đổi giờ, còn chỗ BOOKED của hội viên và thời gian đã vào khoảng hủy muộn
     - **When** Hội viên hủy chỗ hợp lệ

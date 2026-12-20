@@ -45,8 +45,8 @@ public class ShiftController {
     public ShiftListDto list(
             Authentication authentication,
             @RequestParam(required = false) Long branchId,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam(required = false) Long staffId) {
         return shiftService.list(CurrentUser.from(authentication), branchId, from, to, staffId);
     }
@@ -56,9 +56,8 @@ public class ShiftController {
     @PreAuthorize("hasRole('BRANCH_MANAGER')")
     public ShiftDto create(
             Authentication authentication,
-            @RequestParam(required = false) Long branchId,
             @Valid @RequestBody ShiftRequest request) {
-        return shiftService.create(CurrentUser.from(authentication), branchId, request);
+        return shiftService.create(CurrentUser.from(authentication), null, request);
     }
 
     @PutMapping("/{id}")

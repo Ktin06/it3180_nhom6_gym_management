@@ -170,13 +170,14 @@ public class MembershipFreezeService {
         freeze.reject(me.userId(), vnTime.now());
         freezes.saveAndFlush(freeze);
 
+        String endDate = membership.getEndDate().toString();
         auditLogs.record(
             "REJECT",
             "membership_freezes",
             freeze.getId(),
             branchId,
-            Map.of("status", FreezeStatus.PENDING.name()),
-            Map.of("status", FreezeStatus.REJECTED.name())
+            Map.of("status", FreezeStatus.PENDING.name(), "membershipEndDate", endDate),
+            Map.of("status", FreezeStatus.REJECTED.name(), "membershipEndDate", endDate)
         );
 
         return new FreezeDecisionDto(

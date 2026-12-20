@@ -10,10 +10,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -235,6 +238,45 @@ class ShiftServiceIntegrationTest {
                 .andExpect(jsonPath("$.shifts.length()").value(2))
                 .andExpect(jsonPath("$.shifts[0].id").value(s1))
                 .andExpect(jsonPath("$.shifts[1].id").value(s2));
+    }
+
+    @Test
+    @DisplayName("TC-F13.1.1-10c: Các ca cùng giờ xếp theo họ tên tiếng Việt, không theo thứ tự xếp ca")
+    void sameTimeShiftsAreSortedByVietnameseName() throws Exception {
+        var duong = fx.staff("duong@gym.vn", UserRole.RECEPTIONIST, fx.cn01, "LT03", "Ánh Dương", "0905555551", 6_000_000, null, "ACTIVE");
+        var an = fx.staff("an@gym.vn", UserRole.RECEPTIONIST, fx.cn01, "LT04", "Đỗ An", "0905555552", 6_000_000, null, "ACTIVE");
+        for (StaffAccount person : List.of(lt1, an, duong)) {
+            fx.shift(
+                    person.staffId(),
+                    fx.cn01,
+                    OffsetDateTime.parse("2026-12-06T01:00:00Z"),
+                    OffsetDateTime.parse("2026-12-06T05:00:00Z"),
+                    ql1.userId());
+        }
+
+        mvc.perform(get("/api/v1/hr/shifts")
+                        .param("from", "2026-12-06")
+                        .param("to", "2026-12-06")
+                        .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.shifts.length()").value(3))
+                .andExpect(jsonPath("$.shifts[0].staffName").value("Ánh Dương"))
+                .andExpect(jsonPath("$.shifts[1].staffName").value("Đỗ An"))
+                .andExpect(jsonPath("$.shifts[2].staffName").value("Lễ tân 1"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "/api/v1/hr/shifts,from", "/api/v1/hr/shifts,to",
+        "/api/v1/hr/my-shifts,from", "/api/v1/hr/my-shifts,to",
+        "/api/v1/me/shifts,from", "/api/v1/me/shifts,to"
+    })
+    @DisplayName("TC-F13.3.1-04c: Chỉ gửi một trong hai ngày from, to thì trả 400")
+    void rejectsMissingDate(String url, String onlyParam) throws Exception {
+        mvc.perform(get(url)
+                        .param(onlyParam, "2026-12-06")
+                        .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

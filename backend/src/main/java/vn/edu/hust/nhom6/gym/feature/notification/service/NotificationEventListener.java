@@ -8,6 +8,8 @@ import java.util.Map;
 
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +20,9 @@ import vn.edu.hust.nhom6.gym.feature.notification.entity.NotificationType;
 import vn.edu.hust.nhom6.gym.feature.notification.repository.NotificationQueryRepository;
 import vn.edu.hust.nhom6.gym.feature.notification.repository.NotificationQueryRepository.BookingRecipient;
 import vn.edu.hust.nhom6.gym.feature.notification.repository.NotificationQueryRepository.ClassSessionContext;
+import vn.edu.hust.nhom6.gym.feature.notification.repository.NotificationQueryRepository.PtCancelContext;
+import vn.edu.hust.nhom6.gym.feature.trainer.event.PtSessionCancelledByManagerEvent;
+import vn.edu.hust.nhom6.gym.feature.trainer.event.PtSessionCancelledByPackageEndEvent;
 
 /**
  * Nhận sự kiện thay đổi buổi lớp nhóm ({@link ClassSessionChanged}) do F8 phát sau khi commit
@@ -53,6 +58,60 @@ public class NotificationEventListener {
             }
         } catch (Exception ex) {
             log.error("Lỗi xử lý sự kiện {} cho buổi lớp sessionId={}", event.kind(), event.sessionId(), ex);
+        }
+    }
+
+    /** UC-F9.7 (BR-F9.17, AC-F9.7.1-05): quản lý chi nhánh hủy hộ buổi PT → tạo thông báo PT_SESSION_CANCELLED. */
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onPtSessionCancelledByManager(PtSessionCancelledByManagerEvent event) {
+        if (event == null || event.memberId() == null) {
+            return;
+        }
+        try {
+            PtCancelContext ctx = queries.findPtCancelContext(event.memberId(), event.trainerId(), event.branchId())
+                .orElse(null);
+            if (ctx == null) {
+                return;
+            }
+            String trainerPart = ctx.trainerName() != null ? " với huấn luyện viên " + ctx.trainerName() : "";
+            String branchPart = ctx.branchName() != null ? " tại " + ctx.branchName() : "";
+            String reasonPart = event.reason() != null && !event.reason().isBlank()
+                ? " Lý do: " + event.reason() + "." : "";
+            String title = "Buổi tập PT đã bị hủy";
+            String content = "Buổi tập PT lúc " + formatInstantVn(event.startAt()) + trainerPart + branchPart
+                + " đã bị quản lý chi nhánh hủy." + reasonPart + " Gói tập của bạn không bị trừ buổi.";
+
+            creator.createInNewTransaction(ctx.userId(), NotificationType.PT_SESSION_CANCELLED, title, content,
+                NotificationRelatedEntity.PT_SESSIONS, event.sessionId(), event.branchId());
+        } catch (Exception ex) {
+            log.error("Lỗi tạo thông báo PT_SESSION_CANCELLED khi quản lý hủy buổi PT sessionId={}",
+                event.sessionId(), ex);
+        }
+    }
+
+    /** Hủy buổi PT tương lai vì gói PT vừa hết buổi mà không có gói nối tiếp đủ điều kiện. */
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onPtSessionCancelledByPackageEnd(PtSessionCancelledByPackageEndEvent event) {
+        if (event == null || event.memberId() == null) {
+            return;
+        }
+        try {
+            PtCancelContext ctx = queries.findPtCancelContext(event.memberId(), event.trainerId(), event.branchId())
+                .orElse(null);
+            if (ctx == null) {
+                return;
+            }
+            String trainerPart = ctx.trainerName() != null ? " với huấn luyện viên " + ctx.trainerName() : "";
+            String branchPart = ctx.branchName() != null ? " tại " + ctx.branchName() : "";
+            String title = "Buổi tập PT đã bị hủy";
+            String content = "Buổi tập PT lúc " + formatInstantVn(event.startAt()) + trainerPart + branchPart
+                + " đã bị hủy do gói PT của bạn đã hết buổi và không có gói nối tiếp phù hợp.";
+
+            creator.createInNewTransaction(ctx.userId(), NotificationType.PT_SESSION_CANCELLED, title, content,
+                NotificationRelatedEntity.PT_SESSIONS, event.sessionId(), event.branchId());
+        } catch (Exception ex) {
+            log.error("Lỗi tạo thông báo PT_SESSION_CANCELLED khi hết gói PT sessionId={}",
+                event.sessionId(), ex);
         }
     }
 

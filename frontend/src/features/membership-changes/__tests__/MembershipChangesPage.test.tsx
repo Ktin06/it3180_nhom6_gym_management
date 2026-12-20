@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { beginSession } from '../../../auth/session-store'
 import { useAuth } from '../../../auth/useAuth'
+import { BranchProvider } from '../../../layouts/BranchProvider'
+import { BranchSwitcher } from '../../../layouts/BranchSwitcher'
 import { http } from '../../../services/http'
 import { MembershipChangesPage } from '../pages/MembershipChangesPage'
 
@@ -37,7 +39,14 @@ function show(role = 'RECEPTIONIST') {
   return render(
     <MemoryRouter>
       <ConfigProvider theme={{ token: { motion: false } }}>
-        <MembershipChangesPage />
+        {role === 'SUPER_ADMIN' ? (
+          <BranchProvider>
+            <BranchSwitcher />
+            <MembershipChangesPage />
+          </BranchProvider>
+        ) : (
+          <MembershipChangesPage />
+        )}
       </ConfigProvider>
     </MemoryRouter>,
   )
@@ -60,8 +69,13 @@ beforeEach(() => {
         }
       case '/memberships':
         return { data: memberId === sender.id ? [held] : [] }
-      case '/dashboard/branches':
-        return { data: [{ id: 8, code: 'CN02', name: 'Chi nhánh 2', status: 'ACTIVE' }] }
+      case '/branches':
+        return {
+          data: [
+            { id: 1, code: 'CN01', name: 'Chi nhánh 1', status: 'ACTIVE' },
+            { id: 8, code: 'CN02', name: 'Chi nhánh 2', status: 'ACTIVE' },
+          ],
+        }
       default:
         return {
           data: {
@@ -248,16 +262,48 @@ it('TC-F15.1.1-08b: chặn ngày kết thúc trước ngày bắt đầu', async
 
 it('TC-F15.6.1-01b: chủ chuỗi lọc bảo lưu theo hội viên và chi nhánh đã chọn', async () => {
   show('SUPER_ADMIN')
-  await chooseMember('Hội viên để lọc', sender.phone, sender.id)
   await screen.findByRole('option', { name: 'Chi nhánh 2 (CN02)' })
-  fireEvent.change(screen.getByRole('combobox', { name: 'Lọc chi nhánh' }), {
+  fireEvent.change(screen.getByRole('combobox', { name: 'Chi nhánh đang xem' }), {
     target: { value: '8' },
   })
+  await chooseMember('Hội viên để lọc', sender.phone, sender.id)
   fireEvent.change(screen.getByLabelText('Trạng thái'), { target: { value: 'PENDING' } })
   fireEvent.click(screen.getByRole('button', { name: 'Lọc' }))
   await waitFor(() =>
     expect(http.get).toHaveBeenCalledWith('/membership-freezes', {
       params: { page: 0, size: 20, memberId: 30, branchId: 8, status: 'PENDING' },
+    }),
+  )
+})
+
+it('TC-F18.4.1-01g: bảo lưu và chuyển nhượng của chủ chuỗi theo chi nhánh trên thanh chung', async () => {
+  show('SUPER_ADMIN')
+  await waitFor(() =>
+    expect(http.get).toHaveBeenCalledWith('/membership-freezes', { params: { page: 0, size: 20 } }),
+  )
+  expect(screen.queryByRole('combobox', { name: 'Lọc chi nhánh' })).not.toBeInTheDocument()
+
+  fireEvent.change(await screen.findByRole('combobox', { name: 'Chi nhánh đang xem' }), {
+    target: { value: '8' },
+  })
+  await waitFor(() =>
+    expect(http.get).toHaveBeenCalledWith('/membership-freezes', {
+      params: { page: 0, size: 20, branchId: 8 },
+    }),
+  )
+  fireEvent.click(screen.getByRole('tab', { name: 'Chuyển nhượng' }))
+  await waitFor(() =>
+    expect(http.get).toHaveBeenLastCalledWith('/membership-transfers', {
+      params: { page: 0, size: 20, branchId: 8 },
+    }),
+  )
+
+  fireEvent.change(screen.getByRole('combobox', { name: 'Chi nhánh đang xem' }), {
+    target: { value: '' },
+  })
+  await waitFor(() =>
+    expect(http.get).toHaveBeenLastCalledWith('/membership-transfers', {
+      params: { page: 0, size: 20 },
     }),
   )
 })

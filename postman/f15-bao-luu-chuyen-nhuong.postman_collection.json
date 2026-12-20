@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "F15 – Bảo lưu và chuyển nhượng gói (S3-23)",
-    "description": "Bộ API bảo lưu có duyệt và chuyển nhượng gói có phí (UC-F15.1–UC-F15.6, quickstart.md). baseUrl gồm /api/v1. Nhập token tại máy (receptionistToken, managerBranch1Token, managerBranch2Token, ownerToken), không lưu token lên Git.",
+    "description": "Bộ API bảo lưu có duyệt và chuyển nhượng gói có phí (UC-F15.1–UC-F15.6, quickstart.md). baseUrl là địa chỉ máy chủ. Nhập token tại máy (receptionistToken, managerBranch1Token, managerBranch2Token), không lưu token lên Git. Ngày bảo lưu tự tính theo giờ Việt Nam: từ ngày mai, 7 ngày (freezeFrom, freezeTo). membershipId, fromMembershipId, toMemberId lấy từ dữ liệu trên máy: gói bảo lưu phải còn hạn tới freezeTo, gói chuyển nhượng còn ít nhất 30 ngày.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -28,6 +28,22 @@
     {
       "key": "invoiceId",
       "value": "1"
+    },
+    {
+      "key": "freezeFrom",
+      "value": ""
+    },
+    {
+      "key": "freezeTo",
+      "value": ""
+    },
+    {
+      "key": "createdFreezeId",
+      "value": ""
+    },
+    {
+      "key": "createdTransferId",
+      "value": ""
     }
   ],
   "item": [
@@ -36,10 +52,10 @@
       "description": "Kịch bản bảo lưu 1–7 trong specs/015-f15-bao-luu-va-chuyen-nhuong/quickstart.md (T013, T020, T024).",
       "item": [
         {
-          "name": "TC-F15.1.1-01 (KB 1) – Lễ tân tạo yêu cầu bảo lưu 15 ngày",
+          "name": "TC-F15.1.1-01 (KB 1) – Lễ tân tạo yêu cầu bảo lưu 7 ngày từ ngày mai",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/membership-freezes",
+            "url": "{{baseUrl}}/api/v1/membership-freezes",
             "header": [
               {
                 "key": "Content-Type",
@@ -48,7 +64,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"membershipId\": {{membershipId}},\n  \"fromDate\": \"2026-12-10\",\n  \"toDate\": \"2026-12-24\",\n  \"reason\": \"Đi công tác\"\n}"
+              "raw": "{\n  \"membershipId\": {{membershipId}},\n  \"fromDate\": \"{{freezeFrom}}\",\n  \"toDate\": \"{{freezeTo}}\",\n  \"reason\": \"Đi công tác\"\n}"
             },
             "auth": {
               "type": "bearer",
@@ -70,7 +86,7 @@
                   "pm.test('201 Created', () => pm.response.to.have.status(201));",
                   "const body = pm.response.json();",
                   "pm.test('Trạng thái PENDING', () => pm.expect(body.status).to.eql('PENDING'));",
-                  "pm.collectionVariables.set('freezeId', String(body.id));"
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('freezeId', String(body.id)); pm.collectionVariables.set('createdFreezeId', String(body.id)); }"
                 ]
               }
             }
@@ -80,7 +96,7 @@
           "name": "TC-F15.1.1-06 (KB 2) – Lễ tân gửi lại lần nữa trả 409",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/membership-freezes",
+            "url": "{{baseUrl}}/api/v1/membership-freezes",
             "header": [
               {
                 "key": "Content-Type",
@@ -89,7 +105,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"membershipId\": {{membershipId}},\n  \"fromDate\": \"2026-12-10\",\n  \"toDate\": \"2026-12-24\",\n  \"reason\": \"Gửi trùng\"\n}"
+              "raw": "{\n  \"membershipId\": {{membershipId}},\n  \"fromDate\": \"{{freezeFrom}}\",\n  \"toDate\": \"{{freezeTo}}\",\n  \"reason\": \"Gửi trùng\"\n}"
             },
             "auth": {
               "type": "bearer",
@@ -115,10 +131,74 @@
           ]
         },
         {
+          "name": "AC-F15.6.1-01 (KB 6) – Quản lý chi nhánh 1 xem yêu cầu bảo lưu chờ duyệt",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/membership-freezes?status=PENDING&page=0&size=100",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerBranch1Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const items = pm.response.json().content;",
+                  "pm.test('Chỉ có yêu cầu PENDING', () => items.forEach(f => pm.expect(f.status).to.eql('PENDING')));",
+                  "const created = pm.collectionVariables.get('createdFreezeId');",
+                  "if (created) pm.test('Có yêu cầu vừa tạo', () => pm.expect(items.map(f => String(f.id))).to.include(created));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "BR-F15-12 (KB 6) – Quản lý chi nhánh 2 không thấy yêu cầu bảo lưu của chi nhánh 1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/membership-freezes?status=PENDING&page=0&size=100",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerBranch2Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const created = pm.collectionVariables.get('createdFreezeId');",
+                  "if (created) pm.test('Không có yêu cầu của chi nhánh 1', () => pm.expect(pm.response.json().content.map(f => String(f.id))).to.not.include(created));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "TC-F15.2.1-08 (KB 3) – Lễ tân duyệt bảo lưu trả 403",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/membership-freezes/{{freezeId}}/approve",
+            "url": "{{baseUrl}}/api/v1/membership-freezes/{{freezeId}}/approve",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -146,7 +226,7 @@
           "name": "BR-F15-12 (KB 4) – Quản lý chi nhánh 2 duyệt bảo lưu chi nhánh 1 trả 404",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/membership-freezes/{{freezeId}}/approve",
+            "url": "{{baseUrl}}/api/v1/membership-freezes/{{freezeId}}/approve",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -174,7 +254,7 @@
           "name": "TC-F15.2.1-01,-02 (KB 5) – Quản lý chi nhánh 1 duyệt bảo lưu",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/membership-freezes/{{freezeId}}/approve",
+            "url": "{{baseUrl}}/api/v1/membership-freezes/{{freezeId}}/approve",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -204,7 +284,7 @@
           "name": "TC-F15.2.1-06 (Tùy chọn) – Quản lý từ chối yêu cầu bảo lưu",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/membership-freezes/{{freezeId}}/reject",
+            "url": "{{baseUrl}}/api/v1/membership-freezes/{{freezeId}}/reject",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -233,7 +313,7 @@
           "name": "TC-F15.3.1-02 (KB 7) – Quản lý hủy/kết thúc bảo lưu sớm",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/membership-freezes/{{freezeId}}/cancel",
+            "url": "{{baseUrl}}/api/v1/membership-freezes/{{freezeId}}/cancel",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -268,7 +348,7 @@
           "name": "TC-F15.4.1-01 (KB 1) – Lễ tân tạo yêu cầu chuyển nhượng và hóa đơn phí",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/membership-transfers",
+            "url": "{{baseUrl}}/api/v1/membership-transfers",
             "header": [
               {
                 "key": "Content-Type",
@@ -300,7 +380,41 @@
                   "const body = pm.response.json();",
                   "pm.test('Trạng thái PENDING', () => pm.expect(body.status).to.eql('PENDING'));",
                   "pm.collectionVariables.set('transferId', String(body.id));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('createdTransferId', String(body.id));",
                   "pm.collectionVariables.set('invoiceId', String(body.invoiceId));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AC-F15.6.1-01 – Quản lý chi nhánh 1 xem danh sách chuyển nhượng",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/membership-transfers?page=0&size=100",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{managerBranch1Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Trả PageResponse', () => pm.expect(body.content).to.be.an('array'));",
+                  "const created = pm.collectionVariables.get('createdTransferId');",
+                  "if (created) pm.test('Có chuyển nhượng vừa tạo', () => pm.expect(body.content.map(t => String(t.id))).to.include(created));"
                 ]
               }
             }
@@ -310,7 +424,7 @@
           "name": "TC-F15.5.1-01 (KB 2) – Lễ tân thu tiền hóa đơn phí chuyển nhượng",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/invoices/{{invoiceId}}/payments",
+            "url": "{{baseUrl}}/api/v1/invoices/{{invoiceId}}/payments",
             "header": [
               {
                 "key": "Content-Type",
@@ -353,7 +467,7 @@
           "name": "TC-F15.5.1-03 (KB 4) – Lễ tân hủy hóa đơn phí chuyển nhượng chờ",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/invoices/{{invoiceId}}/cancel",
+            "url": "{{baseUrl}}/api/v1/invoices/{{invoiceId}}/cancel",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -379,6 +493,20 @@
           ]
         }
       ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Ngày bảo lưu theo giờ Việt Nam: bắt đầu ngày mai, 7 ngày (FREEZE_MIN_DAYS), để không bị 422 vì ngày đã qua.",
+          "const vnDate = (offset) => new Date(Date.now() + 7 * 3600 * 1000 + offset * 86400000).toISOString().slice(0, 10);",
+          "pm.collectionVariables.set('freezeFrom', vnDate(1));",
+          "pm.collectionVariables.set('freezeTo', vnDate(7));"
+        ]
+      }
     }
   ]
 }

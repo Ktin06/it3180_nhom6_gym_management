@@ -80,7 +80,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 
 #### D. Luồng thay thế và ngoại lệ
 - **A1 – Chủ chuỗi chọn chi nhánh:** chủ chuỗi truyền `branchId` để xem một chi nhánh; không truyền thì xem mọi chi nhánh.
-- **E1 – 400:** bộ lọc sai (trạng thái không thuộc `GOOD`, `BROKEN`, `MAINTENANCE`, `RETIRED`; trang, cỡ trang âm).
+- **E1 – 400:** bộ lọc sai (trạng thái không thuộc `GOOD`, `BROKEN`, `MAINTENANCE`, `RETIRED`; trang, cỡ trang âm; `branchId` hoặc `roomId` bằng 0 hoặc âm).
 - **E2 – 401/403:** chưa đăng nhập (401); hội viên gọi (403).
 
 #### E. Quy tắc nghiệp vụ liên quan
@@ -141,7 +141,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 
 #### D. Luồng thay thế và ngoại lệ
 - **A1 – Thanh lý:** quản lý bấm "Thanh lý". Hệ thống kiểm thiết bị không còn phiếu bảo trì mở (E5), đổi `RETIRED`, trả `200`.
-- **E1 – 400:** thiếu tên; tên dài quá 255 ký tự; mã tài sản, loại dài quá 50 ký tự; ngày sai định dạng; chủ chuỗi thêm thiết bị mà thiếu `branchId`. Request gửi `status` hay `branchId` khi sửa thì bỏ qua; quản lý gửi `branchId` khi thêm thì bỏ qua.
+- **E1 – 400:** thiếu tên; tên dài quá 255 ký tự; mã tài sản, loại dài quá 50 ký tự; ngày sai định dạng; chủ chuỗi thêm thiết bị mà thiếu `branchId`; `branchId` hoặc `roomId` bằng 0 hoặc âm. Request gửi `status` hay `branchId` khi sửa thì bỏ qua; quản lý gửi `branchId` khi thêm thì bỏ qua.
 - **E2 – 401/403:** lễ tân, huấn luyện viên, hội viên gọi (403).
 - **E3 – 404:** thiết bị không tồn tại hoặc ngoài chi nhánh: *"Thiết bị không tồn tại trên hệ thống."*
 - **E4 – 409:** mã tài sản đã dùng cho thiết bị khác: *"Mã tài sản đã được dùng cho thiết bị khác."*
@@ -187,7 +187,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
     - **When** Quản lý sửa tên, gửi kèm `"status": "GOOD"`
     - **Then** Trả `200`; tên đổi; trạng thái vẫn `BROKEN`
   - **AC-F11.2.1-06: Thanh lý** (BR-F11-06, BR-F11-12)
-    - **Given** Thiết bị `GOOD` hoặc `BROKEN`, không có phiếu mở
+    - **Given** Thiết bị `GOOD`, không có phiếu mở
     - **When** Quản lý thanh lý
     - **Then** Trả `200`; `status = RETIRED`; dòng vẫn còn trong CSDL; có dòng nhật ký hoạt động ghi người làm, trạng thái cũ và mới
   - **AC-F11.2.1-07: Không thanh lý khi còn phiếu mở** (BR-F11-06)
@@ -261,7 +261,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
     - **When** Lễ tân báo hỏng "Băng chạy bị trượt"
     - **Then** Trả `201`; phiếu `REPORTED`, `reported_by` = lễ tân; thiết bị `BROKEN`
   - **AC-F11.3.1-02: Không báo trùng** (BR-F11-07)
-    - **Given** Thiết bị đã có phiếu `REPORTED` (hoặc `SCHEDULED`, `IN_PROGRESS`)
+    - **Given** Thiết bị đã `BROKEN` có phiếu `REPORTED` (hoặc `SCHEDULED`), hoặc thiết bị `MAINTENANCE` có phiếu `IN_PROGRESS`
     - **When** Nhân viên khác báo hỏng lần nữa
     - **Then** Trả `409`; không có phiếu mới
   - **AC-F11.3.1-03: Báo hỏng đồng thời** (BR-F11-11)
@@ -323,7 +323,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 - **E1 – 400:** thiếu ngày hẹn (khi hẹn), thiếu ngày hoàn tất (khi hoàn tất); chi phí âm hoặc không phải số nguyên.
 - **E2 – 403:** lễ tân, huấn luyện viên gọi.
 - **E3 – 404:** phiếu không tồn tại hoặc ngoài chi nhánh: *"Phiếu bảo trì không tồn tại trên hệ thống."*
-- **E4 – 409:** bước chuyển không hợp lệ, ví dụ phiếu đã `DONE`, hoặc hẹn ngày cho phiếu `IN_PROGRESS`; tạo lịch bảo trì cho thiết bị đã có phiếu mở (BR-F11-07); hai người cập nhật cùng lúc (BR-F11-11): *"Phiếu bảo trì đã được cập nhật, vui lòng tải lại."*
+- **E4 – 409:** bước chuyển không hợp lệ, ví dụ phiếu đã `DONE`, hoặc hẹn ngày cho phiếu `IN_PROGRESS`; hai người cập nhật cùng lúc (BR-F11-11): *"Phiếu bảo trì đã được cập nhật, vui lòng tải lại."* Tạo lịch bảo trì cho thiết bị đã có phiếu mở (BR-F11-07): *"Thiết bị đang có phiếu bảo trì chưa hoàn tất."*
 - **E5 – 422:**
   - Ngày hẹn trước hôm nay (BR-F11-09): *"Ngày hẹn bảo trì phải từ hôm nay trở đi."*
   - Tạo lịch bảo trì cho thiết bị `RETIRED` (BR-F11-06): *"Thiết bị đã thanh lý."*
@@ -453,7 +453,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
     - **Then** Thứ tự B, A, C; không có D
   - **AC-F11.5.1-02: Lịch sử một thiết bị** (BR-F11-10)
     - **Given** Thiết bị có 2 phiếu `DONE` (tháng 10, tháng 11) và 1 phiếu `REPORTED`
-    - **When** Lễ tân xem lịch sử thiết bị
+    - **When** Quản lý xem lịch sử thiết bị
     - **Then** Trả 3 phiếu, mới nhất trước, có tên người báo và chi phí
   - **AC-F11.5.1-03: Phạm vi chi nhánh** (BR-F11-01)
     - **Given** Thiết bị thuộc chi nhánh B
@@ -480,7 +480,9 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 #### D. Luồng thay thế và ngoại lệ
 - **A2 – Xem cả phòng ngừng:** truyền `includeInactive=true` thì trả cả phòng `INACTIVE` (để hiện tên phòng cũ của thiết bị).
 - **E2 – 401/403:** chưa đăng nhập; hội viên gọi.
-- **E3 – Ngoài chi nhánh:** nhân viên (trừ chủ chuỗi) truyền `branchId` khác chi nhánh mình thì trả danh sách rỗng (BR-F11-01, BR-F11-13).
+- **A3 – Nhân viên truyền `branchId` chi nhánh khác:** nhân viên (trừ chủ chuỗi) truyền `branchId` khác chi nhánh mình thì hệ thống bỏ qua `branchId`, vẫn trả phòng của chi nhánh mình (BR-F11-01, BR-F11-13).
+- **E1 – 400:** `branchId` bằng 0 hoặc âm.
+- **E3 – 404:** chủ chuỗi truyền `branchId` không tồn tại (BR-F11-01).
 
 #### E. Quy tắc nghiệp vụ liên quan
 - BR-F11-01, BR-F11-13.
@@ -544,7 +546,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 ## 5. Bảng dữ liệu liên quan
 
 Nguồn: `erd-v2.dbml`, migration `V2_02`, `V2_03`, `V2_04`, `V8_03`. **Không có migration mới** (research R1).
-File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây đặt vào mục F của UC ghi ở cột "Dùng ở".
+Mục này là **mục F** (dữ liệu) của các UC ở mục 3: mỗi bảng dưới đây thuộc mục F của UC ghi ở cột "Dùng ở".
 
 ### 5.1. Bảng và cột
 
@@ -650,8 +652,6 @@ File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây 
 
 ## 6. Tích hợp với chức năng liên quan
 
-> Mục F (dữ liệu) và G (API) của từng UC do bước `plan` sinh ra (`data-model.md`, `contracts/`), ghép vào khi xuất SRS.
-
 - **N1 (S3-10, Anh Tú):** route `/thiet-bi`, quyền truy cập, mục menu "Thiết bị", trang tạm `equipment/pages/EquipmentPage.tsx`. Vai trò của route giữ như bảng màn hình (QL, LT, HLV; SA), bỏ chữ "chờ SRS".
 - **N3 (S3-12, Đức Việt):** `AuditLogService.record(...)` cho BR-F11-12.
 - **N4 (S3-13, Phú Trọng):** dữ liệu mẫu thiết bị, phiếu bảo trì (danh sách ở mục 8.2).
@@ -662,7 +662,7 @@ File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây 
 
 ## 7. API
 
-File này là **mục G** của SRS. Mọi API có `Authorization: Bearer <access_token>`, lỗi trả `ProblemDetail` tiếng Việt.
+Mục này là **mục G** (API) của các UC ở mục 3. Mọi API có `Authorization: Bearer <access_token>`, lỗi trả `ProblemDetail` tiếng Việt.
 
 Vai trò viết tắt: LT = Lễ tân, HLV = Huấn luyện viên, QL = Quản lý chi nhánh, CC = Chủ chuỗi. Hội viên gọi mọi API dưới đây nhận `403`.
 
@@ -697,7 +697,7 @@ Vai trò viết tắt: LT = Lễ tân, HLV = Huấn luyện viên, QL = Quản l
 ]
 ```
 
-Lỗi: `401`, `403`.
+Lỗi: `400` (`branchId` bằng 0 hoặc âm), `401`, `403`, `404` (chủ chuỗi truyền `branchId` không tồn tại).
 
 ### 7.2. Danh sách thiết bị
 
@@ -734,7 +734,7 @@ Lỗi: `400`; `401`; `403`; `409` mã tài sản trùng; `422` phòng không h�
 
 `PUT /api/v1/equipment/{id}` – body như mục 7.3, không có `branchId`. Gửi `status` thì bị bỏ qua.
 
-`200 OK`: phần tử như mục 2. Lỗi: `400`; `403`; `404`; `409`; `422` (thêm: thiết bị đã thanh lý).
+`200 OK`: phần tử như mục 7.2. Lỗi: `400`; `403`; `404`; `409`; `422` (thêm: thiết bị đã thanh lý).
 
 ### 7.5. Thanh lý
 
@@ -777,14 +777,14 @@ Lỗi: `400`; `403`; `404`; `409` đã có phiếu mở; `422` ngày hẹn trư�
 ```json
 {
   "id": 40, "equipmentId": 11, "equipmentName": "Máy chạy bộ T1", "equipmentCode": "TB-001", "roomName": "Khu Gym",
-  "issue": "Băng chạy bị trượt", "status": "DONE",
+  "equipmentStatus": "GOOD", "issue": "Băng chạy bị trượt", "status": "DONE",
   "reportedBy": 7, "reportedByName": "Trần Văn HLV", "reportedDate": "2026-12-03",
   "scheduledDate": "2026-12-04", "completedDate": "2026-12-05", "cost": 350000,
   "createdAt": "2026-12-03T02:15:00Z"
 }
 ```
 
-`cost` là `null` khi người gọi là lễ tân hoặc huấn luyện viên (BR-F11-15), ở cả mục 7.8, 7.9 và các phản hồi phiếu khác.
+`equipmentStatus` là trạng thái hiện tại của thiết bị, có trong mọi phản hồi phiếu (mục 7.6 đến 7.12). `cost` là `null` khi người gọi là lễ tân hoặc huấn luyện viên (BR-F11-15), ở cả mục 7.8, 7.9 và các phản hồi phiếu khác.
 
 Lỗi: `401`, `403`, `404`.
 
@@ -796,7 +796,7 @@ Lỗi: `401`, `403`, `404`.
 - `from`, `to` lọc theo `scheduledDate`; có lọc ngày thì phiếu chưa hẹn bị loại.
 - Sắp: `scheduledDate` tăng dần, phiếu chưa hẹn cuối cùng, rồi `createdAt` (BR-F11-10).
 
-`200 OK`: `PageResponse` phần tử như mục 8. Lỗi: `400` (`from` sau `to`, trạng thái sai), `401`, `403`.
+`200 OK`: `PageResponse` phần tử như mục 7.8. Lỗi: `400` (`from` sau `to`, trạng thái sai), `401`, `403`.
 
 ### 7.10. Hẹn ngày, hẹn lại
 

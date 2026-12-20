@@ -5,6 +5,7 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { beginSession } from '../../../auth/session-store'
 import * as auth from '../../../auth/useAuth'
+import { BranchContext } from '../../../hooks/useSelectedBranch'
 import * as classTime from '../../classes/class-time'
 import { dashboardApi } from '../../dashboard/api/dashboard'
 import { hrApi } from '../api/hr-api'
@@ -76,23 +77,53 @@ function deferred<T>() {
   return { promise, resolve, reject }
 }
 
-function renderPage(role: 'BRANCH_MANAGER' | 'SUPER_ADMIN' = 'BRANCH_MANAGER') {
+function makeBranchContext(branchId: number | null) {
+  return {
+    branchId,
+    branches: [],
+    owner: true,
+    isChain: branchId === null,
+    loading: false,
+    needsSingleBranch: () => branchId === null,
+    selectBranch: () => {},
+    reload: () => {},
+  }
+}
+
+function renderPage(role: 'BRANCH_MANAGER' | 'SUPER_ADMIN' = 'BRANCH_MANAGER', branchId: number | null = 1) {
   vi.spyOn(auth, 'useAuth').mockReturnValue({
     user: { email: 'ql@gym.vn', role },
   } as ReturnType<typeof auth.useAuth>)
-  render(
-    <MemoryRouter initialEntries={['/nhan-su/luong']}>
-      <nav>
-        <Link to="/nhan-su/luong">Bảng lương</Link>
-        <Link to="/khac">Trang khác</Link>
-      </nav>
-      <Routes>
-        <Route path="/nhan-su/luong" element={<PayrollPage />} />
-        <Route path="/khac" element={<p>Nội dung trang khác</p>} />
-      </Routes>
-    </MemoryRouter>,
+  const view = render(
+    <BranchContext.Provider value={makeBranchContext(branchId)}>
+      <MemoryRouter initialEntries={['/nhan-su/luong']}>
+        <nav>
+          <Link to="/nhan-su/luong">Bảng lương</Link>
+          <Link to="/khac">Trang khác</Link>
+        </nav>
+        <Routes>
+          <Route path="/nhan-su/luong" element={<PayrollPage />} />
+          <Route path="/khac" element={<p>Nội dung trang khác</p>} />
+        </Routes>
+      </MemoryRouter>
+    </BranchContext.Provider>,
   )
-  return userEvent.setup()
+  return Object.assign(userEvent.setup(), { rerenderBranch: (nextBranchId: number | null) =>
+    view.rerender(
+      <BranchContext.Provider value={makeBranchContext(nextBranchId)}>
+        <MemoryRouter initialEntries={['/nhan-su/luong']}>
+          <nav>
+            <Link to="/nhan-su/luong">Bảng lương</Link>
+            <Link to="/khac">Trang khác</Link>
+          </nav>
+          <Routes>
+            <Route path="/nhan-su/luong" element={<PayrollPage />} />
+            <Route path="/khac" element={<p>Nội dung trang khác</p>} />
+          </Routes>
+        </MemoryRouter>
+      </BranchContext.Provider>,
+    ),
+  })
 }
 
 type User = ReturnType<typeof userEvent.setup>
@@ -238,7 +269,7 @@ describe('Bảng lương tháng của chi nhánh (F13, M-13b)', () => {
   })
 
   it('TC-F13.5.2-08d: chủ chuỗi chọn chi nhánh, xem cùng bảng lương và không có nút nào', async () => {
-    const user = renderPage('SUPER_ADMIN')
+    const user = renderPage('SUPER_ADMIN', 1)
     await screen.findByText('Trần Văn An')
 
     expect(hrApi.payroll).toHaveBeenLastCalledWith({ month: '2026-11', branchId: 1 })
@@ -247,8 +278,7 @@ describe('Bảng lương tháng của chi nhánh (F13, M-13b)', () => {
     noButton('Đánh dấu đã trả')
 
     await pickMonth(user, '10/2026')
-    await user.click(screen.getByRole('combobox', { name: 'Chi nhánh' }))
-    await user.click(await screen.findByTitle('CN2 – Chi nhánh 2'))
+    user.rerenderBranch(2)
     // Đổi chi nhánh giữ nguyên tháng đang xem.
     await waitFor(() =>
       expect(hrApi.payroll).toHaveBeenLastCalledWith({ month: '2026-10', branchId: 2 }),

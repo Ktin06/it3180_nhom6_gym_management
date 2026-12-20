@@ -214,6 +214,13 @@ class MembershipFreezeDecisionIntegrationTest {
         LocalDate afterEnd = jdbc.queryForObject("SELECT end_date FROM memberships WHERE id = ?", LocalDate.class, mId);
         assertThat(freezeCount).isZero();
         assertThat(afterEnd).isEqualTo(end);
+
+        var rejectAudit = jdbc.queryForMap("""
+            SELECT old_value::text AS old_val, new_value::text AS new_val FROM audit_logs
+            WHERE entity = 'membership_freezes' AND entity_id = ? AND action = 'REJECT'
+            """, freezeId);
+        assertThat(rejectAudit.get("old_val").toString()).contains(end.toString());
+        assertThat(rejectAudit.get("new_val").toString()).contains(end.toString());
     }
 
     @Test
