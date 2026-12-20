@@ -1,8 +1,9 @@
 import { Tabs, Typography } from 'antd'
 import { useAuth } from '../../../auth/useAuth'
+import { RequireSingleBranch } from '../../../components/RequireSingleBranch'
+import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import '../../classes/class-calendar.css'
 import '../hr.css'
-import { OwnerBranch } from '../components/OwnerBranch'
 import { ShiftTab } from '../components/ShiftTab'
 import { StaffTab } from '../components/StaffTab'
 
@@ -28,6 +29,7 @@ function HrTabs({ branchId, canManageShifts }: { branchId?: number; canManageShi
 
 export function ShiftsPage() {
   const owner = useAuth().user?.role === 'SUPER_ADMIN'
+  const { branchId } = useSelectedBranch()
   return (
     <section className="class-calendar-page hr-page" aria-labelledby="hr-shifts-heading">
       <header>
@@ -38,9 +40,9 @@ export function ShiftsPage() {
       </header>
       {owner ? (
         // Chủ chuỗi chỉ xem lịch ca, sửa được lương ở tab Nhân viên.
-        <OwnerBranch>
-          {(branchId) => <HrTabs branchId={branchId} canManageShifts={false} />}
-        </OwnerBranch>
+        <RequireSingleBranch>
+          <HrTabs branchId={branchId ?? undefined} canManageShifts={false} />
+        </RequireSingleBranch>
       ) : (
         <HrTabs canManageShifts />
       )}

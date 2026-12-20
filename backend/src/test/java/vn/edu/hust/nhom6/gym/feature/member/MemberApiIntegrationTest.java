@@ -447,22 +447,28 @@ class MemberApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F2.1.1-02e: hai yêu cầu tạo cùng SĐT đồng thời chỉ một thành công 201, một nhận 409")
+    @DisplayName("TC-F2.1.1-02e: hai yêu cầu tạo cùng SĐT đồng thời chỉ một thành công 201, một nhận 409 kèm mã hội viên")
     void concurrentRequestsCannotCreateDuplicatePhone() throws Exception {
         RequestPostProcessor auth = identity(admin, UserRole.SUPER_ADMIN);
         CountDownLatch start = new CountDownLatch(1);
         try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
-            Callable<Integer> request = () -> {
+            Callable<org.springframework.mock.web.MockHttpServletResponse> request = () -> {
                 start.await();
                 return mvc.perform(post("/api/v1/members").with(auth)
                     .contentType(MediaType.APPLICATION_JSON).content(createBody("0912345698")))
-                    .andReturn().getResponse().getStatus();
+                    .andReturn().getResponse();
             };
             var first = executor.submit(request);
             var second = executor.submit(request);
             start.countDown();
-            assertThat(List.of(first.get(30, TimeUnit.SECONDS), second.get(30, TimeUnit.SECONDS)))
+            var responses = List.of(first.get(30, TimeUnit.SECONDS), second.get(30, TimeUnit.SECONDS));
+            assertThat(responses).extracting(org.springframework.mock.web.MockHttpServletResponse::getStatus)
                 .containsExactlyInAnyOrder(201, 409);
+            String createdCode = jdbc.queryForObject(
+                "SELECT member_code FROM members WHERE phone = '0912345698'", String.class);
+            var conflict = responses.stream().filter(r -> r.getStatus() == 409).findFirst().orElseThrow();
+            assertThat(json.readTree(conflict.getContentAsString()).get("detail").asString())
+                .isEqualTo("Số điện thoại này đã được đăng ký cho hội viên " + createdCode + ".");
         }
         assertThat(jdbc.queryForObject("SELECT count(*) FROM members WHERE phone = '0912345698'", Integer.class)).isEqualTo(1);
     }

@@ -218,7 +218,7 @@ Phòng tập phát mã giảm giá để kéo khách mua gói hoặc mua hàng t
   - **AC-F14.2.1-07: Ghi nhật ký** (BR-F14-11)
     - **Given** Mã có `used_count = 0`; quản lý sửa `value` từ 10 thành 20, rồi ngừng mã
     - **When** Xem nhật ký F17
-    - **Then** Có dòng `UPDATE` với `old_value = {"value": 10}`, `new_value = {"value": 20}`; có dòng `DEACTIVATE`
+    - **Then** Có dòng `UPDATE` với `old_value = {"value": 10, "type": "PERCENT"}`, `new_value = {"value": 20, "type": "PERCENT"}`; có dòng `DEACTIVATE`
   - **AC-F14.2.1-08: Sửa mã đã hết hạn** (BR-F14-10)
     - **Given** Hôm nay 02/12/2026; mã kết thúc 01/12/2026, `usage_limit = 10`, `used_count = 5`
     - **When** Quản lý sửa `usage_limit` thành 20, giữ nguyên thời điểm kết thúc; rồi sửa thời điểm kết thúc thành 30/11/2026
@@ -501,7 +501,7 @@ Phòng tập phát mã giảm giá để kéo khách mua gói hoặc mua hàng t
   - `TRAINER`, `MEMBER`: `403` trên mọi API F14.
 - **BR-F14-10:** Không xóa mã (quy tắc mã số 8); muốn dừng thì ngừng (`INACTIVE`), mở lại được. Sửa không đổi `code`, `branch_id`, `used_count`. Số lượt tối đa mới không nhỏ hơn `used_count`. Khi `used_count > 0`, không đổi `type`, `value`, `max_discount`, `min_amount` (mỗi mã một mức giảm để đối soát); vẫn sửa được thời điểm bắt đầu, kết thúc và số lượt tối đa. Muốn đổi mức giảm thì tạo mã mới (chốt 02/12). Khi sửa, quy tắc "thời điểm kết thúc phải sau hiện tại" (BR-F14-02) chỉ kiểm nếu thời điểm kết thúc bị đổi, để mã đã hết hạn vẫn sửa được số lượt.
 - **BR-F14-11:** Ghi `audit_logs` qua `AuditLogService` (N3) trong cùng giao dịch (S9 nhóm "giá"; BR-F17-04 c, tên `action` theo BR-F17-08):
-  - Tạo mã `CREATE`, sửa `UPDATE` (chỉ trường đã đổi, giá trị cũ và mới), ngừng `DEACTIVATE`, mở lại `ACTIVATE`; `entity = promotions`, `branch_id` = chi nhánh của mã.
+  - Tạo mã `CREATE`, sửa `UPDATE` (chỉ trường đã đổi, giá trị cũ và mới; đổi `value` thì kèm `type` để biết là tiền hay phần trăm), ngừng `DEACTIVATE`, mở lại `ACTIVATE`; `entity = promotions`, `branch_id` = chi nhánh của mã.
   - Áp mã `APPLY_PROMOTION`, gỡ mã `REMOVE_PROMOTION`; `entity = invoices`, `entity_id` = hóa đơn, giá trị gồm mã và số tiền giảm.
 - **BR-F14-12:** Thao tác đồng thời (NF6): áp mã khóa dòng `promotions` (khóa bi quan) trước khi kiểm lượt, nên hai hóa đơn tranh lượt cuối chạy lần lượt và người sau nhận `422` hết lượt. Sửa mã dùng khóa lạc quan `promotions.version`; xung đột trả `409`. Hóa đơn dùng khóa lạc quan `invoices.version` (BR-F5-05).
 - **BR-F14-13:** Tình trạng hiển thị của mã, tính lúc xem, theo thứ tự ưu tiên: `INACTIVE` → "Đã ngừng"; hiện tại trước `start_at` → "Chưa bắt đầu"; hiện tại sau `end_at` → "Hết hạn"; `used_count = usage_limit` → "Hết lượt"; còn lại "Đang chạy". Bộ lọc dùng mã `INACTIVE`, `SCHEDULED`, `EXPIRED`, `USED_UP`, `RUNNING`. Tìm theo một phần mã, không phân biệt hoa thường. Thời điểm hiển thị theo giờ Việt Nam.
