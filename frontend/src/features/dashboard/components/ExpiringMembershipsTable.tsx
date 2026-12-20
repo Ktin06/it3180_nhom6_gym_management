@@ -79,7 +79,8 @@ export function ExpiringMembershipsTable({
           {
             title: 'Thao tác',
             key: 'action',
-            width: 110,
+            width: 100,
+            fixed: 'right' as const,
             render: (_: unknown, record: ExpiringMembership) => (
               <Button
                 type="primary"
