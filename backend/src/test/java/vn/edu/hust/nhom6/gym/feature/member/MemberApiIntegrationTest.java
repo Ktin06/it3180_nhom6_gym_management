@@ -534,13 +534,13 @@ class MemberApiIntegrationTest {
                 memberId, jpeg, jpeg.length, receptionist);
         }
         Long pkgId = jdbc.queryForObject("""
-            INSERT INTO packages (code, name, type, total_sessions, price, branch_id, status)
-            VALUES ('F2_PT_TEST', 'Gói PT test', 'PT', 10, 2000000, ?, 'ACTIVE') RETURNING id
+            INSERT INTO packages (code, name, type, duration_days, session_count, price, branch_id, status)
+            VALUES ('F2_PT_TEST', 'Gói PT test', 'PT', 30, 10, 2000000, ?, 'ACTIVE') RETURNING id
             """, Long.class, branch);
         Long msId = jdbc.queryForObject("""
-            INSERT INTO memberships (member_id, package_id, package_type, branch_id, status, start_date, end_date, sessions_remaining)
-            VALUES (?, ?, 'PT', ?, 'ACTIVE', current_date, current_date + 30, 10) RETURNING id
-            """, Long.class, student, pkgId, branch);
+            INSERT INTO memberships (member_id, package_id, package_type, branch_id, sold_branch_id, status, start_date, end_date, total_sessions, remaining_sessions)
+            VALUES (?, ?, 'PT', ?, ?, 'ACTIVE', current_date, current_date + 30, 10, 10) RETURNING id
+            """, Long.class, student, pkgId, branch, branch);
         jdbc.update("""
             INSERT INTO pt_sessions (trainer_id, member_id, membership_id, branch_id, start_at, end_at, status)
             VALUES (?, ?, ?, ?, now() + interval '1 day', now() + interval '1 day 1 hour', 'BOOKED')
