@@ -524,7 +524,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **Given** An đã đăng nhập
 
-    - **When** Thiếu `ptId` hoặc `startTime`, `startTime` sai định dạng, JSON sai cú pháp; hoặc `ptId` không tồn tại
+    - **When** Thiếu `trainerId` hoặc `startAt`, `startAt` sai định dạng, JSON sai cú pháp; hoặc `trainerId` không tồn tại
 
     - **Then** Dữ liệu sai trả `400 Bad Request` kèm lỗi theo trường; PT không tồn tại trả `404`; không có buổi nào được tạo
 

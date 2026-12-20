@@ -146,8 +146,7 @@ Vai trò được phép dùng: **Hội viên** (đã đăng nhập, có hồ sơ
    - Tại bước 2, tham số phân trang sai định dạng hoặc ngoài phạm vi.
    - Hệ thống trả `ProblemDetail` (400) kèm danh sách lỗi theo từng trường.
 - **E2 – Không có quyền truy cập tài nguyên (403 Forbidden):**
-   - Tại bước 3, người thao tác không phải Hội viên.
-   - Hệ thống trả `ProblemDetail` (403): **"Bạn không có quyền thực hiện thao tác này."**
+   - Tại bước 3, người thao tác không phải Hội viên trả `ProblemDetail` (403): **"Bạn không có quyền thực hiện thao tác này."**; tài khoản Hội viên chưa liên kết với hồ sơ hội viên trả `ProblemDetail` (403): **"Tài khoản chưa gắn hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân."**
 - **E3 – Chưa đăng nhập hoặc token hết hạn (401 Unauthorized):**
    - Tại bước 3, JWT không có hoặc hết hạn; hệ thống trả `ProblemDetail` (401): **"Bạn cần đăng nhập để truy cập tài nguyên này."**
 #### E. Quy tắc nghiệp vụ liên quan (Business Rules)
@@ -231,7 +230,7 @@ Vai trò được phép dùng: **Hội viên** (đã đăng nhập, có hồ sơ
 - **E1 – Dữ liệu đầu vào không hợp lệ (400 Bad Request):**
    - Tại bước 2, tham số phân trang không hợp lệ; hệ thống trả `ProblemDetail` (400).
 - **E2 – Không có quyền truy cập tài nguyên (403 Forbidden):**
-   - Tại bước 3, người thao tác không phải Hội viên; hệ thống trả `ProblemDetail` (403).
+   - Tại bước 3, người thao tác không phải Hội viên trả `ProblemDetail` (403): **"Bạn không có quyền thực hiện thao tác này."**; tài khoản Hội viên chưa liên kết với hồ sơ hội viên trả `ProblemDetail` (403): **"Tài khoản chưa gắn hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân."**
 - **E3 – Chưa đăng nhập hoặc token hết hạn (401 Unauthorized):**
    - Tại bước 3, JWT không có hoặc hết hạn; hệ thống trả `ProblemDetail` (401): **"Bạn cần đăng nhập để truy cập tài nguyên này."**
 #### E. Quy tắc nghiệp vụ liên quan (Business Rules)
@@ -324,7 +323,7 @@ Vai trò được phép dùng: **Hội viên** (đã đăng nhập, có hồ sơ
 - **E1 – Dữ liệu đầu vào không hợp lệ (400 Bad Request):**
    - Tại bước 2, thiếu hoặc sai mã gói; hệ thống trả `ProblemDetail` (400) kèm danh sách lỗi.
 - **E2 – Không có quyền truy cập tài nguyên (403 Forbidden):**
-   - Tại bước 3, người thao tác không phải Hội viên.
+   - Tại bước 3, người thao tác không phải Hội viên trả `ProblemDetail` (403): **"Bạn không có quyền thực hiện thao tác này."**; tài khoản Hội viên chưa liên kết với hồ sơ hội viên trả `ProblemDetail` (403): **"Tài khoản chưa gắn hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân."**
 - **E3 – Không tìm thấy bản ghi dữ liệu (404 Not Found):**
    - Tại bước 4, mã gói không tồn tại; hệ thống trả `ProblemDetail` (404): **"Gói tập không tồn tại trên hệ thống."**
 - **E4 – Đã có gói cùng loại đang chờ (422 Unprocessable Content):**
@@ -451,7 +450,7 @@ Vai trò được phép dùng: **Hội viên** (đã đăng nhập, có hồ sơ
 - **E1 – Dữ liệu đầu vào không hợp lệ (400 Bad Request):**
    - Tại bước 2, thiếu hoặc sai mã gói; hệ thống trả `ProblemDetail` (400).
 - **E2 – Không có quyền truy cập tài nguyên (403 Forbidden):**
-   - Tại bước 3, người thao tác không phải Hội viên; hệ thống trả `ProblemDetail` (403).
+   - Tại bước 3, người thao tác không phải Hội viên trả `ProblemDetail` (403): **"Bạn không có quyền thực hiện thao tác này."**; tài khoản Hội viên chưa liên kết với hồ sơ hội viên trả `ProblemDetail` (403): **"Tài khoản chưa gắn hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân."**
 - **E3 – Không tìm thấy bản ghi dữ liệu (404 Not Found):**
    - Tại bước 4, gói không tồn tại **hoặc thuộc hội viên khác**; hệ thống trả cùng một `ProblemDetail` (404), để không lộ gói của người khác có tồn tại hay không (chốt 22/11/2026, giống các API khác của hội viên).
 - **E4 – Đã có gói cùng loại đang chờ (422 Unprocessable Content):**
