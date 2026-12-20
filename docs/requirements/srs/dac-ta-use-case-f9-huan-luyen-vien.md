@@ -549,6 +549,14 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **Then** Thiếu hoặc sai token trả `401`; Lễ tân hoặc Huấn luyện viên trả `403`; `branchId` không hợp lệ (`<= 0` hoặc sai định dạng) trả `400 Bad Request`
 
+  - **AC-F9.2.1-15: Chọn chi nhánh khi đặt buổi PT bằng gói toàn chuỗi** (BR-F9.2, BR-F18-11)
+
+    - **Given** Hội viên mở tab Đặt buổi trên `/member/pt`; trường hợp 1 có gói PT toàn chuỗi `ACTIVE` (`branchId = null`), trường hợp 2 chỉ có gói PT riêng một chi nhánh
+
+    - **When** Màn hình tải danh sách gói của hội viên; ở trường hợp 1 hội viên chọn chi nhánh `CN02` trong ô chọn chi nhánh đang hoạt động
+
+    - **Then** Trường hợp 1 hiện ô chọn chi nhánh đang hoạt động, chọn `CN02` thì gọi `GET /api/v1/trainers?branchId=<CN02>` và hiển thị danh sách huấn luyện viên của `CN02`; trường hợp 2 không hiển thị ô chọn chi nhánh
+
 ---
 
 ### 3.3. UC-F9.3: Xác nhận buổi PT đã diễn ra
