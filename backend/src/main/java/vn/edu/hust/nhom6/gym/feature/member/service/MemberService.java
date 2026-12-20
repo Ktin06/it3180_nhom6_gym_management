@@ -43,8 +43,8 @@ public class MemberService {
     public static final String MEMBER_ALREADY_HAS_ACCOUNT = "Hội viên này đã có tài khoản đăng nhập.";
     public static final String INACTIVE_MEMBER_CANNOT_CREATE_ACCOUNT =
         "Chỉ có thể tạo tài khoản cho hồ sơ hội viên đang hoạt động.";
-    private static final String PHONE_HAS_PROFILE =
-        "Số điện thoại đã có hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân.";
+    public static final String PHONE_HAS_PROFILE =
+        "Số điện thoại này đã có hồ sơ hội viên tại phòng tập. Vui lòng liên hệ quầy lễ tân để được kích hoạt tài khoản.";
     private static final String PHONE_TAKEN_BY_OTHER = "Số điện thoại đã được đăng ký cho hội viên khác.";
 
     private final MemberRepository members;
@@ -60,9 +60,23 @@ public class MemberService {
     @Transactional
     public MemberDetailResponse create(CurrentUser actor, CreateMemberRequest request) {
         Long branch = actor.isOwner() ? branches.defaultBranchId() : staff.requireBranchId(actor.userId());
-        Member member = newProfile(null, actor.userId(), branch, request.fullName(), request.phone(),
-            request.dob(), request.gender());
-        return mapper.detail(save(member, PHONE_HAS_PROFILE), null, false);
+        String phone = MemberPhoneSupport.normalize(request.phone());
+        Member existing = members.findByPhone(phone).orElse(null);
+        if (existing != null) {
+            throw new ConflictException(duplicatePhoneForCounter(existing.getMemberCode()));
+        }
+        Member member = newProfile(null, actor.userId(), branch, request.fullName(), phone,
+            request.dob(), request.gender(), false);
+        try {
+            return mapper.detail(members.saveAndFlush(member), null, false);
+        } catch (DataIntegrityViolationException ex) {
+            String cause = String.valueOf(ex.getMostSpecificCause().getMessage());
+            if (cause.contains("uq_members_phone")) {
+                String code = members.findByPhone(phone).map(Member::getMemberCode).orElse(null);
+                throw new ConflictException(code != null ? duplicatePhoneForCounter(code) : PHONE_TAKEN_BY_OTHER);
+            }
+            throw ex;
+        }
     }
 
     /**
@@ -82,14 +96,15 @@ public class MemberService {
         var request = new CreateMemberRequest(fullName, phone, parsedGender, dob);
         var violations = validator.validate(request);
         if (!violations.isEmpty()) { throw new ConstraintViolationException(violations); }
-        Member member = newProfile(userId, userId, branches.defaultBranchId(), fullName, phone, dob, parsedGender);
+        // Tuyệt đối không lộ mã hội viên ra trang đăng ký công khai (SRS F1 UC-F1.1 E3, S3).
+        Member member = newProfile(userId, userId, branches.defaultBranchId(), fullName, phone, dob, parsedGender, true);
         save(member, PHONE_HAS_PROFILE);
     }
 
     private Member newProfile(Long userId, Long createdBy, Long branchId, String fullName,
-            String rawPhone, LocalDate dob, Gender gender) {
+            String rawPhone, LocalDate dob, Gender gender, boolean checkExistsPublic) {
         String phone = MemberPhoneSupport.normalize(rawPhone);
-        if (members.existsByPhone(phone)) {
+        if (checkExistsPublic && members.existsByPhone(phone)) {
             throw new ConflictException(PHONE_HAS_PROFILE);
         }
         long code = members.nextMemberCode();
@@ -346,6 +361,10 @@ public class MemberService {
         if (!actor.isOwner() && !staff.requireBranchId(actor.userId()).equals(member.getHomeBranchId())) {
             throw notFound();
         }
+    }
+
+    private static String duplicatePhoneForCounter(String memberCode) {
+        return "Số điện thoại này đã được đăng ký cho hội viên " + memberCode + ".";
     }
 
     private static NotFoundException notFound() {

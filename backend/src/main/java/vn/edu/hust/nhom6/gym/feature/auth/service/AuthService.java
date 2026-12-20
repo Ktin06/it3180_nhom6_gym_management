@@ -39,6 +39,8 @@ public class AuthService {
     public static final String PASSWORD_MAX_BYTES_MESSAGE = "Mật khẩu không được vượt quá 72 byte";
     public static final int MAX_FAILED = 5;
     public static final int LOCK_MINUTES = 15;
+    public static final String INVALID_SESSION_MESSAGE =
+        "Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.";
 
     /**
      * Mã băm BCrypt giả (cost 10) dùng để cân bằng thời gian phản hồi khi đăng nhập với email không tồn tại,
@@ -80,7 +82,7 @@ public class AuthService {
     public AuthResult register(RegisterRequest request) {
         String email = request.email().toLowerCase().trim();
         if (userRepository.existsByEmail(email)) {
-            throw new ConflictException("Email đã được đăng ký trong hệ thống.");
+            throw new ConflictException("Email này đã được đăng ký tài khoản.");
         }
 
         validatePasswordLength(request.password());
@@ -169,26 +171,26 @@ public class AuthService {
     @Transactional(noRollbackFor = UnauthorizedException.class)
     public AuthResult refresh(String rawRefreshToken) {
         if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
-            throw new UnauthorizedException("Không tìm thấy phiên làm mới.");
+            throw new UnauthorizedException(INVALID_SESSION_MESSAGE);
         }
 
         String tokenHash = TokenHashUtil.sha256Hex(rawRefreshToken);
         User user = userRepository.findByRefreshTokenHashForUpdate(tokenHash)
-            .orElseThrow(() -> new UnauthorizedException("Phiên đăng nhập đã hết hạn hoặc không hợp lệ."));
+            .orElseThrow(() -> new UnauthorizedException(INVALID_SESSION_MESSAGE));
         RefreshToken refreshToken = refreshTokenRepository.findByTokenHashForUpdate(tokenHash)
-            .orElseThrow(() -> new UnauthorizedException("Phiên đăng nhập đã hết hạn hoặc không hợp lệ."));
+            .orElseThrow(() -> new UnauthorizedException(INVALID_SESSION_MESSAGE));
 
         if (refreshToken.getRevokedAt() != null) {
             refreshTokenRepository.revokeAllByUserId(user.getId(), OffsetDateTime.now());
-            throw new UnauthorizedException("Phiên đăng nhập đã hết hạn hoặc không hợp lệ.");
+            throw new UnauthorizedException(INVALID_SESSION_MESSAGE);
         }
 
         if (refreshToken.getExpiresAt().isBefore(OffsetDateTime.now())) {
-            throw new UnauthorizedException("Phiên đăng nhập đã hết hạn hoặc không hợp lệ.");
+            throw new UnauthorizedException(INVALID_SESSION_MESSAGE);
         }
 
         if (user.getStatus() != UserStatus.ACTIVE) {
-            throw new UnauthorizedException("Phiên đăng nhập đã hết hạn hoặc không hợp lệ.");
+            throw new UnauthorizedException(INVALID_SESSION_MESSAGE);
         }
 
         // Xoay vòng refresh token: thu hồi token cũ ngay lập tức (S2, ADR 0008)
