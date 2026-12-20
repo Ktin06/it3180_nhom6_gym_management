@@ -36,6 +36,7 @@ export interface MemberUpdate extends MemberInput {
 export interface MemberQuery extends PageQuery {
   keyword?: string
   status?: Status
+  branchId?: number
 }
 
 export interface CreateMemberAccountInput {

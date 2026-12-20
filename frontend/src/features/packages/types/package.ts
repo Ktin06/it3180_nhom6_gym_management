@@ -54,6 +54,7 @@ export interface PackageDeactivation {
 export interface PackageQuery extends PageQuery {
   type?: PackageType
   status?: Status
+  branchId?: number
 }
 
 export interface PackagesGateway {
