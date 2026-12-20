@@ -58,6 +58,9 @@ public class NotificationQueryRepository {
     /** Ngữ cảnh hiển thị một buổi lớp nhóm khi tạo thông báo sự kiện F8. */
     public record ClassSessionContext(String className, String roomName, String branchName) { }
 
+    /** Người nhận và ngữ cảnh hiển thị khi buổi PT bị hủy (F9 → F10). */
+    public record PtCancelContext(long userId, String trainerName, String branchName) { }
+
     /** Giữ khóa tư vấn tới hết giao dịch hiện tại để tránh hai tiến trình cùng chạy một tác vụ nhắc. */
     public void lockForRun(long key) {
         entities.createNativeQuery("SELECT 1 FROM pg_advisory_xact_lock(:key)")
@@ -403,6 +406,33 @@ public class NotificationQueryRepository {
             .setParameter("sessionId", sessionId)
             .setParameter("memberIds", memberIds)
             .getResultList());
+    }
+
+    /**
+     * Tra {@code users.id} của hội viên (có tài khoản, chưa xóa mềm) kèm tên huấn luyện viên và chi nhánh để tạo
+     * thông báo hủy buổi PT ({@code PT_SESSION_CANCELLED}).
+     */
+    public Optional<PtCancelContext> findPtCancelContext(Long memberId, Long trainerId, Long branchId) {
+        if (memberId == null) {
+            return Optional.empty();
+        }
+        List<?> rows = entities.createNativeQuery("""
+            SELECT m.user_id,
+                   (SELECT s.full_name FROM staff s WHERE s.id = :trainerId) AS trainer_name,
+                   (SELECT b.name FROM branches b WHERE b.id = :branchId) AS branch_name
+            FROM members m
+            WHERE m.id = :memberId
+              AND m.user_id IS NOT NULL
+              AND m.deleted_at IS NULL""")
+            .setParameter("memberId", memberId)
+            .setParameter("trainerId", trainerId)
+            .setParameter("branchId", branchId)
+            .getResultList();
+        if (rows.isEmpty()) {
+            return Optional.empty();
+        }
+        Object[] r = (Object[]) rows.getFirst();
+        return Optional.of(new PtCancelContext(((Number) r[0]).longValue(), (String) r[1], (String) r[2]));
     }
 
     private static List<BookingRecipient> toRecipients(List<?> rows) {
