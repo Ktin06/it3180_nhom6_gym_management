@@ -4,7 +4,7 @@
 - **Cập nhật:** 12/11/2026.
 - **Nguồn chuẩn:** [erd-v2.dbml](erd-v2.dbml); mục đích bảng theo [thiết kế dữ liệu](thiet-ke-du-lieu.md).
 - **Phạm vi:** 40 bảng, 428 cột, 92 quan hệ, 46 khai báo chỉ mục và 25 tập giá trị Enum.
-- **SHA-256 DBML (chuẩn hóa xuống dòng LF):** `f97f887b8bd9d8ae468d82acf606fc38bf51e7f6af38f84799e7a3c75a0d384f`.
+- **SHA-256 DBML (chuẩn hóa xuống dòng LF):** `c47ce7b149ddd9b5699688e2c2d189781f8dc2467e9f3c4b095bef8d1e05abd6`.
 
 ## 1. Cách đọc và cập nhật
 
@@ -721,7 +721,7 @@ Nhật ký tập. [Khai báo nguồn](erd-v2.dbml#L601).
 | --- | --- | --- | --- | --- |
 | `id` | `bigint` | Không | PK; IDENTITY | Khóa chính của bản ghi |
 | `member_id` | `bigint` | Không | FK → `members.id` | Tham chiếu members.id |
-| `pt_session_id` | `bigint` | Có | FK → `pt_sessions.id` | Tham chiếu pt_sessions.id<br>DBML: rỗng nếu hội viên tự ghi |
+| `pt_session_id` | `bigint` | Có | FK → `pt_sessions.id` | Tham chiếu pt_sessions.id<br>DBML: rỗng nếu ghi ngoài buổi PT |
 | `logged_at` | `date` | Không | — | Ngày ghi nhật ký tập |
 | `exercise` | `varchar(100)` | Không | — | Tên bài tập |
 | `sets` | `int` | Có | — | Số hiệp |
