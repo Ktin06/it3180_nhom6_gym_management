@@ -68,7 +68,7 @@ Chức năng **F2 – Hồ sơ hội viên** giúp lễ tân, quản lý chi nh�
   - **AC-F2.1.1-01: Tạo hồ sơ mới thành công, chuẩn hóa SĐT và tự sinh mã HV** (BR-F2-05, BR-F2-06, BR-F2-07)
     - **Given** Lễ tân hoặc Quản lý chi nhánh đã được gắn chi nhánh đang hoạt động (hoặc Chủ chuỗi)
     - **When** Gửi `POST /api/v1/members` với họ tên, số điện thoại hợp lệ (ví dụ `+84 987 654 321`), giới tính và ngày sinh tùy chọn
-    - **Then** Trả `201 Created` kèm header `Location`; SĐT chuẩn hóa thành `0987654321`; tự sinh `memberCode` dạng `HV` + 6 chữ số; `homeBranchId` là chi nhánh của nhân viên; `createdBy` là người tạo; `status = ACTIVE` và chưa có tài khoản (`userId = null`)
+    - **Then** Trả `201 Created` kèm header `Location`; SĐT chuẩn hóa thành `0987654321`; tự sinh `memberCode` dạng `HV` + 6 chữ số; `homeBranchId` là chi nhánh của nhân viên; `members.created_by` lưu người tạo (không phải trường phản hồi); `status = ACTIVE` và chưa có tài khoản (`userId = null`)
   - **AC-F2.1.1-02: Từ chối khi số điện thoại sai định dạng hoặc đã tồn tại (kể cả tạo đồng thời)** (BR-F2-06)
     - **Given** Số điện thoại sai định dạng; hoặc số đã thuộc hội viên khác; hoặc hai lễ tân gửi tạo hồ sơ cùng một SĐT đồng thời
     - **When** Gửi `POST /api/v1/members`
@@ -270,7 +270,7 @@ Chức năng **F2 – Hồ sơ hội viên** giúp lễ tân, quản lý chi nh�
   - **AC-F2.4.2-04: Xem ảnh theo quyền hồ sơ** (BR-F2-04)
     - **Given** Hội viên đã có ảnh
     - **When** Chủ chuỗi, Quản lý/Lễ tân cùng chi nhánh hoặc Hội viên sở hữu hồ sơ gọi `GET /api/v1/members/{id}/avatar`
-    - **Then** Trả `200 OK` và đúng nội dung nhị phân `image/jpeg`; nhân viên khác chi nhánh hoặc hội viên khác nhận `404 Not Found`. Huấn luyện viên không dạy hội viên (hoặc theo phạm vi hiện hành của API hồ sơ) nhận `403 Forbidden` / `404 Not Found`
+    - **Then** Trả `200 OK` và đúng nội dung nhị phân `image/jpeg`; nhân viên khác chi nhánh hoặc hội viên khác nhận `404 Not Found` (**ngoại lệ BR-F18-07:** nhân viên chi nhánh khác được xem ảnh và tìm thấy hội viên có gói toàn chuỗi `ACTIVE`/`FROZEN` để phục vụ quầy). Huấn luyện viên không dạy hội viên nhận `403 Forbidden` (cùng chi nhánh) / `404 Not Found` (khác chi nhánh)
   - **AC-F2.4.2-05: Chỉ nhân viên có quyền sửa mới đổi ảnh** (BR-F2-04)
     - **Given** Người gọi đã đăng nhập
     - **When** Gửi `PUT /api/v1/members/{id}/avatar` (hoặc mở form hồ sơ trên giao diện)
@@ -294,6 +294,8 @@ Chức năng **F2 – Hồ sơ hội viên** giúp lễ tân, quản lý chi nh�
 
 - **Tác nhân:** Huấn luyện viên (`TRAINER` – chỉ với học viên PT mình dạy), Lễ tân (`RECEPTIONIST`), Quản lý chi nhánh (`BRANCH_MANAGER`), Chủ chuỗi (`SUPER_ADMIN`), Hội viên (`MEMBER` – chỉ xem chỉ số của chính mình, không tự ghi).
 - **Ghi chú đồng bộ với SRS F9:** Chỉ số cơ thể xuất hiện ở cả UC-F2.5 (SRS F2) và UC-F9.5 (SRS F9). **Bản chuẩn các AC của chỉ số cơ thể đặt tại `US-F2.5.1` (#128) dưới đây**; UC-F9.5 trong SRS F9 trỏ sang đây để tránh trùng lặp và lệch nội dung.
+- **Ghi chú giao diện (F2-02):** Giao diện ghi và xem lịch sử chỉ số cơ thể hiện **chỉ có cho huấn luyện viên** (`TRAINER`); lễ tân, quản lý chi nhánh và chủ chuỗi chỉ thao tác qua API.
+- **Ghi chú giao diện (F2-07):** Hội viên hiện **không có trang tự xem hồ sơ và ảnh đại diện** trên web (xem tại quầy); API `GET /api/v1/members/{id}` và `GET /api/v1/members/{id}/avatar` vẫn cho phép hội viên xem dữ liệu của chính mình.
 - **Tiền điều kiện:** Người dùng đã đăng nhập hợp lệ; hồ sơ hội viên tồn tại (`deleted_at IS NULL`).
 - **Luồng chính – Ghi chỉ số cơ thể (`POST /api/v1/members/{id}/body-metrics`):**
   1. Nhân viên (`SUPER_ADMIN`, `BRANCH_MANAGER`, `RECEPTIONIST` trong phạm vi chi nhánh; hoặc `TRAINER` với học viên PT mình dạy) chọn hội viên và nhập: ngày đo (`measuredAt`, bắt buộc, không sau hôm nay theo giờ Việt Nam) và **ít nhất một** chỉ số hợp lệ gồm cân nặng kg (`weight`), chiều cao cm (`height`), tỷ lệ mỡ % (`bodyFat`), khối lượng cơ kg (`muscleMass`), cùng ghi chú (`note` – tùy chọn).
@@ -340,7 +342,7 @@ Chức năng **F2 – Hồ sơ hội viên** giúp lễ tân, quản lý chi nh�
 - **BR-F2-01 – Kiểm tra file ảnh đại diện đầu vào (ADR 0011, S5):** Chỉ nhận nội dung JPEG/PNG hợp lệ (kiểm tra bằng nội dung file), tối đa 5 MiB, mỗi cạnh tối đa 8.000 px; đọc kích thước trước khi giải nén bitmap.
 - **BR-F2-02 – Chuẩn hóa và lưu ảnh đại diện (ADR 0011):** Server giữ tỷ lệ, cạnh dài nhất tối đa 256 px, không phóng lớn ảnh nhỏ; chuyển RGB nền trắng và nén JPEG chất lượng khởi điểm 0,8, dung lượng tối đa 102.400 byte; lưu trong bảng `member_avatars` của PostgreSQL.
 - **BR-F2-03 – Một hội viên một ảnh (ADR 0011, NF6):** Mỗi hội viên tối đa một bản ghi ảnh; tải lại ghi đè cùng bản ghi và cập nhật `uploaded_by` trong giao dịch có khóa dòng hội viên; không có API xóa ảnh.
-- **BR-F2-04 – Phạm vi quyền ảnh đại diện (ADR 0011, S3):** Dùng chung kiểm tra phạm vi hồ sơ và ảnh; hội viên chỉ xem ảnh của chính mình và không tự đổi ảnh; trả `404` cho hồ sơ ngoài phạm vi, không tồn tại hoặc đã xóa mềm.
+- **BR-F2-04 – Phạm vi quyền ảnh đại diện (ADR 0011, S3):** Dùng chung kiểm tra phạm vi hồ sơ và ảnh; hội viên chỉ xem ảnh của chính mình và không tự đổi ảnh (không có trang tự xem trên giao diện web — chỉ API); trả `404` cho hồ sơ ngoài phạm vi, không tồn tại hoặc đã xóa mềm. **Ngoại lệ BR-F18-07:** lễ tân/quản lý chi nhánh khác được tìm thấy (tại quầy check-in) và xem ảnh đại diện của hội viên đang có gói toàn chuỗi (`ACTIVE`/`FROZEN`) để đối chiếu nhận diện.
 - **BR-F2-05 – Định dạng mã hội viên:** `HV` + 6 chữ số (`^HV[0-9]{6}$`), sinh tuần tự từ sequence `member_code_seq` dùng chung toàn chuỗi.
 - **BR-F2-06 – Mỗi thông tin chỉ lưu một nơi:** Số điện thoại hội viên chỉ lưu ở `members.phone`, chuẩn hóa 10 chữ số bắt đầu bằng `0` (`^0[0-9]{9}$`), duy nhất toàn hệ thống; email hội viên chỉ lưu ở `users.email` (qua `members.user_id`), không có cột `email` trong bảng `members`.
 - **BR-F2-07 – Hồ sơ chưa có tài khoản:** Lễ tân được phép tạo hồ sơ hội viên mà chưa cần tài khoản (`user_id = NULL`). Hội viên chưa có tài khoản vẫn mua gói và check-in tại quầy bình thường, nhưng chưa đăng nhập được cổng hội viên và chưa nhận thông báo email.
@@ -374,7 +376,7 @@ Chức năng **F2 – Hồ sơ hội viên** giúp lễ tân, quản lý chi nh�
 | `GET /api/v1/members/{id}` | `SUPER_ADMIN` (toàn chuỗi); `BRANCH_MANAGER`, `RECEPTIONIST` (hội viên chi nhánh mình); `TRAINER` (chỉ học viên PT mình dạy – VD-26); `MEMBER` (chỉ chính mình) | Xem chi tiết hồ sơ hội viên (nhân viên/PT khác chi nhánh hoặc hội viên khác trả `404`; PT không dạy cùng chi nhánh trả `403`) | `200`, `401`, `403`, `404` |
 | `POST /api/v1/members` | `SUPER_ADMIN`, `BRANCH_MANAGER`, `RECEPTIONIST` | Tạo hồ sơ hội viên mới tại quầy (không gồm ảnh đại diện; tải ảnh riêng qua `PUT /api/v1/members/{id}/avatar`) | `201`, `400`, `401`, `403`, `409` |
 | `PUT /api/v1/members/{id}` | `SUPER_ADMIN`, `BRANCH_MANAGER`, `RECEPTIONIST` | Cập nhật thông tin hoặc trạng thái hội viên (không gồm ảnh đại diện; đổi ảnh riêng qua `PUT /api/v1/members/{id}/avatar`) | `200`, `400`, `401`, `403`, `404`, `409` |
-| `GET /api/v1/members/{id}/avatar` | Cùng phạm vi quyền như `GET /api/v1/members/{id}` | Lấy ảnh đại diện hội viên (`image/jpeg` từ `member_avatars`; chưa có ảnh hoặc ngoài phạm vi trả `404`) | `200`, `400`, `401`, `403`, `404` |
+| `GET /api/v1/members/{id}/avatar` | Cùng phạm vi quyền như `GET /api/v1/members/{id}`, cộng ngoại lệ **BR-F18-07** (nhân viên chi nhánh khác xem ảnh & tìm hội viên có gói toàn chuỗi) | Lấy ảnh đại diện hội viên (`image/jpeg` từ `member_avatars`; chưa có ảnh hoặc ngoài phạm vi trả `404`) | `200`, `400`, `401`, `403`, `404` |
 | `PUT /api/v1/members/{id}/avatar` | `SUPER_ADMIN`, `BRANCH_MANAGER`, `RECEPTIONIST` (trong chi nhánh; `MEMBER` không tự đổi ảnh) | Tải lên/ghi đè ảnh đại diện (multipart JPEG/PNG ≤ 5 MiB, cạnh ≤ 8.000 px, server nén JPEG ≤ 100 KiB vào `member_avatars`) | `200`, `400`, `401`, `403`, `404` |
 | `POST /api/v1/members/{id}/account` | `SUPER_ADMIN`, `BRANCH_MANAGER`, `RECEPTIONIST` | Tạo tài khoản đăng nhập cho hồ sơ hội viên `ACTIVE` chưa có tài khoản, gửi email đặt mật khẩu hạn 72 giờ | `200`, `400`, `401`, `403`, `404`, `409`, `422` |
 | `GET /api/v1/members/{id}/body-metrics` | Cùng phạm vi quyền như `GET /api/v1/members/{id}` (PT chỉ xem học viên PT mình dạy – VD-26) | Danh sách lịch sử đo chỉ số cơ thể (`measured_at DESC, id DESC`) | `200`, `401`, `403`, `404` |

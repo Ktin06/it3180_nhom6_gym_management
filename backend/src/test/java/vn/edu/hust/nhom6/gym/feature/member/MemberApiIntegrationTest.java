@@ -61,7 +61,8 @@ class MemberApiIntegrationTest {
 
     @BeforeEach
     void fixtures() {
-        DatabaseCleaner.truncate(jdbc, "members", "users", "staff", "refresh_tokens");
+        DatabaseCleaner.truncate(jdbc, "pt_sessions", "memberships", "packages", "member_avatars",
+            "members", "users", "staff", "refresh_tokens");
         branch = jdbc.queryForObject("SELECT id FROM branches WHERE code = 'CN01'", Long.class);
         jdbc.update("""
             INSERT INTO branches(code, name, open_time, close_time) VALUES ('CN02','Chi nhánh kiểm thử','06:00','22:00')
@@ -75,6 +76,7 @@ class MemberApiIntegrationTest {
         trainer = user("trainer@example.com", "TRAINER");
         staff(receptionist, branch, "NV01");
         staff(otherReceptionist, otherBranch, "NV02");
+        staff(trainer, branch, "HLV01");
     }
 
     @Test
@@ -445,22 +447,28 @@ class MemberApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F2.1.1-02e: hai yêu cầu tạo cùng SĐT đồng thời chỉ một thành công 201, một nhận 409")
+    @DisplayName("TC-F2.1.1-02e: hai yêu cầu tạo cùng SĐT đồng thời chỉ một thành công 201, một nhận 409 kèm mã hội viên")
     void concurrentRequestsCannotCreateDuplicatePhone() throws Exception {
         RequestPostProcessor auth = identity(admin, UserRole.SUPER_ADMIN);
         CountDownLatch start = new CountDownLatch(1);
         try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
-            Callable<Integer> request = () -> {
+            Callable<org.springframework.mock.web.MockHttpServletResponse> request = () -> {
                 start.await();
                 return mvc.perform(post("/api/v1/members").with(auth)
                     .contentType(MediaType.APPLICATION_JSON).content(createBody("0912345698")))
-                    .andReturn().getResponse().getStatus();
+                    .andReturn().getResponse();
             };
             var first = executor.submit(request);
             var second = executor.submit(request);
             start.countDown();
-            assertThat(List.of(first.get(30, TimeUnit.SECONDS), second.get(30, TimeUnit.SECONDS)))
+            var responses = List.of(first.get(30, TimeUnit.SECONDS), second.get(30, TimeUnit.SECONDS));
+            assertThat(responses).extracting(org.springframework.mock.web.MockHttpServletResponse::getStatus)
                 .containsExactlyInAnyOrder(201, 409);
+            String createdCode = jdbc.queryForObject(
+                "SELECT member_code FROM members WHERE phone = '0912345698'", String.class);
+            var conflict = responses.stream().filter(r -> r.getStatus() == 409).findFirst().orElseThrow();
+            assertThat(json.readTree(conflict.getContentAsString()).get("detail").asString())
+                .isEqualTo("Số điện thoại này đã được đăng ký cho hội viên " + createdCode + ".");
         }
         assertThat(jdbc.queryForObject("SELECT count(*) FROM members WHERE phone = '0912345698'", Integer.class)).isEqualTo(1);
     }
@@ -517,6 +525,45 @@ class MemberApiIntegrationTest {
         }
         String memberStatus = jdbc.queryForObject("SELECT status FROM members WHERE id = ?", String.class, id);
         assertThat(accountStatus(memberUser)).isEqualTo(memberStatus.equals("ACTIVE") ? "ACTIVE" : "DISABLED");
+    }
+
+    @Test
+    @DisplayName("TC-F2.3.1-04: huấn luyện viên xem hồ sơ và ảnh học viên mình dạy (200), cùng CN không dạy (403), khác CN (404)")
+    void trainerCanViewOwnStudentProfileAndAvatarButNotOthers() throws Exception {
+        Long trainerStaffId = jdbc.queryForObject("SELECT id FROM staff WHERE user_id = ?", Long.class, trainer);
+        Long student = profile("HV000911", "0912345611", branch, null, "Học viên PT");
+        Long sameBranchOther = profile("HV000912", "0912345612", branch, null, "Hội viên cùng CN");
+        Long otherBranchMember = profile("HV000913", "0912345613", otherBranch, null, "Hội viên khác CN");
+        byte[] jpeg = new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xD9};
+        for (Long memberId : List.of(student, sameBranchOther, otherBranchMember)) {
+            jdbc.update("INSERT INTO member_avatars (member_id, content, size_bytes, uploaded_by) VALUES (?, ?, ?, ?)",
+                memberId, jpeg, jpeg.length, receptionist);
+        }
+        Long pkgId = jdbc.queryForObject("""
+            INSERT INTO packages (code, name, type, duration_days, session_count, price, branch_id, status)
+            VALUES ('F2_PT_TEST', 'Gói PT test', 'PT', 30, 10, 2000000, ?, 'ACTIVE') RETURNING id
+            """, Long.class, branch);
+        Long msId = jdbc.queryForObject("""
+            INSERT INTO memberships (member_id, package_id, package_type, branch_id, sold_branch_id, status, start_date, end_date, total_sessions, remaining_sessions)
+            VALUES (?, ?, 'PT', ?, ?, 'ACTIVE', current_date, current_date + 30, 10, 10) RETURNING id
+            """, Long.class, student, pkgId, branch, branch);
+        jdbc.update("""
+            INSERT INTO pt_sessions (trainer_id, member_id, membership_id, branch_id, start_at, end_at, status)
+            VALUES (?, ?, ?, ?, now() + interval '1 day', now() + interval '1 day 1 hour', 'BOOKED')
+            """, trainerStaffId, student, msId, branch);
+
+        RequestPostProcessor trainerAuth = identity(trainer, UserRole.TRAINER);
+        // Học viên mình dạy -> 200
+        mvc.perform(get("/api/v1/members/{id}", student).with(trainerAuth)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(student.intValue()));
+        mvc.perform(get("/api/v1/members/{id}/avatar", student).with(trainerAuth)).andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.IMAGE_JPEG));
+        // Cùng chi nhánh nhưng không dạy -> 403
+        mvc.perform(get("/api/v1/members/{id}", sameBranchOther).with(trainerAuth)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/members/{id}/avatar", sameBranchOther).with(trainerAuth)).andExpect(status().isForbidden());
+        // Khác chi nhánh không dạy -> 404
+        mvc.perform(get("/api/v1/members/{id}", otherBranchMember).with(trainerAuth)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/members/{id}/avatar", otherBranchMember).with(trainerAuth)).andExpect(status().isNotFound());
     }
 
     @Test

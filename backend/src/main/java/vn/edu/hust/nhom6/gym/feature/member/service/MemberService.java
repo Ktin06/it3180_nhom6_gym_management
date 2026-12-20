@@ -25,6 +25,7 @@ import vn.edu.hust.nhom6.gym.feature.auth.service.AccountService;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchAccessService;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
+import vn.edu.hust.nhom6.gym.feature.trainer.service.TrainerStudentAccess;
 
 /**
  * Nghiệp vụ hồ sơ hội viên (F2).
@@ -42,8 +43,8 @@ public class MemberService {
     public static final String MEMBER_ALREADY_HAS_ACCOUNT = "Hội viên này đã có tài khoản đăng nhập.";
     public static final String INACTIVE_MEMBER_CANNOT_CREATE_ACCOUNT =
         "Chỉ có thể tạo tài khoản cho hồ sơ hội viên đang hoạt động.";
-    private static final String PHONE_HAS_PROFILE =
-        "Số điện thoại đã có hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân.";
+    public static final String PHONE_HAS_PROFILE =
+        "Số điện thoại này đã có hồ sơ hội viên tại phòng tập. Vui lòng liên hệ quầy lễ tân để được kích hoạt tài khoản.";
     private static final String PHONE_TAKEN_BY_OTHER = "Số điện thoại đã được đăng ký cho hội viên khác.";
 
     private final MemberRepository members;
@@ -52,15 +53,31 @@ public class MemberService {
     private final StaffService staff;
     private final BranchLookupService branches;
     private final BranchAccessService branchAccess;
+    private final TrainerStudentAccess trainerAccess;
+    private final MemberPhoneLookup phoneLookup;
     private final MemberMapper mapper;
     private final Validator validator;
 
     @Transactional
     public MemberDetailResponse create(CurrentUser actor, CreateMemberRequest request) {
         Long branch = actor.isOwner() ? branches.defaultBranchId() : staff.requireBranchId(actor.userId());
-        Member member = newProfile(null, actor.userId(), branch, request.fullName(), request.phone(),
-            request.dob(), request.gender());
-        return mapper.detail(save(member, PHONE_HAS_PROFILE), null, false);
+        String phone = MemberPhoneSupport.normalize(request.phone());
+        Member existing = members.findByPhone(phone).orElse(null);
+        if (existing != null) {
+            throw new ConflictException(duplicatePhoneForCounter(existing.getMemberCode()));
+        }
+        Member member = newProfile(null, actor.userId(), branch, request.fullName(), phone,
+            request.dob(), request.gender(), false);
+        try {
+            return mapper.detail(members.saveAndFlush(member), null, false);
+        } catch (DataIntegrityViolationException ex) {
+            String cause = String.valueOf(ex.getMostSpecificCause().getMessage());
+            if (cause.contains("uq_members_phone")) {
+                String code = phoneLookup.findMemberCodeByPhone(phone).orElse(null);
+                throw new ConflictException(code != null ? duplicatePhoneForCounter(code) : PHONE_TAKEN_BY_OTHER);
+            }
+            throw ex;
+        }
     }
 
     /**
@@ -80,14 +97,15 @@ public class MemberService {
         var request = new CreateMemberRequest(fullName, phone, parsedGender, dob);
         var violations = validator.validate(request);
         if (!violations.isEmpty()) { throw new ConstraintViolationException(violations); }
-        Member member = newProfile(userId, userId, branches.defaultBranchId(), fullName, phone, dob, parsedGender);
+        // Tuyệt đối không lộ mã hội viên ra trang đăng ký công khai (SRS F1 UC-F1.1 E3, S3).
+        Member member = newProfile(userId, userId, branches.defaultBranchId(), fullName, phone, dob, parsedGender, true);
         save(member, PHONE_HAS_PROFILE);
     }
 
     private Member newProfile(Long userId, Long createdBy, Long branchId, String fullName,
-            String rawPhone, LocalDate dob, Gender gender) {
+            String rawPhone, LocalDate dob, Gender gender, boolean checkExistsPublic) {
         String phone = MemberPhoneSupport.normalize(rawPhone);
-        if (members.existsByPhone(phone)) {
+        if (checkExistsPublic && members.existsByPhone(phone)) {
             throw new ConflictException(PHONE_HAS_PROFILE);
         }
         long code = members.nextMemberCode();
@@ -166,11 +184,13 @@ public class MemberService {
         return member;
     }
 
-    /** Quyền đọc dùng chung cho hồ sơ: ngoài phạm vi trả 404 (S3, ADR 0011). */
+    /** Quyền đọc dùng chung cho hồ sơ: ngoài phạm vi trả 404; TRAINER chỉ đọc học viên mình dạy (403/404). */
     public Member requireReadable(CurrentUser actor, Long id) {
         Member member = findMember(id);
         if (actor.role() == UserRole.MEMBER) {
             if (!actor.userId().equals(member.getUserId())) { throw notFound(); }
+        } else if (actor.role() == UserRole.TRAINER) {
+            trainerAccess.requireTrainerTeaching(actor, id);
         } else {
             requireBranch(actor, member);
         }
@@ -181,12 +201,15 @@ public class MemberService {
      * Quyền xem ảnh đại diện hội viên để nhận diện tại quầy (BR-F18-07, research R5, T044):
      * nhân viên được xem ảnh hội viên chi nhánh mình <b>hoặc</b> hội viên chi nhánh khác thỏa
      * {@link BranchAccessService#canServeVisitingMember(Long)}; chủ chuỗi xem mọi chi nhánh; hội viên chỉ xem ảnh của
-     * chính mình. Ngoài phạm vi trả 404.
+     * chính mình; huấn luyện viên chỉ xem ảnh học viên mình dạy (403 cùng chi nhánh không dạy, 404 khác chi nhánh).
+     * Ngoài phạm vi trả 404.
      */
     public Member requireServableForCheckin(CurrentUser actor, Long memberId) {
         Member member = findMember(memberId);
         if (actor.role() == UserRole.MEMBER) {
             if (!actor.userId().equals(member.getUserId())) { throw notFound(); }
+        } else if (actor.role() == UserRole.TRAINER) {
+            trainerAccess.requireTrainerTeaching(actor, memberId);
         } else if (!actor.isOwner()) {
             Long staffBranchId = staff.requireBranchId(actor.userId());
             if (!staffBranchId.equals(member.getHomeBranchId())
@@ -339,6 +362,10 @@ public class MemberService {
         if (!actor.isOwner() && !staff.requireBranchId(actor.userId()).equals(member.getHomeBranchId())) {
             throw notFound();
         }
+    }
+
+    private static String duplicatePhoneForCounter(String memberCode) {
+        return "Số điện thoại này đã được đăng ký cho hội viên " + memberCode + ".";
     }
 
     private static NotFoundException notFound() {

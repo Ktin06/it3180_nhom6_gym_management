@@ -289,12 +289,12 @@ class AuthControllerTest {
     @DisplayName("TC-F1.3.1-03a: làm mới thiếu cookie trả 401 và xóa cookie")
     void lamMoiThieuCookieTra401ProblemDetailVaXoaCookie() throws Exception {
         when(authService.refresh(null))
-            .thenThrow(new UnauthorizedException("Không tìm thấy phiên làm mới."));
+            .thenThrow(new UnauthorizedException(AuthService.INVALID_SESSION_MESSAGE));
 
         mockMvc.perform(post("/api/v1/auth/refresh"))
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.status").value(401))
-            .andExpect(jsonPath("$.detail").value("Không tìm thấy phiên làm mới."))
+            .andExpect(jsonPath("$.detail").value(AuthService.INVALID_SESSION_MESSAGE))
             .andExpect(header().string(HttpHeaders.SET_COOKIE, org.hamcrest.Matchers.containsString("Max-Age=0")));
     }
 

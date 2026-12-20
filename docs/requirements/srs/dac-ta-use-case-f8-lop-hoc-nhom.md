@@ -550,6 +550,7 @@ Màn hình quản lý lịch lặp, phân công và thay đổi buổi. #198 xá
     - **Given** Có quản lý A, quản lý B, chủ chuỗi và lễ tân; buổi thuộc A
     - **When** Thử sửa lịch lặp, dùng tài nguyên ngoài chi nhánh hoặc đổi phòng, đổi giờ, hủy buổi
     - **Then** Lịch lặp chỉ do quản lý đúng chi nhánh thao tác bằng tài nguyên hợp lệ. Đổi phòng, đổi giờ và hủy buổi cho phép quản lý A hoặc chủ chuỗi, từ chối quản lý B và lễ tân.
+    - **And** Khi chi nhánh A đã ngừng, chủ chuỗi vẫn xem được lịch quản lý và hủy buổi chưa bắt đầu cùng các chỗ đã đặt. Lịch công khai và lịch hội viên ẩn chi nhánh A. Quản lý không được xem lịch chi nhánh đã ngừng.
   - **AC-F8.7.1-09: Đổi phòng giữ chỗ** (BR-F8.4-03, BR-F8.7-02, BR-F8.7-06)
     - **Given** Buổi có chỗ đặt và phòng mới hợp lệ, đủ sức chứa, không trùng
     - **When** Người có quyền đổi phòng
@@ -591,7 +592,7 @@ Mỗi lịch có tối đa một buổi cho mỗi ngày phát sinh. Không tạo
 
 - **A1 – Buổi đã có:** Bỏ qua ngày phát sinh, kể cả khi buổi đã đổi giờ.
 - **A2 – Lịch ngừng hoặc ngoài hiệu lực:** Không sinh.
-- **E1 – Tài nguyên không hợp lệ hoặc xung đột:** Không tạo buổi sai; ghi nhận nguyên nhân.
+- **E1 – Tài nguyên không hợp lệ hoặc xung đột:** Nếu phòng hoặc người dạy không hợp lệ, dừng sinh cho lịch đó và ghi log. Nếu trùng phòng hoặc người dạy, ghi log mã lịch, ngày và nguyên nhân, bỏ qua riêng ngày đó rồi tiếp tục các ngày sau.
 - **E2 – Hai tác vụ cùng sinh:** Ràng buộc duy nhất ngăn bản ghi trùng.
 
 #### E. Quy tắc nghiệp vụ liên quan
@@ -636,7 +637,7 @@ Tác vụ nội bộ. Buổi sinh ra dùng chung cho lịch công khai, hội vi
   - **AC-F8.8.1-05: Tài nguyên không còn dùng được** (BR-F8.8-01, BR-F8.8-03, BR-F8.7-06)
     - **Given** Phòng hoặc người dạy không còn hợp lệ hoặc đã có buổi thực tế trùng giờ
     - **When** Tác vụ sinh buổi
-    - **Then** Không tạo bản ghi sai hoặc trùng, ghi nhận nguyên nhân để xử lý.
+    - **Then** Không tạo bản ghi sai hoặc trùng, ghi nhận nguyên nhân để xử lý. Nếu ngày 20/12 trùng giờ nhưng ngày 27/12 hợp lệ, chỉ sinh buổi 27/12. Chạy lại không sinh thêm buổi trùng.
 
 ## 4. Quy tắc áp dụng chung
 

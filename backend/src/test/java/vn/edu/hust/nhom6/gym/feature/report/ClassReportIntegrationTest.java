@@ -194,4 +194,28 @@ class ClassReportIntegrationTest {
             .andExpect(jsonPath("$.rows", hasSize(1)))
             .andExpect(jsonPath("$.rows[0].sessions").value(1));
     }
+
+    @Test
+    @DisplayName("TC-F16.3.1-01c: khi bằng tỷ lệ lấp đầy thì xếp tên loại lớp theo tiếng Việt")
+    void sortsClassesWithEqualFillRateByVietnameseName() throws Exception {
+        Long trainer = f.trainerStaff(f.cn01, "PT01", "Trần Văn An", "ACTIVE");
+        Long room = f.room(f.cn01, "Studio A", 20);
+        Long yoga = f.classType("Yoga");
+        Long dapXe = f.classType("Đạp xe");
+        Long yogaSch = f.classSchedule(f.cn01, yoga, trainer, room, 10);
+        Long dapXeSch = f.classSchedule(f.cn01, dapXe, trainer, room, 10);
+
+        f.classSession(yogaSch, yoga, f.cn01, trainer, room, LocalDate.of(2026, 11, 5),
+            LocalDateTime.of(2026, 11, 5, 8, 0), LocalDateTime.of(2026, 11, 5, 9, 0), 10, "SCHEDULED");
+        f.classSession(dapXeSch, dapXe, f.cn01, trainer, room, LocalDate.of(2026, 11, 6),
+            LocalDateTime.of(2026, 11, 6, 8, 0), LocalDateTime.of(2026, 11, 6, 9, 0), 10, "SCHEDULED");
+
+        mvc.perform(get("/api/v1/reports/classes").with(f.managerCn01())
+                .param("from", "2026-11-01")
+                .param("to", "2026-11-30"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.rows", hasSize(2)))
+            .andExpect(jsonPath("$.rows[0].classTypeName").value("Đạp xe"))
+            .andExpect(jsonPath("$.rows[1].classTypeName").value("Yoga"));
+    }
 }

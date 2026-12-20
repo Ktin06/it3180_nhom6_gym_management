@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +24,7 @@ import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 import vn.edu.hust.nhom6.gym.feature.groupclass.dto.ClassDtos.*;
 import vn.edu.hust.nhom6.gym.feature.groupclass.repository.ClassRepository;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -133,7 +135,8 @@ public class ClassScheduleService {
             var start = time.at(date, s.startTime());
             var end = time.at(date, s.endTime());
             if (classes.resourceConflict(s.trainerId(), s.roomId(), start, end)) {
-                throw new ConflictException("Trùng phòng hoặc huấn luyện viên khi sinh buổi ngày " + date + ".");
+                log.warn("Bỏ qua lịch {} ngày {} do trùng phòng hoặc huấn luyện viên", id, date);
+                continue;
             }
             inserted += classes.insertSession(s, date, start, end);
         }

@@ -154,7 +154,7 @@ public class MembershipTransferService {
         if (m.getPackageType() == PackageType.PT) {
             hasBooked = scheduleLookup.countAllBookedPtSessions(m.getId()) > 0;
         } else if (m.getPackageType() == PackageType.TIME) {
-            hasBooked = scheduleLookup.countAllBookedClassBookings(m.getMemberId()) > 0;
+            hasBooked = scheduleLookup.countAllBookedClassBookings(m.getMemberId(), m.getBranchId()) > 0;
         }
         if (hasBooked) {
             throw new BusinessRuleException("Vui lòng hủy các lịch đã đặt của gói trước khi chuyển nhượng.");
@@ -166,6 +166,10 @@ public class MembershipTransferService {
                 || toMember.getStatus() != MemberStatus.ACTIVE
                 || toMember.getDeletedAt() != null) {
             throw new BusinessRuleException("Người nhận không hợp lệ.");
+        }
+        if (fromMembership.getBranchId() != null
+                && !fromMembership.getBranchId().equals(toMember.getHomeBranchId())) {
+            throw new BusinessRuleException("Người nhận phải thuộc cùng chi nhánh với gói tập.");
         }
         if (!memberships.findSameType(toMember.getId(), fromMembership.getPackageType(),
                 fromMembership.getBranchId(), HELD_OR_WAITING).isEmpty()) {
