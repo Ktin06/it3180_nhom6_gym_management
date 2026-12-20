@@ -145,7 +145,24 @@ public class PackageCatalogService {
         var item = GymPackage.create(branchId, request.code(), request.name(), request.type(),
             request.durationDays(), request.sessionCount(), request.price(), request.description());
         try {
-            return PackageMapper.detail(packages.saveAndFlush(item));
+            var saved = packages.saveAndFlush(item);
+            if (saved.getBranchId() == null) {
+                Map<String, Object> newMap = new LinkedHashMap<>();
+                newMap.put("code", saved.getCode());
+                newMap.put("name", saved.getName());
+                newMap.put("type", saved.getType().name());
+                newMap.put("durationDays", saved.getDurationDays());
+                if (saved.getSessionCount() != null) {
+                    newMap.put("sessionCount", saved.getSessionCount());
+                }
+                newMap.put("price", saved.getPrice());
+                if (saved.getDescription() != null) {
+                    newMap.put("description", saved.getDescription());
+                }
+                newMap.put("status", saved.getStatus().name());
+                auditLogService.record(AuditLogService.CREATE, "packages", saved.getId(), null, null, newMap);
+            }
+            return PackageMapper.detail(saved);
         } catch (DataIntegrityViolationException ex) {
             // Flush để bắt UNIQUE ngay trong service; không truy vấn/thử lại trong transaction đã lỗi.
             for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
