@@ -116,12 +116,16 @@ class PackageCatalogIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F3.1.1-05a: Nhân viên ngừng hoạt động hoặc chưa gán chi nhánh bị 403")
+    @DisplayName("TC-F3.1.1-05a: Nhân viên ngừng hoạt động hoặc chưa gán chi nhánh bị 403 kèm câu báo riêng")
     void inactiveOrMissingStaffIsForbidden() throws Exception {
         jdbc.update("UPDATE staff SET status='INACTIVE' WHERE user_id=?", employee);
-        mvc.perform(get("/api/v1/packages").with(bearer("BRANCH_MANAGER"))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/packages").with(bearer("BRANCH_MANAGER")))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.detail").value("Nhân viên chưa có chi nhánh làm việc hợp lệ."));
         jdbc.update("DELETE FROM staff WHERE user_id=?", employee);
-        mvc.perform(get("/api/v1/packages").with(bearer("RECEPTIONIST"))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/packages").with(bearer("RECEPTIONIST")))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.detail").value("Nhân viên chưa có chi nhánh làm việc hợp lệ."));
     }
 
     private RequestPostProcessor bearer(String role) {

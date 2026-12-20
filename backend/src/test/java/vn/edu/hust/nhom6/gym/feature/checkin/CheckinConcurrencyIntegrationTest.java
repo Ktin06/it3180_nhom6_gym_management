@@ -178,7 +178,8 @@ class CheckinConcurrencyIntegrationTest {
         Account a = c.member();
         c.time(a.memberId());
         assertThatThrownBy(() -> checkins.checkin(new CurrentUser(c.owner, UserRole.SUPER_ADMIN), a.memberId()))
-            .isInstanceOf(org.springframework.security.access.AccessDeniedException.class);
+            .isInstanceOf(vn.edu.hust.nhom6.gym.common.exception.ForbiddenException.class)
+            .hasMessage("Nhân viên chưa có chi nhánh làm việc hợp lệ.");
         assertThat(c.checkins(a.memberId())).isZero();
     }
 }

@@ -3,10 +3,10 @@ package vn.edu.hust.nhom6.gym.feature.staff.service;
 import java.util.Optional;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import vn.edu.hust.nhom6.gym.common.exception.ForbiddenException;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.staff.repository.StaffLookupRepository;
 
@@ -32,7 +32,7 @@ public class StaffService {
      * Chi nhánh của nhân viên đang gọi API.
      *
      * @return {@code branch_id} của dòng {@code staff} ACTIVE gắn với tài khoản, chi nhánh đó cũng ACTIVE
-     * @throws AccessDeniedException (403) khi không có dòng staff ACTIVE (kể cả chủ chuỗi) hoặc chi nhánh đã ngừng
+     * @throws ForbiddenException (403) khi không có dòng staff ACTIVE (kể cả chủ chuỗi) hoặc chi nhánh đã ngừng
      */
     public Long requireBranchId(Long userId) {
         if (userId == null || userId <= 0) {
@@ -40,7 +40,7 @@ public class StaffService {
         }
         Long branchId = staff.findActiveBranchIdByUserId(userId).orElseThrow(StaffService::missingAssignment);
         if (!branches.isActive(branchId)) {
-            throw new AccessDeniedException("Chi nhánh làm việc không tồn tại hoặc đã ngừng hoạt động.");
+            throw new ForbiddenException("Chi nhánh làm việc không tồn tại hoặc đã ngừng hoạt động.");
         }
         return branchId;
     }
@@ -56,7 +56,7 @@ public class StaffService {
     /**
      * Lấy {@code staff.id} và {@code branch_id} của nhân viên đang hoạt động (ví dụ PT khai báo lịch rảnh).
      *
-     * @throws AccessDeniedException (403) khi không có dòng staff ACTIVE hoặc chi nhánh đã ngừng hoạt động
+     * @throws ForbiddenException (403) khi không có dòng staff ACTIVE hoặc chi nhánh đã ngừng hoạt động
      */
     public StaffIdentity requireActiveStaff(Long userId) {
         if (userId == null || userId <= 0) {
@@ -65,7 +65,7 @@ public class StaffService {
         StaffLookupRepository.StaffIdentityRow row = staff.findActiveIdentityByUserId(userId)
             .orElseThrow(StaffService::missingAssignment);
         if (!branches.isActive(row.branchId())) {
-            throw new AccessDeniedException("Chi nhánh làm việc không tồn tại hoặc đã ngừng hoạt động.");
+            throw new ForbiddenException("Chi nhánh làm việc không tồn tại hoặc đã ngừng hoạt động.");
         }
         return new StaffIdentity(row.staffId(), row.branchId());
     }
@@ -75,7 +75,7 @@ public class StaffService {
         return requireActiveStaff(userId).staffId();
     }
 
-    private static AccessDeniedException missingAssignment() {
-        return new AccessDeniedException("Nhân viên chưa có chi nhánh làm việc hợp lệ.");
+    private static ForbiddenException missingAssignment() {
+        return new ForbiddenException("Nhân viên chưa có chi nhánh làm việc hợp lệ.");
     }
 }
