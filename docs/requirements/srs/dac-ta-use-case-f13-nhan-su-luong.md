@@ -420,6 +420,10 @@ BR-F13-01, BR-F13-09, BR-F13-10, BR-F13-11.
     - **Given** Tài khoản lễ tân, huấn luyện viên
     - **When** Gọi API danh sách nhân viên hoặc sửa lương
     - **Then** Trả `403`
+  - **AC-F13.4.1-11: Không sửa lương nhân viên đã ngừng làm việc** (BR-F13-10)
+    - **Given** Lễ tân đã ngừng làm việc (`staff.status = INACTIVE`), lương cứng 6.000.000
+    - **When** Quản lý gửi lương cứng 7.000.000
+    - **Then** Trả `422` *"Nhân viên đã ngừng làm việc."*; lương không đổi, không ghi nhật ký
 
 ---
 

@@ -407,7 +407,7 @@ Danh sách `entity` sẽ xuất hiện, để giao diện có nhãn (research R1
 | `trainer_availabilities` | `DELETE` | F9 | Khung giờ rảnh: Xóa |
 | `workout_logs` | `CREATE` | F9 | Nhật ký tập: Tạo |
 | `equipment` | `RETIRE` | F11 | Thiết bị: Ngừng sử dụng |
-| `memberships`, `membership_freezes`, `membership_transfers` | `APPROVE`, `REJECT`, `EARLY_END`, `COMPLETE` | F15 | Gói hội viên, Bảo lưu gói, Chuyển nhượng gói |
+| `memberships`, `membership_freezes`, `membership_transfers` | `APPROVE`, `REJECT`, `CANCEL`, `EARLY_END`, `COMPLETE` | F15 | Gói hội viên, Bảo lưu gói, Chuyển nhượng gói |
 | `staff`, `shifts` | `UPDATE`, `DELETE` | F13 | Nhân viên: Sửa lương; Ca làm: Bỏ ca |
 | `products`, `inventories`, `promotions`, `branches` | `CREATE`, `UPDATE`, `DEACTIVATE`, `ACTIVATE`, `ADJUST_STOCK` | F12, F14, F18 | Sản phẩm, Tồn kho, Khuyến mãi, Chi nhánh |
 
