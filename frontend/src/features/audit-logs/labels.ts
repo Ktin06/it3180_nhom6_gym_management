@@ -20,6 +20,9 @@ export const actionLabels = new Map(
     CLASS_ATTENDANCE_CORRECT: 'Sửa điểm danh',
     APPLY_PROMOTION: 'Áp mã giảm giá',
     REMOVE_PROMOTION: 'Gỡ mã giảm giá',
+    ADJUST_STOCK: 'Điều chỉnh kho',
+    EARLY_END: 'Kết thúc sớm',
+    COMPLETE: 'Hoàn thành',
   }),
 )
 
@@ -41,6 +44,7 @@ export const entityLabels = new Map(
     inventories: 'Tồn kho',
     promotions: 'Khuyến mãi',
     branches: 'Chi nhánh',
+    shifts: 'Ca làm',
   }),
 )
 
@@ -72,10 +76,21 @@ export function formatAuditTime(timestamp: string): string {
 }
 
 const money = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 })
-const moneyField = /^(price|total|amount|fee)$|(?:Price|Amount|Total)$/
+const moneyField = /^(price|total|amount|fee|baseSalary|discount|maxDiscount)$|(?:Price|Amount|Total)$/
+const isoTimestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/
 
-export function formatAuditValue(field: string, value: AuditValue | undefined): string {
-  if (value === undefined) return '—'
-  if (typeof value === 'number' && moneyField.test(field)) return money.format(value)
+export function formatAuditValue(
+  field: string,
+  value: AuditValue | undefined,
+  record?: Record<string, AuditValue>,
+): string {
+  if (value === undefined || value === null) return '—'
+  if (typeof value === 'number' && (moneyField.test(field) || (field === 'value' && record?.type === 'FIXED'))) {
+    return money.format(value)
+  }
+  if (typeof value === 'string' && isoTimestamp.test(value)) {
+    const parsed = new Date(value)
+    if (!Number.isNaN(parsed.getTime())) return auditTime.format(parsed).replace(',', '')
+  }
   return typeof value === 'string' ? value : JSON.stringify(value, null, 2)
 }
