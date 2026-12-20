@@ -443,13 +443,15 @@ public class InvoiceService {
 
         String promotionCode = invoice.getPromotionId() == null ? null
             : invoiceLookups.findPromotionCode(invoice.getPromotionId()).orElse(null);
+        String refundedByName = invoice.getRefundedBy() == null ? null
+            : staff.findFullName(invoice.getRefundedBy()).orElse(null);
 
         return new InvoiceDetailDto(invoice.getId(), invoice.getCode(), invoice.getBranchId(), invoice.getMemberId(),
             member == null ? null : member.memberCode(),
             member == null ? null : member.fullName(),
             member == null ? null : member.phone(),
             invoice.getCreatedBy(), invoice.getSource(), promotionCode, invoice.getSubtotal(), invoice.getDiscount(),
-            invoice.getTotal(), invoice.getStatus(), invoice.getPaidAt(), invoice.getRefundedBy(),
+            invoice.getTotal(), invoice.getStatus(), invoice.getPaidAt(), invoice.getRefundedBy(), refundedByName,
             invoice.getRefundedAt(), invoice.getRefundReason(), invoice.getCreatedAt(), invoice.getUpdatedAt(),
             items, paymentDtos);
     }
