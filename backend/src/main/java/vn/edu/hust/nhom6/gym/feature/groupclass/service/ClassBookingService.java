@@ -152,7 +152,8 @@ public class ClassBookingService {
         if (last.isBefore(month.minusNanos(1000))) { last = month.minusNanos(1000); }
         if (classes.violations(memberId, month, month.plusMonths(1), last)
                 >= config(branch, PENALTY_LIMIT_PER_MONTH)) {
-            classes.lockBooking(memberId, branch, actor, now, now.plusDays(config(branch, PENALTY_LOCK_DAYS)));
+            // Dòng nhật ký về hội viên ghi theo chi nhánh gốc (BR-F17-03, BR-F18-06) để QL chi nhánh gốc thấy cả khóa và gỡ khóa.
+            classes.lockBooking(memberId, member.homeBranchId(), actor, now, now.plusDays(config(branch, PENALTY_LOCK_DAYS)));
         }
     }
 }

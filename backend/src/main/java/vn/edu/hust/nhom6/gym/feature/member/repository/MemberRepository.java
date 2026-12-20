@@ -8,6 +8,7 @@ import vn.edu.hust.nhom6.gym.feature.member.entity.Member;
 
 public interface MemberRepository extends JpaRepository<Member, Long>, JpaSpecificationExecutor<Member> {
     boolean existsByPhone(String phone);
+    Optional<Member> findByPhone(String phone);
     boolean existsByPhoneAndIdNot(String phone, Long id);
     Optional<Member> findByIdAndDeletedAtIsNull(Long id);
     Optional<Member> findByUserIdAndDeletedAtIsNull(Long userId);
