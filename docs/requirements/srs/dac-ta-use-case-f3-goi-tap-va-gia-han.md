@@ -337,8 +337,8 @@ F3 quản lý **danh mục gói tập** và **vòng đời gói của hội viê
     - **Given** Đã có gói mã `TIME-1M`, kể cả khi gói đó đã ngừng bán hoặc là gói toàn chuỗi
     - **When** Thêm gói mới cũng mã `TIME-1M`; hoặc hai quản lý gửi cùng một mã mới gần như đồng thời
     - **Then** `409 Conflict` *"Mã gói 'TIME-1M' đã tồn tại trên hệ thống."*; khi gửi đồng thời thì đúng một request thành công, request còn lại nhận `409`
-  - **AC-F3.2.1-06: Chỉ Quản lý chi nhánh được thêm gói** (S3)
-    - **Given** Người gọi là Lễ tân, Chủ chuỗi, Huấn luyện viên hoặc Hội viên; hoặc là quản lý chưa được gán chi nhánh, hoặc hồ sơ nhân viên đã ngừng hoạt động; hoặc không gửi token
+  - **AC-F3.2.1-06: Từ chối vai trò không có quyền thêm gói** (S3)
+    - **Given** Người gọi là Lễ tân, Huấn luyện viên hoặc Hội viên; hoặc là quản lý chưa được gán chi nhánh, hoặc hồ sơ nhân viên đã ngừng hoạt động; hoặc không gửi token (Chủ chuỗi tạo gói theo [UC-F18.6](dac-ta-use-case-f18-da-chi-nhanh.md))
     - **When** Gọi `POST /api/v1/packages`
     - **Then** Không có token trả `401`; các trường hợp còn lại trả `403`; không có gói nào được tạo
 
@@ -382,7 +382,7 @@ F3 quản lý **danh mục gói tập** và **vòng đời gói của hội viê
 #### E. Quy tắc nghiệp vụ liên quan (Business Rules)
 - **BR-F3-05:** Không cho sửa `type` và `code` của gói sau khi đã tạo, vì `memberships.package_type` đã chép giá trị này lúc bán.
 - **BR-F3-06:** Thay đổi giá và thông số gói (giá, thời hạn, số buổi) chỉ áp dụng cho lần bán mới; hóa đơn và gói đã tạo trước đó (kể cả đang ở trạng thái `PENDING` chờ thanh toán) không bị ảnh hưởng. Giá đã bán được bảo toàn trong `invoice_items.unit_price`, số buổi bảo toàn trong `memberships.total_sessions`, và thời hạn gói được bảo toàn qua khoảng ngày `memberships.end_date - memberships.start_date + 1` chốt lúc tạo. ([Thiết kế dữ liệu](../../design/erd/thiet-ke-du-lieu.md))
-- **BR-F3-07:** Quản lý chi nhánh chỉ thêm, sửa, ngừng bán gói của chi nhánh mình; mọi thao tác trên gói toàn chuỗi (`branch_id` rỗng) hoặc gói chi nhánh khác bị từ chối 403. Từ v1 đến v3, gói toàn chuỗi chỉ có từ dữ liệu mẫu, lễ tân bán được nhưng không ai sửa qua API; Chủ chuỗi tạo và sửa gói toàn chuỗi ở F18 (v4, đa chi nhánh – "gói dùng một hoặc toàn chuỗi" trong [bản chốt phạm vi](../ban-chot-pham-vi.md)).
+- **BR-F3-07:** Quản lý chi nhánh chỉ thêm, sửa, ngừng bán gói của chi nhánh mình; mọi thao tác của Quản lý chi nhánh trên gói toàn chuỗi (`branch_id` rỗng) hoặc gói chi nhánh khác bị từ chối 403. Chủ chuỗi tạo, sửa và ngừng bán gói toàn chuỗi (cũng như gói chi nhánh) tại [UC-F18.6](dac-ta-use-case-f18-da-chi-nhanh.md) (F18, đa chi nhánh – "gói dùng một hoặc toàn chuỗi" trong [bản chốt phạm vi](../ban-chot-pham-vi.md)).
 
 #### F. Dữ liệu và bảng cơ sở dữ liệu liên quan
 - **Bảng tác động:** `packages`
@@ -454,8 +454,8 @@ F3 quản lý **danh mục gói tập** và **vòng đời gói của hội viê
     - **Given** Không có gói với `id` được gửi
     - **When** Gọi `PUT /api/v1/packages/{id}`
     - **Then** `404 Not Found` *"Gói tập không tồn tại trên hệ thống."*
-  - **AC-F3.3.1-08: Chỉ Quản lý chi nhánh được sửa** (S3)
-    - **Given** Người gọi là Lễ tân, Chủ chuỗi, Huấn luyện viên hoặc Hội viên; hoặc là quản lý chưa được gán chi nhánh, hoặc hồ sơ nhân viên đã ngừng hoạt động; hoặc không gửi token
+  - **AC-F3.3.1-08: Từ chối vai trò không có quyền sửa gói** (S3)
+    - **Given** Người gọi là Lễ tân, Huấn luyện viên hoặc Hội viên; hoặc là quản lý chưa được gán chi nhánh, hoặc hồ sơ nhân viên đã ngừng hoạt động; hoặc không gửi token (Chủ chuỗi sửa gói theo [UC-F18.6](dac-ta-use-case-f18-da-chi-nhanh.md))
     - **When** Gọi `PUT /api/v1/packages/{id}`
     - **Then** Không có token trả `401`; các trường hợp còn lại trả `403`; dữ liệu gói giữ nguyên
 
@@ -547,8 +547,8 @@ F3 quản lý **danh mục gói tập** và **vòng đời gói của hội viê
     - **Given** Một quản lý đang sửa gói trong khi quản lý khác ngừng bán chính gói đó
     - **When** Hai thao tác diễn ra gần như đồng thời
     - **Then** Sau khi cả hai xong, gói vẫn `INACTIVE`
-  - **AC-F3.4.1-06: Từ chối gói ngoài chi nhánh, gói không tồn tại và vai trò khác** (BR-F3-07, S3)
-    - **Given** Gói thuộc chi nhánh khác hoặc là gói toàn chuỗi (kể cả đã `INACTIVE`); hoặc `id` không tồn tại; hoặc `id` không phải số nguyên dương; hoặc người gọi không phải Quản lý chi nhánh đang hoạt động; hoặc không gửi token
+  - **AC-F3.4.1-06: Từ chối gói ngoài chi nhánh, gói không tồn tại và vai trò không có quyền** (BR-F3-07, S3)
+    - **Given** Quản lý chi nhánh gọi với gói thuộc chi nhánh khác hoặc gói toàn chuỗi (kể cả đã `INACTIVE`); hoặc `id` không tồn tại; hoặc `id` không phải số nguyên dương; hoặc người gọi là Lễ tân, Huấn luyện viên, Hội viên, hoặc quản lý chưa được gán chi nhánh / hồ sơ nhân viên đã ngừng hoạt động (Chủ chuỗi ngừng bán gói theo [UC-F18.6](dac-ta-use-case-f18-da-chi-nhanh.md)); hoặc không gửi token
     - **When** Gọi `PUT /api/v1/packages/{id}/deactivate`
     - **Then** Lần lượt trả `403`, `404` *"Gói tập không tồn tại trên hệ thống."*, `400`, `403`, `401`; dữ liệu gói giữ nguyên
 

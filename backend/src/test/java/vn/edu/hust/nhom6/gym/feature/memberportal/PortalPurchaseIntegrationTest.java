@@ -295,7 +295,7 @@ class PortalPurchaseIntegrationTest {
         Long theirs = f.membership(other.memberId(), timePkg, "TIME", f.cn01, "ACTIVE", LocalDate.of(2026, 11, 1),
             LocalDate.of(2026, 11, 30), null);
         renew(me, "{\"membershipId\": " + theirs + "}").andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.detail").value("Gói tập của hội viên không tồn tại trên hệ thống."));
+            .andExpect(jsonPath("$.detail").value("Gói tập không tồn tại trên hệ thống."));
         assertThat(f.count("invoices")).isZero();
     }
 
@@ -317,7 +317,7 @@ class PortalPurchaseIntegrationTest {
     @DisplayName("TC-F7.5.1-04b: Gói của hội viên không tồn tại thì 404")
     void renewUnknownMembershipIs404() throws Exception {
         renew(me, "{\"membershipId\": 999999}").andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.detail").value("Gói tập của hội viên không tồn tại trên hệ thống."));
+            .andExpect(jsonPath("$.detail").value("Gói tập không tồn tại trên hệ thống."));
     }
 
     @Test
@@ -339,6 +339,55 @@ class PortalPurchaseIntegrationTest {
             LocalDate.of(2026, 11, 30), null);
         renew(me, "{\"membershipId\": " + current + "}").andExpect(status().isUnprocessableContent())
             .andExpect(jsonPath("$.detail").value("Gói tập này đã ngừng bán."));
+        assertThat(f.count("invoices")).isZero();
+    }
+
+    @Test
+    @DisplayName("TC-F7.4.1-09a: Hội viên CN02 gọi GET /api/v1/me/packages chỉ thấy gói CN02 và gói toàn chuỗi, không thấy gói riêng CN01")
+    void memberPackagesFilteredByHomeBranchAndChainWide() throws Exception {
+        jdbc.update("UPDATE branches SET status = 'ACTIVE' WHERE id = ?", f.cn02);
+        Long cn02Pkg = f.pkg("CN02_TIME", "TIME", null, 550_000, f.cn02, "ACTIVE");
+        Long chainPkg = f.pkg("CHAIN_TIME", "TIME", null, 900_000, null, "ACTIVE");
+        MemberAccount hvCn02 = p.memberAccount("HV000308", "0912000308", f.cn02, "ACTIVE");
+
+        String body = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .get("/api/v1/me/packages").with(f.bearer(hvCn02.userId(), UserRole.MEMBER)))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+        var ids = new java.util.ArrayList<Long>();
+        for (var node : json.readTree(body)) {
+            ids.add(node.get("id").asLong());
+        }
+        assertThat(ids).containsExactlyInAnyOrder(cn02Pkg, chainPkg);
+    }
+
+    @Test
+    @DisplayName("TC-F7.4.1-10a: Chi nhánh gốc đã ngừng hoạt động → mua và gia hạn đều 422, không tạo hóa đơn chờ")
+    void inactiveHomeBranchBlocksPurchaseAndRenewal() throws Exception {
+        Long stoppedBranch = jdbc.queryForObject("""
+            INSERT INTO branches (code, name, open_time, close_time, status)
+            VALUES ('F7STOP', 'Chi nhánh Ngừng', '06:00', '22:00', 'INACTIVE')
+            ON CONFLICT (code) DO UPDATE SET status = 'INACTIVE'
+            RETURNING id""", Long.class);
+        Long chainPkg = f.pkg("CHAIN_STOP", "TIME", null, 900_000, null, "ACTIVE");
+        MemberAccount hvStopped = p.memberAccount("HV000309", "0912000309", stoppedBranch, "ACTIVE");
+        Long existing = f.membership(hvStopped.memberId(), chainPkg, "TIME", null, "ACTIVE",
+            LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), null);
+
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .get("/api/v1/me/packages").with(f.bearer(hvStopped.userId(), UserRole.MEMBER)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$").isArray())
+            .andExpect(jsonPath("$").isEmpty());
+
+        purchase(hvStopped, "{\"packageId\": " + chainPkg + "}")
+            .andExpect(status().isUnprocessableContent())
+            .andExpect(jsonPath("$.detail").value(
+                "Chi nhánh gốc của bạn đã ngừng hoạt động, không thể gửi yêu cầu mua hoặc gia hạn. Vui lòng liên hệ bộ phận hỗ trợ."));
+        renew(hvStopped, "{\"membershipId\": " + existing + "}")
+            .andExpect(status().isUnprocessableContent())
+            .andExpect(jsonPath("$.detail").value(
+                "Chi nhánh gốc của bạn đã ngừng hoạt động, không thể gửi yêu cầu mua hoặc gia hạn. Vui lòng liên hệ bộ phận hỗ trợ."));
         assertThat(f.count("invoices")).isZero();
     }
 

@@ -49,8 +49,8 @@ public class PurchaseRequestController {
         description = "Gói mới cùng gói danh mục với gói cũ; gói cũ không đổi. Ngày bắt đầu tính lại khi thu tiền.")
     @ApiResponse(responseCode = "201", description = "Đã tạo hóa đơn chờ")
     @ApiResponse(responseCode = "400", description = "Thiếu hoặc sai membershipId")
-    @ApiResponse(responseCode = "403", description = "Không phải hội viên, hoặc gói không thuộc hội viên này")
-    @ApiResponse(responseCode = "404", description = "Gói của hội viên không tồn tại")
+    @ApiResponse(responseCode = "403", description = "Không phải hội viên, hoặc tài khoản chưa gắn hồ sơ")
+    @ApiResponse(responseCode = "404", description = "Gói tập không tồn tại hoặc không thuộc hội viên này")
     @ApiResponse(responseCode = "422", description = "Gói đã ngừng bán, hoặc đã có gói cùng loại đang chờ")
     public ResponseEntity<PortalInvoiceDto> renew(Authentication auth, @Valid @RequestBody RenewalRequest request) {
         return created(requests.renew(CurrentUser.from(auth), request.membershipId()));

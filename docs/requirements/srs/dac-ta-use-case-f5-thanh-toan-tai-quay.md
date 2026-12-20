@@ -617,7 +617,7 @@ Chức năng **F5 – Thanh toán tại quầy** là trung tâm dòng tiền và
   - Header: `Content-Type: application/pdf`
   - Body: Binary stream dữ liệu PDF
 
-- **Điểm vào giao diện hội viên (S2-10):** `/member/invoices/:id/pdf`, chỉ dành cho MEMBER, nhận ID từ liên kết lịch sử giao dịch F7. Trang chỉ gọi API PDF, không gọi API danh sách/chi tiết dành cho nhân viên; backend kiểm tra quyền sở hữu. Màn hình lịch sử giao dịch vẫn thuộc F7.
+- **Điểm vào giao diện hội viên (S2-10):** Trên tab **"Hóa đơn"** của cổng hội viên (F7), nút "Tải PDF" ở từng hóa đơn `PAID` / `REFUNDED` gọi thẳng `GET /api/v1/invoices/{id}/pdf` để tải hoặc mở tệp PDF. Trang `/member/invoices/:id/pdf` (chỉ dành cho `MEMBER`) chỉ là đường vào phụ khi mở trực tiếp liên kết theo ID hóa đơn; trang chỉ gọi API PDF, không gọi API danh sách/chi tiết dành cho nhân viên, và backend kiểm tra quyền sở hữu. Màn hình lịch sử giao dịch vẫn thuộc F7.
 
 #### H. User story và tiêu chí chấp nhận (Acceptance Criteria)
 

@@ -501,7 +501,7 @@ Giao diện M-18a và ô chọn chi nhánh M-18b trên thanh trên do Nguyễn A
 
 #### G. Thiết kế giao diện và API liên quan
 
-- API liên quan: `GET /api/v1/checkins/search-member`, `POST /api/v1/checkins`, `GET /api/v1/members/{id}/avatar` (C2); `POST /api/v1/class-sessions/{id}/bookings`, `GET /api/v1/class-bookings/{id}`, `PUT /api/v1/class-bookings/{id}/cancel` (A1); hàm nội bộ `BranchAccessService.canServeVisitingMember(memberId)` (chi tiết xem mục 7).
+- API liên quan: `GET /api/v1/checkins/search-member`, `POST /api/v1/checkins`, `GET /api/v1/members/{id}/avatar` (C2); `POST /api/v1/class-sessions/{id}/bookings`, `GET /api/v1/class-bookings/{id}`, `PUT /api/v1/class-bookings/{id}/cancel` (A1); hàm nội bộ `BranchAccessService.canServeVisitingMemberAt(memberId, branchId)` cho check-in và ảnh đại diện, `canServeVisitingMember(memberId)` cho đặt lớp (chi tiết xem mục 7).
 
 #### H. User story và tiêu chí chấp nhận
 
@@ -543,7 +543,7 @@ Giao diện M-18a và ô chọn chi nhánh M-18b trên thanh trên do Nguyễn A
     - **When** Lễ tân `CN02` check-in, rồi check-out
     - **Then** Trả `201`, lượt check-in có `branchId` = `CN02`, gói là gói toàn chuỗi; check-out thành công; danh sách check-in trong ngày của `CN02` có lượt này, của `CN01` thì không
   - **AC-F18.7.2-03: Không có gói toàn chuỗi thì không tìm thấy** (BR-F18-07)
-    - **Given** Hội viên `HV000102` chi nhánh gốc `CN01`, chỉ có gói TIME riêng `CN01`; hoặc gói toàn chuỗi đã `EXPIRED`
+    - **Given** Hội viên `HV000102` chi nhánh gốc `CN01`, chỉ có gói TIME riêng `CN01`; hoặc gói toàn chuỗi đã `EXPIRED`; hoặc chỉ có gói PT toàn chuỗi mà hôm nay không có buổi PT `BOOKED` tại `CN02`
     - **When** Lễ tân `CN02` tìm theo mã
     - **Then** Trả `404` *"Không tìm thấy thông tin hội viên trong hệ thống. Vui lòng kiểm tra lại mã hoặc số điện thoại."*
   - **AC-F18.7.2-04: Không mở rộng sang hồ sơ, bán gói** (BR-F18-07)
@@ -566,6 +566,10 @@ Giao diện M-18a và ô chọn chi nhánh M-18b trên thanh trên do Nguyễn A
     - **Given** Hội viên chi nhánh gốc `CN01` có gói SESSION riêng `CN01` còn 5 buổi, hết hạn 31/12, và gói SESSION toàn chuỗi còn 10 buổi, hết hạn 20/12
     - **When** Lễ tân `CN01` check-in ngày 05/12
     - **Then** Trừ gói toàn chuỗi (hết hạn sớm hơn) còn 9 buổi; gói riêng giữ 5 buổi
+  - **AC-F18.7.2-09: Chỉ có gói PT toàn chuỗi, hôm nay có buổi PT ở chi nhánh khác** (BR-F18-07, BR-F4.8)
+    - **Given** Hội viên chi nhánh gốc `CN01` chỉ có gói PT toàn chuỗi `ACTIVE`; hôm nay (giờ Việt Nam) có buổi PT `BOOKED` tại `CN02`; trong giờ mở cửa của `CN02`
+    - **When** Lễ tân `CN02` tìm hội viên theo mã rồi check-in
+    - **Then** Tìm thấy hội viên; check-in trả `201`, lượt check-in có `branchId` = `CN02` và gắn gói PT; số buổi còn lại của gói PT không đổi
 
 ---
 
@@ -636,11 +640,14 @@ Giao diện M-18a và ô chọn chi nhánh M-18b trên thanh trên do Nguyễn A
 
 - **BR-F18-01 (Thông tin chi nhánh):** Chỉ chủ chuỗi thêm, sửa chi nhánh. `code` bắt buộc, duy nhất trên mọi chi nhánh (kể cả đã ngừng), dạng `^[A-Z0-9]{2,20}$`, **không đổi** sau khi tạo. `name` bắt buộc, tối đa 255 ký tự. `open_time`, `close_time` bắt buộc, `close_time > open_time` (không có khung qua nửa đêm, như F4). `capacity` rỗng hoặc lớn hơn 0. `phone` rỗng hoặc đúng định dạng số điện thoại của nhóm. Giờ mới áp dụng ngay cho check-in; lịch đã xếp không tự đổi. ([ERD `branches`](../../design/erd/erd-v2.dbml), bản chốt phạm vi dòng 30)
 - **BR-F18-02 (Ngừng chi nhánh):** Không xóa chi nhánh; ngừng là `status = INACTIVE` (quy tắc mã số 8). Ngừng được kể cả khi còn việc dở. Trước khi ngừng, hệ thống cho biết năm con số: nhân viên đang hoạt động; gói riêng của chi nhánh ở `PENDING`, `UPCOMING`, `ACTIVE`, `FROZEN`; buổi lớp chưa bắt đầu còn chỗ `BOOKED`; buổi PT chưa bắt đầu ở `BOOKED`; hóa đơn `PENDING` (trưởng nhóm chốt 02/12). **Ngoại lệ:** chi nhánh mặc định `CN01` không ngừng được, vì hội viên tự đăng ký được gắn vào chi nhánh này (bản chốt phạm vi dòng 73).
-- **BR-F18-03 (Hậu quả của chi nhánh ngừng):** Nhân viên của chi nhánh `INACTIVE` bị từ chối mọi API nghiệp vụ (`403`, đã có trong `StaffService`), nên chi nhánh đó không check-in, không bán, không thu tiền. Trang công khai và cổng hội viên không cho đặt lớp mới ở chi nhánh `INACTIVE` (đã có trong F8). Gói, lịch, hóa đơn đã có **không tự đổi trạng thái**; tác vụ nền (hết hạn gói, hủy hóa đơn quá hạn F7) vẫn chạy bình thường. Chủ chuỗi vẫn xem, lọc được chi nhánh `INACTIVE` ở báo cáo, hóa đơn, nhật ký, và **chỉ chủ chuỗi** được sửa dữ liệu tại chi nhánh đã ngừng để dọn dẹp (kho F12, gói F3, thiết bị F11, khuyến mãi F14, lớp F8); riêng **tạo gói tập mới (F3)**, **tạo thiết bị mới (F11)** và **tạo mã khuyến mãi mới (F14)** ở chi nhánh `INACTIVE` vẫn bị chặn (`422`). Mở lại thì mọi thứ dùng lại như cũ.
+- **BR-F18-03 (Hậu quả của chi nhánh ngừng):** Nhân viên của chi nhánh `INACTIVE` bị từ chối mọi API nghiệp vụ (`403`, đã có trong `StaffService`), nên chi nhánh đó không check-in, không bán, không thu tiền. Trang công khai và cổng hội viên không cho đặt lớp mới ở chi nhánh `INACTIVE` (đã có trong F8); cổng hội viên cũng không nhận yêu cầu mua hoặc gia hạn khi chi nhánh gốc của hội viên đã ngừng (`422`, AC-F7.4.1-10). Gói, lịch, hóa đơn đã có **không tự đổi trạng thái**; tác vụ nền (hết hạn gói, hủy hóa đơn quá hạn F7) vẫn chạy bình thường. Chủ chuỗi vẫn xem, lọc được chi nhánh `INACTIVE` ở báo cáo, hóa đơn, nhật ký, và **chỉ chủ chuỗi** được sửa dữ liệu tại chi nhánh đã ngừng để dọn dẹp (kho F12, gói F3, thiết bị F11, khuyến mãi F14, lớp F8); riêng **tạo gói tập mới (F3)**, **tạo thiết bị mới (F11)** và **tạo mã khuyến mãi mới (F14)** ở chi nhánh `INACTIVE` vẫn bị chặn (`422`). Mở lại thì mọi thứ dùng lại như cũ.
 - **BR-F18-04 (Phạm vi của nhân viên):** Quản lý, lễ tân, huấn luyện viên chỉ đọc, ghi dữ liệu có chi nhánh (theo BR-F18-06) bằng `staff.branch_id` của mình (quy tắc mã số 12). Tham số `branchId` nhân viên gửi bị bỏ qua, không báo lỗi (cùng quy ước F11–F17, **ngoại lệ F13**: quản lý gửi `branchId` khác chi nhánh của mình thì trả `403`). Đọc, ghi theo id một bản ghi ngoài phạm vi thì trả `404` hoặc `403` đúng như SRS của chức năng đó, **không bao giờ** `2xx`. Ngoại lệ duy nhất là BR-F18-07. Hội viên chỉ đọc dữ liệu của chính mình. (S3)
 - **BR-F18-05 (Phạm vi của chủ chuỗi):** Chủ chuỗi đọc được mọi chi nhánh. API danh sách nhận `branchId` không bắt buộc: có thì lọc theo chi nhánh đó; không có thì lấy mọi chi nhánh, **trừ** API chỉ có nghĩa trong một chi nhánh (dashboard F6, kho F12, ca làm và lương F13): các API này trả `400` khi thiếu, như SRS từng chức năng. `branchId` không tồn tại trả `404`. Chủ chuỗi chỉ làm thao tác ghi mà SRS của chức năng cho phép (ví dụ hủy hóa đơn F5, đổi giờ buổi lớp F8, thêm thiết bị F11 kèm `branchId`); chủ chuỗi **không** làm thao tác tại quầy vì không có hồ sơ nhân viên (bản chốt phạm vi dòng 30). Riêng tạo hồ sơ hội viên, F2 đang cho chủ chuỗi tạo và luôn gắn `CN01`; F18 giữ nguyên hành vi này (ghi vào vấn đề cần quyết 02/12).
 - **BR-F18-06 (Chi nhánh của dữ liệu):** Bảng gốc dùng cột `branch_id` của nó (`checkins`, `class_sessions`, `pt_sessions`, `invoices`, `equipment`, `inventories`, `promotions`, `shifts`, `payrolls`…). Bảng con lấy qua bảng cha (`class_bookings` qua `class_sessions`, `payments` qua `invoices`). Hồ sơ hội viên theo `members.home_branch_id`. Gói riêng theo `memberships.branch_id`. **Gói toàn chuỗi** (`memberships.branch_id` rỗng) thuộc chi nhánh gốc của hội viên, giống BR-F15-12, dashboard F6 và thông báo F10 đang làm. Dữ liệu toàn chuỗi khác (`packages`, `promotions` có `branch_id` rỗng; danh mục sản phẩm F12) mọi nhân viên **đọc** được, chỉ chủ chuỗi sửa.
-- **BR-F18-07 (Hội viên đến chi nhánh khác):** Nhân viên chi nhánh X được phục vụ hội viên có chi nhánh gốc khác X **chỉ khi** hội viên có ít nhất một gói toàn chuỗi loại TIME hoặc SESSION ở `ACTIVE` hoặc `FROZEN`. Khi đó nhân viên X chỉ được: tìm hội viên ở màn check-in theo mã hội viên hoặc số điện thoại **đầy đủ** (không tìm theo tên); xem ảnh đại diện để nhận diện; check-in, check-out tại X; lễ tân đặt, hủy chỗ lớp tại X cho hội viên. Kết quả tìm chỉ có các gói toàn chuỗi. Mọi việc khác (xem, sửa hồ sơ, chỉ số cơ thể, bán gói, bảo lưu, xem hóa đơn) vẫn theo BR-F18-04. (Bản chốt phạm vi dòng 93, 106; trưởng nhóm chốt 02/12, thay quyết định kick-off 02/11 "chỉ hội viên chi nhánh mình")
+- **BR-F18-07 (Hội viên đến chi nhánh khác):** Nhân viên chi nhánh X được phục vụ hội viên có chi nhánh gốc khác X trong hai trường hợp:
+  1. Hội viên có ít nhất một gói toàn chuỗi loại `TIME` hoặc `SESSION` ở `ACTIVE` hoặc `FROZEN`: nhân viên X được tìm hội viên ở màn check-in theo mã hội viên hoặc số điện thoại **đầy đủ** (không tìm theo tên); xem ảnh đại diện để nhận diện; check-in, check-out tại X; lễ tân đặt, hủy chỗ lớp tại X cho hội viên.
+  2. Hội viên chỉ có gói `PT` toàn chuỗi `ACTIVE` và **hôm nay (giờ Việt Nam) có buổi PT `BOOKED` tại chính chi nhánh X** (khớp ngoại lệ BR-F4.8): nhân viên X chỉ được tìm hội viên ở màn check-in, xem ảnh đại diện để nhận diện và check-in, check-out tại X (check-in gắn gói PT, không trừ buổi); ngày khác, buổi đã hủy hoặc buổi ở chi nhánh khác vẫn trả `404`, và không được đặt lớp nhóm.
+  Kết quả tìm ở cả hai trường hợp chỉ hiện các gói toàn chuỗi. Mọi việc khác (xem, sửa hồ sơ, chỉ số cơ thể, bán gói, bảo lưu, xem hóa đơn) vẫn theo BR-F18-04. (Bản chốt phạm vi dòng 93, 106; trưởng nhóm chốt 02/12 và cập nhật 20/12 cho gói PT toàn chuỗi)
 - **BR-F18-08 (Gói toàn chuỗi):** Gói toàn chuỗi có `packages.branch_id` rỗng. Chỉ chủ chuỗi tạo, sửa, ngừng bán gói toàn chuỗi; chủ chuỗi tạo gói cho bất kỳ chi nhánh `ACTIVE` nào (tạo gói mới ở chi nhánh `INACTIVE` bị chặn `422`), còn sửa và ngừng bán gói hiện có thì làm được cả ở chi nhánh đã ngừng để dọn dẹp (BR-F18-03). Quản lý giữ nguyên BR-F3-07 (chỉ gói chi nhánh mình; gói toàn chuỗi chỉ xem). Thay câu "từ v1 đến v3 không ai sửa gói toàn chuỗi qua API" của BR-F3-07.
 - **BR-F18-09 (Bán gói):** Lễ tân chi nhánh X bán được gói của X và gói toàn chuỗi `ACTIVE`; gói của chi nhánh khác bị từ chối `422` (đã có trong mã). `memberships.branch_id` chép từ `packages.branch_id`; `memberships.sold_branch_id` và `invoices.branch_id` là X. Bán qua cổng hội viên F7 thì X là chi nhánh gốc của hội viên. Giá vẫn tính ở server (S7).
 - **BR-F18-10 (Một gói mỗi loại trong mỗi phạm vi):** Mỗi hội viên, mỗi loại gói, tối đa một gói `ACTIVE` hoặc `FROZEN` trong mỗi phạm vi. Mỗi chi nhánh là một phạm vi; "toàn chuỗi" là một phạm vi riêng. Thực thi bằng `uq_one_active_per_type` (`NULLS NOT DISTINCT`), nên hai gói toàn chuỗi cùng loại cũng bị chặn. Gia hạn nối tiếp (`UPCOMING`) chỉ xếp sau gói cùng loại, **cùng phạm vi**. (Bản chốt phạm vi dòng 81, BR-F3-10)
@@ -876,7 +883,7 @@ Lỗi: `401`, `403`, `404`, `422` *"Chi nhánh đang hoạt động."*
 
 Không đổi đường dẫn, body, phản hồi. Đổi điều kiện phạm vi (research R5):
 
-- `GET /api/v1/checkins/search-member?keyword=HV000101`: tìm thấy khi hội viên có `home_branch_id` = chi nhánh nhân viên, **hoặc** `BranchAccessService.canServeVisitingMember(memberId)`. Với hội viên chi nhánh khác, `memberships` chỉ gồm gói có `branchId = null`.
+- `GET /api/v1/checkins/search-member?keyword=HV000101`: tìm thấy khi hội viên có `home_branch_id` = chi nhánh nhân viên, **hoặc** `BranchAccessService.canServeVisitingMemberAt(memberId, branchId)` với `branchId` là chi nhánh nhân viên. Với hội viên chi nhánh khác, `memberships` chỉ gồm gói có `branchId = null`.
 - `POST /api/v1/checkins`: cùng điều kiện; gói dùng được theo `findUsable` (có sẵn).
 - `GET /api/v1/members/{id}/avatar`: LT, QL được xem ảnh của hội viên thỏa điều kiện trên.
 - Không thỏa: `404` *"Không tìm thấy thông tin hội viên trong hệ thống. Vui lòng kiểm tra lại mã hoặc số điện thoại."* (ở tra cứu/check-in) hoặc *"Không tìm thấy hội viên."* (ở ảnh đại diện F2).
@@ -903,9 +910,15 @@ Phản hồi thêm trường `scope`: `"BRANCH"` hoặc `"CHAIN"`, và `branch` 
 // feature/branch/service/BranchAccessService.java (S3-30)
 /** true khi hội viên có gói toàn chuỗi TIME hoặc SESSION ở ACTIVE hoặc FROZEN (BR-F18-07). */
 public boolean canServeVisitingMember(Long memberId)
+
+/**
+ * true khi canServeVisitingMember(memberId), hoặc hôm nay (giờ Việt Nam) hội viên có buổi PT BOOKED tại branchId
+ * bằng gói PT ACTIVE dùng được ở chi nhánh đó (BR-F18-07, BR-F4.8).
+ */
+public boolean canServeVisitingMemberAt(Long memberId, Long branchId)
 ```
 
-Gọi từ `CheckinService` (F4), `MemberService` (F2, ảnh đại diện), `ClassBookingService` (F8). Gộp trước các issue đó.
+`CheckinService` (F4) và `MemberService` (F2, ảnh đại diện) gọi `canServeVisitingMemberAt`; `ClassBookingService` (F8) gọi `canServeVisitingMember`, vì gói PT không đặt được lớp nhóm. Gộp trước các issue đó.
 
 ---
 

@@ -110,6 +110,8 @@ beforeEach(() => {
   vi.spyOn(memberPtApi, 'trainers').mockResolvedValue([
     { id: 3, fullName: 'Lê Văn Huấn', specialties: 'Giảm cân' },
   ])
+  vi.spyOn(memberPtApi, 'myMemberships').mockResolvedValue([])
+  vi.spyOn(memberPtApi, 'branches').mockResolvedValue([])
   vi.spyOn(memberPtApi, 'availabilities').mockResolvedValue([
     { id: 1, dayOfWeek: 1, startTime: '08:00:00', endTime: '12:00:00' },
   ])
@@ -789,5 +791,40 @@ describe('buổi PT của hội viên M-03', () => {
     await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
     await waitFor(() => expect(book).toHaveBeenCalledWith(3, '2099-01-05T10:00:00+07:00'))
     expect(screen.queryByText('Nhập ngày hợp lệ, năm gồm 4 chữ số.')).not.toBeInTheDocument()
+  })
+
+  it('TC-F9.2.1-15a: gói PT toàn chuỗi hiện ô chọn chi nhánh và chọn CN02 thì tải HLV CN02; gói riêng thì ẩn ô chọn', async () => {
+    const user = userEvent.setup()
+
+    // Ca 1: chỉ có gói PT riêng một chi nhánh -> không hiện ô chọn chi nhánh
+    vi.spyOn(memberPtApi, 'myMemberships').mockResolvedValue([
+      { packageType: 'PT', branchId: 1, status: 'ACTIVE' },
+    ])
+    const localView = render(<MemberPtPage />)
+    await screen.findByRole('combobox', { name: 'Huấn luyện viên' })
+    expect(screen.queryByRole('combobox', { name: 'Chi nhánh' })).not.toBeInTheDocument()
+    localView.unmount()
+
+    // Ca 2: có gói PT toàn chuỗi ACTIVE -> hiện ô chọn chi nhánh và chọn CN02 tải HLV CN02
+    vi.spyOn(memberPtApi, 'myMemberships').mockResolvedValue([
+      { packageType: 'PT', branchId: null, status: 'ACTIVE' },
+    ])
+    vi.spyOn(memberPtApi, 'branches').mockResolvedValue([
+      { id: 1, name: 'Chi nhánh Bách Khoa' },
+      { id: 2, name: 'Chi nhánh Cầu Giấy' },
+    ])
+    const trainersSpy = vi
+      .spyOn(memberPtApi, 'trainers')
+      .mockResolvedValueOnce([{ id: 3, fullName: 'Lê Văn Huấn', specialties: 'Giảm cân' }])
+      .mockResolvedValueOnce([{ id: 9, fullName: 'Nguyễn Minh CN02', specialties: 'Tăng cơ' }])
+
+    render(<MemberPtPage />)
+    const branchSelect = await screen.findByRole('combobox', { name: 'Chi nhánh' })
+    await user.click(branchSelect)
+    await user.click(await screen.findByTitle('Chi nhánh Cầu Giấy'))
+
+    await waitFor(() => expect(trainersSpy).toHaveBeenLastCalledWith(2))
+    await user.click(await screen.findByRole('combobox', { name: 'Huấn luyện viên' }))
+    expect(await screen.findByTitle('Nguyễn Minh CN02 · Tăng cơ')).toBeInTheDocument()
   })
 })

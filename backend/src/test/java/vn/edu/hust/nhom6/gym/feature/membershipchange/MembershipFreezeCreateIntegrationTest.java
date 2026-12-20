@@ -463,7 +463,7 @@ class MembershipFreezeCreateIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F15.1.1-04b: Gói đang có chuyển nhượng PENDING bị từ chối tạo bảo lưu 422")
+    @DisplayName("TC-F15.1.1-11a: Gói đang có chuyển nhượng PENDING bị từ chối tạo bảo lưu 422")
     void rejectFreezeWhenPendingTransferExists() throws Exception {
         Long membershipId = createMembership(memberCn1Id, timePkgId, "TIME", cn01, "ACTIVE",
             TODAY.minusDays(5), TODAY.plusDays(60), null, 0);

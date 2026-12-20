@@ -48,11 +48,22 @@ public class PublicPackageService {
      */
     public List<PublicPackageDto> listActive() {
         return branches.findActiveDefaultBranchId()
-            .map(branchId -> packages.search(false, branchId, null, PackageStatus.ACTIVE, Pageable.unpaged())
-                .stream()
-                .sorted(DISPLAY_ORDER)
-                .map(PackageMapper::publicView)
-                .toList())
+            .map(this::listActiveForBranch)
             .orElse(List.of());
+    }
+
+    /**
+     * Gói ACTIVE dùng được tại một chi nhánh (gói riêng của chi nhánh đó và gói toàn chuỗi) cho hội viên đã đăng nhập
+     * trên cổng hội viên (F7, AC-F7.4.1-09). Chi nhánh đã ngừng hoạt động thì trả danh sách rỗng.
+     */
+    public List<PublicPackageDto> listActiveForBranch(Long branchId) {
+        if (branchId == null || !branches.isActive(branchId)) {
+            return List.of();
+        }
+        return packages.search(false, branchId, null, PackageStatus.ACTIVE, Pageable.unpaged())
+            .stream()
+            .sorted(DISPLAY_ORDER)
+            .map(PackageMapper::publicView)
+            .toList();
     }
 }

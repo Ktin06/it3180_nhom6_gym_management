@@ -302,7 +302,7 @@ class MembershipTransferCreateIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F15.4.1-05b: Chặn tạo hai chuyển nhượng PENDING cùng loại trỏ tới cùng một người nhận (422)")
+    @DisplayName("TC-F15.4.1-11a: Chặn tạo hai chuyển nhượng PENDING cùng loại trỏ tới cùng một người nhận (422)")
     void rejectSecondPendingTransferToSameRecipient() throws Exception {
         Long m1 = createMembership(fromMemberId, timePkgId, "TIME", cn01, "ACTIVE",
             TODAY.minusDays(10), TODAY.plusDays(60), null);

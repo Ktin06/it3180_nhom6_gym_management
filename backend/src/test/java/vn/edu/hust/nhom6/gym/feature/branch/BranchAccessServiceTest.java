@@ -75,7 +75,7 @@ class BranchAccessServiceTest {
     }
 
     @Test
-    @DisplayName("TC-F18.7.2-03a: chỉ có gói riêng, gói toàn chuỗi UPCOMING/PENDING/EXPIRED, hoặc gói PT toàn chuỗi → false")
+    @DisplayName("TC-F18.7.2-03a: chỉ có gói riêng, gói toàn chuỗi UPCOMING/PENDING/EXPIRED, hoặc gói PT toàn chuỗi không có buổi hôm nay → false")
     void branchOnlyOrNonActiveOrPtChainDenied() {
         Long localOnly = sale.member("HV818005", "0988180005", cn01, "ACTIVE");
         Long localPkg = sale.pkg("LCL1", "TIME", null, 500_000, cn01, "ACTIVE");
@@ -105,6 +105,7 @@ class BranchAccessServiceTest {
         assertThat(access.canServeVisitingMember(pendingChain)).isFalse();
         assertThat(access.canServeVisitingMember(expiredChain)).isFalse();
         assertThat(access.canServeVisitingMember(ptChain)).isFalse();
+        assertThat(access.canServeVisitingMemberAt(ptChain, cn02)).isFalse();
         assertThat(access.canServeVisitingMember(null)).isFalse();
         assertThat(access.canServeVisitingMember(999_999L)).isFalse();
     }

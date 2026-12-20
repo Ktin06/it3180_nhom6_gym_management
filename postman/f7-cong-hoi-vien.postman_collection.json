@@ -9,6 +9,36 @@
       "name": "Mua gói – US-F7.4.1 (chạy tuần tự)",
       "item": [
         {
+          "name": "US-F7.4.1 AC-09 200 – Danh sách gói mua được theo chi nhánh gốc",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/packages",
+            "description": "Trả gói ACTIVE thuộc chi nhánh gốc của hội viên và gói toàn chuỗi.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{memberToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('trả mảng gói mua được', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "US-F7.4.1 KB 201 – Gửi yêu cầu mua",
           "request": {
             "method": "POST",

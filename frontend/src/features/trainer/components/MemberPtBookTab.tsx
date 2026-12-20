@@ -1,8 +1,13 @@
 import { Alert, Button, Card, Empty, Input, Select, Skeleton, Space, Typography } from 'antd'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { displayClock, INVALID_DATE_TEXT, isIsoDate } from '../../../services/time-text'
 import { useRemoteQuery } from '../../../services/use-remote-query'
-import { memberPtApi, type PtAvailability, type PtTrainerOption } from '../api/member-pt-api'
+import {
+  memberPtApi,
+  type PtAvailability,
+  type PtBranchOption,
+  type PtTrainerOption,
+} from '../api/member-pt-api'
 import { trainerApiDetailMessage } from '../api/trainer-api'
 import { useMemberPtActions } from '../member-pt-actions'
 import { MemberPtNotices } from './MemberPtNotices'
@@ -118,10 +123,60 @@ function BookingForm({ trainer }: { trainer: PtTrainerOption }) {
 }
 
 export function MemberPtBookTab() {
-  const trainers = useRemoteQuery(memberPtApi.trainers, undefined)
+  const [hasChainPt, setHasChainPt] = useState(false)
+  const [branches, setBranches] = useState<PtBranchOption[]>([])
+  const [selectedBranchId, setSelectedBranchId] = useState<number | undefined>()
+  const trainers = useRemoteQuery(memberPtApi.trainers, undefined as number | undefined)
   const { actions, ledger } = useMemberPtActions()
+
+  useEffect(() => {
+    let active = true
+    memberPtApi
+      .myMemberships()
+      .then((items) => {
+        if (!active) return
+        const chainPt = items.some(
+          (m) => m.packageType === 'PT' && m.status === 'ACTIVE' && m.branchId === null,
+        )
+        setHasChainPt(chainPt)
+        if (!chainPt) return
+        return memberPtApi.branches().then((list) => {
+          if (active) setBranches(list)
+        })
+      })
+      .catch(() => {
+        if (active) setHasChainPt(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  function handleBranchChange(branchId: number | undefined) {
+    setSelectedBranchId(branchId)
+    trainers.changeQuery(branchId)
+  }
+
   // Huấn luyện viên đã chọn từ trước mà không còn trong danh sách thì coi như chưa chọn.
   const selected = trainers.data?.find((trainer) => trainer.id === ledger.draft.trainerId)
+
+  const branchPicker = hasChainPt && branches.length > 0 && (
+    <div className="feature-filter">
+      <label htmlFor="pt-branch">Chi nhánh</label>
+      <Select
+        id="pt-branch"
+        size="large"
+        allowClear
+        placeholder="Chi nhánh gốc của tôi"
+        value={selectedBranchId}
+        onChange={handleBranchChange}
+        options={branches.map((branch) => ({
+          value: branch.id,
+          label: branch.name,
+        }))}
+      />
+    </div>
+  )
 
   function content() {
     if (trainers.loading) return <Skeleton active />
@@ -160,6 +215,7 @@ export function MemberPtBookTab() {
 
   return (
     <Space orientation="vertical" size={12} style={{ width: '100%' }}>
+      {branchPicker}
       {content()}
       {/* Chưa mở form của huấn luyện viên nào (kể cả khi danh sách tải lỗi) thì kết quả hiện ở đây. */}
       {!selected && ledger.notices.length > 0 && <MemberPtNotices />}

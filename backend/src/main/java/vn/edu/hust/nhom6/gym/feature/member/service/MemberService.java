@@ -213,7 +213,7 @@ public class MemberService {
         } else if (!actor.isOwner()) {
             Long staffBranchId = staff.requireBranchId(actor.userId());
             if (!staffBranchId.equals(member.getHomeBranchId())
-                    && !branchAccess.canServeVisitingMember(member.getId())) {
+                    && !branchAccess.canServeVisitingMemberAt(member.getId(), staffBranchId)) {
                 throw notFound();
             }
         }

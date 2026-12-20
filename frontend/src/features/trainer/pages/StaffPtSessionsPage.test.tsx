@@ -211,7 +211,7 @@ describe('quản lý buổi PT tại quầy và buổi quá hạn M-06 (F9)', ()
     expect(api.confirmPtSession).not.toHaveBeenCalled()
     await user.click(await screen.findByRole('button', { name: 'Xác nhận' }))
     expect(api.confirmPtSession).toHaveBeenCalledWith(299)
-    expect(await screen.findByText(/Còn 7 buổi/)).toBeInTheDocument()
+    expect(await screen.findByText(/Còn 7 buổi \(Đang hoạt động\)\./)).toBeInTheDocument()
 
     await user.click(await screen.findByRole('button', { name: 'Hội viên vắng' }))
     expect(api.noShowPtSession).not.toHaveBeenCalled()

@@ -6,6 +6,15 @@ export interface PtTrainerOption {
   fullName: string
   specialties: string | null
 }
+export interface PtBranchOption {
+  id: number
+  name: string
+}
+export interface PtMembershipSummary {
+  packageType: string
+  branchId: number | null
+  status: string
+}
 export interface PtAvailability {
   id: number
   dayOfWeek: number
@@ -22,7 +31,14 @@ export interface MemberPtSession {
 }
 
 export const memberPtApi = {
-  trainers: async () => (await http.get<PtTrainerOption[]>('/trainers')).data,
+  trainers: async (branchId?: number) =>
+    (
+      await http.get<PtTrainerOption[]>('/trainers', {
+        params: branchId !== undefined ? { branchId } : undefined,
+      })
+    ).data,
+  myMemberships: async () => (await http.get<PtMembershipSummary[]>('/me/memberships')).data,
+  branches: async () => (await http.get<PtBranchOption[]>('/public/class-branches')).data,
   availabilities: async (trainerId: number) =>
     (await http.get<PtAvailability[]>(`/trainers/${trainerId}/availabilities`)).data,
   book: async (trainerId: number, startAt: string) => {

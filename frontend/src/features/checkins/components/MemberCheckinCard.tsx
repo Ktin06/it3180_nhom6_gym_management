@@ -37,6 +37,11 @@ export function MemberCheckinCard({
   const isInactive = member.status === 'INACTIVE'
   const conflict = isConflictError(checkinError)
   const homeBranchName = member.homeBranchName?.trim()
+  const visitingBranchLabel = homeBranchName
+    ? /^chi nhánh\b/i.test(homeBranchName)
+      ? `Hội viên ${homeBranchName}`
+      : `Hội viên chi nhánh ${homeBranchName}`
+    : null
 
   return (
     <Card
@@ -49,9 +54,9 @@ export function MemberCheckinCard({
               {isInactive ? 'Ngừng hoạt động' : 'Đang hoạt động'}
             </Tag>
             {member.isCurrentlyCheckedIn && <Tag color="processing">Đang tập hôm nay</Tag>}
-            {homeBranchName && (
+            {visitingBranchLabel && (
               <Tag color="purple" className="checkin-visiting-tag">
-                {`Hội viên chi nhánh ${homeBranchName}`}
+                {visitingBranchLabel}
               </Tag>
             )}
           </Space>
