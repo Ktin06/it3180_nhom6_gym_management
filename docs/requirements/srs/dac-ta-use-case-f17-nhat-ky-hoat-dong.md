@@ -174,7 +174,7 @@ F17 cũng là nơi liệt kê **những thay đổi S9 nào phải ghi** (mục 
 
 #### C. Luồng sự kiện chính
 1. Người dùng mở M-17 `/nhat-ky`. Mặc định hiện 7 ngày gần nhất (theo ngày Việt Nam), mới nhất trước, 20 dòng một trang.
-2. Người dùng chọn bộ lọc: người thao tác, bảng (`entity`), hành động (`action`), từ ngày – đến ngày; chủ chuỗi chọn thêm chi nhánh.
+2. Người dùng chọn bộ lọc: người thao tác, bảng (`entity`), hành động (`action`), từ ngày – đến ngày; chủ chuỗi lọc chi nhánh bằng ô chọn chi nhánh chung trên thanh trên (không có ô riêng trong bộ lọc; chọn "Toàn chuỗi" thì hiện mọi chi nhánh — BR-F18-14).
 3. Hệ thống kiểm định dạng (E1) và quyền (E2).
 4. Hệ thống giới hạn phạm vi theo vai trò (BR-F17-06), áp bộ lọc (BR-F17-07).
 5. Hệ thống trả `200` với danh sách phân trang (`PageResponse`). Mỗi dòng có: thời điểm (giờ Việt Nam), người thao tác (họ tên, vai trò; "Hệ thống" nếu rỗng), chi nhánh, hành động, bảng, mã bản ghi, tóm tắt thay đổi. Màn rộng dưới 640px (tối thiểu 360px) thì mỗi dòng hiện thành một thẻ, không cuộn ngang.

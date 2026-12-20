@@ -2,13 +2,17 @@ import { App } from 'antd'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '../../../auth/AuthContext'
 import { ROLES, type Role } from '../../../auth/roles'
 import { menuForRole } from '../../../layouts/staff-menu'
 import { canOpen } from '../../../routes/route-access'
 import { checkinsApi } from '../../checkins/api/checkins'
+import type { MembersGateway, MemberSummary } from '../../members/types/member'
+import { mockPackagesApi } from '../../packages/api/mock-packages'
+import { SellPackagePage } from '../../packages/pages/SellPackagePage'
+import type { PackageSalesGateway } from '../../packages/types/sale'
 import type {
   DashboardBranch,
   DashboardGateway,
@@ -138,28 +142,83 @@ function createDashboardStub(overrides: Partial<DashboardGateway> = {}): Dashboa
   }
 }
 
-function SellPackageProbe() {
-  const location = useLocation()
-  return (
-    <div data-testid="sell-package-probe">
-      <span data-testid="probe-search">{location.search}</span>
-      <span data-testid="probe-state">{JSON.stringify(location.state ?? null)}</span>
-    </div>
-  )
+function createSellPackageDeps() {
+  const mai: MemberSummary = {
+    id: 15,
+    memberCode: 'HV000015',
+    fullName: 'Trần Thị Mai',
+    phone: '0987654321',
+    email: null,
+    status: 'ACTIVE',
+    homeBranchId: 1,
+    hasAvatar: false,
+  }
+  const members: Pick<MembersGateway, 'list'> = {
+    list: vi.fn().mockImplementation(async (query) => {
+      const matches =
+        !query.keyword ||
+        mai.memberCode.toLowerCase() === query.keyword.trim().toLowerCase() ||
+        mai.fullName.toLowerCase().includes(query.keyword.trim().toLowerCase())
+      const content = matches ? [mai] : []
+      return {
+        content,
+        page: 0,
+        size: 10,
+        totalElements: content.length,
+        totalPages: content.length > 0 ? 1 : 0,
+      }
+    }),
+  }
+  const sales: PackageSalesGateway = {
+    listMemberships: vi.fn().mockResolvedValue([
+      {
+        id: 78,
+        packageId: 3,
+        packageName: 'Gói Tập 10 Buổi',
+        packageType: 'SESSION',
+        branchId: 1,
+        status: 'ACTIVE',
+        startDate: '2026-10-12',
+        endDate: '2026-12-10',
+        totalSessions: 10,
+        remainingSessions: 0,
+        renewalStartDate: '2026-11-21',
+      },
+    ]),
+    createInvoice: vi.fn().mockResolvedValue({
+      invoiceId: 188,
+      invoiceCode: 'HD000188',
+      membershipId: 177,
+      memberId: 15,
+      packageId: 3,
+      packageName: 'Gói 10 buổi',
+      subtotal: 650000,
+      discount: 0,
+      total: 650000,
+      status: 'PENDING',
+      membershipStatus: 'PENDING',
+      startDate: '2026-11-21',
+      endDate: '2027-01-19',
+    }),
+  }
+  return { members, packages: mockPackagesApi, sales }
 }
 
 function renderDashboard({
   role = 'RECEPTIONIST',
   api = createDashboardStub(),
   loadAvatar = vi.fn().mockResolvedValue(new Blob(['img'], { type: 'image/png' })),
+  sellDeps = createSellPackageDeps(),
 }: {
   role?: Role
   api?: DashboardGateway
   loadAvatar?: (memberId: number) => Promise<Blob>
+  sellDeps?: ReturnType<typeof createSellPackageDeps>
 } = {}) {
   return {
     api,
     loadAvatar,
+    sellDeps,
     ...render(
       <AuthContext.Provider value={makeAuthValue(role)}>
         <MemoryRouter initialEntries={['/dashboard']}>
@@ -169,7 +228,16 @@ function renderDashboard({
                 path="/dashboard"
                 element={<DashboardPage api={api} loadAvatar={loadAvatar} />}
               />
-              <Route path="/ban-goi" element={<SellPackageProbe />} />
+              <Route
+                path="/ban-goi"
+                element={
+                  <SellPackagePage
+                    members={sellDeps.members}
+                    packages={sellDeps.packages}
+                    sales={sellDeps.sales}
+                  />
+                }
+              />
             </Routes>
           </App>
         </MemoryRouter>
@@ -214,16 +282,16 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
 
   it('TC-F6.1.1-02b: KB2 – chủ chuỗi tải chi nhánh từ API (gồm chi nhánh thứ 3 / INACTIVE), chưa chọn thì không gọi 4 API số liệu; sau khi chọn mới gọi đủ 4 API kèm branchId', async () => {
     const user = userEvent.setup()
-    const branchesMock = vi.fn().mockResolvedValue([
-      ...sampleBranches,
-      { id: 5, code: 'CN05', name: 'Chi nhánh Đống Đa', status: 'INACTIVE' },
-    ])
+    const branchesMock = vi
+      .fn()
+      .mockResolvedValue([
+        ...sampleBranches,
+        { id: 5, code: 'CN05', name: 'Chi nhánh Đống Đa', status: 'INACTIVE' },
+      ])
     const api = createDashboardStub({ branches: branchesMock })
     renderDashboard({ role: 'SUPER_ADMIN', api })
 
-    expect(
-      await screen.findByText(/chọn chi nhánh để xem Dashboard/i),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(/chọn chi nhánh để xem Dashboard/i)).toBeInTheDocument()
     await waitFor(() => expect(branchesMock).toHaveBeenCalledOnce())
     expect(api.stats).not.toHaveBeenCalled()
     expect(api.hourlyCheckins).not.toHaveBeenCalled()
@@ -257,9 +325,9 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     expect(within(chart).getByTestId('hour-bar-21:00')).toHaveTextContent('0')
   })
 
-  it('TC-F6.4.1-06a: KB1 – bảng gói sắp hết hiển thị đúng lý do, số ngày, số buổi gói SESSION và nút Gia hạn chuyển sang /ban-goi kèm hội viên điền sẵn', async () => {
+  it('TC-F6.4.1-06a: KB1 – bảng gói sắp hết hiển thị đúng lý do, số ngày, số buổi gói SESSION, ghim cột nút bên phải và bấm Gia hạn mở trang bán gói thật kèm hội viên chọn sẵn', async () => {
     const user = userEvent.setup()
-    renderDashboard({ role: 'RECEPTIONIST' })
+    const { sellDeps } = renderDashboard({ role: 'RECEPTIONIST' })
 
     const expiringSection = await screen.findByTestId('expiring-memberships-section')
     expect(within(expiringSection).getByText('Sắp hết buổi')).toBeInTheDocument()
@@ -271,11 +339,43 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     const renewBtn = within(expiringSection).getByRole('button', {
       name: /Gia hạn cho Trần Thị Mai/i,
     })
+    expect(renewBtn.closest('.ant-table-cell-fix-end')).not.toBeNull()
+    expect(within(expiringSection).getByRole('columnheader', { name: 'Thao tác' })).toHaveClass(
+      'ant-table-cell-fix-end',
+    )
+
     await user.click(renewBtn)
 
-    expect(await screen.findByTestId('sell-package-probe')).toBeInTheDocument()
-    expect(screen.getByTestId('probe-search')).toBeEmptyDOMElement()
-    expect(screen.getByTestId('probe-state')).toHaveTextContent('"memberCode":"HV000015"')
+    expect(
+      await screen.findByRole('heading', { name: 'Bán và gia hạn gói tập' }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Tìm hội viên')).toHaveValue('HV000015')
+    await waitFor(() =>
+      expect(sellDeps.members.list).toHaveBeenCalledWith({
+        page: 0,
+        size: 10,
+        status: 'ACTIVE',
+        keyword: 'HV000015',
+      }),
+    )
+    await waitFor(() => expect(sellDeps.sales.listMemberships).toHaveBeenCalledWith(15))
+    expect(await screen.findByRole('button', { name: 'Chọn HV000015' })).toHaveTextContent(
+      'Đang chọn',
+    )
+    expect(await screen.findByText('Gói Tập 10 Buổi')).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: 'Chọn gói SESSION-10' }))
+    expect(screen.getByText('Gia hạn nối tiếp')).toBeInTheDocument()
+    expect(screen.getByText(/Ngày bắt đầu dự kiến: 21\/11\/2026/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /Tạo hóa đơn/ }))
+    await waitFor(() =>
+      expect(sellDeps.sales.createInvoice).toHaveBeenCalledWith({
+        memberId: 15,
+        items: [{ itemType: 'PACKAGE', packageId: 3 }],
+      }),
+    )
+    expect(await screen.findByText('HD000188')).toBeInTheDocument()
   })
 
   it('TC-F6.5.1-01b, TC-F6.5.1-02a: KB1 – bảng lượt check-in mới nhất hiển thị giờ VN, ảnh chỉ tải khi hasAvatar=true, tag Đang tập / Đã về và check-out nhanh gọi checkinsApi.checkout rồi tải lại dashboard', async () => {
@@ -304,6 +404,10 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     const checkoutBtn = within(latestSection).getByRole('button', {
       name: /Check-out nhanh cho Trần Thị Mai/i,
     })
+    expect(checkoutBtn.closest('.ant-table-cell-fix-end')).not.toBeNull()
+    expect(within(latestSection).getByRole('columnheader', { name: 'Thao tác' })).toHaveClass(
+      'ant-table-cell-fix-end',
+    )
     await user.click(checkoutBtn)
 
     await waitFor(() => expect(checkoutSpy).toHaveBeenCalledWith(345))
@@ -342,7 +446,9 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     ).not.toBeInTheDocument()
 
     const adminExpiring = screen.getByTestId('expiring-memberships-section')
-    expect(within(adminExpiring).queryByRole('button', { name: /Gia hạn/i })).not.toBeInTheDocument()
+    expect(
+      within(adminExpiring).queryByRole('button', { name: /Gia hạn/i }),
+    ).not.toBeInTheDocument()
   })
 
   it('US-F6.1.1 E1: lỗi tải API dashboard hiện đúng câu detail và cho phép thử lại', async () => {

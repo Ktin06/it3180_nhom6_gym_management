@@ -230,6 +230,10 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
     - **Given** Gói TIME `ACTIVE` có bảo lưu `APPROVED` từ 10/12 đến 24/12; hôm nay 05/12
     - **When** Hội viên đặt lớp ngày 12/12 (F8), hoặc đặt buổi PT ngày 12/12 với gói PT đang có kỳ bảo lưu (F9)
     - **Then** Trả `422`; đặt lớp ngày 25/12 thì được
+  - **AC-F15.2.1-11: Gói SESSION hết buổi trước kỳ bảo lưu không bị đóng băng và không dời ngược gói nối tiếp** (BR-F15-04, BR-F15-06)
+    - **Given** Gói SESSION `ACTIVE` đã có bảo lưu `APPROVED` và một gói SESSION `UPCOMING` nối tiếp; hội viên tập hết buổi (`remaining_sessions = 0`) trước ngày bảo lưu nên gói nối tiếp đã được kéo về ngày mai
+    - **When** (a) Tác vụ nền chạy vào ngày `from_date` của kỳ bảo lưu; hoặc (b) Quản lý bấm "Kết thúc bảo lưu" trên gói SESSION đã còn `0` buổi
+    - **Then** (a) Tác vụ nền bỏ qua không đóng băng gói SESSION còn `0` buổi, để gói cũ chuyển `EXPIRED` và gói nối tiếp lên `ACTIVE`; (b) Kết thúc bảo lưu không dời ngược ngày của gói nối tiếp (`start_date` và số ngày hiệu lực giữ nguyên)
 
 ---
 
@@ -244,7 +248,7 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
 
 #### B. Hậu điều kiện
 - **Hủy yêu cầu `PENDING`:** `status = CANCELLED`. Gói không đổi.
-- **Kết thúc sớm yêu cầu `APPROVED`:** xem BR-F15-06 (chưa bắt đầu hoặc bắt đầu hôm nay thì `CANCELLED`; đang giữa kỳ thì sửa `to_date`). Gói về `ACTIVE`, `end_date` bớt số ngày bảo lưu chưa dùng, gói nối tiếp dời ngược lại đúng số ngày đó. Ghi nhật ký (BR-F15-13).
+- **Kết thúc sớm yêu cầu `APPROVED`:** xem BR-F15-06 (chưa bắt đầu hoặc bắt đầu hôm nay thì `CANCELLED`; đang giữa kỳ thì sửa `to_date`). Gói về `ACTIVE`, `end_date` bớt số ngày bảo lưu chưa dùng, gói nối tiếp dời ngược lại đúng số ngày đó (trừ trường hợp gói đang bảo lưu là gói `SESSION` đã hết buổi `remaining_sessions = 0` thì giữ nguyên ngày của gói nối tiếp). Ghi nhật ký (BR-F15-13).
 
 #### C. Luồng sự kiện chính
 1. Nhân viên chọn yêu cầu, bấm "Hủy" (yêu cầu chờ) hoặc "Kết thúc bảo lưu" (yêu cầu đã duyệt).
@@ -325,6 +329,7 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
   - Gói SESSION, PT hết buổi (BR-F15-07): *"Gói tập đã hết buổi, không thể chuyển nhượng."*
   - Còn lịch lớp hoặc buổi PT `BOOKED` của gói (BR-F15-07): *"Vui lòng hủy các lịch đã đặt của gói trước khi chuyển nhượng."*
   - Người nhận trùng người chuyển, hoặc hồ sơ không `ACTIVE` (BR-F15-08): *"Người nhận không hợp lệ."*
+  - Gói riêng một chi nhánh nhưng người nhận thuộc chi nhánh khác (BR-F15-08): *"Người nhận phải thuộc cùng chi nhánh với gói tập."*
   - Người nhận đã có gói cùng loại, cùng phạm vi chi nhánh ở `ACTIVE`, `FROZEN`, `UPCOMING` hoặc `PENDING` (BR-F15-08): *"Người nhận đã có gói cùng loại."*
 
 #### E. Quy tắc nghiệp vụ liên quan
@@ -378,6 +383,10 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
     - **Given** Gói hợp lệ để chuyển nhượng; một hóa đơn phí chuyển nhượng `PENDING`
     - **When** Chủ chuỗi gửi tạo chuyển nhượng; chủ chuỗi gửi thu tiền hóa đơn phí
     - **Then** Cả hai trả `403`; không có yêu cầu mới, hóa đơn vẫn `PENDING`
+  - **AC-F15.4.1-10: Gói riêng chi nhánh chỉ chuyển cho hội viên cùng chi nhánh** (BR-F15-08)
+    - **Given** Gói TIME riêng CN01 đang `ACTIVE` và một gói TIME toàn chuỗi đang `ACTIVE`; người nhận là hội viên `ACTIVE` thuộc CN02
+    - **When** Nhân viên tạo chuyển nhượng từng gói cho hội viên CN02
+    - **Then** Gói riêng CN01 bị từ chối `422` (*"Người nhận phải thuộc cùng chi nhánh với gói tập."*), gói toàn chuỗi tạo thành công `201`
 
 ---
 
@@ -443,6 +452,10 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
     - **Given** Chuyển nhượng `PENDING`; hồ sơ người nhận chuyển `INACTIVE`
     - **When** Lễ tân thu phí, rồi hủy hóa đơn
     - **Then** Thu phí trả `422`; sau khi hủy hóa đơn, chuyển nhượng `CANCELLED`, gói cũ `ACTIVE`
+  - **AC-F15.5.1-07: Đặt thêm lịch trong lúc chờ thu phí** (BR-F15-07, BR-F15-10)
+    - **Given** Chuyển nhượng `PENDING` của gói TIME hoặc PT; sau khi tạo chuyển nhượng, người chuyển đặt thêm một buổi lớp nhóm chưa kết thúc (cùng phạm vi chi nhánh) hoặc buổi PT `BOOKED` trên gói đó
+    - **When** Lễ tân thu phí hóa đơn chuyển nhượng
+    - **Then** Trả `422` (*"Vui lòng hủy các lịch đã đặt của gói trước khi chuyển nhượng."*), không có phiếu thu; hóa đơn và chuyển nhượng giữ `PENDING` để hủy lịch trước rồi thu lại
 
 ---
 
@@ -478,13 +491,13 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
 - **BR-F15-01:** Chỉ bảo lưu gói `ACTIVE`. Gói SESSION, PT có `remaining_sessions = 0` thì không bảo lưu. Kiểm cả lúc tạo và lúc duyệt ([Bản chốt phạm vi](../ban-chot-pham-vi.md) dòng 88; ADR 0005 mục 31).
 - **BR-F15-02:** Mỗi lần bảo lưu N ngày, N = `to_date − from_date + 1`, trong khoảng `FREEZE_MIN_DAYS`–`FREEZE_MAX_DAYS` (mặc định 7–30). `from_date` từ hôm nay (giờ Việt Nam) đến `end_date` của gói.
 - **BR-F15-03:** Mỗi gói bảo lưu tối đa `FREEZE_MAX_TIMES` lần (mặc định 2), đếm bằng `freeze_count` (tăng khi duyệt). Mỗi gói chỉ một bảo lưu tại một thời điểm: không tạo yêu cầu mới khi còn yêu cầu `PENDING` (409), hoặc yêu cầu `APPROVED` có `to_date ≥ hôm nay` (422).
-- **BR-F15-04:** Duyệt thì cộng N vào `end_date` của gói, và vào `start_date`, `end_date` của gói `UPCOMING` cùng loại, cùng phạm vi chi nhánh nối tiếp, trong cùng giao dịch (ADR 0005 mục 15). Gói ở `FROZEN` từ `from_date` đến hết `to_date`, sau đó về `ACTIVE`.
+- **BR-F15-04:** Duyệt thì cộng N vào `end_date` của gói, và vào `start_date`, `end_date` của gói `UPCOMING` cùng loại, cùng phạm vi chi nhánh nối tiếp, trong cùng giao dịch (ADR 0005 mục 15). Gói ở `FROZEN` từ `from_date` đến hết `to_date`, sau đó về `ACTIVE`; riêng gói `SESSION` đã còn `0` buổi (`remaining_sessions = 0`) thì tác vụ nền bỏ qua không đóng băng.
 - **BR-F15-05:** Không bảo lưu khi hội viên còn `class_bookings` `BOOKED` hoặc `pt_sessions` `BOOKED` của gói rơi vào khoảng bảo lưu. Kiểm cả lúc tạo và lúc duyệt (chốt 01/12).
-- **BR-F15-06:** Kết thúc yêu cầu `APPROVED` có `from_date ≥ hôm nay` (chưa bắt đầu, hoặc bắt đầu đúng hôm nay): yêu cầu `CANCELLED`, `end_date` của gói và gói nối tiếp bớt đủ N ngày, gói về `ACTIVE`. Kết thúc khi `from_date < hôm nay ≤ to_date`: `to_date` = hôm qua (luôn `≥ from_date`), `end_date` bớt số ngày chưa dùng (`to_date cũ − hôm nay + 1`). Lần bảo lưu đã duyệt vẫn tính vào `freeze_count`. (trưởng nhóm chốt 01/12: trả lại ngày chưa dùng)
-- **BR-F15-07:** Chỉ chuyển nhượng gói `ACTIVE`, không có bảo lưu `PENDING` hoặc đang hiệu lực, còn ít nhất `TRANSFER_MIN_DAYS` ngày (`end_date − hôm nay + 1 ≥ TRANSFER_MIN_DAYS`, mặc định 30), gói SESSION, PT còn ít nhất 1 buổi, không còn lịch lớp hoặc buổi PT `BOOKED`, không có chuyển nhượng `PENDING` khác ([Bản chốt phạm vi](../ban-chot-pham-vi.md) dòng 89).
-- **BR-F15-08:** Người nhận phải có hồ sơ hội viên `ACTIVE`, khác người chuyển, và chưa có gói cùng loại, cùng phạm vi chi nhánh ở `ACTIVE`, `FROZEN`, `UPCOMING`, `PENDING` (giữ BR-F3-10). Chuyển nhượng do nhân viên tạo, không cần quản lý duyệt; `approved_by` ghi người tạo. (trưởng nhóm chốt 01/12)
+- **BR-F15-06:** Kết thúc yêu cầu `APPROVED` có `from_date ≥ hôm nay` (chưa bắt đầu, hoặc bắt đầu đúng hôm nay): yêu cầu `CANCELLED`, `end_date` của gói và gói nối tiếp bớt đủ N ngày (trừ gói `SESSION` đã hết buổi thì không dời ngược gói nối tiếp), gói về `ACTIVE`. Kết thúc khi `from_date < hôm nay ≤ to_date`: `to_date` = hôm qua (luôn `≥ from_date`), `end_date` bớt số ngày chưa dùng (`to_date cũ − hôm nay + 1`), tương tự không dời ngược gói nối tiếp nếu gói `SESSION` đã hết buổi. Lần bảo lưu đã duyệt vẫn tính vào `freeze_count`. (trưởng nhóm chốt 01/12: trả lại ngày chưa dùng)
+- **BR-F15-07:** Chỉ chuyển nhượng gói `ACTIVE`, không có bảo lưu `PENDING` hoặc đang hiệu lực, còn ít nhất `TRANSFER_MIN_DAYS` ngày (`end_date − hôm nay + 1 ≥ TRANSFER_MIN_DAYS`, mặc định 30), gói SESSION, PT còn ít nhất 1 buổi, không còn lịch lớp chưa kết thúc (`end_at > now`, lọc theo chi nhánh của gói nếu gói riêng chi nhánh) hoặc buổi PT `BOOKED`, không có chuyển nhượng `PENDING` khác ([Bản chốt phạm vi](../ban-chot-pham-vi.md) dòng 89).
+- **BR-F15-08:** Người nhận phải có hồ sơ hội viên `ACTIVE`, khác người chuyển, thuộc cùng chi nhánh nếu gói chuyển là gói riêng một chi nhánh (gói toàn chuỗi không ràng buộc chi nhánh người nhận), và chưa có gói cùng loại, cùng phạm vi chi nhánh ở `ACTIVE`, `FROZEN`, `UPCOMING`, `PENDING` (giữ BR-F3-10). Chuyển nhượng do nhân viên tạo, không cần quản lý duyệt; `approved_by` ghi người tạo. (trưởng nhóm chốt 01/12)
 - **BR-F15-09:** Phí = `TRANSFER_FEE` đọc lúc tạo, server tính (S7). Hóa đơn phí không áp mã giảm giá F14 (`discount_amount = 0`); F14 từ chối mã trên hóa đơn có dòng `TRANSFER_FEE`. Hóa đơn phí bắt buộc gắn một hội viên ([Bản chốt phạm vi](../ban-chot-pham-vi.md) dòng 128); hóa đơn gắn với **người nhận**. (trưởng nhóm chốt 01/12)
-- **BR-F15-10:** Hóa đơn phí `PAID` thì, trong cùng giao dịch: kiểm lại BR-F15-07 về số buổi; gói cũ `TRANSFERRED`; gói mới cho người nhận như bảng mục 3.5 F; chuyển nhượng `COMPLETED`. Hết buổi giữa chừng thì không nhận phí, hủy yêu cầu và hóa đơn.
+- **BR-F15-10:** Hóa đơn phí `PAID` thì, trong cùng giao dịch: kiểm lại BR-F15-07 về số buổi và lịch lớp/PT còn treo `BOOKED`; gói cũ `TRANSFERRED`; gói mới cho người nhận như bảng mục 3.5 F; chuyển nhượng `COMPLETED`. Hết buổi giữa chừng thì không nhận phí, hủy yêu cầu và hóa đơn; còn lịch `BOOKED` thì trả `422` yêu cầu hủy lịch trước và giữ hóa đơn `PENDING`.
 - **BR-F15-11:** Hóa đơn phí `CANCELLED` thì chuyển nhượng `CANCELLED`, gói cũ giữ nguyên. Người nhận ngừng hoạt động trước khi thu phí thì lễ tân hủy hóa đơn (UC-F15.5 A3). Hóa đơn phí lập tại quầy (`COUNTER`) không tự hủy theo `PENDING_INVOICE_TTL_DAYS` (tác vụ đó chỉ cho `MEMBER_PORTAL`, F7).
 - **BR-F15-12:** Lễ tân, quản lý chỉ thao tác gói có `branch_id` = chi nhánh mình, hoặc gói toàn chuỗi của hội viên có `home_branch_id` = chi nhánh mình. Ngoài phạm vi trả `404`. Chủ chuỗi xem mọi chi nhánh và chỉ được duyệt, từ chối, kết thúc bảo lưu sớm; chủ chuỗi tạo yêu cầu bảo lưu, tạo chuyển nhượng hoặc thu phí trả `403` (BR-F18-05, chốt lại 02/12). Chỉ quản lý, chủ chuỗi duyệt, từ chối, kết thúc bảo lưu sớm (S3).
 - **BR-F15-14:** Không đặt lớp nhóm hoặc buổi PT mới vào ngày nằm trong kỳ bảo lưu `APPROVED` của gói (kể cả kỳ chưa bắt đầu). F8, F9 kiểm khi đặt (mục 6).

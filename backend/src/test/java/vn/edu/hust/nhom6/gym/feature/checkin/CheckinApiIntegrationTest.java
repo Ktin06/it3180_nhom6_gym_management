@@ -151,7 +151,8 @@ class CheckinApiIntegrationTest {
         }
         search(c.reception(), null).andExpect(status().isBadRequest());
         search(c.reception(), "HV".repeat(11)).andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.detail").exists());
+            .andExpect(jsonPath("$.errors['search.keyword']")
+                .value("Vui lòng nhập mã hội viên hợp lệ (ví dụ: HV000123) hoặc số điện thoại 10 chữ số."));
     }
 
     @Test
@@ -187,6 +188,19 @@ class CheckinApiIntegrationTest {
         checkin(c.as(c.manager, UserRole.BRANCH_MANAGER), hv.memberId()).andExpect(status().isCreated());
         assertThat(jdbc.queryForObject("SELECT created_by FROM checkins WHERE member_id = ?", Long.class,
             hv.memberId())).isEqualTo(c.manager);
+    }
+
+    @Test
+    @DisplayName("TC-F4.1.1-06b: S3 – nhân viên chưa có chi nhánh làm việc hợp lệ nhận 403 kèm câu báo riêng ở cả tra cứu và check-in")
+    void staffWithoutBranchGetsSpecificForbiddenMessage() throws Exception {
+        c.time(hv.memberId());
+        jdbc.update("DELETE FROM staff WHERE user_id = ?", c.receptionist);
+        search(c.reception(), code(hv.memberId()))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.detail").value("Nhân viên chưa có chi nhánh làm việc hợp lệ."));
+        checkin(c.reception(), hv.memberId())
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.detail").value("Nhân viên chưa có chi nhánh làm việc hợp lệ."));
     }
 
     // ------------------------------------------------------------------------------------------------

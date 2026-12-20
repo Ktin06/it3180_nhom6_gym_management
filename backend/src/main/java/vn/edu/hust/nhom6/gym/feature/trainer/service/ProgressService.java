@@ -64,10 +64,10 @@ public class ProgressService {
         LocalDate end = to != null ? to : vnTime.today();
         LocalDate start = from != null ? from : end.minusDays(DEFAULT_DAYS - 1L);
         if (start.isAfter(end)) {
-            throw new InvalidRequestException("Ngày bắt đầu không được sau ngày kết thúc.");
+            throw InvalidRequestException.ofField("from", "Ngày bắt đầu không được sau ngày kết thúc.");
         }
         if (ChronoUnit.DAYS.between(start, end) + 1 > MAX_DAYS) {
-            throw new InvalidRequestException("Khoảng thời gian xem tiến độ tối đa " + MAX_DAYS + " ngày.");
+            throw InvalidRequestException.ofField("to", "Khoảng thời gian xem tiến độ tối đa " + MAX_DAYS + " ngày.");
         }
         MemberRow member = lookup.findMember(memberId)
             .orElseThrow(() -> new NotFoundException(TrainerStudentAccess.MEMBER_NOT_FOUND));

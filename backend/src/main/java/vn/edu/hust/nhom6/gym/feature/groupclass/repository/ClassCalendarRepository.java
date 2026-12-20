@@ -61,11 +61,11 @@ public class ClassCalendarRepository {
     }
 
     /** Mọi trạng thái, gồm COMPLETED: màn quản lý cần mở điểm danh và xem sĩ số (BR-F8.1-03). */
-    public List<ManagementSession> managementSessions(Long branch, OffsetDateTime start, OffsetDateTime end) {
+    public List<ManagementSession> managementSessions(boolean owner, Long branch, OffsetDateTime start, OffsetDateTime end) {
         return classes.rows("SELECT " + SESSION_COLUMNS + ",s.capacity," + OCCUPIED_COUNT + " occupied "
             + SESSION_TABLES + " WHERE " + DATE_RANGE
-            + " AND b.status='ACTIVE' AND (:branch::bigint IS NULL OR s.branch_id=:branch)" + ORDERED,
-            dates(start, end).addValue("branch", branch).getValues(), ManagementSession.class);
+            + " AND (:owner OR b.status='ACTIVE') AND (:branch::bigint IS NULL OR s.branch_id=:branch)" + ORDERED,
+            dates(start, end).addValue("owner", owner).addValue("branch", branch).getValues(), ManagementSession.class);
     }
 
     public List<CalendarSession> trainerSessions(long actorId, long branch, OffsetDateTime start, OffsetDateTime end) {

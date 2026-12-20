@@ -56,8 +56,8 @@ public class MemberController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER','RECEPTIONIST','MEMBER')")
-    @Operation(summary = "Xem hồ sơ hội viên; ngoài phạm vi trả 404, TRAINER tạm chưa được phép")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER','RECEPTIONIST','TRAINER','MEMBER')")
+    @Operation(summary = "Xem hồ sơ hội viên; ngoài phạm vi trả 404, TRAINER chỉ xem học viên mình dạy (cùng CN không dạy 403, khác CN 404)")
     public MemberDetailResponse detail(Authentication auth,
             @PathVariable @Positive(message = "ID hội viên phải lớn hơn 0") Long id) {
         return members.detail(CurrentUser.from(auth), id);
@@ -73,8 +73,8 @@ public class MemberController {
     }
 
     @GetMapping(value = "/{id}/avatar", produces = MediaType.IMAGE_JPEG_VALUE)
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER','RECEPTIONIST','MEMBER')")
-    @Operation(summary = "Xem ảnh đại diện hội viên (image/jpeg); cho phép lễ tân/quản lý chi nhánh khác xem khi hội viên có gói toàn chuỗi (BR-F18-07), chưa có ảnh trả 404")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','BRANCH_MANAGER','RECEPTIONIST','TRAINER','MEMBER')")
+    @Operation(summary = "Xem ảnh đại diện hội viên (image/jpeg); cho phép lễ tân/quản lý chi nhánh khác xem khi hội viên có gói toàn chuỗi (BR-F18-07) và huấn luyện viên xem ảnh học viên mình dạy, chưa có ảnh trả 404")
     public ResponseEntity<byte[]> getAvatar(Authentication auth,
             @PathVariable @Positive(message = "ID hội viên phải lớn hơn 0") Long id) {
         byte[] content = avatars.getAvatar(CurrentUser.from(auth), id);
