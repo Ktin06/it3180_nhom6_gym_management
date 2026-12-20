@@ -1,13 +1,17 @@
 import { App } from 'antd'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '../../../auth/AuthContext'
 import { ROLES, type Role } from '../../../auth/roles'
+import { BranchContext } from '../../../hooks/useSelectedBranch'
+import { BranchProvider } from '../../../layouts/BranchProvider'
+import { BranchSwitcher } from '../../../layouts/BranchSwitcher'
 import { menuForRole } from '../../../layouts/staff-menu'
 import { canOpen } from '../../../routes/route-access'
+import { http } from '../../../services/http'
 import { checkinsApi } from '../../checkins/api/checkins'
 import type { MembersGateway, MemberSummary } from '../../members/types/member'
 import { mockPackagesApi } from '../../packages/api/mock-packages'
@@ -21,7 +25,7 @@ import type {
   HourlyCheckin,
   LatestCheckin,
 } from '../types/dashboard'
-import { DashboardPage } from './DashboardPage'
+import { DASHBOARD_REFRESH_INTERVAL_MS, DashboardPage } from './DashboardPage'
 
 const sampleBranches: DashboardBranch[] = [
   { id: 1, code: 'CN01', name: 'Chi nhánh Bách Khoa', status: 'ACTIVE' },
@@ -204,17 +208,80 @@ function createSellPackageDeps() {
   return { members, packages: mockPackagesApi, sales }
 }
 
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (reason: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
+function makeBranchContext(branchId: number | null) {
+  return {
+    branchId,
+    branches: [],
+    owner: true,
+    isChain: branchId === null,
+    loading: false,
+    needsSingleBranch: () => branchId === null,
+    selectBranch: () => {},
+    reload: () => {},
+  }
+}
+
 function renderDashboard({
   role = 'RECEPTIONIST',
   api = createDashboardStub(),
   loadAvatar = vi.fn().mockResolvedValue(new Blob(['img'], { type: 'image/png' })),
   sellDeps = createSellPackageDeps(),
+  selectedBranchId = null,
+  withBranchSwitcher = false,
+  refreshIntervalMs = DASHBOARD_REFRESH_INTERVAL_MS,
 }: {
   role?: Role
   api?: DashboardGateway
   loadAvatar?: (memberId: number) => Promise<Blob>
   sellDeps?: ReturnType<typeof createSellPackageDeps>
+  selectedBranchId?: number | null
+  withBranchSwitcher?: boolean
+  refreshIntervalMs?: number
 } = {}) {
+  const routes = (
+    <Routes>
+      <Route
+        path="/dashboard"
+        element={
+          <DashboardPage api={api} loadAvatar={loadAvatar} refreshIntervalMs={refreshIntervalMs} />
+        }
+      />
+      <Route
+        path="/ban-goi"
+        element={
+          <SellPackagePage
+            members={sellDeps.members}
+            packages={sellDeps.packages}
+            sales={sellDeps.sales}
+          />
+        }
+      />
+    </Routes>
+  )
+
+  const content = withBranchSwitcher ? (
+    <BranchProvider>
+      <BranchSwitcher />
+      {routes}
+    </BranchProvider>
+  ) : role === 'SUPER_ADMIN' ? (
+    <BranchContext.Provider value={makeBranchContext(selectedBranchId)}>
+      {routes}
+    </BranchContext.Provider>
+  ) : (
+    routes
+  )
+
   return {
     api,
     loadAvatar,
@@ -222,24 +289,7 @@ function renderDashboard({
     ...render(
       <AuthContext.Provider value={makeAuthValue(role)}>
         <MemoryRouter initialEntries={['/dashboard']}>
-          <App>
-            <Routes>
-              <Route
-                path="/dashboard"
-                element={<DashboardPage api={api} loadAvatar={loadAvatar} />}
-              />
-              <Route
-                path="/ban-goi"
-                element={
-                  <SellPackagePage
-                    members={sellDeps.members}
-                    packages={sellDeps.packages}
-                    sales={sellDeps.sales}
-                  />
-                }
-              />
-            </Routes>
-          </App>
+          <App>{content}</App>
         </MemoryRouter>
       </AuthContext.Provider>,
     ),
@@ -248,6 +298,7 @@ function renderDashboard({
 
 describe('DashboardPage (F6 – S2-12.2)', () => {
   afterEach(() => {
+    vi.useRealTimers()
     vi.restoreAllMocks()
   })
 
@@ -280,29 +331,38 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     expect(within(expiringCard).getByText('4')).toBeInTheDocument()
   })
 
-  it('TC-F6.1.1-02b: KB2 – chủ chuỗi tải chi nhánh từ API (gồm chi nhánh thứ 3 / INACTIVE), chưa chọn thì không gọi 4 API số liệu; sau khi chọn mới gọi đủ 4 API kèm branchId', async () => {
-    const user = userEvent.setup()
-    const branchesMock = vi
-      .fn()
-      .mockResolvedValue([
+  it('TC-F6.1.1-02b, TC-F18.4.1-02b: KB2 – chủ chuỗi dùng ô chọn chi nhánh chung trên thanh trên; đang chọn Toàn chuỗi thì nhắc và chưa gọi API, chọn CN02 hoặc chi nhánh INACTIVE thì tự gọi đủ 4 API kèm branchId', async () => {
+    vi.spyOn(http, 'get').mockResolvedValue({
+      data: [
         ...sampleBranches,
         { id: 5, code: 'CN05', name: 'Chi nhánh Đống Đa', status: 'INACTIVE' },
-      ])
-    const api = createDashboardStub({ branches: branchesMock })
-    renderDashboard({ role: 'SUPER_ADMIN', api })
+      ],
+    })
+    const api = createDashboardStub()
+    renderDashboard({ role: 'SUPER_ADMIN', api, withBranchSwitcher: true })
 
-    expect(await screen.findByText(/chọn chi nhánh để xem Dashboard/i)).toBeInTheDocument()
-    await waitFor(() => expect(branchesMock).toHaveBeenCalledOnce())
+    expect(
+      await screen.findByText('Chọn một chi nhánh trên thanh trên để xem trang này.'),
+    ).toBeInTheDocument()
+    expect(api.branches).not.toHaveBeenCalled()
     expect(api.stats).not.toHaveBeenCalled()
     expect(api.hourlyCheckins).not.toHaveBeenCalled()
     expect(api.expiringMemberships).not.toHaveBeenCalled()
     expect(api.latestCheckins).not.toHaveBeenCalled()
 
-    const branchSelect = screen.getByRole('combobox', { name: /Chọn chi nhánh/i })
-    await user.click(branchSelect)
-    expect(await screen.findByText(/Chi nhánh Cầu Giấy \(CN02\)/i)).toBeInTheDocument()
-    const inactiveOption = await screen.findByText(/Chi nhánh Đống Đa \(CN05\) – Ngừng hoạt động/i)
-    await user.click(inactiveOption)
+    await screen.findByRole('option', { name: 'Chi nhánh Cầu Giấy (CN02)' })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Chi nhánh đang xem' }), {
+      target: { value: '2' },
+    })
+
+    await waitFor(() => expect(api.stats).toHaveBeenCalledWith(2))
+    expect(api.hourlyCheckins).toHaveBeenCalledWith(2)
+    expect(api.expiringMemberships).toHaveBeenCalledWith({ branchId: 2, limit: 10 })
+    expect(api.latestCheckins).toHaveBeenCalledWith({ branchId: 2, limit: 10 })
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Chi nhánh đang xem' }), {
+      target: { value: '5' },
+    })
 
     await waitFor(() => expect(api.stats).toHaveBeenCalledWith(5))
     expect(api.hourlyCheckins).toHaveBeenCalledWith(5)
@@ -434,10 +494,7 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     unmount()
 
     const adminApi = createDashboardStub()
-    renderDashboard({ role: 'SUPER_ADMIN', api: adminApi })
-    const branchSelect = screen.getByRole('combobox', { name: /Chọn chi nhánh/i })
-    await user.click(branchSelect)
-    await user.click(await screen.findByText(/Chi nhánh Bách Khoa/i))
+    renderDashboard({ role: 'SUPER_ADMIN', api: adminApi, selectedBranchId: 1 })
 
     const adminLatest = await screen.findByTestId('latest-checkins-section')
     await waitFor(() => expect(within(adminLatest).getByText('Đang tập')).toBeInTheDocument())
@@ -451,7 +508,7 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('US-F6.1.1 E1: lỗi tải API dashboard hiện đúng câu detail và cho phép thử lại', async () => {
+  it('TC-F6.1.1-02c: E1 – lỗi một API khi chưa có số liệu thì ẩn cả 4 ô KPI, không hiện số 0 giả, bấm Thử lại thì tải thành công', async () => {
     const user = userEvent.setup()
     const statsMock = vi
       .fn()
@@ -462,29 +519,125 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     renderDashboard({ role: 'RECEPTIONIST', api })
 
     expect(await screen.findByText('Không tìm thấy chi nhánh.')).toBeInTheDocument()
+    expect(screen.queryByTestId('kpi-currently-in-gym')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('kpi-today-checkins')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('kpi-today-revenue')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('kpi-expiring-packages')).not.toBeInTheDocument()
+    expect(screen.queryByText(/0\s*₫/)).not.toBeInTheDocument()
+
     await user.click(screen.getByRole('button', { name: /Thử lại/i }))
 
     await waitFor(() => expect(statsMock).toHaveBeenCalledTimes(2))
     expect(await screen.findByTestId('kpi-currently-in-gym')).toHaveTextContent('7')
   })
 
-  it('US-F6.1.1 E2: lỗi tải danh sách chi nhánh cho chủ chuỗi hiện thông báo và nút thử lại', async () => {
-    const user = userEvent.setup()
-    const branchesMock = vi
+  it('TC-F6.1.1-01e: tự tải lại âm thầm mỗi 30 giây không làm nháy màn hình và dừng khi tab bị ẩn', async () => {
+    vi.useFakeTimers()
+    const secondStats = deferred<DashboardStats>()
+    const statsMock = vi
       .fn()
-      .mockRejectedValueOnce(axiosProblem(500, 'Không tải được danh sách chi nhánh.'))
-      .mockResolvedValueOnce(sampleBranches)
-    const api = createDashboardStub({ branches: branchesMock })
+      .mockResolvedValueOnce(sampleStats)
+      .mockImplementationOnce(() => secondStats.promise)
+      .mockResolvedValueOnce({ ...sampleStats, currentlyInGym: 11 })
+    const api = createDashboardStub({ stats: statsMock })
 
-    renderDashboard({ role: 'SUPER_ADMIN', api })
+    let visibility: DocumentVisibilityState = 'visible'
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => visibility,
+    })
 
-    expect(await screen.findByText('Không tải được danh sách chi nhánh.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /Thử lại/i }))
+    renderDashboard({ role: 'RECEPTIONIST', api })
+    await act(async () => {
+      await Promise.resolve()
+    })
 
-    await waitFor(() => expect(branchesMock).toHaveBeenCalledTimes(2))
-    const branchSelect = screen.getByRole('combobox', { name: /Chọn chi nhánh/i })
-    await user.click(branchSelect)
-    expect(await screen.findByText(/Chi nhánh Bách Khoa \(CN01\)/i)).toBeInTheDocument()
+    expect(screen.getByTestId('kpi-currently-in-gym')).toHaveTextContent('7')
+    expect(statsMock).toHaveBeenCalledTimes(1)
+
+    await act(async () => {
+      vi.advanceTimersByTime(DASHBOARD_REFRESH_INTERVAL_MS)
+      await Promise.resolve()
+    })
+    expect(statsMock).toHaveBeenCalledTimes(2)
+    // Đang tự tải lại nền vẫn giữ nguyên số liệu hiện tại, không làm nháy về skeleton.
+    expect(screen.getByTestId('kpi-currently-in-gym')).toHaveTextContent('7')
+
+    await act(async () => {
+      secondStats.resolve({ ...sampleStats, currentlyInGym: 9 })
+      await Promise.resolve()
+    })
+    expect(screen.getByTestId('kpi-currently-in-gym')).toHaveTextContent('9')
+
+    // Ẩn tab -> dừng tự tải lại.
+    visibility = 'hidden'
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      vi.advanceTimersByTime(DASHBOARD_REFRESH_INTERVAL_MS * 2)
+      await Promise.resolve()
+    })
+    expect(statsMock).toHaveBeenCalledTimes(2)
+
+    // Hiện tab lại -> tiếp tục tự tải lại theo chu kỳ 30 giây.
+    visibility = 'visible'
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      vi.advanceTimersByTime(DASHBOARD_REFRESH_INTERVAL_MS)
+      await Promise.resolve()
+    })
+    expect(statsMock).toHaveBeenCalledTimes(3)
+    expect(screen.getByTestId('kpi-currently-in-gym')).toHaveTextContent('11')
+  })
+
+  it('TC-F6.5.1-02c: giữ nút Check-out khóa tới khi bảng tải lại xong để không gửi check-out trùng lần hai', async () => {
+    const user = userEvent.setup()
+    const reloadLatest = deferred<LatestCheckin[]>()
+    const latestMock = vi
+      .fn()
+      .mockResolvedValueOnce(sampleLatestCheckins)
+      .mockImplementationOnce(() => reloadLatest.promise)
+    const api = createDashboardStub({ latestCheckins: latestMock })
+    const checkoutSpy = vi.spyOn(checkinsApi, 'checkout').mockResolvedValue({
+      checkinId: 345,
+      checkedOutAt: '2026-11-21T03:35:00Z',
+      durationMinutes: 45,
+      message: 'Check-out thành công. Hẹn gặp lại quý hội viên!',
+    })
+
+    renderDashboard({ role: 'RECEPTIONIST', api })
+
+    const latestSection = await screen.findByTestId('latest-checkins-section')
+    const checkoutBtn = within(latestSection).getByRole('button', {
+      name: /Check-out nhanh cho Trần Thị Mai/i,
+    })
+    await user.click(checkoutBtn)
+
+    await waitFor(() => expect(checkoutSpy).toHaveBeenCalledOnce())
+    await waitFor(() => expect(latestMock).toHaveBeenCalledTimes(2))
+    expect(await screen.findByTestId('checkout-notice')).toHaveTextContent(/Check-out thành công/i)
+
+    // API check-out đã xong nhưng bảng vẫn đang tải lại -> nút vẫn phải khóa.
+    expect(checkoutBtn).toBeDisabled()
+    fireEvent.click(checkoutBtn)
+    expect(checkoutSpy).toHaveBeenCalledOnce()
+
+    await act(async () => {
+      reloadLatest.resolve([
+        {
+          ...sampleLatestCheckins[0],
+          status: 'CHECKED_OUT',
+          checkedOutAt: '2026-11-21T03:35:00Z',
+          durationMinutes: 45,
+        },
+        sampleLatestCheckins[1],
+      ])
+    })
+
+    await waitFor(() =>
+      expect(
+        within(latestSection).queryByRole('button', { name: /Check-out nhanh cho Trần Thị Mai/i }),
+      ).not.toBeInTheDocument(),
+    )
   })
 
   it('TC-F6.1.1-04b: S3 – route /dashboard và menu Dashboard (F6) mở đúng cho RECEPTIONIST, BRANCH_MANAGER, SUPER_ADMIN', () => {

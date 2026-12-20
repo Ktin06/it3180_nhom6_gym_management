@@ -17,6 +17,7 @@ import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
 import vn.edu.hust.nhom6.gym.common.time.VnTime;
 import vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.PaymentConfirmationDto.CompletedTransferDto;
+import vn.edu.hust.nhom6.gym.feature.invoice.entity.InvoiceStatus;
 import vn.edu.hust.nhom6.gym.feature.invoice.repository.InvoiceRepository;
 import vn.edu.hust.nhom6.gym.feature.member.entity.Member;
 import vn.edu.hust.nhom6.gym.feature.member.repository.MemberRepository;
@@ -102,6 +103,14 @@ public class MembershipTransferCompletionService {
                 if (inv.isPending()) {
                     inv.cancel();
                     invoices.saveAndFlush(inv);
+                    auditLogs.record(
+                        AuditLogService.CANCEL,
+                        "invoices",
+                        inv.getId(),
+                        inv.getBranchId(),
+                        Map.of("status", InvoiceStatus.PENDING.name(), "total", inv.getTotal()),
+                        Map.of("status", InvoiceStatus.CANCELLED.name())
+                    );
                 }
             });
         }
@@ -148,9 +157,10 @@ public class MembershipTransferCompletionService {
             "membership_transfers",
             transfer.getId(),
             branchId,
-            Map.of("status", TransferStatus.PENDING.name(), "fromMembershipStatus", oldStatus.name()),
+            Map.of("status", TransferStatus.PENDING.name(), "fromMembershipStatus", oldStatus.name(),
+                "membershipEndDate", from.getEndDate().toString()),
             Map.of("status", TransferStatus.COMPLETED.name(), "fromMembershipStatus", MembershipStatus.TRANSFERRED.name(),
-                "toMembershipId", newMembership.getId())
+                "toMembershipId", newMembership.getId(), "membershipEndDate", newMembership.getEndDate().toString())
         );
 
         return new CompletedTransferDto(transfer.getId(), newMembership.getId());

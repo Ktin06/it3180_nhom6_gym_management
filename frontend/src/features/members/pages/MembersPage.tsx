@@ -3,6 +3,7 @@ import { Alert, App, Button, Input, Select, Space, Table, Tag } from 'antd'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { AuthContext } from '../../../auth/AuthContext'
 import { canManageMembers } from '../../../auth/roles'
+import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import type { Status } from '../../../services/list-types'
 import { errorMessage } from '../../../services/api-error'
 import { DemoNotice } from '../../../components/DemoNotice'
@@ -16,8 +17,12 @@ const initialQuery: MemberQuery = { page: 0, size: 20 }
 
 export function MembersPage({ api = membersApi }: { api?: MembersGateway }) {
   const { message } = App.useApp()
-  const canManageAccount = canManageMembers(useContext(AuthContext)?.user?.role)
-  const list = useRemoteQuery(api.list, initialQuery)
+  const auth = useContext(AuthContext)
+  const canManageAccount = canManageMembers(auth?.user?.role)
+  const { branchId: selectedBranchId, owner: ownerFromBranch } = useSelectedBranch()
+  const isOwner = auth?.user?.role === 'SUPER_ADMIN' || ownerFromBranch
+  const effectiveBranchId = isOwner && selectedBranchId !== null ? selectedBranchId : undefined
+  const list = useRemoteQuery(api.list, { ...initialQuery, branchId: effectiveBranchId })
   const [keyword, setKeyword] = useState('')
   const [editing, setEditing] = useState<MemberDetail | null>()
   const [openAccountForm, setOpenAccountForm] = useState(false)
@@ -48,6 +53,12 @@ export function MembersPage({ api = membersApi }: { api?: MembersGateway }) {
     },
     [],
   )
+
+  useEffect(() => {
+    if (list.query.branchId !== effectiveBranchId) {
+      list.changeQuery({ ...list.query, branchId: effectiveBranchId, page: 0 })
+    }
+  }, [effectiveBranchId, list])
 
   useEffect(() => {
     if (pageOutOfRange) list.changeQuery({ ...list.query, page: lastPage })
