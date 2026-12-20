@@ -10,12 +10,12 @@ export function PackageReportTable({
   data?: PackageReportDto
   loading?: boolean
 }) {
-  const totals = data?.totals ?? {
-    packageRevenue: 0,
-    productRevenue: 0,
-    transferFeeRevenue: 0,
-    total: 0,
-  }
+  const totals = data?.totals
+  const hasOtherRevenue = Boolean(
+    totals &&
+    data.rows.length === 0 &&
+    (totals.productRevenue > 0 || totals.transferFeeRevenue > 0 || totals.total > 0),
+  )
 
   return (
     <div>
@@ -26,7 +26,11 @@ export function PackageReportTable({
         scroll={{ x: 820 }}
         pagination={false}
         locale={{
-          emptyText: loading ? 'Đang tải báo cáo theo gói…' : 'Không có số liệu trong kỳ đã chọn.',
+          emptyText: loading
+            ? 'Đang tải báo cáo theo gói…'
+            : hasOtherRevenue
+              ? 'Không bán gói tập nào trong kỳ đã chọn.'
+              : 'Không có số liệu trong kỳ đã chọn.',
         }}
         columns={[
           { title: 'Mã gói', dataIndex: 'packageCode', width: 120 },
@@ -65,24 +69,28 @@ export function PackageReportTable({
           },
         ]}
       />
-      <div className="report-totals-grid" aria-label="Tổng doanh thu theo loại">
-        <div className="report-total-item">
-          <span className="report-total-label">Gói tập</span>
-          <span className="report-total-amount">{formatReportVnd(totals.packageRevenue)}</span>
+      {totals && (
+        <div className="report-totals-grid" aria-label="Tổng doanh thu theo loại">
+          <div className="report-total-item">
+            <span className="report-total-label">Gói tập</span>
+            <span className="report-total-amount">{formatReportVnd(totals.packageRevenue)}</span>
+          </div>
+          <div className="report-total-item">
+            <span className="report-total-label">Bán hàng</span>
+            <span className="report-total-amount">{formatReportVnd(totals.productRevenue)}</span>
+          </div>
+          <div className="report-total-item">
+            <span className="report-total-label">Phí chuyển nhượng</span>
+            <span className="report-total-amount">
+              {formatReportVnd(totals.transferFeeRevenue)}
+            </span>
+          </div>
+          <div className="report-total-item is-grand">
+            <span className="report-total-label">Tổng cộng</span>
+            <span className="report-total-amount">{formatReportVnd(totals.total)}</span>
+          </div>
         </div>
-        <div className="report-total-item">
-          <span className="report-total-label">Bán hàng</span>
-          <span className="report-total-amount">{formatReportVnd(totals.productRevenue)}</span>
-        </div>
-        <div className="report-total-item">
-          <span className="report-total-label">Phí chuyển nhượng</span>
-          <span className="report-total-amount">{formatReportVnd(totals.transferFeeRevenue)}</span>
-        </div>
-        <div className="report-total-item is-grand">
-          <span className="report-total-label">Tổng cộng</span>
-          <span className="report-total-amount">{formatReportVnd(totals.total)}</span>
-        </div>
-      </div>
+      )}
     </div>
   )
 }

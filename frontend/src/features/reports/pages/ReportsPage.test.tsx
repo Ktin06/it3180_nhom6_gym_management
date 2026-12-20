@@ -328,4 +328,73 @@ describe('màn hình báo cáo nâng cao M-16 (F16)', () => {
     expect(screen.getByText('66,7%').closest('strong')).not.toBeNull()
     expect(screen.getByText('75,0%').closest('strong')).toBeNull()
   })
+
+  it('TC-F16.1.1-04c, TC-F16.1.1-07c: kỳ chỉ bán hàng hoặc chuyển nhượng không hiện câu Không có số liệu và vẫn hiện đúng tổng tiền', async () => {
+    const api = createMockReportsApi()
+    vi.spyOn(api, 'packages').mockResolvedValueOnce({
+      branch: { id: 1, code: 'CN01', name: 'Cơ sở 1' },
+      from: '2026-12-01',
+      to: '2026-12-02',
+      generatedAt: '2026-12-02T03:00:00Z',
+      rows: [],
+      totals: {
+        packageRevenue: 0,
+        productRevenue: 60000,
+        transferFeeRevenue: 0,
+        total: 60000,
+      },
+    })
+
+    renderReportsPage('BRANCH_MANAGER', { api, todayVn: '2026-12-02' })
+
+    expect(await screen.findByText('Không bán gói tập nào trong kỳ đã chọn.')).toBeInTheDocument()
+    expect(screen.getByText('Không có doanh thu gói tập trong kỳ đã chọn.')).toBeInTheDocument()
+    expect(screen.queryByText('Không có số liệu trong kỳ đã chọn.')).not.toBeInTheDocument()
+    expect(screen.getAllByText('60.000 đ')).toHaveLength(2)
+  })
+
+  it('TC-F16.1.2-05b: tải báo cáo lỗi (lần đầu hoặc khi tải lại) ẩn bảng, biểu đồ và không hiện 0 đ giả', async () => {
+    const user = userEvent.setup()
+    const api = createMockReportsApi()
+    const pkgSpy = vi
+      .spyOn(api, 'packages')
+      .mockRejectedValueOnce(axiosProblem(500, 'Không tải được báo cáo theo gói.'))
+      .mockResolvedValueOnce({
+        branch: { id: 1, code: 'CN01', name: 'Cơ sở 1' },
+        from: '2026-12-01',
+        to: '2026-12-02',
+        generatedAt: '2026-12-02T03:00:00Z',
+        rows: [
+          {
+            packageId: 1,
+            packageCode: 'GYM1M',
+            packageName: 'Gym 1 tháng',
+            packageType: 'TIME',
+            quantity: 1,
+            grossAmount: 500000,
+            discountAmount: 0,
+            revenue: 500000,
+          },
+        ],
+        totals: { packageRevenue: 500000, productRevenue: 0, transferFeeRevenue: 0, total: 500000 },
+      })
+      .mockRejectedValueOnce(axiosProblem(503, 'Dịch vụ báo cáo tạm gián đoạn.'))
+
+    renderReportsPage('BRANCH_MANAGER', { api, todayVn: '2026-12-02' })
+
+    expect(await screen.findByText('Không tải được báo cáo theo gói.')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Tổng doanh thu theo loại')).not.toBeInTheDocument()
+    expect(screen.queryByText(/0 đ/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Không có số liệu trong kỳ đã chọn.')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }))
+    expect((await screen.findAllByText('Gym 1 tháng')).length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByLabelText('Tổng doanh thu theo loại')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Áp dụng' }))
+    expect(await screen.findByText('Dịch vụ báo cáo tạm gián đoạn.')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Tổng doanh thu theo loại')).not.toBeInTheDocument()
+    expect(screen.queryByText('Gym 1 tháng')).not.toBeInTheDocument()
+    expect(pkgSpy).toHaveBeenCalledTimes(3)
+  })
 })
