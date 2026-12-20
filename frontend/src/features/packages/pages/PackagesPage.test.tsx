@@ -248,8 +248,8 @@ describe('danh mục gói', () => {
     const renderWithBranch = (branchId: number | null) => (
       <AuthContext.Provider
         value={{
-          user: { id: 1, email: 'owner@gym.vn', role: 'SUPER_ADMIN', mustChangePassword: false },
-          loading: false,
+          status: 'authenticated',
+          user: { email: 'owner@gym.vn', role: 'SUPER_ADMIN' },
           sessionError: null,
           login: vi.fn(),
           register: vi.fn(),
