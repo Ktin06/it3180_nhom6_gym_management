@@ -387,6 +387,66 @@ class MembershipTransferCreateIntegrationTest {
             .andExpect(status().isNotFound());
     }
 
+    @Test
+    @DisplayName("TC-F15.4.1-04b: Buổi lớp hôm qua còn BOOKED không chặn chuyển nhượng; buổi sắp tới cùng chi nhánh chặn 422")
+    void pastBookedClassDoesNotBlockButUpcomingSameBranchClassBlocks() throws Exception {
+        Long mId = createMembership(fromMemberId, timePkgId, "TIME", cn01, "ACTIVE",
+            TODAY.minusDays(10), TODAY.plusDays(60), null);
+        String auth = JwtTestSupport.bearerToken(receptionistCn1Id, "lt1.f15t@gym.vn", UserRole.RECEPTIONIST);
+
+        // Buổi lớp hôm qua (đã kết thúc) còn BOOKED ở CN01 + buổi sắp tới ở CN02 (khác chi nhánh gói)
+        createClassBooking(fromMemberId, cn01, TODAY.minusDays(1), 8, 9);
+        createClassBooking(fromMemberId, cn02, TODAY.plusDays(2), 8, 9);
+
+        // Không chặn chuyển nhượng gói riêng CN01 -> 201
+        mvc.perform(post("/api/v1/membership-transfers")
+                .header(HttpHeaders.AUTHORIZATION, auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("fromMembershipId", mId, "toMemberId", toMemberId))))
+            .andExpect(status().isCreated());
+
+        // Tạo gói TIME mới khác cho người chuyển khác và có buổi lớp sắp tới ở CN01 -> 422
+        Long member2 = createMember("HV015046", "0915000046", cn01, "Hội viên Lớp Sắp Tới", "ACTIVE");
+        Long m2 = createMembership(member2, timePkgId, "TIME", cn01, "ACTIVE",
+            TODAY.minusDays(10), TODAY.plusDays(60), null);
+        createClassBooking(member2, cn01, TODAY.plusDays(1), 10, 11);
+
+        mvc.perform(post("/api/v1/membership-transfers")
+                .header(HttpHeaders.AUTHORIZATION, auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("fromMembershipId", m2, "toMemberId", toMemberId))))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.detail").value("Vui lòng hủy các lịch đã đặt của gói trước khi chuyển nhượng."));
+    }
+
+    @Test
+    @DisplayName("TC-F15.4.1-10a: Gói riêng CN01 từ chối người nhận CN02 (422); gói toàn chuỗi chuyển cho người nhận CN02 thành công (201)")
+    void branchPackageRejectsOtherBranchRecipientButChainPackageAllows() throws Exception {
+        Long recipientCn2 = createMember("HV015047", "0915000047", cn02, "Hội viên nhận CN2", "ACTIVE");
+        Long branchMembership = createMembership(fromMemberId, timePkgId, "TIME", cn01, "ACTIVE",
+            TODAY.minusDays(10), TODAY.plusDays(60), null);
+        Long chainPkgId = createPackage("F15T_CHAIN", "TIME", 90, null, null);
+        Long chainMembership = createMembership(fromMemberId, chainPkgId, "TIME", null, "ACTIVE",
+            TODAY.minusDays(10), TODAY.plusDays(60), null);
+
+        String auth = JwtTestSupport.bearerToken(receptionistCn1Id, "lt1.f15t@gym.vn", UserRole.RECEPTIONIST);
+
+        // Gói riêng CN01 -> hội viên CN02 => 422
+        mvc.perform(post("/api/v1/membership-transfers")
+                .header(HttpHeaders.AUTHORIZATION, auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("fromMembershipId", branchMembership, "toMemberId", recipientCn2))))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.detail").value("Người nhận phải thuộc cùng chi nhánh với gói tập."));
+
+        // Gói toàn chuỗi -> hội viên CN02 => 201
+        mvc.perform(post("/api/v1/membership-transfers")
+                .header(HttpHeaders.AUTHORIZATION, auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("fromMembershipId", chainMembership, "toMemberId", recipientCn2))))
+            .andExpect(status().isCreated());
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------------------------------
@@ -400,6 +460,10 @@ class MembershipTransferCreateIntegrationTest {
             "invoices",
             "pt_sessions",
             "class_bookings",
+            "class_sessions",
+            "class_schedules",
+            "class_types",
+            "rooms",
             "memberships",
             "packages",
             "audit_logs",
@@ -442,5 +506,28 @@ class MembershipTransferCreateIntegrationTest {
                                      end_date, total_sessions, remaining_sessions, freeze_count, status)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?) RETURNING id
             """, Long.class, memberId, packageId, type, branchId, cn01, start, end, total, remaining, status);
+    }
+
+    private void createClassBooking(Long memberId, Long branchId, LocalDate occurrenceDate, int startHour, int endHour) {
+        Long roomId = jdbc.queryForObject(
+            "INSERT INTO rooms (branch_id, name, capacity) VALUES (?, ?, 20) RETURNING id",
+            Long.class, branchId, "Phòng " + branchId + "-" + occurrenceDate + "-" + startHour);
+        Long classTypeId = jdbc.queryForObject(
+            "INSERT INTO class_types (name) VALUES (?) RETURNING id",
+            Long.class, "Yoga " + branchId + "-" + occurrenceDate + "-" + startHour);
+        Long scheduleId = jdbc.queryForObject("""
+            INSERT INTO class_schedules (branch_id, class_type_id, trainer_id, room_id, day_of_week, start_time, end_time, capacity, valid_from)
+            VALUES (?, ?, ?, ?, ?, '08:00', '09:00', 20, ?) RETURNING id
+            """, Long.class, branchId, classTypeId, trainerStaffId, roomId, occurrenceDate.getDayOfWeek().getValue(), occurrenceDate);
+        OffsetDateTime startAt = occurrenceDate.atTime(startHour, 0)
+            .atZone(ZoneOffset.ofHours(7)).toOffsetDateTime().withOffsetSameInstant(ZoneOffset.UTC);
+        OffsetDateTime endAt = occurrenceDate.atTime(endHour, 0)
+            .atZone(ZoneOffset.ofHours(7)).toOffsetDateTime().withOffsetSameInstant(ZoneOffset.UTC);
+        Long sessionId = jdbc.queryForObject("""
+            INSERT INTO class_sessions (class_schedule_id, branch_id, trainer_id, room_id, class_type_id, occurrence_date, start_at, end_at, capacity, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 20, 'SCHEDULED') RETURNING id
+            """, Long.class, scheduleId, branchId, trainerStaffId, roomId, classTypeId, occurrenceDate, startAt, endAt);
+        jdbc.update("INSERT INTO class_bookings (class_session_id, member_id, created_by, status) VALUES (?, ?, ?, 'BOOKED')",
+            sessionId, memberId, receptionistCn1Id);
     }
 }

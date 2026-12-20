@@ -27,8 +27,8 @@ public class MyShiftController {
     @GetMapping({"/api/v1/hr/my-shifts", "/api/v1/me/shifts"})
     public MyShiftListDto listMine(
             Authentication authentication,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return shiftService.listMine(CurrentUser.from(authentication), from, to);
     }
 }

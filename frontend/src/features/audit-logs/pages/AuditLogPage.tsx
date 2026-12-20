@@ -1,7 +1,8 @@
 import { Alert, Button, Card, Skeleton } from 'antd'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../../auth/useAuth'
 import '../../../components/feature-pages.css'
+import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import { errorMessage } from '../../../services/api-error'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { auditLogsApi } from '../api/audit-logs-api'
@@ -16,10 +17,24 @@ const pageSize = 20
 
 export function AuditLogPage() {
   const { user } = useAuth()
+  const { branchId } = useSelectedBranch()
+  const scopeBranchId = user?.role === 'SUPER_ADMIN' ? (branchId ?? undefined) : undefined
   const [initial] = useState(() => resolveAuditDates())
   const [selected, setSelected] = useState<number>()
-  const initialQuery: AuditLogQuery = { ...initial, page: 0, size: pageSize }
+  const initialQuery: AuditLogQuery = {
+    ...initial,
+    branchId: scopeBranchId,
+    page: 0,
+    size: pageSize,
+  }
   const logs = useRemoteQuery(auditLogsApi.list, initialQuery)
+  const prevBranchRef = useRef(scopeBranchId)
+
+  useEffect(() => {
+    if (prevBranchRef.current === scopeBranchId) return
+    prevBranchRef.current = scopeBranchId
+    logs.changeQuery({ ...logs.query, branchId: scopeBranchId, page: 0 })
+  }, [scopeBranchId, logs])
 
   return (
     <section className="feature-page audit-log-page" aria-labelledby="audit-log-heading">
@@ -29,8 +44,9 @@ export function AuditLogPage() {
       <Card className="audit-log-filter-card">
         <AuditLogFilters
           initial={initial}
-          showBranch={user?.role === 'SUPER_ADMIN'}
-          onApply={(filter) => logs.changeQuery({ ...filter, page: 0, size: pageSize })}
+          onApply={(filter) =>
+            logs.changeQuery({ ...filter, branchId: scopeBranchId, page: 0, size: pageSize })
+          }
         />
       </Card>
       <Card className="audit-log-results">

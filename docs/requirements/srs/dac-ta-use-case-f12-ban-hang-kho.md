@@ -1,7 +1,7 @@
 # Đặc tả Use Case – F12: Bán hàng tại quầy (POS) và kho
 
 > Ghép từ specs/012-f12-ban-hang-kho/ (spec.md, data-model.md, contracts/api.md) ngày 10/12/2026 (S3-06). Từ ngày này file này là bản chuẩn.
-> Ghi chú "research Rn" trỏ tới lý do chọn thiết kế trong [research.md](../../../specs/012-f12-ban-hang-kho/research.md), không ghép vào SRS.
+> Ghi chú "research Rn" trỏ tới lý do chọn thiết kế trong [research.md](../../../specs/012-f12-ban-hang-kho/research.md).
 
 - **Mã chức năng:** F12
 - **Version:** v3 (Mục tiêu)
@@ -32,7 +32,7 @@ Năng lực chính:
 
 Màn hình (kế hoạch Sprint 3 mục 8):
 
-- **M-12a `/kho`:** danh mục sản phẩm, nhập hàng, điều chỉnh, tồn kho, hàng sắp hết, lịch sử kho. Quản lý chi nhánh và chủ chuỗi; tab "Sản phẩm" chỉ chủ chuỗi thêm, sửa, ngừng, mở bán, quản lý chỉ xem. **Lễ tân không vào màn kho** (trưởng nhóm chốt 02/12).
+- **M-12a `/kho`:** danh mục sản phẩm và tồn kho hiển thị chung trong một bảng. Chủ chuỗi và quản lý chi nhánh có thể nhập hàng, điều chỉnh kho, xem hàng sắp hết và lịch sử kho. Chỉ chủ chuỗi được thêm, sửa, ngừng bán và mở bán sản phẩm. **Lễ tân không vào màn kho** (trưởng nhóm chốt 02/12).
 - **M-12b `/ban-hang`:** bán tại quầy. Lễ tân và quản lý chi nhánh. Màn này hiện số tồn của từng món để lễ tân biết còn hàng không (chốt 02/12). Gắn ô nhập mã giảm giá M-14b của F14.
 
 **Vai trò:**
@@ -77,13 +77,13 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 
 #### B. Hậu điều kiện
 - **Tạo:** thêm một dòng `products`, `status = ACTIVE`. Chưa có dòng `inventories` nào; tồn coi như 0 ở mọi chi nhánh đến lần nhập đầu tiên. Ghi nhật ký `CREATE` (BR-F12-14).
-- **Sửa:** các trường được gửi cập nhật; `sku` không đổi. Hóa đơn đã lập giữ giá cũ (BR-F12-03). Ghi nhật ký `UPDATE` với các trường đã đổi.
+- **Sửa:** hệ thống thay toàn bộ ba trường tên (`name`), đơn vị tính (`unit`) và giá bán (`price`). Mã hàng (`sku`) và trạng thái (`status`) không đổi. Hóa đơn đã lập giữ giá cũ (BR-F12-03). Nếu có thay đổi, hệ thống ghi nhật ký `UPDATE` với các trường đã đổi.
 - **Ngừng bán:** `status = INACTIVE`; tồn kho giữ nguyên. Ghi nhật ký `DEACTIVATE`.
 - **Mở bán:** `status = ACTIVE`. Ghi nhật ký `ACTIVATE`.
 - **Thất bại:** không có dòng mới, sản phẩm không đổi.
 
 #### C. Luồng sự kiện chính
-1. Chủ chuỗi mở M-12a, tab "Sản phẩm", bấm "Thêm sản phẩm" và nhập: mã hàng, tên, đơn vị tính (không bắt buộc), giá bán.
+1. Chủ chuỗi mở màn kho M-12a, bấm "Thêm sản phẩm" và nhập mã hàng, tên, đơn vị tính (không bắt buộc) và giá bán.
 2. Hệ thống chuẩn hóa mã hàng (BR-F12-01), kiểm định dạng (E1), quyền (E2).
 3. Hệ thống kiểm mã hàng chưa có (E4) và các quy tắc BR-F12-02 (E5).
 4. Hệ thống lưu, ghi nhật ký, trả `201 Created`.
@@ -92,7 +92,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 - **A1 – Sửa sản phẩm:** chủ chuỗi chọn một sản phẩm, bấm "Sửa", đổi tên, đơn vị hoặc giá. Hệ thống kiểm như bước 2–3 (trừ trùng mã hàng), lưu, trả `200`.
 - **A2 – Ngừng bán, mở bán:** chủ chuỗi bấm "Ngừng bán" hoặc "Mở bán". Sản phẩm ngừng bán không hiện trên màn bán hàng và không lập hóa đơn được (UC-F12.5 E5); vẫn xem tồn và điều chỉnh kho được, để xử lý số hàng còn lại.
 - **E1 – 400:** thiếu mã hàng, tên hoặc giá; mã hàng sai định dạng (BR-F12-01); tên dài quá 255 ký tự; đơn vị dài quá 20 ký tự; giá không phải số nguyên.
-- **E2 – 401/403:** chưa đăng nhập (401); vai trò quản lý chi nhánh, lễ tân, huấn luyện viên, hội viên (403). Quản lý chi nhánh vẫn xem danh mục ở tab "Sản phẩm" của M-12a, không có nút thêm, sửa, ngừng, mở bán.
+- **E2 – 401/403:** chưa đăng nhập (401). Quản lý chi nhánh, lễ tân, huấn luyện viên và hội viên nhận lỗi 403 khi thay đổi danh mục. Quản lý chi nhánh vẫn xem được danh mục trong bảng tồn kho của M-12a. Các nút thêm, sửa, ngừng bán và mở bán sản phẩm chỉ hiện với chủ chuỗi.
 - **E3 – 404:** sản phẩm không tồn tại: *"Sản phẩm không tồn tại trên hệ thống."*
 - **E4 – 409:** mã hàng đã có, kể cả sản phẩm đã ngừng bán, không phân biệt hoa thường: *"Mã hàng đã tồn tại."*
 - **E5 – 422:**
@@ -134,10 +134,10 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
     - **Given** Hóa đơn chờ có 2 chai `NUOC-SUOI-500` giá 10.000 (`amount = 20.000`)
     - **When** Chủ chuỗi sửa giá thành 12.000, rồi lễ tân thu tiền hóa đơn đó
     - **Then** Sửa trả `200`; hóa đơn vẫn `unit_price = 10.000`, `total = 20.000`; hóa đơn lập sau đó dùng giá 12.000
-  - **AC-F12.1.1-06: Không đổi mã hàng** (BR-F12-01)
-    - **Given** Sản phẩm mã `NUOC-SUOI-500`
-    - **When** Gửi sửa kèm `sku = NUOC-500`
-    - **Then** Trả `200`; `sku` vẫn `NUOC-SUOI-500` (trường mã hàng trong request sửa bị bỏ qua)
+  - **AC-F12.1.1-06: Sửa sản phẩm giữ nguyên mã hàng và trạng thái** (BR-F12-01, BR-F12-02)
+    - **Given** Sản phẩm `NUOC-SUOI-500` đang `ACTIVE`, tên "Nước suối 500ml", đơn vị "chai", giá 10.000
+    - **When** Chủ chuỗi gửi tên "Nước suối mới", đơn vị "chai", giá 12.000, kèm `sku = NUOC-500` và `status = INACTIVE`
+    - **Then** Trả `200` với tên "Nước suối mới", đơn vị "chai" và giá 12.000. Hệ thống bỏ qua hai trường gửi kèm nên `sku` vẫn là `NUOC-SUOI-500` và `status` vẫn là `ACTIVE`
   - **AC-F12.1.1-07: Ngừng bán và mở bán** (BR-F12-15)
     - **Given** Sản phẩm `GANG-TAY` đang `ACTIVE`, tồn 5
     - **When** Chủ chuỗi ngừng bán; lễ tân mở màn bán hàng và gửi lập hóa đơn có `GANG-TAY`; chủ chuỗi mở bán lại
@@ -147,9 +147,9 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
     - **When** Gửi ngừng bán
     - **Then** Trả `422` *"Sản phẩm đã ở trạng thái này."*
   - **AC-F12.1.1-09: Phân quyền** (BR-F12-13)
-    - **Given** Người gọi là quản lý chi nhánh, lễ tân, huấn luyện viên, hội viên; hoặc không có token; hoặc chủ chuỗi
-    - **When** Gửi tạo sản phẩm; quản lý chi nhánh gửi thêm sửa, ngừng bán, mở bán một sản phẩm có sẵn
-    - **Then** Lần lượt trả `403`, `403`, `403`, `403`, `401`; bốn lời gọi của quản lý đều `403`, sản phẩm không đổi; chủ chuỗi trả `201`
+    - **Given** Có một sản phẩm trong danh mục và một mã hàng mới chưa sử dụng
+    - **When** Gửi yêu cầu tạo sản phẩm với mã mới khi không có token, sau đó lần lượt với quyền quản lý chi nhánh, lễ tân, huấn luyện viên, hội viên và chủ chuỗi. Quản lý chi nhánh mở M-12a và gọi thêm các API sửa, ngừng bán, mở bán sản phẩm có sẵn
+    - **Then** Yêu cầu tạo sản phẩm trả `401` khi thiếu token, `201` với chủ chuỗi và `403` với các vai trò còn lại. Quản lý thấy danh mục trong bảng tồn kho nhưng không thấy nút thêm, sửa, ngừng bán hay mở bán sản phẩm. Cả ba yêu cầu thay đổi sản phẩm có sẵn đều trả `403`, sản phẩm không đổi
   - **AC-F12.1.1-10: Ghi nhật ký đổi giá** (BR-F12-14)
     - **Given** Sản phẩm giá 10.000
     - **When** Chủ chuỗi sửa giá thành 12.000 (giữ tên), rồi ngừng bán
@@ -388,7 +388,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
   - **AC-F12.4.1-04: Lịch sử kho** (BR-F12-08)
     - **Given** Sản phẩm có: nhập 48 (01/12), bán 3 theo hóa đơn HD000120 (02/12), điều chỉnh −2 (02/12)
     - **When** Xem lịch sử sản phẩm đó
-    - **Then** Thấy 3 dòng, mới nhất trước: "Điều chỉnh −2" kèm lý do; "Xuất bán 3" kèm mã hóa đơn HD000120; "Nhập 48" kèm giá nhập; mỗi dòng có tên người thao tác và thời điểm theo giờ Việt Nam
+    - **Then** Thấy 3 dòng từ mới đến cũ gồm "Điều chỉnh −2" kèm lý do, "Xuất bán 3" kèm mã hóa đơn HD000120 và "Nhập 48" kèm giá nhập. Mỗi dòng có tên người thao tác và thời điểm theo giờ Việt Nam. API lịch sử kho trả `quantityAfter = null` cho cả ba dòng
   - **AC-F12.4.1-05: Phạm vi chi nhánh** (BR-F12-13)
     - **Given** Chi nhánh 1 tồn X là 10; chi nhánh 2 tồn X là 50
     - **When** Quản lý chi nhánh 1 xem tồn, gửi kèm `branchId = 2`; chủ chuỗi xem chi nhánh 2
@@ -479,9 +479,9 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
     - **When** Gửi lập hóa đơn bán hàng
     - **Then** Lần lượt `403`, `403`, `403`, `401`; quản lý trả `201`, hóa đơn thuộc chi nhánh 1
   - **AC-F12.5.1-08: Màn bán hàng hiện số tồn** (BR-F12-13)
-    - **Given** Chi nhánh 1: nước tồn 20, khăn tồn 0, găng tay ngừng bán
+    - **Given** Chi nhánh 1 còn 20 chai nước, khăn tồn 0, găng tay ngừng bán
     - **When** Lễ tân chi nhánh 1 mở M-12b
-    - **Then** Thấy nước kèm "Còn 20"; khăn hiện mờ "Hết hàng", không thêm vào giỏ được; không thấy găng tay
+    - **Then** Nước hiển thị "Tồn: 20 chai". Khăn hiện mờ với nhãn "Hết hàng" và không thể thêm vào giỏ. Găng tay không xuất hiện
   - **AC-F12.5.1-09: Áp mã giảm giá lên hóa đơn bán hàng** (BR-F14-14)
     - **Given** Hóa đơn chờ 170.000 vừa lập ở AC-01; mã `GIAM50K` (F14) còn hiệu lực
     - **When** Lễ tân nhập `GIAM50K` ở ô M-14b
@@ -581,7 +581,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 - **BR-F12-12:** Thao tác đồng thời (NF6): mọi thay đổi tồn (nhập, điều chỉnh, trừ kho lúc thu tiền) khóa dòng `inventories` bằng `SELECT ... FOR UPDATE` trước khi kiểm và cộng trừ, nên chạy lần lượt, không mất số, không âm. Thu tiền hóa đơn nhiều dòng khóa các dòng tồn theo `product_id` tăng dần để tránh khóa chéo. Sửa sản phẩm không khóa (bảng `products` không có cột `version`; hai người sửa cùng lúc thì bản lưu sau thắng, nhật ký F17 giữ cả hai lần). Hóa đơn dùng khóa lạc quan `invoices.version` (BR-F5-05).
 - **BR-F12-13:** Phân quyền (S3):
   - Danh mục sản phẩm (UC-F12.1): **chỉ** `SUPER_ADMIN` tạo, sửa, ngừng, mở bán (danh mục chung toàn chuỗi; trưởng nhóm chốt lại 02/12 cho khớp BR-F18-06). `BRANCH_MANAGER` chỉ xem danh mục; gọi API ghi sản phẩm trả `403`.
-  - Kho (UC-F12.2–4): `BRANCH_MANAGER` chỉ chi nhánh của mình (trường chi nhánh trong request bị bỏ qua); `SUPER_ADMIN` mọi chi nhánh, bắt buộc gửi chi nhánh.
+  - Kho (UC-F12.2–4): `BRANCH_MANAGER` chỉ chi nhánh của mình (trường chi nhánh trong request bị bỏ qua); `SUPER_ADMIN` mọi chi nhánh, bắt buộc gửi chi nhánh. Với chi nhánh đã ngừng (`INACTIVE`), chỉ `SUPER_ADMIN` vẫn thao tác kho được để dọn dẹp dữ liệu, còn nhân viên chi nhánh đó bị chặn `403` (xem [BR-F18-03](dac-ta-use-case-f18-da-chi-nhanh.md#4-quy-tắc-áp-dụng-chung)).
   - Bán hàng (UC-F12.5–6): `RECEPTIONIST`, `BRANCH_MANAGER` ở chi nhánh của mình. `SUPER_ADMIN` không lập hóa đơn bán hàng (không gắn chi nhánh); thu tiền theo quyền của F5 (BR-F5-03).
   - Danh sách hàng đang bán kèm số tồn cho màn M-12b: `RECEPTIONIST`, `BRANCH_MANAGER`, chỉ chi nhánh mình. Lễ tân không gọi được API kho của UC-F12.2–4 (chốt 02/12).
   - `TRAINER`, `MEMBER`: `403` trên mọi API F12.
@@ -599,7 +599,6 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 ## 5. Bảng dữ liệu liên quan
 
 Nguồn: `erd-v2.dbml`, migration `V6_01`, `V6_02`, `V6_03`, `V6_05`, `V6_06`, `V8_03`. **Không có migration mới** (research R1).
-File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây đặt vào mục F của UC ghi ở cột "Dùng ở".
 
 ### 5.1. Bảng và cột
 
@@ -725,8 +724,6 @@ Lịch sử kho hiển thị số có dấu theo chiều: `IN` +, `OUT` −, `AD
 
 ## 6. Tích hợp với chức năng liên quan
 
-> Mục F (dữ liệu) và G (API) của từng UC do bước `plan` sinh ra (`data-model.md`, `contracts/`), ghép vào khi xuất SRS.
-
 - **N2 (S3-11, Thái Hùng Lân, gộp 03/12):** hàm lập hóa đơn `PENDING` nhiều dòng `PRODUCT` với `member_id` rỗng (UC-F12.5 bước 4). F12 không sửa `Invoice`, `InvoiceItem`, `InvoiceService` (kế hoạch Sprint 3 mục 7).
 - **F5 (Thái Hùng Lân):** `InvoiceService.pay()` gọi hàm trừ kho của F12 cho hóa đơn có dòng `PRODUCT`, trong cùng giao dịch, sau khi kiểm hóa đơn và trước khi ghi phiếu thu (BR-F12-09). `cancel()` và `RefundService` **không** cần đổi cho F12 (BR-F12-10, BR-F12-11). Việc này là thay đổi trong mã của Hùng Lân: mở issue cho Hùng Lân, hoặc gộp vào N2 nếu N2 chưa gộp.
 - **F14 (Phạm Gia Bảo, Nguyễn Anh Tú):** API áp, gỡ mã (UC-F14.4–5) và ô M-14b gộp 05/12. Phú Trọng gắn M-14b vào M-12b trong S3-36.
@@ -739,7 +736,7 @@ Lịch sử kho hiển thị số có dấu theo chiều: `IN` +, `OUT` −, `AD
 
 ## 7. API
 
-File này là **mục G** của SRS. Mọi API có `Authorization: Bearer <access_token>`, lỗi trả `ProblemDetail` tiếng Việt.
+Mọi API yêu cầu `Authorization: Bearer <access_token>`. Khi có lỗi, API trả `ProblemDetail` bằng tiếng Việt.
 
 Vai trò viết tắt: LT = Lễ tân, QL = Quản lý chi nhánh, CC = Chủ chuỗi.
 
@@ -789,15 +786,21 @@ Lỗi: `400` (E1), `401`, `403` (E2), `409` mã hàng đã tồn tại (E4), `42
 { "name": "Nước suối 500ml", "unit": "chai", "price": 12000 }
 ```
 
-Gửi đủ ba trường (thay toàn bộ). Không có `sku`, `status`; gửi kèm thì bị bỏ qua.
+Thao tác này thay toàn bộ ba trường `name`, `unit` và `price`. Bắt buộc gửi `name` và `price`. Nếu thiếu `unit`, hoặc giá trị là `null` hay chuỗi rỗng sau khi bỏ khoảng trắng hai đầu, hệ thống đặt đơn vị tính về `null`. Hệ thống bỏ qua `sku` và `status` nếu gửi kèm.
 
 `200 OK`: `ProductDto`. Lỗi: `400`, `403`, `404`, `422`.
 
-### 3, 4. Ngừng bán, mở bán
+### 7.3. Ngừng bán sản phẩm
 
-`PUT /api/v1/products/{id}/deactivate`, `PUT /api/v1/products/{id}/activate` – không có body.
+`PUT /api/v1/products/{id}/deactivate` – không có body.
 
-`200 OK`: `ProductDto`. Lỗi: `403`, `404`; `422` *"Sản phẩm đã ở trạng thái này."*
+`200 OK` trả `ProductDto` với `status = INACTIVE`. Các mã lỗi gồm `403`, `404` và `422` (*"Sản phẩm đã ở trạng thái này."*).
+
+### 7.4. Mở bán sản phẩm
+
+`PUT /api/v1/products/{id}/activate` – không có body.
+
+`200 OK` trả `ProductDto` với `status = ACTIVE`. Các mã lỗi gồm `403`, `404` và `422` (*"Sản phẩm đã ở trạng thái này."*).
 
 ### 7.5. Bảng tồn kho
 
@@ -883,7 +886,7 @@ Lỗi: `400` (thiếu lý do), `403`, `404`, `422` (bằng 0, vượt giới h�
 - `productId` bắt buộc; `type` (`IN`, `OUT`, `ADJUST`), `fromDate`, `toDate` (ngày Việt Nam, tính cả hai đầu) không bắt buộc.
 - Sắp `createdAt` giảm dần, rồi `id` giảm dần.
 
-`200 OK`: `PageResponse<StockMovementDto>` (không có `quantityAfter`).
+`200 OK` trả `PageResponse<StockMovementDto>`. Mỗi dòng lịch sử đều có trường `quantityAfter` với giá trị `null`.
 
 Lỗi: `400` (`fromDate` sau `toDate`, `size` ngoài 1–100), `403`, `404` sản phẩm không tồn tại.
 
@@ -951,7 +954,7 @@ Hóa đơn luôn có `member_id` rỗng (BR-F12-16).
 
 ### 8.2. Giả định cần người duyệt xác nhận
 
-> **Trưởng nhóm xác nhận 02/12:** đồng ý mọi giả định dưới đây. Các giả định này nay là quy tắc của chức năng; khi ghép SRS giữ nguyên mục này.
+> **Trưởng nhóm xác nhận 02/12:** các giả định dưới đây đã trở thành quy tắc của chức năng.
 
 1. Các giới hạn số: giá ≤ 100.000.000 đ, nhập và điều chỉnh ≤ 100.000 mỗi lần, mức cảnh báo ≤ 100.000, giỏ ≤ 30 dòng, số lượng mỗi dòng ≤ 999. Bản chốt phạm vi không có con số; chọn để chặn gõ nhầm.
 2. Chủ chuỗi không bán tại quầy vì không gắn chi nhánh (giống cách F3 lập hóa đơn bán gói).
