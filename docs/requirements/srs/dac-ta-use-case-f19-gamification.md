@@ -5,7 +5,7 @@
 
 - **Mã chức năng:** F19
 - **Version:** v4 (Mục tiêu; đứng thứ hai trong thứ tự cắt, sau F18)
-- **Người biên soạn:** Phạm Gia Bảo – API (nháp do trưởng nhóm lập bằng Spec Kit, 02/12/2026); giao diện M-19, M-19b: Nguyễn Trọng Việt (trưởng nhóm chốt 02/12)
+- **Người biên soạn:** Phạm Gia Bảo – API; giao diện M-19, M-19b: Nguyễn Trọng Việt (trưởng nhóm chốt 02/12)
 - **Người duyệt chéo:** Nguyễn Anh Tú; Lê Phước Minh Quân duyệt thêm (dùng dữ liệu check-in F4)
 - **Tài liệu chuẩn tham chiếu:**
   - [Bản chốt phạm vi](../ban-chot-pham-vi.md) – dòng 21 (v4), dòng 34 (vai trò Hội viên: "huy hiệu"), dòng 61 (F19)
@@ -159,6 +159,7 @@ Nguồn dữ liệu duy nhất là bảng `checkins` (F4). F19 nhận tin "vừa
 #### D. Luồng thay thế và ngoại lệ
 - **A1 – Hội viên chưa tập ngày nào:** mọi số đều 0; danh sách huy hiệu toàn chưa đạt; màn hiện lời mời "Check-in lần đầu để nhận huy hiệu đầu tiên".
 - **E2 – 401/403:** chưa đăng nhập (401); vai trò khác `MEMBER` (403): *"Bạn không có quyền thực hiện thao tác này."*
+- **E3 – 404:** Tài khoản `MEMBER` chưa gắn hồ sơ hội viên.
 
 #### E. Quy tắc nghiệp vụ liên quan
 - BR-F19-02, BR-F19-03, BR-F19-05, BR-F19-07, BR-F19-09.
@@ -199,6 +200,7 @@ Nguồn dữ liệu duy nhất là bảng `checkins` (F4). F19 nhận tin "vừa
     - **Given** Người gọi là lễ tân, huấn luyện viên, quản lý; hoặc không có token
     - **When** Gọi API thành tích của tôi
     - **Then** Lần lượt trả `403` cho vai trò khác `MEMBER`, `401` khi không có token. API không có tham số mã hội viên
+    - **And** Nếu tài khoản `MEMBER` chưa gắn hồ sơ hội viên, API trả `404`.
   - **AC-F19.2.1-07: Nhãn "Mới" cho huy hiệu vừa đạt** (BR-F19-07)
     - **Given** Hôm nay 10/12; hội viên đạt `BADGE_DAYS_010` ngày 04/12 và `BADGE_CHECKIN_FIRST` ngày 03/12
     - **When** Hội viên mở M-19
@@ -228,6 +230,7 @@ Nguồn dữ liệu duy nhất là bảng `checkins` (F4). F19 nhận tin "vừa
 - **A1 – Hội viên chưa tập ngày nào trong tháng:** dòng của chính mình hiện "Chưa có hạng tháng này", số ngày 0.
 - **A2 – Đầu tháng, chưa ai tập:** danh sách trống, màn hiện "Chưa có ai tập trong tháng này".
 - **E2 – 401/403:** như UC-F19.2.
+- **E3 – 404:** Tài khoản `MEMBER` chưa gắn hồ sơ hội viên.
 
 #### E. Quy tắc nghiệp vụ liên quan
 - BR-F19-01, BR-F19-08, BR-F19-09.
@@ -276,6 +279,7 @@ Nguồn dữ liệu duy nhất là bảng `checkins` (F4). F19 nhận tin "vừa
     - **Given** Người gọi là nhân viên; hoặc không có token
     - **When** Gọi API bảng xếp hạng
     - **Then** Lần lượt trả `403`, `401`. API không nhận tham số chi nhánh: hội viên không xem được bảng của chi nhánh khác
+    - **And** Nếu tài khoản `MEMBER` chưa gắn hồ sơ hội viên, API trả `404`.
   - **AC-F19.3.1-09: Tính cả hội viên chưa có tài khoản** (BR-F19-08)
     - **Given** Hội viên F của CN01 do lễ tân tạo hồ sơ, `user_id` rỗng, có 6 ngày tập trong tháng
     - **When** Hội viên CN01 khác xem bảng xếp hạng
@@ -296,6 +300,7 @@ Nguồn dữ liệu duy nhất là bảng `checkins` (F4). F19 nhận tin "vừa
 - **Thêm:** một dòng `badges` mới, đang dùng.
 - **Sửa:** đổi tên, mô tả, biểu tượng; đổi điều kiện chỉ khi chưa ai đạt (BR-F19-11).
 - **Ngừng dùng / dùng lại:** đổi trạng thái; `member_badges` đã có giữ nguyên.
+- **Nhật ký:** Thêm, sửa và ngừng dùng huy hiệu không ghi vào `audit_logs`.
 - **Thất bại:** không đổi dữ liệu.
 
 #### C. Luồng sự kiện chính
@@ -335,6 +340,7 @@ Nguồn dữ liệu duy nhất là bảng `checkins` (F4). F19 nhận tin "vừa
     - **Given** Chưa có mã `BADGE_STREAK_14`
     - **When** Chủ chuỗi thêm `BADGE_STREAK_14`, "Chuỗi 14 ngày tập", loại `STREAK`, mốc 14
     - **Then** Trả `201`; dòng `badges` mới đang dùng
+    - **And** Thêm, sửa hoặc ngừng dùng huy hiệu không ghi nhật ký hoạt động (`audit_logs`).
   - **AC-F19.4.1-02: Mốc ở biên** (BR-F19-10)
     - **When** Thêm huy hiệu mốc 0, 1, 365, 366
     - **Then** 1 và 365 trả `201`; 0 và 366 trả `422`
@@ -386,12 +392,11 @@ Nguồn dữ liệu duy nhất là bảng `checkins` (F4). F19 nhận tin "vừa
     | `BADGE_STREAK_30` | Chuỗi 30 ngày tập | `STREAK` | 30 |
     | `BADGE_STREAK_90` | Chuỗi 90 ngày tập | `STREAK` | 90 |
 
-    Bốn mã `BADGE_CHECKIN_FIRST`, `BADGE_STREAK_07/30/90` đã có trong dữ liệu mẫu `R__05_checkin_huy_hieu.sql`; tên cũ "Đi tập liên tục N ngày" không còn đúng với BR-F19-02 nên đổi thành "Chuỗi N ngày tập".
 - **BR-F19-05 – Cấp bù:** khi hội viên mở màn thành tích, hệ thống xét lại mọi huy hiệu đang dùng mà hội viên chưa có, dùng chuỗi dài nhất và tổng số ngày tập. Nhờ vậy huy hiệu mới thêm được cấp cho người đã đạt mốc từ trước, và lần xét sau check-in bị lỗi được bù. `earned_at` của huy hiệu cấp bù = thời điểm cấp bù. (trưởng nhóm chốt 02/12)
 - **BR-F19-06 – Huy hiệu giữ mãi, xét sau khi check-in đã lưu:** mỗi hội viên có mỗi huy hiệu tối đa một lần (ràng buộc duy nhất `(member_id, badge_id)`), không thu hồi. Việc xét chạy sau khi giao dịch check-in đã commit, nên lỗi của F19 không làm hỏng hay hủy check-in (issue #292: nghe bằng `AFTER_COMMIT`).
 - **BR-F19-07 – Hiện huy hiệu:** mục đã đạt gồm mọi huy hiệu hội viên có (cả huy hiệu nay đã ngừng dùng), mới nhất trước; huy hiệu có `earned_at` trong 7 ngày gần nhất (tính cả hôm nay, giờ Việt Nam) có nhãn "Mới". Không gửi thông báo F10 khi đạt huy hiệu (chốt 02/12). Mục chưa đạt chỉ gồm huy hiệu đang dùng, kèm tiến độ `min(giá trị hiện có, N) / N`, với giá trị hiện có là chuỗi dài nhất (`STREAK`) hoặc tổng số ngày tập (`CHECKIN_COUNT`); xếp theo phần trăm hoàn thành giảm dần, bằng nhau thì mốc nhỏ trước.
 - **BR-F19-08 – Bảng xếp hạng:** mỗi chi nhánh một bảng, gồm hội viên có `home_branch_id` = chi nhánh đó, hồ sơ `ACTIVE`, chưa xóa (`deleted_at` rỗng), có ít nhất 1 ngày tập trong **tháng dương lịch hiện tại theo giờ Việt Nam**. Tính cả hội viên chưa có tài khoản (hồ sơ do lễ tân tạo), vì họ vẫn tập; họ chỉ không tự xem được bảng. Điểm = số ngày tập trong tháng (tính cả ngày tập ở chi nhánh khác). Xếp giảm dần; bằng điểm thì cùng hạng, hạng sau nhảy cóc (1, 1, 3); trong cùng hạng xếp theo tên rút gọn. Trả đúng 10 dòng đầu theo thứ tự trên (cắt ở dòng 10 kể cả khi dòng 11 bằng điểm) và dòng của người xem. Đầu tháng mọi người về 0. (trưởng nhóm chốt 02/12)
-- **BR-F19-09 – Quyền riêng tư và phân quyền:** chỉ `MEMBER` xem thành tích và bảng xếp hạng, và chỉ của chính mình, chi nhánh nhà của mình; API không nhận mã hội viên hay mã chi nhánh từ trình duyệt (S3). Trên bảng xếp hạng, người khác chỉ hiện **tên rút gọn**: tên gọi (từ cuối của `full_name`) + chữ cái đầu các từ còn lại, mỗi chữ có dấu chấm (ví dụ "Nguyễn Anh Tú" → "Tú N.A."; tên một từ giữ nguyên). Không trả mã hội viên, số điện thoại, email, ảnh, mã định danh nội bộ. Dòng của chính người xem đánh dấu "Bạn". Hội viên không tự ẩn mình khỏi bảng (chốt 02/12).
+- **BR-F19-09 – Quyền riêng tư và phân quyền:** chỉ `MEMBER` xem thành tích và bảng xếp hạng, và chỉ của chính mình, chi nhánh nhà của mình; API không nhận mã hội viên hay mã chi nhánh từ trình duyệt (S3). Trên bảng xếp hạng, người khác chỉ hiện **tên rút gọn**: tên gọi (từ cuối của `full_name`) + chữ cái đầu các từ còn lại, mỗi chữ có dấu chấm (ví dụ "Nguyễn Anh Tú" → "Tú N.A."; tên một từ giữ nguyên). Không trả mã hội viên, số điện thoại, email, ảnh, mã định danh nội bộ. Dòng của chính người xem cũng trả tên rút gọn. Giao diện thêm nhãn "Bạn" khi `me = true`. Hội viên không tự ẩn mình khỏi bảng (chốt 02/12).
 - **BR-F19-10 – Dữ liệu huy hiệu:** mã gồm chữ in hoa, số, dấu gạch dưới, dài 3–50 ký tự, duy nhất, không sửa sau khi tạo. Tên bắt buộc, tối đa 100 ký tự; mô tả tối đa 500 ký tự. Loại điều kiện chỉ `STREAK` hoặc `CHECKIN_COUNT`; mốc N là số nguyên từ 1 đến 365. Không có hai huy hiệu **đang dùng** cùng loại và cùng mốc.
 - **BR-F19-11 – Không đổi điều kiện sau khi đã cấp:** huy hiệu đã có ít nhất một dòng `member_badges` thì không đổi loại hay mốc (chỉ đổi tên, mô tả, biểu tượng), để huy hiệu cùng mã luôn có cùng ý nghĩa với mọi người đã đạt. Muốn đổi thì ngừng dùng và tạo huy hiệu mới. (trưởng nhóm chốt 02/12)
 - **BR-F19-12 – Không xóa huy hiệu:** không xóa cứng (quy tắc mã số 8); thay bằng ngừng dùng (`INACTIVE`). Chỉ chủ chuỗi quản lý danh mục (S3).
@@ -404,12 +409,11 @@ Nguồn dữ liệu duy nhất là bảng `checkins` (F4). F19 nhận tin "vừa
 
 ## 5. Bảng dữ liệu liên quan
 
-Nguồn: `erd-v2.dbml` mục 8, migration `V8_01`, `V8_02`, `V4_01`, `V3_01`. **Một migration mới `V9_xx`** (research R1).
-File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây đặt vào mục F của UC ghi ở cột "Dùng ở".
+Nguồn: `erd-v2.dbml` mục 8 và các migration `V8_01`, `V8_02`, `V4_01`, `V3_01`, `V9_08`.
 
 ### 5.1. Bảng và cột
 
-#### `badges` (V8_01, thêm `status` ở `V9_xx`)
+#### `badges` (V8_01, thêm `status` ở `V9_08`)
 
 | Tên cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa / Ghi chú | Dùng ở |
 | --- | --- | --- | --- | --- |
@@ -418,9 +422,11 @@ File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây 
 | `name` | `varchar(100)` | NOT NULL | Tên hiện cho hội viên | UC-F19.2, 4 |
 | `description` | `text` | | Tối đa 500 ký tự (kiểm ở DTO) | UC-F19.2, 4 |
 | `icon_url` | `varchar(500)` | | **Khóa biểu tượng** trong danh sách cố định của giao diện (R8), ví dụ `fire`. Rỗng = biểu tượng mặc định | UC-F19.2, 4 |
-| `rule` | `jsonb` | NOT NULL; **mới:** CHECK `rule->>'type' IN ('STREAK','CHECKIN_COUNT')` và mốc 1–365 | `{"type":"STREAK","days":N}` hoặc `{"type":"CHECKIN_COUNT","count":N}` (R2) | UC-F19.1, 4 |
-| `status` | `varchar(20)` | **Mới.** NOT NULL, DEFAULT `'ACTIVE'`, CHECK IN (`ACTIVE`,`INACTIVE`) | Chỉ huy hiệu `ACTIVE` được cấp mới (BR-F19-04, BR-F19-12) | UC-F19.1, 2, 4 |
+| `rule` | `jsonb` | NOT NULL; CHECK `rule->>'type' IN ('STREAK','CHECKIN_COUNT')` và mốc 1–365 | `{"type":"STREAK","days":N}` hoặc `{"type":"CHECKIN_COUNT","count":N}` (R2) | UC-F19.1, 4 |
+| `status` | `varchar(20)` | NOT NULL, DEFAULT `'ACTIVE'`, CHECK IN (`ACTIVE`,`INACTIVE`) | Chỉ huy hiệu `ACTIVE` được cấp mới (BR-F19-04, BR-F19-12) | UC-F19.1, 2, 4 |
 | `created_at`, `updated_at` | `timestamptz` | NOT NULL | UTC | |
+
+Chỉ mục duy nhất `uq_badges_active_rule` áp dụng cho huy hiệu `ACTIVE` theo loại điều kiện và mốc (`days` hoặc `count`). Huy hiệu đã ngừng không giữ mốc.
 
 #### `member_badges` (V8_02, không đổi)
 
@@ -457,7 +463,7 @@ Không có bảng lưu chuỗi ngày tập hay bảng xếp hạng: tính khi tr
 
 **Huy hiệu của hội viên (`member_badges`):** chỉ thêm, không sửa, không xóa (BR-F19-06).
 
-### 5.3. Danh mục nạp sẵn (`V9_xx`)
+### 5.3. Danh mục nạp sẵn (`V9_08`)
 
 | `code` | `name` | `description` | `rule` | `icon_url` |
 | --- | --- | --- | --- | --- |
@@ -478,17 +484,14 @@ Nạp bằng `ON CONFLICT (code) DO UPDATE SET name, description, rule, icon_url
 | Một hội viên một huy hiệu một lần | AC-F19.1.1-05 |
 | `status` chỉ `ACTIVE`, `INACTIVE` | Kiểm thử migration: chèn `DELETED` bị `CHECK` chặn |
 | `rule` sai loại hoặc mốc ngoài 1–365 | Kiểm thử migration: chèn `{"type":"LEVEL"}` hoặc `days: 0` bị chặn; DTO trả `400`/`422` trước đó (AC-F19.4.1-02, -08) |
-| Nạp lại danh mục không nhân đôi | Chạy migration trên DB đã có 4 huy hiệu của `R__05`: còn đúng 7 dòng, tên mới |
+| Nạp danh mục không nhân đôi | `V9_08` nạp 7 mã huy hiệu chuẩn. Nếu mã đã tồn tại, cập nhật dòng hiện có theo mã. |
 
 ---
 
 ## 6. Tích hợp với chức năng liên quan
 
-> Mục F (dữ liệu) và G (API) của từng UC do bước `plan` sinh ra (`data-model.md`, `contracts/`), ghép vào khi xuất SRS.
-
 - **N5 (S3-14, #292, Minh Quân):** F4 phát `CheckinRecordedEvent` (mã lượt, hội viên, chi nhánh, ngày Việt Nam, thời điểm) sau check-in thành công. F19 nghe bằng `@TransactionalEventListener(phase = AFTER_COMMIT)`, không sửa `CheckinService`.
-- **N1 (S3-10, Anh Tú):** route và mục menu cho M-19 (`/member/thanh-tich`, hội viên) và màn quản lý danh mục huy hiệu M-19b (chủ chuỗi). M-19b **chưa có** trong bảng màn hình (kế hoạch Sprint 3 mục 8.3): cần thêm vào bảng và nhờ Anh Tú thêm route.
-- **N4 (S3-13, Phú Trọng):** dữ liệu mẫu check-in trải ít nhất 60 ngày, có người tập nghỉ xen kẽ; đổi tên 4 huy hiệu cũ trong `R__05_checkin_huy_hieu.sql` theo BR-F19-04.
+- **Màn hình:** Hội viên xem thành tích tại `/member/thanh-tich` (M-19). Chủ chuỗi quản lý huy hiệu tại `/huy-hieu` (M-19b).
 - **F4 (Minh Quân):** nguồn dữ liệu `checkins`; F19 chỉ đọc bằng truy vấn trong gói `feature/gamification`, không thêm hàm vào repository của F4.
 - **F2 (Đức Việt):** đọc `members.home_branch_id`, `full_name`, `status`, `deleted_at` (chỉ đọc).
 
@@ -496,7 +499,7 @@ Nạp bằng `ON CONFLICT (code) DO UPDATE SET name, description, rule, icon_url
 
 ## 7. API
 
-File này là **mục G** của SRS. Mọi API có `Authorization: Bearer <access_token>`, lỗi trả `ProblemDetail` tiếng Việt.
+Mọi API có `Authorization: Bearer <access_token>`, lỗi trả `ProblemDetail` tiếng Việt.
 
 Vai trò viết tắt: HV = Hội viên, CC = Chủ chuỗi.
 
@@ -550,7 +553,7 @@ API 1, 2 **không có tham số** mã hội viên hay chi nhánh: lấy từ tok
 - `earned`: mọi huy hiệu đã đạt, kể cả `INACTIVE`, mới nhất trước; `isNew = true` khi `earnedAt` trong 7 ngày gần nhất theo giờ Việt Nam (BR-F19-07). `inProgress`: huy hiệu `ACTIVE` chưa đạt, `progress = min(giá trị hiện có, threshold)`, xếp theo phần trăm hoàn thành giảm dần (BR-F19-07).
 - Gọi API có thể thêm `member_badges` (cấp bù, BR-F19-05); không phải lỗi khi gọi lặp lại.
 
-Lỗi: `401`; `403` vai trò khác `MEMBER`.
+Lỗi: `401`; `403` vai trò khác `MEMBER`. Trả `404` nếu tài khoản `MEMBER` chưa gắn hồ sơ hội viên.
 
 ### 7.2. Bảng xếp hạng chi nhánh
 
@@ -565,7 +568,7 @@ Lỗi: `401`; `403` vai trò khác `MEMBER`.
   "top": [
     { "rank": 1, "displayName": "Tú N.A.", "days": 15, "me": false },
     { "rank": 1, "displayName": "Hà T.T.", "days": 15, "me": false },
-    { "rank": 3, "displayName": "Bạn", "days": 12, "me": true }
+    { "rank": 3, "displayName": "An L.M.", "days": 12, "me": true }
   ],
   "myRank": 3,
   "myDays": 12
@@ -576,7 +579,7 @@ Lỗi: `401`; `403` vai trò khác `MEMBER`.
 - Không trả `memberId`, mã hội viên, số điện thoại, email, ảnh (BR-F19-09).
 - Chưa tập trong tháng: `myRank = null`, `myDays = 0`.
 
-Lỗi: `401`; `403` vai trò khác `MEMBER`.
+Lỗi: `401`; `403` vai trò khác `MEMBER`. Trả `404` nếu tài khoản `MEMBER` chưa gắn hồ sơ hội viên.
 
 ### 7.3. Danh sách huy hiệu (quản lý)
 
@@ -643,8 +646,8 @@ Do F4 phát (issue #292); F19 chỉ nghe.
 | `checkinId` | `Long` | Ghi log |
 | `memberId` | `Long` | Hội viên cần xét |
 | `branchId` | `Long` | Không dùng (ngày tập tính mọi chi nhánh) |
-| `checkinDate` | `LocalDate` (giờ Việt Nam) | Ngày tập |
-| `checkedInAt` | `OffsetDateTime` | `member_badges.earned_at` |
+| `checkinDate` | `LocalDate` (giờ Việt Nam) | Không dùng trực tiếp. F19 đếm các ngày `checkins.checkin_date` khác nhau của hội viên trên mọi chi nhánh. |
+| `checkedInAt` | `OffsetDateTime` | Lưu vào `member_badges.earned_at` và quy đổi sang ngày Việt Nam làm mốc xét chuỗi |
 
 Nghe bằng `@TransactionalEventListener(phase = AFTER_COMMIT)` + giao dịch mới `REQUIRES_NEW` (research R3). Tên trường chốt theo PR của #292 khi gộp; lệch thì sửa bảng này.
 
@@ -664,12 +667,10 @@ Nghe bằng `@TransactionalEventListener(phase = AFTER_COMMIT)` + giao dịch m�
 - Q: Huy hiệu đã có người đạt có được đổi điều kiện không? → A: Không, chỉ sửa tên, mô tả, biểu tượng (BR-F19-11).
 - Q: Hội viên có được tự ẩn mình khỏi bảng xếp hạng không? → A: Không; tên rút gọn là đủ (BR-F19-09).
 
-### 8.2. Giả định cần người duyệt xác nhận
-
-> **Trưởng nhóm xác nhận 02/12:** đồng ý mọi giả định dưới đây. Các giả định này nay là quy tắc của chức năng; khi ghép SRS giữ nguyên mục này.
+### 8.2. Các quyết định đã xác nhận
 
 1. Bảng xếp hạng chỉ có tháng hiện tại, không xem lại tháng trước.
 2. Nhân viên (lễ tân, quản lý) không xem thành tích của hội viên trong F19.
 3. (Đã chốt ở mục Clarifications: không gửi thông báo F10 khi đạt huy hiệu.)
 4. Biểu tượng huy hiệu chọn từ một bộ biểu tượng có sẵn ở giao diện, không tải ảnh lên.
-5. Danh mục huy hiệu cần một cột trạng thái `ACTIVE`/`INACTIVE` chưa có trong ERD (bước plan thêm migration `V9_xx`).
+5. Cột `badges.status` trong migration `V9_08` phân biệt huy hiệu đang dùng (`ACTIVE`) và đã ngừng (`INACTIVE`).
