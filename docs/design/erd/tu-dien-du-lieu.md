@@ -3,8 +3,8 @@
 - **Người biên soạn:** Nguyễn Anh Tú (`natus26`) · [#15](https://github.com/Ktin06/it3180_nhom6_gym_management/issues/15) · WBS 1.3.11.
 - **Cập nhật:** 12/11/2026.
 - **Nguồn chuẩn:** [erd-v2.dbml](erd-v2.dbml); mục đích bảng theo [thiết kế dữ liệu](thiet-ke-du-lieu.md).
-- **Phạm vi:** 40 bảng, 426 cột, 92 quan hệ, 45 khai báo chỉ mục và 25 tập giá trị Enum.
-- **SHA-256 DBML (chuẩn hóa xuống dòng LF):** `7ed7fac4c7520127af1724f66ad8ca2f2dcf1aaf36daa07b469800f9d803fa4c`.
+- **Phạm vi:** 40 bảng, 428 cột, 92 quan hệ, 46 khai báo chỉ mục và 25 tập giá trị Enum.
+- **SHA-256 DBML (chuẩn hóa xuống dòng LF):** `f97f887b8bd9d8ae468d82acf606fc38bf51e7f6af38f84799e7a3c75a0d384f`.
 
 ## 1. Cách đọc và cập nhật
 
@@ -55,10 +55,10 @@
 | 6. Bán hàng và thanh toán | [`invoice_items`](#bang-invoice_items) | 12 | Dòng hóa đơn |
 | 6. Bán hàng và thanh toán | [`payments`](#bang-payments) | 10 | Mỗi lần thu tiền |
 | 7. Nhân sự | [`staff`](#bang-staff) | 14 | Hồ sơ nhân viên; chức vụ lấy từ `users.role`; chủ chuỗi không có dòng ở bảng này |
-| 7. Nhân sự | [`shifts`](#bang-shifts) | 8 | Ca làm đã xếp |
+| 7. Nhân sự | [`shifts`](#bang-shifts) | 9 | Ca làm đã xếp |
 | 7. Nhân sự | [`attendances`](#bang-attendances) | 8 | Chấm công thực tế theo ca |
 | 7. Nhân sự | [`payrolls`](#bang-payrolls) | 11 | Bảng lương tháng |
-| 8. Gamification | [`badges`](#bang-badges) | 8 | Danh mục huy hiệu và điều kiện đạt |
+| 8. Gamification | [`badges`](#bang-badges) | 9 | Danh mục huy hiệu và điều kiện đạt |
 | 8. Gamification | [`member_badges`](#bang-member_badges) | 6 | Huy hiệu hội viên đã đạt |
 
 ## 3. Chi tiết cột, ràng buộc và chỉ mục
@@ -825,7 +825,7 @@ Mã giảm giá. [Khai báo nguồn](erd-v2.dbml#L663).
 | `usage_limit` | `int` | Có | — | Giới hạn lượt sử dụng |
 | `used_count` | `int` | Không | DEFAULT `0` | Số lượt đã sử dụng<br>DBML: CHECK used_count &lt;= usage_limit |
 | `status` | `active_status` | Không | DEFAULT `'ACTIVE'`; [Tập giá trị](#enum-active_status) | Trạng thái bản ghi |
-| `version` | `int` | Không | DEFAULT `0` | Phiên bản dùng kiểm soát cập nhật đồng thời<br>DBML: khóa lạc quan (@Version): nhiều hóa đơn dùng cùng mã một lúc |
+| `version` | `int` | Không | DEFAULT `0` | Phiên bản dùng kiểm soát cập nhật đồng thời<br>DBML: khóa lạc quan (@Version) khi sửa mã. Áp, gỡ và trả lượt dùng khóa bi quan trên dòng khuyến mãi |
 | `created_at` | `timestamptz` | Không | — | Thời điểm tạo bản ghi (UTC) |
 | `updated_at` | `timestamptz` | Không | — | Thời điểm cập nhật bản ghi (UTC) |
 
@@ -955,6 +955,7 @@ Ca làm đã xếp. [Khai báo nguồn](erd-v2.dbml#L761).
 | `start_at` | `timestamptz` | Không | — | Thời điểm bắt đầu |
 | `end_at` | `timestamptz` | Không | — | Thời điểm kết thúc<br>DBML: CHECK end_at &gt; start_at |
 | `created_by` | `bigint` | Có | FK → `users.id` | Tham chiếu users.id |
+| `deleted_at` | `timestamptz` | Có | — | Thời điểm xóa mềm<br>DBML: xóa mềm: ca đã bỏ (F13 BR-F13-04); chỉ bỏ được ca chưa bắt đầu |
 | `created_at` | `timestamptz` | Không | — | Thời điểm tạo bản ghi (UTC) |
 | `updated_at` | `timestamptz` | Không | — | Thời điểm cập nhật bản ghi (UTC) |
 
@@ -968,7 +969,7 @@ Ca làm đã xếp. [Khai báo nguồn](erd-v2.dbml#L761).
 
 #### `attendances`
 
-Chấm công thực tế theo ca. [Khai báo nguồn](erd-v2.dbml#L775).
+Chấm công thực tế theo ca. [Khai báo nguồn](erd-v2.dbml#L776).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -991,7 +992,7 @@ Chấm công thực tế theo ca. [Khai báo nguồn](erd-v2.dbml#L775).
 
 #### `payrolls`
 
-Bảng lương tháng. [Khai báo nguồn](erd-v2.dbml#L789).
+Bảng lương tháng. [Khai báo nguồn](erd-v2.dbml#L790).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -1019,7 +1020,7 @@ Bảng lương tháng. [Khai báo nguồn](erd-v2.dbml#L789).
 
 #### `badges`
 
-Danh mục huy hiệu và điều kiện đạt. [Khai báo nguồn](erd-v2.dbml#L809).
+Danh mục huy hiệu và điều kiện đạt. [Khai báo nguồn](erd-v2.dbml#L810).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -1027,16 +1028,23 @@ Danh mục huy hiệu và điều kiện đạt. [Khai báo nguồn](erd-v2.dbml
 | `code` | `varchar(50)` | Không | UNIQUE | Mã định danh nghiệp vụ |
 | `name` | `varchar(100)` | Không | — | Tên |
 | `description` | `text` | Có | — | Mô tả |
-| `icon_url` | `varchar(500)` | Có | — | Đường dẫn biểu tượng huy hiệu |
-| `rule` | `jsonb` | Không | — | Quy tắc đạt huy hiệu<br>DBML: ví dụ {"type":"STREAK","days":7} hoặc {"type":"CHECKIN_COUNT","count":50} |
+| `icon_url` | `varchar(500)` | Có | — | Đường dẫn biểu tượng huy hiệu<br>DBML: khóa biểu tượng cố định trên giao diện (ví dụ rocket, fire); rỗng = mặc định |
+| `rule` | `jsonb` | Không | — | Quy tắc đạt huy hiệu<br>DBML: ví dụ {"type":"STREAK","days":7} hoặc {"type":"CHECKIN_COUNT","count":50}; CHECK đòi mốc là số nguyên 1–365 (jsonb_typeof = number) |
+| `status` | `varchar(20)` | Không | DEFAULT `'ACTIVE'` | Trạng thái bản ghi<br>DBML: ACTIVE &#124; INACTIVE |
 | `created_at` | `timestamptz` | Không | — | Thời điểm tạo bản ghi (UTC) |
 | `updated_at` | `timestamptz` | Không | — | Thời điểm cập nhật bản ghi (UTC) |
+
+**Chỉ mục khai báo thêm** (khóa chính và UNIQUE trên cột đã nằm trong bảng cột):
+
+| Tên trong DBML | Cột | Duy nhất | Ghi chú / điều kiện |
+| --- | --- | --- | --- |
+| `uq_badges_active_rule` | `rule ->> 'type'`, `coalesce(rule ->> 'days', rule ->> 'count')` | Có | chỉ mục duy nhất có điều kiện WHERE status = ACTIVE: không có hai huy hiệu đang dùng cùng loại và cùng mốc (BR-F19-10) |
 
 <a id="bang-member_badges"></a>
 
 #### `member_badges`
 
-Huy hiệu hội viên đã đạt. [Khai báo nguồn](erd-v2.dbml#L820).
+Huy hiệu hội viên đã đạt. [Khai báo nguồn](erd-v2.dbml#L825).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
