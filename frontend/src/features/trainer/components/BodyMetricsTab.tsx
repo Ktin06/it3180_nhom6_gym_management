@@ -183,6 +183,9 @@ export function BodyMetricsTab({ memberId, api, now }: BodyMetricsTabProps) {
                 )}
               </div>
             </div>
+            {fieldErrors.metrics && (
+              <div className="trainer-field-error">{fieldErrors.metrics}</div>
+            )}
 
             <div>
               <label htmlFor={`metric-note-${memberId}`} style={{ display: 'block', marginBottom: 4 }}>

@@ -40,10 +40,15 @@ public interface MembershipFreezeRepository extends JpaRepository<MembershipFree
         """)
     List<Membership> findFrozenToUnfreeze(@Param("today") LocalDate today);
 
-    /** Gói đang ACTIVE nằm trong khoảng bảo lưu APPROVED hiệu lực vào ngày today. */
+    /**
+     * Gói đang ACTIVE nằm trong khoảng bảo lưu APPROVED hiệu lực vào ngày today.
+     * Bỏ qua gói SESSION đã hết buổi (remaining_sessions <= 0) để tác vụ hết hạn có thể
+     * chuyển gói cũ sang EXPIRED và kích hoạt gói nối tiếp.
+     */
     @Query("""
         SELECT m FROM Membership m
         WHERE m.status = 'ACTIVE'
+          AND NOT (m.packageType = 'SESSION' AND (m.remainingSessions IS NULL OR m.remainingSessions <= 0))
           AND EXISTS (SELECT 1 FROM MembershipFreeze f WHERE f.membershipId = m.id AND f.status = 'APPROVED'
                       AND f.fromDate <= :today AND f.toDate >= :today)
         ORDER BY m.id

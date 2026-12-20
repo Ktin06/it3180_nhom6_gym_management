@@ -94,6 +94,24 @@ class ChainPackageIntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-F18.6.1-01b: Tạo gói toàn chuỗi ghi đúng một dòng nhật ký CREATE với branch_id rỗng (BR-F18-13)")
+    void ownerCreatesChainPackageRecordsCreateAuditLog() throws Exception {
+        String body = """
+            {"code":"TC-AUDIT-30","name":"Toàn chuỗi audit","type":"TIME","durationDays":30,"sessionCount":null,"price":900000,"description":null,"branchId":null}
+            """;
+        var created = mvc.perform(post("/api/v1/packages").with(bearer(ownerId, UserRole.SUPER_ADMIN))
+                .contentType(MediaType.APPLICATION_JSON).content(body))
+            .andExpect(status().isCreated())
+            .andReturn();
+        Long packageId = json.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+
+        Integer auditCount = jdbc.queryForObject(
+            "SELECT COUNT(*) FROM audit_logs WHERE entity = 'packages' AND entity_id = ? AND action = 'CREATE' AND branch_id IS NULL AND user_id = ?",
+            Integer.class, packageId, ownerId);
+        assertThat(auditCount).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("TC-F18.6.1-02a: Chủ chuỗi tạo gói cho CN02 thành công, cho CN03 INACTIVE trả 422, id không có trả 404")
     void ownerCreatesBranchPackageValidatesActiveBranch() throws Exception {
         String cn02Body = """

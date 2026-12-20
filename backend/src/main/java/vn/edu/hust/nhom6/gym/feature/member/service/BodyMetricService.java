@@ -47,10 +47,10 @@ public class BodyMetricService {
             members.requireInStaffScope(actor, memberId);
         }
         if (!request.hasAnyMetric()) {
-            throw new InvalidRequestException("Vui lòng nhập ít nhất một chỉ số cơ thể.");
+            throw InvalidRequestException.ofField("metrics", "Vui lòng nhập ít nhất một chỉ số cơ thể.");
         }
         if (request.measuredAt().isAfter(vnTime.today())) {
-            throw new InvalidRequestException("Ngày đo không được sau hôm nay.");
+            throw InvalidRequestException.ofField("measuredAt", "Ngày đo không được sau hôm nay.");
         }
         String note = request.note() == null || request.note().isBlank() ? null : request.note().strip();
         BodyMetric saved = metrics.saveAndFlush(BodyMetric.record(memberId, actor.userId(), request.measuredAt(),

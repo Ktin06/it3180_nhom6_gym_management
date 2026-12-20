@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { CalendarFilters, CalendarLink, ClassCalendar, ClassQueryState } from '../ClassCalendar'
 import { besideTrigger, rowState, useClassActions, useStampedList } from '../class-actions'
-import { classApi, type CalendarFilter } from '../class-api'
+import { dashboardApi } from '../../dashboard/api/dashboard'
+import type { CalendarFilter } from '../class-api'
 import { classDateKey, classNow, useClassClock } from '../class-time'
 import { managerClassApi, type ManagementSession } from '../manager-class-api'
 import { changeTitles, sessionRequestTitle, type SessionChange } from '../session-change'
@@ -183,7 +184,7 @@ export function ManagerSessionTab() {
 
 /** Chủ chuỗi: chọn chi nhánh rồi đổi hoặc hủy từng buổi (AC-F8.7.1-08). */
 export function OwnerSessionTab() {
-  const branches = useRemoteQuery(classApi.branches, undefined)
+  const branches = useRemoteQuery(dashboardApi.branches, undefined)
   const [selected, setSelected] = useState<number>()
   const branchId = selected ?? branches.data?.[0]?.id
   return (
@@ -191,7 +192,7 @@ export function OwnerSessionTab() {
       <ClassQueryState
         {...branches}
         empty={branches.data?.length === 0}
-        emptyLabel="Chưa có chi nhánh đang hoạt động."
+        emptyLabel="Chưa có chi nhánh."
       />
       {branches.data && branchId !== undefined && (
         <>
