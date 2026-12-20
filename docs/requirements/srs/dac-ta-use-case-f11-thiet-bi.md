@@ -114,6 +114,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
     - **Given** Chi nhánh A có 2 thiết bị, chi nhánh B có 1
     - **When** Quản lý chi nhánh A xem; chủ chuỗi xem không lọc; hội viên gọi; không có token
     - **Then** Quản lý A thấy 2; chủ chuỗi thấy 3; hội viên `403`; không token `401`
+    - **And** Khi chủ chuỗi lọc danh sách phòng, thiết bị hoặc phiếu bảo trì theo `branchId` không tồn tại, cả ba API trả `404`. Chi nhánh đã ngừng vẫn xem được.
 
 ---
 
@@ -512,7 +513,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 
 ## 4. Quy tắc áp dụng chung
 
-- **BR-F11-01:** Nhân viên chỉ xem và thao tác thiết bị, phiếu bảo trì, phòng thuộc chi nhánh của mình (`staff.branch_id`). Thiết bị, phiếu ngoài chi nhánh trả `404`. Chủ chuỗi xem và làm ở mọi chi nhánh, lọc bằng `branchId`. Hội viên `403`; chưa đăng nhập `401` (S3). Tài khoản nhân viên không có hồ sơ `staff` `ACTIVE` hoặc chi nhánh đã ngừng thì `403` (theo `StaffService.requireActiveStaff`).
+- **BR-F11-01:** Nhân viên chỉ xem và thao tác thiết bị, phiếu bảo trì, phòng thuộc chi nhánh của mình (`staff.branch_id`). Thiết bị, phiếu ngoài chi nhánh trả `404`. Chủ chuỗi xem và làm ở mọi chi nhánh, lọc bằng `branchId`. Chi nhánh đã ngừng vẫn xem được. Nếu chi nhánh không tồn tại, API danh sách phòng, thiết bị và phiếu bảo trì trả `404`. Hội viên `403`; chưa đăng nhập `401` (S3). Tài khoản nhân viên không có hồ sơ `staff` `ACTIVE` hoặc chi nhánh đã ngừng thì `403` (theo `StaffService.requireActiveStaff`).
 - **BR-F11-02:** Chỉ quản lý chi nhánh và chủ chuỗi được thêm, sửa, thanh lý thiết bị và lên lịch, cập nhật, hoàn tất bảo trì ([Bản chốt phạm vi](../ban-chot-pham-vi.md) dòng 31: quản lý chi nhánh "quản lý … thiết bị"). Lễ tân và huấn luyện viên báo hỏng được (trưởng nhóm chốt 02/12), không lên lịch, không cập nhật phiếu.
 - **BR-F11-03:** Tên thiết bị bắt buộc. Mã tài sản không bắt buộc; nếu có thì duy nhất trên toàn hệ thống, kể cả thiết bị đã thanh lý (ràng buộc `uq_equipment_code`), trùng trả `409`. Ngày mua không bắt buộc, không được sau hôm nay (giờ Việt Nam).
 - **BR-F11-04:** Phòng gắn với thiết bị không bắt buộc; nếu có thì phải cùng chi nhánh với thiết bị và đang `ACTIVE`. Chỉ kiểm khi thêm thiết bị hoặc khi đổi sang phòng khác; sửa thông tin khác mà giữ nguyên phòng (kể cả phòng đã ngừng) thì không kiểm.
