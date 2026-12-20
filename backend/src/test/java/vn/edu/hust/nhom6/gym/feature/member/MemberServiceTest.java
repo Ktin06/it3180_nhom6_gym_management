@@ -23,6 +23,7 @@ import vn.edu.hust.nhom6.gym.feature.auth.service.AccountService;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchAccessService;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
+import vn.edu.hust.nhom6.gym.feature.trainer.service.TrainerStudentAccess;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -36,6 +37,7 @@ class MemberServiceTest {
     @Mock StaffService staff;
     @Mock BranchLookupService branches;
     @Mock BranchAccessService branchAccess;
+    @Mock TrainerStudentAccess trainerAccess;
     @Mock Validator validator;
     MemberService service;
     final CurrentUser receptionist = new CurrentUser(10L, UserRole.RECEPTIONIST);
@@ -44,7 +46,7 @@ class MemberServiceTest {
     @BeforeEach
     void setUp() {
         service = new MemberService(repository, avatars, accounts, staff, branches, branchAccess,
-            new MemberMapper(), validator);
+            trainerAccess, new MemberMapper(), validator);
     }
 
     @Test
