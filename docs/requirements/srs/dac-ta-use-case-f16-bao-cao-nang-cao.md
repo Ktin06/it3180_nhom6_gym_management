@@ -640,7 +640,7 @@ Không có. F16 không đổi trạng thái nào.
 - **N1 (S3-10, Nguyễn Anh Tú):** route `/bao-cao`, mục menu "Báo cáo" cho `BRANCH_MANAGER`, `SUPER_ADMIN`, trang tạm `reports/pages/ReportsPage.tsx`.
 - **F9 (Nguyễn Trọng Việt):** đã sửa lỗi G1 (hoa hồng gói nhận chuyển nhượng). F16 giữ nguyên đọc `commission_amount` đã chốt.
 - **F18 (S3-28, Lê Phước Minh Quân, 08/12):** thêm lựa chọn toàn chuỗi cho chủ chuỗi trên cùng API và màn M-16; dựa vào S3-30 (Nguyễn Trọng Việt).
-- **Chọn chi nhánh cho chủ chuỗi:** dùng ô chọn chi nhánh chung M-18b (`useSelectedBranch` đọc `GET /api/v1/branches`), đồng bộ toàn bộ trang quản trị.
+- **Chọn chi nhánh cho chủ chuỗi:** dùng ô chọn chi nhánh chung M-18b (`useSelectedBranch` đọc `GET /api/v1/branches`), như các trang quản trị khác; riêng trang hóa đơn F5 vẫn giữ ô chọn riêng (giả định A5 của SRS F18).
 - **F12, F14, F15:** không đổi; F16 đọc `invoice_items` theo `item_type`.
 
 ---
