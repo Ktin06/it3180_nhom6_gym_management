@@ -61,8 +61,7 @@ Vai trò được phép dùng: **Hội viên** (đã đăng nhập, có hồ sơ
 - **E1 – Chưa đăng nhập hoặc token hết hạn (401 Unauthorized):**
    - Tại bước 2, JWT không có hoặc hết hạn; hệ thống trả `ProblemDetail` (401): **"Bạn cần đăng nhập để truy cập tài nguyên này."**
 - **E2 – Không có quyền truy cập tài nguyên (403 Forbidden):**
-   - Tại bước 2, người thao tác không phải Hội viên hoặc tài khoản chưa liên kết với hồ sơ hội viên.
-   - Hệ thống trả `ProblemDetail` (403): **"Bạn không có quyền thực hiện thao tác này."**
+   - Tại bước 2, người thao tác không phải Hội viên trả `ProblemDetail` (403): **"Bạn không có quyền thực hiện thao tác này."**; tài khoản Hội viên chưa liên kết với hồ sơ hội viên trả `ProblemDetail` (403): **"Tài khoản chưa gắn hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân."**
 #### E. Quy tắc nghiệp vụ liên quan (Business Rules)
 - **BR-F7.1:** Hội viên chỉ xem được dữ liệu của chính mình (S3).
 - **BR-F7.2:** Hiển thị nhãn theo trạng thái gói: PENDING = "Chờ thanh toán", UPCOMING = "Chưa đến ngày bắt đầu", FROZEN = "Đang bảo lưu", CANCELLED = "Đã hủy".
@@ -114,7 +113,7 @@ Vai trò được phép dùng: **Hội viên** (đã đăng nhập, có hồ sơ
    - **AC-F7.1.1-05: Từ chối người không được xem** (S2, S3)
       - **Given** Người gọi không phải Hội viên (Lễ tân, Huấn luyện viên, Quản lý, Chủ chuỗi), hoặc tài khoản hội viên chưa liên kết hồ sơ hội viên; hoặc không gửi token
       - **When** Gọi `GET /api/v1/me/memberships`
-      - **Then** Không có token hoặc token hết hạn trả `401` **"Bạn cần đăng nhập để truy cập tài nguyên này."**; các trường hợp còn lại trả `403` **"Bạn không có quyền thực hiện thao tác này."**
+      - **Then** Không có token hoặc token hết hạn trả `401` **"Bạn cần đăng nhập để truy cập tài nguyên này."**; người không phải Hội viên trả `403` **"Bạn không có quyền thực hiện thao tác này."**; tài khoản chưa gắn hồ sơ hội viên trả `403` **"Tài khoản chưa gắn hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân."**
 **---**
 
 ### 3.2. UC-F7.2: Xem lịch sử check-in
@@ -200,7 +199,7 @@ Vai trò được phép dùng: **Hội viên** (đã đăng nhập, có hồ sơ
    - **AC-F7.2.1-06: Từ chối người không được xem** (S2, S3)
       - **Given** Người gọi không phải Hội viên (Lễ tân, Huấn luyện viên, Quản lý, Chủ chuỗi), hoặc tài khoản hội viên chưa liên kết hồ sơ hội viên; hoặc không gửi token
       - **When** Gọi `GET /api/v1/me/checkins`
-      - **Then** Không có token hoặc token hết hạn trả `401` **"Bạn cần đăng nhập để truy cập tài nguyên này."**; các trường hợp còn lại trả `403` **"Bạn không có quyền thực hiện thao tác này."**
+      - **Then** Không có token hoặc token hết hạn trả `401` **"Bạn cần đăng nhập để truy cập tài nguyên này."**; người không phải Hội viên trả `403` **"Bạn không có quyền thực hiện thao tác này."**; tài khoản chưa gắn hồ sơ hội viên trả `403` **"Tài khoản chưa gắn hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân."**
 **---**
 
 ### 3.3. UC-F7.3: Xem hóa đơn
@@ -288,7 +287,7 @@ Vai trò được phép dùng: **Hội viên** (đã đăng nhập, có hồ sơ
    - **AC-F7.3.1-06: Từ chối người không được xem** (S2, S3)
       - **Given** Người gọi không phải Hội viên (Lễ tân, Huấn luyện viên, Quản lý, Chủ chuỗi), hoặc tài khoản hội viên chưa liên kết hồ sơ hội viên; hoặc không gửi token
       - **When** Gọi `GET /api/v1/me/invoices`
-      - **Then** Không có token hoặc token hết hạn trả `401` **"Bạn cần đăng nhập để truy cập tài nguyên này."**; các trường hợp còn lại trả `403` **"Bạn không có quyền thực hiện thao tác này."**
+      - **Then** Không có token hoặc token hết hạn trả `401` **"Bạn cần đăng nhập để truy cập tài nguyên này."**; người không phải Hội viên trả `403` **"Bạn không có quyền thực hiện thao tác này."**; tài khoản chưa gắn hồ sơ hội viên trả `403` **"Tài khoản chưa gắn hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân."**
 **---**
 
 ### 3.4. UC-F7.4: Gửi yêu cầu mua gói
@@ -331,7 +330,9 @@ Vai trò được phép dùng: **Hội viên** (đã đăng nhập, có hồ sơ
 - **E4 – Đã có gói cùng loại đang chờ (422 Unprocessable Content):**
    - Tại bước 4, hội viên đã có gói cùng loại đang `PENDING` hoặc `UPCOMING`; hệ thống không tạo thêm và trả `ProblemDetail` (422): **"Hội viên đã có gói cùng loại đang chờ thanh toán hoặc chờ kích hoạt. Không thể tạo thêm gói mới."** (cùng câu với F3, AC-F3.5.1-06)
 - **E5 – Vi phạm quy tắc nghiệp vụ (422 Unprocessable Content):**
-   - Tại bước 4, gói đã ngừng bán (`INACTIVE`); hệ thống trả `ProblemDetail` (422): **"Gói tập này đã ngừng bán."** (cùng câu với F3, chốt 22/11/2026)
+   - Tại bước 4, gói đã ngừng bán (`INACTIVE`): trả `ProblemDetail` (422): **"Gói tập này đã ngừng bán."** (cùng câu với F3, chốt 22/11/2026).
+   - Gói riêng của chi nhánh khác (không áp dụng tại chi nhánh gốc của hội viên): trả `ProblemDetail` (422): **"Gói tập này không áp dụng tại chi nhánh của bạn."**
+   - Hồ sơ hội viên đã ngừng hoạt động (`INACTIVE`): trả `ProblemDetail` (422): **"Hội viên đã ngừng hoạt động, không thể bán gói tập."**
 - **E6 – Chưa đăng nhập hoặc token hết hạn (401 Unauthorized):**
    - Tại bước 3, JWT không có hoặc hết hạn; hệ thống trả `ProblemDetail` (401): **"Bạn cần đăng nhập để truy cập tài nguyên này."**
 #### E. Quy tắc nghiệp vụ liên quan (Business Rules)
@@ -406,14 +407,14 @@ Vai trò được phép dùng: **Hội viên** (đã đăng nhập, có hồ sơ
       - **Given** An chưa có gói TIME; An mở web trên hai thiết bị và gửi hai yêu cầu mua gói TIME gần như đồng thời
       - **When** Cả hai yêu cầu tới server
       - **Then** Đúng một yêu cầu `201 Created`; yêu cầu còn lại `422` với thông báo như AC-F7.4.1-05; chỉ có một hóa đơn `PENDING` và một gói `PENDING`
-   - **AC-F7.4.1-07: Gói không hợp lệ để mua**
-      - **Given** Gói đã ngừng bán (`INACTIVE`); hoặc `packageId` không tồn tại
+   - **AC-F7.4.1-07: Gói hoặc hồ sơ không hợp lệ để mua**
+      - **Given** Gói đã ngừng bán (`INACTIVE`); hoặc gói riêng của chi nhánh khác; hoặc hồ sơ hội viên đã ngừng hoạt động (`INACTIVE`); hoặc `packageId` không tồn tại
       - **When** Hội viên gửi yêu cầu mua
-      - **Then** Lần lượt trả `422` **"Gói tập này đã ngừng bán."** và `404` **"Gói tập không tồn tại trên hệ thống."**; không có hóa đơn hay gói nào được tạo
+      - **Then** Lần lượt trả `422` **"Gói tập này đã ngừng bán."**, `422` **"Gói tập này không áp dụng tại chi nhánh của bạn."**, `422` **"Hội viên đã ngừng hoạt động, không thể bán gói tập."** và `404` **"Gói tập không tồn tại trên hệ thống."**; không có hóa đơn hay gói nào được tạo
    - **AC-F7.4.1-08: Dữ liệu sai và người không được gửi** (S2, S3, S5)
-      - **Given** Request thiếu `packageId`, `packageId` không phải số nguyên dương, hoặc JSON sai cú pháp; hoặc người gọi không phải Hội viên có hồ sơ; hoặc không gửi token
+      - **Given** Request thiếu `packageId`, `packageId` không phải số nguyên dương, hoặc JSON sai cú pháp; hoặc người gọi không phải Hội viên; hoặc tài khoản Hội viên chưa gắn hồ sơ hội viên; hoặc không gửi token
       - **When** Gọi `POST /api/v1/me/purchase-requests`
-      - **Then** Lần lượt trả `400` kèm lỗi theo trường, `403` **"Bạn không có quyền thực hiện thao tác này."**, `401`; không có hóa đơn hay gói nào được tạo
+      - **Then** Lần lượt trả `400` kèm lỗi theo trường, `403` **"Bạn không có quyền thực hiện thao tác này."**, `403` **"Tài khoản chưa gắn hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân."**, `401`; không có hóa đơn hay gói nào được tạo
 **---**
 
 ### 3.5. UC-F7.5: Gửi yêu cầu gia hạn gói
@@ -530,6 +531,6 @@ Vai trò được phép dùng: **Hội viên** (đã đăng nhập, có hồ sơ
       - **When** Tác vụ nền hủy hóa đơn chờ quá hạn chạy
       - **Then** Hóa đơn `CANCELLED` và gói mới `PENDING` đi kèm chuyển `CANCELLED`; gói cũ của An vẫn `ACTIVE` hoặc `EXPIRED` như trước, không đổi
    - **AC-F7.5.1-09: Dữ liệu sai và người không được gửi** (S2, S3, S5)
-      - **Given** Request thiếu `membershipId`, sai kiểu, hoặc JSON sai cú pháp; hoặc người gọi không phải Hội viên có hồ sơ; hoặc không gửi token
+      - **Given** Request thiếu `membershipId`, sai kiểu, hoặc JSON sai cú pháp; hoặc người gọi không phải Hội viên; hoặc tài khoản Hội viên chưa gắn hồ sơ hội viên; hoặc không gửi token
       - **When** Gọi `POST /api/v1/me/renewal-requests`
-      - **Then** Lần lượt trả `400` kèm lỗi theo trường, `403` **"Bạn không có quyền thực hiện thao tác này."**, `401`; không có hóa đơn hay gói nào được tạo
+      - **Then** Lần lượt trả `400` kèm lỗi theo trường, `403` **"Bạn không có quyền thực hiện thao tác này."**, `403` **"Tài khoản chưa gắn hồ sơ hội viên. Vui lòng liên hệ quầy lễ tân."**, `401`; không có hóa đơn hay gói nào được tạo
