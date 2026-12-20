@@ -14,20 +14,20 @@
 | F4 | 5 | 5 | 37 | 37 | 0 | 64 |
 | F5 | 5 | 5 | 51 | 51 | 0 | 165 |
 | F6 | 5 | 5 | 16 | 16 | 0 | 30 |
-| F7 | 5 | 5 | 34 | 34 | 0 | 77 |
+| F7 | 5 | 5 | 36 | 36 | 0 | 80 |
 | F8 | 9 | 9 | 56 | 56 | 0 | 144 |
-| F9 | 7 | 7 | 69 | 69 | 0 | 257 |
+| F9 | 7 | 7 | 70 | 70 | 0 | 258 |
 | F10 | 5 | 4 | 25 | 25 | 0 | 62 |
 | F11 | 6 | 7 | 47 | 47 | 0 | 63 |
 | F12 | 6 | 7 | 54 | 54 | 0 | 96 |
 | F13 | 5 | 7 | 64 | 64 | 0 | 113 |
 | F14 | 5 | 5 | 48 | 48 | 0 | 85 |
-| F15 | 6 | 6 | 45 | 45 | 0 | 70 |
+| F15 | 6 | 6 | 48 | 48 | 0 | 70 |
 | F16 | 5 | 6 | 41 | 41 | 0 | 69 |
 | F17 | 3 | 5 | 26 | 26 | 0 | 52 |
-| F18 | 8 | 9 | 50 | 50 | 0 | 93 |
+| F18 | 8 | 9 | 51 | 51 | 0 | 94 |
 | F19 | 4 | 4 | 33 | 33 | 0 | 55 |
-| **Tổng** | **105** | **114** | **803** | **803** | **0** | **1907** |
+| **Tổng** | **105** | **114** | **810** | **810** | **0** | **1912** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -70,7 +70,6 @@ Mỗi kiểm thử cần một mã riêng ([README, mục 2](README.md#2-đặt-
 | TC-F14.3.1-02b | `PromotionListIntegrationTest#filterByDisplayStatusInDatabase`<br>`features/promotions/pages/PromotionsPage.test.tsx › TC-F14.3.1-02b, TC-F14.3.1-03b, TC-F18.4.1-01d: báo trạng th` |
 | TC-F14.4.1-01b | `InvoicePromotionApplyIntegrationTest#applyPercentWithMaxDiscountAndNormalizedInput`<br>`features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.4.1-01b, TC-F14.4.1-16b: gửi mã và dùng tổng do serve` |
 | TC-F15.2.1-07b | `MembershipFreezeConcurrencyIntegrationTest#concurrentApproveOnlySucceedsOnce`<br>`features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.2.1-07b: đang chờ duyệt thì chỉ gửi một POST và giữ b` |
-| TC-F15.4.1-05b | `MembershipTransferCreateIntegrationTest#rejectSecondPendingTransferToSameRecipient`<br>`features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.4.1-05b: đổi hội viên chuyển xóa gói cũ và loại chính` |
 | TC-F16.5.1-01c | `ReportTableFactoryTest#excelWriterFormatsNumbersPercentNullAndEmptyReport`<br>`features/reports/pages/ReportsPage.test.tsx › TC-F16.5.1-01c: nút Xuất Excel và Xuất PDF gọi đúng loại tab` |
 | TC-F16.5.1-03b | `ReportTableFactoryTest#buildsTablesForAllFourReports`<br>`features/reports/api/reports-api.test.ts › TC-F16.5.1-03b: gọi đúng 4 API xem và 4 loại xuất báo cáo` |
 | TC-F18.2.1-03b | `IntegerRequestTest#rejectsFractionsWithFieldName`<br>`features/branches/pages/BranchesPage.test.tsx › TC-F18.2.1-03b: giờ đóng sớm hơn hoặc bằng giờ mở thì báo lỗ` |
@@ -516,7 +515,7 @@ Không có.
       - TC-F3.2.1-05a `PackageCreateIntegrationTest#duplicateInactiveGlobalCodeIsConflict`
       - TC-F3.2.1-05b `PackageCreateIntegrationTest#concurrentDuplicateCodeCreatesOneAndRollsBackOther`
       - TC-F3.2.1-05c `features/packages/components/PackageFormModal.test.tsx › TC-F3.2.1-05c: Lỗi 409 trùng mã gói hiển thị thông báo tiếng`
-    - AC-F3.2.1-06 Chỉ Quản lý chi nhánh được thêm gói
+    - AC-F3.2.1-06 Từ chối vai trò không có quyền thêm gói
       - TC-F3.2.1-06a `PackageCreateIntegrationTest#onlyManagerCanCreate`
       - TC-F3.2.1-06b `PackageCreateIntegrationTest#missingTokenOrInactiveStaffCannotCreate`
       - TC-F3.2.1-06d `features/packages/components/PackageFormModal.test.tsx › TC-F3.2.1-06d: Lỗi 403 khi tạo gói hiển thị thông báo tiếng `
@@ -546,7 +545,7 @@ Không có.
     - AC-F3.3.1-07 Gói không tồn tại
       - TC-F3.3.1-07a `PackageUpdateIntegrationTest#missingPackageIs404WithoutMutation`
       - TC-F3.3.1-07b `features/packages/components/PackageFormModal.test.tsx › TC-F3.3.1-05d, TC-F3.3.1-07b: Lỗi 400 theo trường hoặc 404 k`
-    - AC-F3.3.1-08 Chỉ Quản lý chi nhánh được sửa
+    - AC-F3.3.1-08 Từ chối vai trò không có quyền sửa gói
       - TC-F3.3.1-08a `PackageUpdateIntegrationTest#deniedRolesCannotUpdate`
       - TC-F3.3.1-08b `PackageUpdateIntegrationTest#noTokenOrInactiveMissingStaffCannotUpdate`
 - **UC-F3.4** Ngừng bán gói tập
@@ -565,7 +564,7 @@ Không có.
       - TC-F3.4.1-04c `features/packages/pages/PackagesPage.test.tsx › TC-F3.4.1-04c, TC-F3.4.1-06h: Lỗi 422, 403, 404 khi ngừng bá`
     - AC-F3.4.1-05 Sửa cùng lúc không làm gói bán lại
       - TC-F3.4.1-05a `PackageDeactivateIntegrationTest#concurrentEditCannotReactivatePackage`
-    - AC-F3.4.1-06 Từ chối gói ngoài chi nhánh, gói không tồn tại và vai trò khác (BR-F3-07)
+    - AC-F3.4.1-06 Từ chối gói ngoài chi nhánh, gói không tồn tại và vai trò không có quyền (BR-F3-07)
       - TC-F3.4.1-06a `PackageDeactivateIntegrationTest#outsideBranchAndGlobalAre403EvenIfAlreadyInactive`
       - TC-F3.4.1-06b `PackageDeactivateIntegrationTest#deniedRolesCannotDeactivate`
       - TC-F3.4.1-06c `PackageDeactivateIntegrationTest#invalidIdIs400`
@@ -1113,7 +1112,7 @@ Không có.
     - AC-F7.4.1-01 Gửi yêu cầu mua tạo hóa đơn chờ và gói chờ, giá lấy ở server (BR-F7.5)
       - TC-F7.4.1-01a `PortalPurchaseIntegrationTest#purchaseCreatesPortalInvoice`
       - TC-F7.4.1-01b `features/member-portal/api/member-portal.test.ts › TC-F7.4.1-01b: requestPurchase chỉ gửi packageId lên POST /m`
-      - TC-F7.4.1-01c `features/member-portal/api/member-portal.test.ts › TC-F7.4.1-01c: listPublicPackages dùng lại publicPackagesApi`
+      - TC-F7.4.1-01c `features/member-portal/api/member-portal.test.ts › TC-F7.4.1-01c, TC-F7.4.1-09b: listPublicPackages gọi GET /me`
       - TC-F7.4.1-01d `features/member-portal/pages/MemberPortalPage.test.tsx › TC-F7.4.1-01d: tab Mua gói tải bảng giá công khai, bấm Mua g`
     - AC-F7.4.1-02 Gói chỉ hiệu lực sau khi lễ tân thu tiền (BR-F7.6, BR-F7.7)
       - TC-F7.4.1-02a `PortalPurchaseIntegrationTest#membershipActivatesOnlyWhenReceptionPays`
@@ -1147,6 +1146,11 @@ Không có.
       - TC-F7.4.1-08a `PortalPurchaseIntegrationTest#invalidPurchaseBodyIs400`
       - TC-F7.4.1-08b `PortalPurchaseIntegrationTest#nonMemberIs403`
       - TC-F7.4.1-08c `PortalPurchaseIntegrationTest#memberWithoutProfileIs403`
+    - AC-F7.4.1-09 Danh sách gói mua được trên cổng hội viên lọc theo chi nhánh gốc (BR-F7.1, BR-F18-09)
+      - TC-F7.4.1-09a `PortalPurchaseIntegrationTest#memberPackagesFilteredByHomeBranchAndChainWide`
+      - TC-F7.4.1-09b `features/member-portal/api/member-portal.test.ts › TC-F7.4.1-01c, TC-F7.4.1-09b: listPublicPackages gọi GET /me`
+    - AC-F7.4.1-10 Chặn mua và gia hạn khi chi nhánh gốc đã ngừng hoạt động (BR-F18-03)
+      - TC-F7.4.1-10a `PortalPurchaseIntegrationTest#inactiveHomeBranchBlocksPurchaseAndRenewal`
 - **UC-F7.5** Gửi yêu cầu gia hạn gói
   - **US-F7.5.1** Gửi yêu cầu gia hạn (#154) ✅ mọi AC có TC
     - AC-F7.5.1-01 Gia hạn gói còn hiệu lực: tạo gói mới chờ, gói cũ không đổi (BR-F7.8)
@@ -1531,6 +1535,8 @@ Không có.
     - AC-F9.2.1-14 Phân quyền và kiểm tra tham số danh sách huấn luyện viên
       - TC-F9.2.1-14a `PtAuxiliaryApiIntegrationTest#trainersEndpointRejectsUnauthorizedRoles`
       - TC-F9.2.1-14b `PtAuxiliaryApiIntegrationTest#trainersEndpointValidatesBranchId`
+    - AC-F9.2.1-15 Chọn chi nhánh khi đặt buổi PT bằng gói toàn chuỗi (BR-F9.2, BR-F18-11)
+      - TC-F9.2.1-15a `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-15a: gói PT toàn chuỗi hiện ô chọn chi nhánh và ch`
 - **UC-F9.3** Xác nhận buổi PT đã diễn ra
   - **US-F9.3.1** Xác nhận buổi PT đã diễn ra (#166) ✅ mọi AC có TC
     - AC-F9.3.1-01 Xác nhận buổi đã diễn ra, trừ một buổi (BR-F9.6)
@@ -2483,7 +2489,6 @@ Không có.
       - TC-F15.1.1-03a `MembershipFreezeCreateIntegrationTest#rejectSessionPackageWithZeroRemaining`
     - AC-F15.1.1-04 Gói không đang dùng bị từ chối (BR-F15-01)
       - TC-F15.1.1-04a `MembershipFreezeCreateIntegrationTest#rejectNonActiveMembership`
-      - TC-F15.1.1-04b `MembershipFreezeCreateIntegrationTest#rejectFreezeWhenPendingTransferExists`
     - AC-F15.1.1-05 Đã bảo lưu đủ số lần (BR-F15-03)
       - TC-F15.1.1-05a `MembershipFreezeCreateIntegrationTest#rejectMaxFreezeTimesReached`
     - AC-F15.1.1-06 Đã có yêu cầu chờ (BR-F15-03)
@@ -2497,6 +2502,8 @@ Không có.
       - TC-F15.1.1-09a `MembershipFreezeCreateIntegrationTest#authorizationAndScope`
     - AC-F15.1.1-10 Còn bảo lưu đã duyệt chưa kết thúc (BR-F15-03)
       - TC-F15.1.1-10a `MembershipFreezeCreateIntegrationTest#rejectWhenApprovedFreezeNotYetEnded`
+    - AC-F15.1.1-11 Chặn bảo lưu khi gói đang chờ chuyển nhượng (BR-F15-01)
+      - TC-F15.1.1-11a `MembershipFreezeCreateIntegrationTest#rejectFreezeWhenPendingTransferExists`
 - **UC-F15.2** Duyệt hoặc từ chối yêu cầu bảo lưu
   - **US-F15.2.1** Quản lý duyệt hoặc từ chối bảo lưu ✅ mọi AC có TC
     - AC-F15.2.1-01 Duyệt cộng ngày hết hạn (BR-F15-04)
@@ -2535,12 +2542,13 @@ Không có.
       - TC-F15.3.1-02a `MembershipFreezeCancelIntegrationTest#managerEndsOngoingFreezeEarly`
     - AC-F15.3.1-03 Kết thúc trước ngày bắt đầu (BR-F15-06)
       - TC-F15.3.1-03a `MembershipFreezeCancelIntegrationTest#managerCancelsApprovedFreezeBeforeStart`
-      - TC-F15.3.1-03b `MembershipFreezeCancelIntegrationTest#cancelApprovedFreezeWhenMembershipExpiredReturns409`
     - AC-F15.3.1-04 Lễ tân không kết thúc sớm được (BR-F15-12)
       - TC-F15.3.1-04a `MembershipFreezeCancelIntegrationTest#receptionistCannotCancelApprovedFreeze`
       - TC-F15.3.1-04b `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.3.1-04b: lễ tân không được kết thúc bảo lưu đã duyệt`
     - AC-F15.3.1-05 Kết thúc đúng ngày bắt đầu không vi phạm ràng buộc ngày (BR-F15-06)
       - TC-F15.3.1-05a `MembershipFreezeCancelIntegrationTest#managerEndsFreezeOnStartDateWithoutViolatingConstraint`
+    - AC-F15.3.1-06 Gói đã hết hạn hoặc không còn hiệu lực trả 409 khi kết thúc bảo lưu (BR-F15-06)
+      - TC-F15.3.1-06a `MembershipFreezeCancelIntegrationTest#cancelApprovedFreezeWhenMembershipExpiredReturns409`
 - **UC-F15.4** Tạo yêu cầu chuyển nhượng và hóa đơn phí
   - **US-F15.4.1** Lễ tân tạo chuyển nhượng gói ✅ mọi AC có TC
     - AC-F15.4.1-01 Tạo hợp lệ (BR-F15-09)
@@ -2556,7 +2564,6 @@ Không có.
       - TC-F15.4.1-04b `MembershipTransferCreateIntegrationTest#pastBookedClassDoesNotBlockButUpcomingSameBranchClassBlocks`
     - AC-F15.4.1-05 Người nhận không hợp lệ (BR-F15-08)
       - TC-F15.4.1-05a `MembershipTransferCreateIntegrationTest#rejectInvalidRecipient`
-      - TC-F15.4.1-05b `MembershipTransferCreateIntegrationTest#rejectSecondPendingTransferToSameRecipient`
       - TC-F15.4.1-05b `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.4.1-05b: đổi hội viên chuyển xóa gói cũ và loại chính`
     - AC-F15.4.1-06 Phí do server tính (BR-F15-09)
       - TC-F15.4.1-06a `MembershipTransferCreateIntegrationTest#serverComputesFeeIgnoringClientFee`
@@ -2570,6 +2577,8 @@ Không có.
       - TC-F15.4.1-09b `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.4.1-09b: chủ chuỗi chỉ xem và quyết định, không có fo`
     - AC-F15.4.1-10 Gói riêng chi nhánh chỉ chuyển cho hội viên cùng chi nhánh (BR-F15-08)
       - TC-F15.4.1-10a `MembershipTransferCreateIntegrationTest#branchPackageRejectsOtherBranchRecipientButChainPackageAllows`
+    - AC-F15.4.1-11 Chặn hai chuyển nhượng chờ cùng loại cho cùng người nhận (BR-F15-08)
+      - TC-F15.4.1-11a `MembershipTransferCreateIntegrationTest#rejectSecondPendingTransferToSameRecipient`
 - **UC-F15.5** Hoàn tất hoặc hủy chuyển nhượng theo hóa đơn phí
   - **US-F15.5.1** Thu phí xong thì gói chuyển sang người nhận ✅ mọi AC có TC
     - AC-F15.5.1-01 Hoàn tất khi PAID (BR-F15-10)
@@ -2958,6 +2967,8 @@ Không có.
       - TC-F18.7.2-07b `VisitingMemberCheckinIntegrationTest#frozenChainPackageFoundAndRejectedWithFreezeMessage`
     - AC-F18.7.2-08 Có cả gói riêng và gói toàn chuỗi cùng loại (BR-F18-11)
       - TC-F18.7.2-08a `ChainSessionDeductionTest#deductsEarlierExpiringSessionPackageBetweenBranchAndChain`
+    - AC-F18.7.2-09 Chỉ có gói PT toàn chuỗi, hôm nay có buổi PT ở chi nhánh khác (BR-F18-07, BR-F4.8)
+      - TC-F18.7.2-09a `VisitingMemberCheckinIntegrationTest#visitingMemberWithChainPtBookedTodayAtOtherBranchCanCheckinWithoutDeduction`
 - **UC-F18.8** Xem báo cáo toàn chuỗi
   - **US-F18.8.1** Chủ chuỗi xem báo cáo cộng mọi chi nhánh (Không có issue riêng (ADR 0015)) ✅ mọi AC có TC
     - AC-F18.8.1-01 Doanh thu toàn chuỗi bằng tổng các chi nhánh (BR-F18-12)
@@ -3785,7 +3796,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F7.3.1-06a | AC-F7.3.1-06 | US-F7.3.1 | UC-F7.3 | BR-F7.1, BR-F7.3, BR-F7.4 | `MemberPortalQueryIntegrationTest#invoicesForbiddenAndUnauthorized` |
 | TC-F7.4.1-01a | AC-F7.4.1-01 | US-F7.4.1 | UC-F7.4 | BR-F7.5, BR-F7.6, BR-F7.7 | `PortalPurchaseIntegrationTest#purchaseCreatesPortalInvoice` |
 | TC-F7.4.1-01b | AC-F7.4.1-01 | US-F7.4.1 | UC-F7.4 | BR-F7.5, BR-F7.6, BR-F7.7 | `features/member-portal/api/member-portal.test.ts › TC-F7.4.1-01b: requestPurchase chỉ gửi packageId lên POST /m` |
-| TC-F7.4.1-01c | AC-F7.4.1-01 | US-F7.4.1 | UC-F7.4 | BR-F7.5, BR-F7.6, BR-F7.7 | `features/member-portal/api/member-portal.test.ts › TC-F7.4.1-01c: listPublicPackages dùng lại publicPackagesApi` |
+| TC-F7.4.1-01c | AC-F7.4.1-01 | US-F7.4.1 | UC-F7.4 | BR-F7.5, BR-F7.6, BR-F7.7 | `features/member-portal/api/member-portal.test.ts › TC-F7.4.1-01c, TC-F7.4.1-09b: listPublicPackages gọi GET /me` |
 | TC-F7.4.1-01d | AC-F7.4.1-01 | US-F7.4.1 | UC-F7.4 | BR-F7.5, BR-F7.6, BR-F7.7 | `features/member-portal/pages/MemberPortalPage.test.tsx › TC-F7.4.1-01d: tab Mua gói tải bảng giá công khai, bấm Mua g` |
 | TC-F7.4.1-02a | AC-F7.4.1-02 | US-F7.4.1 | UC-F7.4 | BR-F7.6, BR-F7.7, BR-F7.5 | `PortalPurchaseIntegrationTest#membershipActivatesOnlyWhenReceptionPays` |
 | TC-F7.4.1-03a | AC-F7.4.1-03 | US-F7.4.1 | UC-F7.4 | BR-F7.5, BR-F7.6, BR-F7.7 | `PendingInvoiceExpiryIntegrationTest#cancelsPortalInvoiceExactlyAtTtl` |
@@ -3812,6 +3823,9 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F7.4.1-08a | AC-F7.4.1-08 | US-F7.4.1 | UC-F7.4 | BR-F7.5, BR-F7.6, BR-F7.7 | `PortalPurchaseIntegrationTest#invalidPurchaseBodyIs400` |
 | TC-F7.4.1-08b | AC-F7.4.1-08 | US-F7.4.1 | UC-F7.4 | BR-F7.5, BR-F7.6, BR-F7.7 | `PortalPurchaseIntegrationTest#nonMemberIs403` |
 | TC-F7.4.1-08c | AC-F7.4.1-08 | US-F7.4.1 | UC-F7.4 | BR-F7.5, BR-F7.6, BR-F7.7 | `PortalPurchaseIntegrationTest#memberWithoutProfileIs403` |
+| TC-F7.4.1-09a | AC-F7.4.1-09 | US-F7.4.1 | UC-F7.4 | BR-F7.1, BR-F18-09, BR-F7.5, BR-F7.6, BR-F7.7 | `PortalPurchaseIntegrationTest#memberPackagesFilteredByHomeBranchAndChainWide` |
+| TC-F7.4.1-09b | AC-F7.4.1-09 | US-F7.4.1 | UC-F7.4 | BR-F7.1, BR-F18-09, BR-F7.5, BR-F7.6, BR-F7.7 | `features/member-portal/api/member-portal.test.ts › TC-F7.4.1-01c, TC-F7.4.1-09b: listPublicPackages gọi GET /me` |
+| TC-F7.4.1-10a | AC-F7.4.1-10 | US-F7.4.1 | UC-F7.4 | BR-F18-03, BR-F7.5, BR-F7.6, BR-F7.7 | `PortalPurchaseIntegrationTest#inactiveHomeBranchBlocksPurchaseAndRenewal` |
 | TC-F7.5.1-01a | AC-F7.5.1-01 | US-F7.5.1 | UC-F7.5 | BR-F7.8, BR-F7.5, BR-F7.9 | `PortalPurchaseIntegrationTest#renewCreatesNewPendingMembership` |
 | TC-F7.5.1-01b | AC-F7.5.1-01 | US-F7.5.1 | UC-F7.5 | BR-F7.8, BR-F7.5, BR-F7.9 | `features/member-portal/api/member-portal.test.ts › TC-F7.5.1-01b: requestRenewal chỉ gửi membershipId lên POST ` |
 | TC-F7.5.1-01c | AC-F7.5.1-01 | US-F7.5.1 | UC-F7.5 | BR-F7.8, BR-F7.5, BR-F7.9 | `features/member-portal/pages/MemberPortalPage.test.tsx › TC-F7.5.1-01c, TC-F7.5.1-02b: bấm Gia hạn gọi renewal-reques` |
@@ -4076,6 +4090,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.2.1-13c | AC-F9.2.1-13 | US-F9.2.1 | UC-F9.2 | BR-F9.2, BR-F9.3, BR-F9.4, BR-F9.5 | `PtAuxiliaryApiIntegrationTest#superAdminListsAllOrFilteredTrainers` |
 | TC-F9.2.1-14a | AC-F9.2.1-14 | US-F9.2.1 | UC-F9.2 | BR-F9.2, BR-F9.3, BR-F9.4, BR-F9.5 | `PtAuxiliaryApiIntegrationTest#trainersEndpointRejectsUnauthorizedRoles` |
 | TC-F9.2.1-14b | AC-F9.2.1-14 | US-F9.2.1 | UC-F9.2 | BR-F9.2, BR-F9.3, BR-F9.4, BR-F9.5 | `PtAuxiliaryApiIntegrationTest#trainersEndpointValidatesBranchId` |
+| TC-F9.2.1-15a | AC-F9.2.1-15 | US-F9.2.1 | UC-F9.2 | BR-F9.2, BR-F18-11, BR-F9.3, BR-F9.4, BR-F9.5 | `features/trainer/pages/MemberPtPage.test.tsx › TC-F9.2.1-15a: gói PT toàn chuỗi hiện ô chọn chi nhánh và ch` |
 | TC-F9.3.1-01a | AC-F9.3.1-01 | US-F9.3.1 | UC-F9.3 | BR-F9.6, BR-F9.7, BR-F9.8, BR-F9.9, BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#confirmSuccess` |
 | TC-F9.3.1-01b | AC-F9.3.1-01 | US-F9.3.1 | UC-F9.3 | BR-F9.6, BR-F9.7, BR-F9.8, BR-F9.9, BR-F9.18, BR-F9.19 | `PtSessionCompletionApiIntegrationTest#notFound` |
 | TC-F9.3.1-01b | AC-F9.3.1-01 | US-F9.3.1 | UC-F9.3 | BR-F9.6, BR-F9.7, BR-F9.8, BR-F9.9, BR-F9.18, BR-F9.19 | `features/trainer/pages/StaffPtSessionsPage.test.tsx › TC-F9.3.1-11b, TC-F9.3.1-01b, TC-F9.3.1-08b: quản lý mở tab ` |
@@ -4654,7 +4669,6 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F15.1.1-02a | AC-F15.1.1-02 | US-F15.1.1 | UC-F15.1 | BR-F15-02, BR-F15-01, BR-F15-03, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#freezeDaysBoundary` |
 | TC-F15.1.1-03a | AC-F15.1.1-03 | US-F15.1.1 | UC-F15.1 | BR-F15-01, BR-F15-02, BR-F15-03, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectSessionPackageWithZeroRemaining` |
 | TC-F15.1.1-04a | AC-F15.1.1-04 | US-F15.1.1 | UC-F15.1 | BR-F15-01, BR-F15-02, BR-F15-03, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectNonActiveMembership` |
-| TC-F15.1.1-04b | AC-F15.1.1-04 | US-F15.1.1 | UC-F15.1 | BR-F15-01, BR-F15-02, BR-F15-03, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectFreezeWhenPendingTransferExists` |
 | TC-F15.1.1-05a | AC-F15.1.1-05 | US-F15.1.1 | UC-F15.1 | BR-F15-03, BR-F15-01, BR-F15-02, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectMaxFreezeTimesReached` |
 | TC-F15.1.1-06a | AC-F15.1.1-06 | US-F15.1.1 | UC-F15.1 | BR-F15-03, BR-F15-01, BR-F15-02, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectDuplicatePendingFreeze` |
 | TC-F15.1.1-07a | AC-F15.1.1-07 | US-F15.1.1 | UC-F15.1 | BR-F15-05, BR-F15-01, BR-F15-02, BR-F15-03, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectWhenBookedScheduleInFreezeRange` |
@@ -4662,6 +4676,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F15.1.1-08b | AC-F15.1.1-08 | US-F15.1.1 | UC-F15.1 | BR-F15-02, BR-F15-01, BR-F15-03, BR-F15-05, BR-F15-12 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.1.1-08b: chặn ngày kết thúc trước ngày bắt đầu` |
 | TC-F15.1.1-09a | AC-F15.1.1-09 | US-F15.1.1 | UC-F15.1 | BR-F15-12, BR-F15-01, BR-F15-02, BR-F15-03, BR-F15-05 | `MembershipFreezeCreateIntegrationTest#authorizationAndScope` |
 | TC-F15.1.1-10a | AC-F15.1.1-10 | US-F15.1.1 | UC-F15.1 | BR-F15-03, BR-F15-01, BR-F15-02, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectWhenApprovedFreezeNotYetEnded` |
+| TC-F15.1.1-11a | AC-F15.1.1-11 | US-F15.1.1 | UC-F15.1 | BR-F15-01, BR-F15-02, BR-F15-03, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#rejectFreezeWhenPendingTransferExists` |
 | TC-F15.2.1-01a | AC-F15.2.1-01 | US-F15.2.1 | UC-F15.2 | BR-F15-04, BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `MembershipFreezeDecisionIntegrationTest#approveExtendsEndDate` |
 | TC-F15.2.1-01b | AC-F15.2.1-01 | US-F15.2.1 | UC-F15.2 | BR-F15-04, BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.2.1-01b: quản lý xác nhận duyệt và gửi yêu cầu một lầ` |
 | TC-F15.2.1-02a | AC-F15.2.1-02 | US-F15.2.1 | UC-F15.2 | BR-F15-04, BR-F15-01, BR-F15-05, BR-F15-12, BR-F15-13 | `MembershipFreezeDecisionIntegrationTest#approveShiftsUpcomingMembership` |
@@ -4682,10 +4697,10 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F15.3.1-01a | AC-F15.3.1-01 | US-F15.3.1 | UC-F15.3 | BR-F15-12, BR-F15-06, BR-F15-13 | `MembershipFreezeCancelIntegrationTest#receptionistCancelsPendingFreeze` |
 | TC-F15.3.1-02a | AC-F15.3.1-02 | US-F15.3.1 | UC-F15.3 | BR-F15-06, BR-F15-12, BR-F15-13 | `MembershipFreezeCancelIntegrationTest#managerEndsOngoingFreezeEarly` |
 | TC-F15.3.1-03a | AC-F15.3.1-03 | US-F15.3.1 | UC-F15.3 | BR-F15-06, BR-F15-12, BR-F15-13 | `MembershipFreezeCancelIntegrationTest#managerCancelsApprovedFreezeBeforeStart` |
-| TC-F15.3.1-03b | AC-F15.3.1-03 | US-F15.3.1 | UC-F15.3 | BR-F15-06, BR-F15-12, BR-F15-13 | `MembershipFreezeCancelIntegrationTest#cancelApprovedFreezeWhenMembershipExpiredReturns409` |
 | TC-F15.3.1-04a | AC-F15.3.1-04 | US-F15.3.1 | UC-F15.3 | BR-F15-12, BR-F15-06, BR-F15-13 | `MembershipFreezeCancelIntegrationTest#receptionistCannotCancelApprovedFreeze` |
 | TC-F15.3.1-04b | AC-F15.3.1-04 | US-F15.3.1 | UC-F15.3 | BR-F15-12, BR-F15-06, BR-F15-13 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.3.1-04b: lễ tân không được kết thúc bảo lưu đã duyệt` |
 | TC-F15.3.1-05a | AC-F15.3.1-05 | US-F15.3.1 | UC-F15.3 | BR-F15-06, BR-F15-12, BR-F15-13 | `MembershipFreezeCancelIntegrationTest#managerEndsFreezeOnStartDateWithoutViolatingConstraint` |
+| TC-F15.3.1-06a | AC-F15.3.1-06 | US-F15.3.1 | UC-F15.3 | BR-F15-06, BR-F15-12, BR-F15-13 | `MembershipFreezeCancelIntegrationTest#cancelApprovedFreezeWhenMembershipExpiredReturns409` |
 | TC-F15.4.1-01a | AC-F15.4.1-01 | US-F15.4.1 | UC-F15.4 | BR-F15-09, BR-F15-07, BR-F15-08, BR-F15-12 | `MembershipTransferCreateIntegrationTest#createValidTransfer` |
 | TC-F15.4.1-01b | AC-F15.4.1-01 | US-F15.4.1 | UC-F15.4 | BR-F15-09, BR-F15-07, BR-F15-08, BR-F15-12 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.4.1-01b: chọn người nhận theo mã HV và gửi đúng ID hộ` |
 | TC-F15.4.1-01c | AC-F15.4.1-01 | US-F15.4.1 | UC-F15.4 | BR-F15-09, BR-F15-07, BR-F15-08, BR-F15-12 | `IntegerRequestTest#rejectsFractionsWithFieldName` |
@@ -4694,7 +4709,6 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F15.4.1-04a | AC-F15.4.1-04 | US-F15.4.1 | UC-F15.4 | BR-F15-07, BR-F15-08, BR-F15-09, BR-F15-12 | `MembershipTransferCreateIntegrationTest#rejectFrozenOrPendingFreezeOrBookedSchedule` |
 | TC-F15.4.1-04b | AC-F15.4.1-04 | US-F15.4.1 | UC-F15.4 | BR-F15-07, BR-F15-08, BR-F15-09, BR-F15-12 | `MembershipTransferCreateIntegrationTest#pastBookedClassDoesNotBlockButUpcomingSameBranchClassBlocks` |
 | TC-F15.4.1-05a | AC-F15.4.1-05 | US-F15.4.1 | UC-F15.4 | BR-F15-08, BR-F15-07, BR-F15-09, BR-F15-12 | `MembershipTransferCreateIntegrationTest#rejectInvalidRecipient` |
-| TC-F15.4.1-05b | AC-F15.4.1-05 | US-F15.4.1 | UC-F15.4 | BR-F15-08, BR-F15-07, BR-F15-09, BR-F15-12 | `MembershipTransferCreateIntegrationTest#rejectSecondPendingTransferToSameRecipient` |
 | TC-F15.4.1-05b | AC-F15.4.1-05 | US-F15.4.1 | UC-F15.4 | BR-F15-08, BR-F15-07, BR-F15-09, BR-F15-12 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.4.1-05b: đổi hội viên chuyển xóa gói cũ và loại chính` |
 | TC-F15.4.1-06a | AC-F15.4.1-06 | US-F15.4.1 | UC-F15.4 | BR-F15-09, BR-F15-07, BR-F15-08, BR-F15-12 | `MembershipTransferCreateIntegrationTest#serverComputesFeeIgnoringClientFee` |
 | TC-F15.4.1-07a | AC-F15.4.1-07 | US-F15.4.1 | UC-F15.4 | BR-F15-07, BR-F15-08, BR-F15-09, BR-F15-12 | `MembershipTransferCreateIntegrationTest#rejectDuplicatePendingTransfer` |
@@ -4703,6 +4717,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F15.4.1-09a | AC-F15.4.1-09 | US-F15.4.1 | UC-F15.4 | BR-F15-12, BR-F18-05, BR-F15-07, BR-F15-08, BR-F15-09 | `MembershipTransferCreateIntegrationTest#ownerForbiddenAndOutOfScopeNotFound` |
 | TC-F15.4.1-09b | AC-F15.4.1-09 | US-F15.4.1 | UC-F15.4 | BR-F15-12, BR-F18-05, BR-F15-07, BR-F15-08, BR-F15-09 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.4.1-09b: chủ chuỗi chỉ xem và quyết định, không có fo` |
 | TC-F15.4.1-10a | AC-F15.4.1-10 | US-F15.4.1 | UC-F15.4 | BR-F15-08, BR-F15-07, BR-F15-09, BR-F15-12 | `MembershipTransferCreateIntegrationTest#branchPackageRejectsOtherBranchRecipientButChainPackageAllows` |
+| TC-F15.4.1-11a | AC-F15.4.1-11 | US-F15.4.1 | UC-F15.4 | BR-F15-08, BR-F15-07, BR-F15-09, BR-F15-12 | `MembershipTransferCreateIntegrationTest#rejectSecondPendingTransferToSameRecipient` |
 | TC-F15.5.1-01a | AC-F15.5.1-01 | US-F15.5.1 | UC-F15.5 | BR-F15-10, BR-F15-11, BR-F15-13 | `MembershipTransferCompleteIntegrationTest#completesTransferWhenInvoicePaid` |
 | TC-F15.5.1-01b | AC-F15.5.1-01 | US-F15.5.1 | UC-F15.5 | BR-F15-10, BR-F15-11, BR-F15-13 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F15.5.1-01b: thu phí chuyển nhượng xong hiện thông báo gó` |
 | TC-F15.5.1-02a | AC-F15.5.1-02 | US-F15.5.1 | UC-F15.5 | BR-F15-10, BR-F15-11, BR-F15-13 | `MembershipTransferCompleteIntegrationTest#abortsTransferAndCancelsInvoiceInNewTransactionWhenSourceUsedUp` |
@@ -4923,6 +4938,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F18.7.2-07a | AC-F18.7.2-07 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `BranchAccessServiceTest#frozenChainTimeOrSessionAllowed` |
 | TC-F18.7.2-07b | AC-F18.7.2-07 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F18-11 | `VisitingMemberCheckinIntegrationTest#frozenChainPackageFoundAndRejectedWithFreezeMessage` |
 | TC-F18.7.2-08a | AC-F18.7.2-08 | US-F18.7.2 | UC-F18.7 | BR-F18-11, BR-F18-07 | `ChainSessionDeductionTest#deductsEarlierExpiringSessionPackageBetweenBranchAndChain` |
+| TC-F18.7.2-09a | AC-F18.7.2-09 | US-F18.7.2 | UC-F18.7 | BR-F18-07, BR-F4.8, BR-F18-11 | `VisitingMemberCheckinIntegrationTest#visitingMemberWithChainPtBookedTodayAtOtherBranchCanCheckinWithoutDeduction` |
 | TC-F18.8.1-01a | AC-F18.8.1-01 | US-F18.8.1 | UC-F18.8 | BR-F18-12 | `ChainReportIntegrationTest#chainPackageRevenueEqualsSumOfAllBranchesIncludingInactiveAndWalkIn` |
 | TC-F18.8.1-01b | AC-F18.8.1-01 | US-F18.8.1 | UC-F18.8 | BR-F18-12 | `ReportScopeResolverTest#ownerWithoutBranchIdResolvesChainScope` |
 | TC-F18.8.1-01b | AC-F18.8.1-01 | US-F18.8.1 | UC-F18.8 | BR-F18-12 | `features/reports/pages/ReportsPage.test.tsx › TC-F16.1.2-01b, TC-F18.8.1-01b: báo cáo mặc định toàn chuỗi ` |
