@@ -21,7 +21,11 @@ import type { MemberSummary } from '../../members/types/member'
 import { staffPtApi, type StaffPtSessionsGateway } from '../api/staff-pt-api'
 import { trainerApiDetailMessage } from '../api/trainer-api'
 import { formatVnDateFromUtc, formatVnTime } from '../trainer-time'
-import type { PtSessionCompletionDto, PtSessionListItemDto, PtSessionStatus } from '../types/trainer'
+import type {
+  PtSessionCompletionDto,
+  PtSessionListItemDto,
+  PtSessionStatus,
+} from '../types/trainer'
 import '../trainer.css'
 
 export interface StaffPtSessionsPageProps {
@@ -36,12 +40,23 @@ const STATUS_META: Record<PtSessionStatus, { label: string; color: string }> = {
   NO_SHOW: { label: 'Hội viên vắng', color: 'orange' },
 }
 
+const MEMBERSHIP_STATUS_LABELS: Record<string, string> = {
+  ACTIVE: 'Đang hoạt động',
+  EXPIRED: 'Hết hạn',
+  FROZEN: 'Đang bảo lưu',
+  PENDING: 'Chờ thanh toán',
+  UPCOMING: 'Chưa đến ngày bắt đầu',
+  CANCELLED: 'Đã hủy',
+  TRANSFERRED: 'Đã chuyển nhượng',
+}
+
 function formatCompletionFeedback(result: PtSessionCompletionDto): string {
   const actionText =
     result.status === 'DONE'
       ? 'Đã xác nhận buổi PT diễn ra'
       : 'Đã ghi nhận hội viên vắng mặt (vẫn trừ 1 buổi, không tính hoa hồng)'
-  const remainText = `Còn ${result.remainingSessions} buổi (${result.membershipStatus}).`
+  const statusLabel = MEMBERSHIP_STATUS_LABELS[result.membershipStatus] ?? result.membershipStatus
+  const remainText = `Còn ${result.remainingSessions} buổi (${statusLabel}).`
   const activatedText =
     result.activatedMembershipId !== null
       ? ` Gói nối tiếp #${result.activatedMembershipId} đã được kích hoạt.`
@@ -334,11 +349,7 @@ export function StaffPtSessionsPage({
       {overdueLoading ? (
         <Skeleton active paragraph={{ rows: 3 }} />
       ) : currentOverdueResult?.error ? (
-        <Alert
-          type="error"
-          showIcon
-          title={trainerApiDetailMessage(currentOverdueResult.error)}
-        />
+        <Alert type="error" showIcon title={trainerApiDetailMessage(currentOverdueResult.error)} />
       ) : !currentOverdueResult?.items?.length ? (
         <Empty description="Không có buổi PT quá hạn chưa xác nhận." />
       ) : (
