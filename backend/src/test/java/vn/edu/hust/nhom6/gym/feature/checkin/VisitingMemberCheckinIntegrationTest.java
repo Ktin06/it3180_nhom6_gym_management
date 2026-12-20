@@ -198,7 +198,7 @@ class VisitingMemberCheckinIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F18.7.2-02b: Hội viên CN01 chỉ có gói PT toàn chuỗi và hôm nay có buổi PT BOOKED tại CN02 → tìm và check-in tại CN02 thành công, không trừ buổi")
+    @DisplayName("TC-F18.7.2-09a: Hội viên CN01 chỉ có gói PT toàn chuỗi và hôm nay có buổi PT BOOKED tại CN02 → tìm và check-in tại CN02 thành công, không trừ buổi")
     void visitingMemberWithChainPtBookedTodayAtOtherBranchCanCheckinWithoutDeduction() throws Exception {
         Account hv = c.member();
         Long ptPkg = c.membership(hv.memberId(), "PT", null, "ACTIVE", 10);
