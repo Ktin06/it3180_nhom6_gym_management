@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { ConfigProvider } from 'antd'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuth } from '../../../auth/useAuth'
+import { BranchContext } from '../../../hooks/useSelectedBranch'
 import { http } from '../../../services/http'
 import { AuditLogPage } from '../pages/AuditLogPage'
 import type { AuditActor, AuditLogDates, AuditLogQuery } from '../types/audit-logs'
@@ -73,13 +74,28 @@ function mockRequests(
   })
 }
 
-function renderPage(role: 'SUPER_ADMIN' | 'BRANCH_MANAGER' = 'SUPER_ADMIN') {
+function makeBranchContext(branchId: number | null) {
+  return {
+    branchId,
+    branches: [],
+    owner: true,
+    isChain: branchId === null,
+    loading: false,
+    needsSingleBranch: () => branchId === null,
+    selectBranch: () => {},
+    reload: () => {},
+  }
+}
+
+function renderPage(role: 'SUPER_ADMIN' | 'BRANCH_MANAGER' = 'SUPER_ADMIN', branchId: number | null = null) {
   vi.mocked(useAuth).mockReturnValue({ user: { role, email: 'staff@example.test' } } as ReturnType<
     typeof useAuth
   >)
-  render(
+  return render(
     <ConfigProvider theme={{ token: { motion: false } }}>
-      <AuditLogPage />
+      <BranchContext.Provider value={makeBranchContext(branchId)}>
+        <AuditLogPage />
+      </BranchContext.Provider>
     </ConfigProvider>,
   )
 }
@@ -166,18 +182,17 @@ describe('M-17 Nhật ký hoạt động', () => {
   })
 
   it('TC-F17.2.1-02b: phân trang, áp dụng bộ lọc về trang đầu và gửi đúng trường theo hợp đồng', async () => {
-    renderPage()
+    const view = renderPage('SUPER_ADMIN', 1)
     fireEvent.click(await screen.findByTitle('2'))
     await waitFor(() =>
       expect(requests).toHaveBeenCalledWith('/audit-logs', {
-        params: { fromDate: '2026-11-28', toDate: '2026-12-04', page: 1, size: 20 },
+        params: { fromDate: '2026-11-28', toDate: '2026-12-04', branchId: 1, page: 1, size: 20 },
       }),
     )
     await screen.findByRole('option', { name: 'Nguyễn Văn A – Quản lý chi nhánh' })
     fireEvent.change(screen.getByLabelText('Người thao tác'), { target: { value: '7' } })
     fireEvent.change(screen.getByLabelText('Bảng dữ liệu'), { target: { value: 'invoices' } })
     fireEvent.change(screen.getByLabelText('Hành động'), { target: { value: 'REFUND' } })
-    fireEvent.change(screen.getByLabelText('Chi nhánh'), { target: { value: '1' } })
     fireEvent.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }))
     await waitFor(() =>
       expect(requests).toHaveBeenCalledWith('/audit-logs', {
@@ -190,6 +205,27 @@ describe('M-17 Nhật ký hoạt động', () => {
           entity: 'invoices',
           action: 'REFUND',
           branchId: 1,
+        },
+      }),
+    )
+    // Đổi ô chọn chi nhánh trên thanh trên sang "Toàn chuỗi" (null) thì bỏ lọc branchId.
+    view.rerender(
+      <ConfigProvider theme={{ token: { motion: false } }}>
+        <BranchContext.Provider value={makeBranchContext(null)}>
+          <AuditLogPage />
+        </BranchContext.Provider>
+      </ConfigProvider>,
+    )
+    await waitFor(() =>
+      expect(requests).toHaveBeenLastCalledWith('/audit-logs', {
+        params: {
+          fromDate: '2026-11-28',
+          toDate: '2026-12-04',
+          page: 0,
+          size: 20,
+          userId: 7,
+          entity: 'invoices',
+          action: 'REFUND',
         },
       }),
     )
