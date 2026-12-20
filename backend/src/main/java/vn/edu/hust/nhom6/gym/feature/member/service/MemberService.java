@@ -25,6 +25,7 @@ import vn.edu.hust.nhom6.gym.feature.auth.service.AccountService;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchAccessService;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
+import vn.edu.hust.nhom6.gym.feature.trainer.service.TrainerStudentAccess;
 
 /**
  * Nghiệp vụ hồ sơ hội viên (F2).
@@ -52,6 +53,7 @@ public class MemberService {
     private final StaffService staff;
     private final BranchLookupService branches;
     private final BranchAccessService branchAccess;
+    private final TrainerStudentAccess trainerAccess;
     private final MemberMapper mapper;
     private final Validator validator;
 
@@ -166,11 +168,13 @@ public class MemberService {
         return member;
     }
 
-    /** Quyền đọc dùng chung cho hồ sơ: ngoài phạm vi trả 404 (S3, ADR 0011). */
+    /** Quyền đọc dùng chung cho hồ sơ: ngoài phạm vi trả 404; TRAINER chỉ đọc học viên mình dạy (403/404). */
     public Member requireReadable(CurrentUser actor, Long id) {
         Member member = findMember(id);
         if (actor.role() == UserRole.MEMBER) {
             if (!actor.userId().equals(member.getUserId())) { throw notFound(); }
+        } else if (actor.role() == UserRole.TRAINER) {
+            trainerAccess.requireTrainerTeaching(actor, id);
         } else {
             requireBranch(actor, member);
         }
@@ -181,12 +185,15 @@ public class MemberService {
      * Quyền xem ảnh đại diện hội viên để nhận diện tại quầy (BR-F18-07, research R5, T044):
      * nhân viên được xem ảnh hội viên chi nhánh mình <b>hoặc</b> hội viên chi nhánh khác thỏa
      * {@link BranchAccessService#canServeVisitingMember(Long)}; chủ chuỗi xem mọi chi nhánh; hội viên chỉ xem ảnh của
-     * chính mình. Ngoài phạm vi trả 404.
+     * chính mình; huấn luyện viên chỉ xem ảnh học viên mình dạy (403 cùng chi nhánh không dạy, 404 khác chi nhánh).
+     * Ngoài phạm vi trả 404.
      */
     public Member requireServableForCheckin(CurrentUser actor, Long memberId) {
         Member member = findMember(memberId);
         if (actor.role() == UserRole.MEMBER) {
             if (!actor.userId().equals(member.getUserId())) { throw notFound(); }
+        } else if (actor.role() == UserRole.TRAINER) {
+            trainerAccess.requireTrainerTeaching(actor, memberId);
         } else if (!actor.isOwner()) {
             Long staffBranchId = staff.requireBranchId(actor.userId());
             if (!staffBranchId.equals(member.getHomeBranchId())
