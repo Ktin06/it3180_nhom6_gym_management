@@ -159,7 +159,8 @@ class WorkoutLogApiIntegrationTest {
 
         log(pt, student.memberId(), body(null, "2026-11-22"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.detail").value("Ngày tập không được sau hôm nay."));
+            .andExpect(jsonPath("$.detail").value("Ngày tập không được sau hôm nay."))
+            .andExpect(jsonPath("$.errors.loggedAt").value("Ngày tập không được sau hôm nay."));
         clock.setVn(LocalDateTime.of(2026, 11, 22, 0, 30)); // 21/11 17:30 UTC nhưng đã là 22/11 ở Việt Nam
         log(pt, student.memberId(), body(null, "2026-11-22")).andExpect(status().isCreated());
     }

@@ -204,7 +204,8 @@ class MemberAvatarIntegrationTest {
         };
         upload(manager, UserRole.BRANCH_MANAGER, file(invalid)).andExpect(status().isBadRequest())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-            .andExpect(jsonPath("$.status").value(400));
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.errors.file").exists());
         assertThat(stored()).containsExactly(original);
         assertThat(avatarCount()).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT uploaded_by FROM member_avatars", Long.class)).isEqualTo(receptionist);
