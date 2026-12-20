@@ -2,8 +2,8 @@ import { Alert, Button, Card, Empty, Modal, Pagination, Skeleton, Tabs } from 'a
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../auth/useAuth'
+import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import { useRemoteQuery } from '../../../services/use-remote-query'
-import { dashboardApi } from '../../dashboard/api/dashboard'
 import type { MemberSummary } from '../../members/types/member'
 import type { HeldMembership } from '../../packages/types/sale'
 import { trainerApiDetailMessage } from '../../trainer/api/trainer-api'
@@ -19,47 +19,7 @@ import { useMembershipChangeActions } from '../membership-change-actions'
 import type { ChangeQuery, FreezeInput } from '../types/membership-changes'
 import '../membership-changes.css'
 
-const firstPage: ChangeQuery = { page: 0, size: 20 }
 const decisionKey = ({ row, action }: FreezeDecision) => `${row.id}:${action}`
-
-function BranchFilter({
-  value,
-  onChange,
-  disabled,
-}: {
-  value?: number
-  onChange: (id: number | undefined) => void
-  disabled: boolean
-}) {
-  const branches = useRemoteQuery(dashboardApi.branches, undefined)
-  return (
-    <div className="membership-change-picker">
-      <label>
-        Lọc chi nhánh
-        <select
-          value={value ?? ''}
-          disabled={disabled || branches.loading || Boolean(branches.error)}
-          onChange={(event) => onChange(Number(event.target.value) || undefined)}
-        >
-          <option value="">{branches.loading ? 'Đang tải chi nhánh…' : 'Tất cả chi nhánh'}</option>
-          {branches.data?.map((branch) => (
-            <option key={branch.id} value={branch.id}>
-              {branch.name} ({branch.code})
-            </option>
-          ))}
-        </select>
-      </label>
-      {Boolean(branches.error) && (
-        <div role="alert">
-          {trainerApiDetailMessage(branches.error)}{' '}
-          <Button disabled={disabled} onClick={branches.reload}>
-            Thử tải lại chi nhánh
-          </Button>
-        </div>
-      )}
-    </div>
-  )
-}
 
 function decisionDescription({ action, row }: FreezeDecision) {
   switch (action) {
@@ -74,10 +34,32 @@ function decisionDescription({ action, row }: FreezeDecision) {
   }
 }
 
+/**
+ * Chủ chuỗi xem theo chi nhánh đang chọn trên thanh trên, "Toàn chuỗi" thì không gửi `branchId` (BR-F18-14,
+ * AC-F15.6.1-01). Đổi chi nhánh thì dựng lại danh sách từ trang đầu. Nhân viên chi nhánh không gửi `branchId`: API
+ * luôn trả chi nhánh của họ.
+ */
 export function MembershipChangesPage() {
+  const owner = useAuth().user?.role === 'SUPER_ADMIN'
+  const { branchId: selected, loading } = useSelectedBranch()
+  const branchId = owner ? (selected ?? undefined) : undefined
+  return (
+    <section className="membership-change-page">
+      <h2>Bảo lưu và chuyển nhượng</h2>
+      {owner && loading ? (
+        <Skeleton active />
+      ) : (
+        <MembershipChanges key={branchId ?? 'all'} branchId={branchId} />
+      )}
+    </section>
+  )
+}
+
+function MembershipChanges({ branchId }: { branchId?: number }) {
   const role = useAuth().user?.role
   const counter = role === 'RECEPTIONIST' || role === 'BRANCH_MANAGER'
   const manager = role === 'BRANCH_MANAGER' || role === 'SUPER_ADMIN'
+  const [firstPage] = useState<ChangeQuery>(() => ({ page: 0, size: 20, branchId }))
   const [tab, setTab] = useState('freezes')
   const freezes = useRemoteQuery(api.freezes, firstPage)
   const transfers = useRemoteQuery(api.transfers, firstPage)
@@ -94,11 +76,7 @@ export function MembershipChangesPage() {
   }, [revision])
 
   const [decision, setDecision] = useState<FreezeDecision>()
-  const [filter, setFilter] = useState<{
-    status: string
-    member?: MemberSummary
-    branchId?: number
-  }>({
+  const [filter, setFilter] = useState<{ status: string; member?: MemberSummary }>({
     status: '',
   })
   const decisionError =
@@ -148,7 +126,6 @@ export function MembershipChangesPage() {
       ...firstPage,
       status: filter.status || undefined,
       memberId: tab === 'freezes' ? filter.member?.id : undefined,
-      branchId: role === 'SUPER_ADMIN' ? filter.branchId : undefined,
     }
     if (tab === 'freezes') freezes.changeQuery(query)
     else transfers.changeQuery(query)
@@ -167,8 +144,7 @@ export function MembershipChangesPage() {
           ['CANCELLED', 'Đã hủy'],
         ]
   return (
-    <section className="membership-change-page">
-      <h2>Bảo lưu và chuyển nhượng</h2>
+    <>
       <Tabs
         activeKey={tab}
         onChange={(value) => {
@@ -243,13 +219,6 @@ export function MembershipChangesPage() {
               onChange={(member) => setFilter({ ...filter, member })}
             />
           )}
-          {role === 'SUPER_ADMIN' && (
-            <BranchFilter
-              value={filter.branchId}
-              disabled={pending}
-              onChange={(branchId) => setFilter({ ...filter, branchId })}
-            />
-          )}
           <Button htmlType="submit">Lọc</Button>
           <Button onClick={list.reload}>Tải lại</Button>
         </fieldset>
@@ -322,6 +291,6 @@ export function MembershipChangesPage() {
         )}
         {decisionError && <Alert type="error" title={decisionError} showIcon />}
       </Modal>
-    </section>
+    </>
   )
 }

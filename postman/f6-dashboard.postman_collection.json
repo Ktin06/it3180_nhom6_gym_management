@@ -1,10 +1,38 @@
 {
   "info": {
     "name": "F6 – Dashboard cơ bản chi nhánh",
-    "description": "Bộ API Dashboard chi nhánh (thẻ S2-12.1, #188, UC-F6.1–UC-F6.5). baseUrl là địa chỉ máy chủ. Nhập token tại máy (receptionToken, ownerToken, memberToken) và branchId (mặc định 1 cho CN01), không lưu token lên Git.",
+    "description": "Bộ API Dashboard chi nhánh (thẻ S2-12.1, #188, UC-F6.1–UC-F6.5). baseUrl là địa chỉ máy chủ. Thư mục đầu tiên đăng nhập và lưu receptionToken, ownerToken, memberToken; chỉ cần đặt biến password (mật khẩu tài khoản mẫu) lúc chạy, ví dụ newman --env-var password=..., không lưu mật khẩu lên Git. branchId mặc định 1 (CN01).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "receptionEmail",
+      "value": "receptionist@example.com"
+    },
+    {
+      "key": "ownerEmail",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "memberEmail",
+      "value": "member1@example.com"
+    },
+    {
+      "key": "receptionToken",
+      "value": ""
+    },
+    {
+      "key": "ownerToken",
+      "value": ""
+    },
+    {
+      "key": "memberToken",
+      "value": ""
+    },
     {
       "key": "branchId",
       "value": "1"
@@ -15,6 +43,101 @@
     }
   ],
   "item": [
+    {
+      "name": "Đăng nhập (chạy đầu tiên, lưu token)",
+      "item": [
+        {
+          "name": "Đăng nhập Lễ tân CN01 (lưu receptionToken)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{receptionEmail}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) pm.collectionVariables.set('receptionToken', body.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng nhập Chủ chuỗi (lưu ownerToken)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{ownerEmail}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) pm.collectionVariables.set('ownerToken', body.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Đăng nhập Hội viên (lưu memberToken)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) pm.collectionVariables.set('memberToken', body.accessToken);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "KPI Dashboard – US-F6.1.1 & US-F6.3.1",
       "item": [

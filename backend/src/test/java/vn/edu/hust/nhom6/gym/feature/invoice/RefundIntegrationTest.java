@@ -120,6 +120,13 @@ class RefundIntegrationTest {
             .containsEntry("total", 500_000).containsEntry("reason", REASON)
             .containsEntry("ip", "127.0.0.1");
         assertThat(refundAudits()).isEqualTo(1);
+
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .get("/api/v1/invoices/{id}", sale.invoiceId())
+                .with(b.f.bearer(manager, UserRole.BRANCH_MANAGER)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.refundedBy").value(manager))
+            .andExpect(jsonPath("$.refundedByName").value("Nhân viên test"));
     }
 
     @Test

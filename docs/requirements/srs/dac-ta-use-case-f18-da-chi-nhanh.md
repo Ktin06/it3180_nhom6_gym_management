@@ -287,7 +287,7 @@ Giao diện M-18a và ô chọn chi nhánh M-18b trên thanh trên do Nguyễn A
 
 #### D. Luồng thay thế và ngoại lệ
 - **A1 – Nhân viên đăng nhập:** ô chọn thay bằng tên chi nhánh của nhân viên, không bấm được. Hook trả về chi nhánh của nhân viên.
-- **A2 – Trang cần đúng một chi nhánh khi đang chọn "Toàn chuỗi":** trang (ví dụ dashboard F6, kho F12, ca làm F13) không gọi API, chỉ hiện lời nhắc *"Chọn một chi nhánh trên thanh trên để xem trang này."*
+- **A2 – Trang cần đúng một chi nhánh khi đang chọn "Toàn chuỗi":** trang (ví dụ dashboard F6, kho F12, ca làm F13, buổi học F8 của chủ chuỗi) không gọi API, chỉ hiện lời nhắc *"Chọn một chi nhánh trên thanh trên để xem trang này."*
 - **A3 – Chi nhánh đã chọn không còn trong danh sách** (ví dụ dữ liệu bị dựng lại): ô chọn quay về "Toàn chuỗi".
 - **A4 – Đăng xuất hoặc đổi tài khoản:** lựa chọn bị xóa; người đăng nhập sau thấy mặc định của vai trò mình.
 
@@ -933,4 +933,4 @@ Gọi từ `CheckinService` (F4), `MemberService` (F2, ảnh đại diện), `Cl
 - **A2:** Chi nhánh mặc định là chi nhánh mã `CN01` (`BranchLookupService.DEFAULT_BRANCH_CODE`), không có cột riêng đánh dấu mặc định.
 - **A3:** Không có migration mới: bảng `branches`, cột `branch_id` rỗng được và chỉ mục `uq_one_active_per_type` đã có từ V1–V3.
 - **A4:** Gói toàn chuỗi không giới hạn số lượt dùng ở chi nhánh khác chi nhánh gốc (câu hỏi đã chốt "để đến v4" trong thiết kế dữ liệu; v4 chọn không giới hạn để giữ đơn giản).
-- **A5:** Các trang có sẵn ô chọn chi nhánh riêng (dashboard F6, hóa đơn F5) giữ nguyên trong Sprint 3; chuyển sang hook M-18b là việc làm tiếp.
+- **A5:** Dashboard F6 dùng ô chọn chi nhánh chung M-18b (`useSelectedBranch`); chỉ còn trang hóa đơn F5 giữ ô chọn chi nhánh riêng.

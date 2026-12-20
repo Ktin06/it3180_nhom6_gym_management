@@ -66,6 +66,7 @@ export interface InvoiceDetail {
   status: InvoiceStatus
   paidAt: string | null
   refundedBy: number | null
+  refundedByName?: string | null
   refundedAt: string | null
   refundReason: string | null
   createdAt: string
@@ -100,6 +101,11 @@ export interface ActivatedMembership {
   remainingSessions: number | null
 }
 
+export interface CompletedTransfer {
+  transferId: number
+  toMembershipId: number
+}
+
 export interface PaymentConfirmation {
   paymentId: number
   invoiceId: number
@@ -111,6 +117,7 @@ export interface PaymentConfirmation {
   receivedBy: number
   receivedByName: string | null
   activatedMemberships: ActivatedMembership[]
+  completedTransfer?: CompletedTransfer | null
 }
 
 export interface CancelledInvoice {

@@ -1,13 +1,13 @@
 {
   "info": {
     "name": "F18 – Đa chi nhánh",
-    "description": "Collection Postman theo specs/018-f18-da-chi-nhanh/quickstart.md (T002, T012, T019, T025 – S3-30). baseUrl gồm /api/v1. Nhập token tại máy, không lưu lên Git.",
+    "description": "Collection Postman theo specs/018-f18-da-chi-nhanh/quickstart.md (T002, T012, T019, T025 – S3-30). baseUrl là địa chỉ máy chủ. Nhập token tại máy, không lưu lên Git.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080/api/v1"
+      "value": "http://localhost:8080"
     },
     {
       "key": "ownerToken",
@@ -62,7 +62,7 @@
           "name": "AC-F18.1.1-01 200 – Chủ chuỗi xem mọi chi nhánh",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/branches",
+            "url": "{{baseUrl}}/api/v1/branches",
             "description": "Trả mọi chi nhánh sắp theo mã (gồm cả INACTIVE).",
             "auth": {
               "type": "bearer",
@@ -94,7 +94,7 @@
           "name": "AC-F18.1.1-02 200 – Lễ tân CN02 chỉ thấy đúng 1 phần tử CN02",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/branches?status=INACTIVE",
+            "url": "{{baseUrl}}/api/v1/branches?status=INACTIVE",
             "description": "Nhân viên truyền status bị bỏ qua, luôn chỉ nhận chi nhánh mình.",
             "auth": {
               "type": "bearer",
@@ -123,7 +123,7 @@
           "name": "AC-F18.1.1-04 403 – Hội viên không xem được danh sách chi nhánh",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/branches",
+            "url": "{{baseUrl}}/api/v1/branches",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{memberToken}}", "type": "string" }]
@@ -149,7 +149,7 @@
           "name": "Bước 1 – AC-F18.2.1-01 201 – Chủ chuỗi thêm chi nhánh CN03",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/branches",
+            "url": "{{baseUrl}}/api/v1/branches",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -181,7 +181,7 @@
           "name": "Bước 2 – AC-F18.2.1-02 409 – Chủ chuỗi thêm trùng mã CN03",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/branches",
+            "url": "{{baseUrl}}/api/v1/branches",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -206,7 +206,7 @@
           "name": "Bước 3 – AC-F18.2.1-06 403 – Quản lý CN01 không được thêm chi nhánh",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/branches",
+            "url": "{{baseUrl}}/api/v1/branches",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{managerCn01Token}}", "type": "string" }]
@@ -231,7 +231,7 @@
           "name": "AC-F18.2.1-04 200 – Chủ chuỗi sửa CN03 (bỏ qua code gửi kèm)",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/branches/{{newBranchId}}",
+            "url": "{{baseUrl}}/api/v1/branches/{{newBranchId}}",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -268,7 +268,7 @@
           "name": "Bước 5 – AC-F18.3.1-01 200 – Chủ chuỗi xem việc dở của CN03",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/branches/{{newBranchId}}/open-items",
+            "url": "{{baseUrl}}/api/v1/branches/{{newBranchId}}/open-items",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -294,7 +294,7 @@
           "name": "Bước 6 – AC-F18.3.1-03 422 – Không ngừng được chi nhánh mặc định CN01",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/branches/{{cn01Id}}/deactivate",
+            "url": "{{baseUrl}}/api/v1/branches/{{cn01Id}}/deactivate",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -315,7 +315,7 @@
           "name": "Bước 7a – AC-F18.3.1-02 200 – Chủ chuỗi ngừng CN03",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/branches/{{newBranchId}}/deactivate",
+            "url": "{{baseUrl}}/api/v1/branches/{{newBranchId}}/deactivate",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -339,7 +339,7 @@
           "name": "Bước 7b – AC-F18.3.1-06 422 – Ngừng lại CN03 lần nữa bị 422",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/branches/{{newBranchId}}/deactivate",
+            "url": "{{baseUrl}}/api/v1/branches/{{newBranchId}}/deactivate",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -360,7 +360,7 @@
           "name": "Bước 8 – AC-F18.3.1-05 200 – Chủ chuỗi mở lại CN03",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/branches/{{newBranchId}}/activate",
+            "url": "{{baseUrl}}/api/v1/branches/{{newBranchId}}/activate",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -389,7 +389,7 @@
           "name": "Bước 1 – AC-F18.6.1-01 201 – Chủ chuỗi tạo gói toàn chuỗi TC-TIME-30",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/packages",
+            "url": "{{baseUrl}}/api/v1/packages",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -421,7 +421,7 @@
           "name": "AC-F18.6.1-02 201 – Chủ chuỗi tạo gói cho CN02",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/packages",
+            "url": "{{baseUrl}}/api/v1/packages",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -449,7 +449,7 @@
           "name": "Chuẩn bị AC-F18.6.1-02 – Ngừng CN03 trước khi thử tạo gói cho chi nhánh INACTIVE",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/branches/{{newBranchId}}/deactivate",
+            "url": "{{baseUrl}}/api/v1/branches/{{newBranchId}}/deactivate",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -473,7 +473,7 @@
           "name": "AC-F18.6.1-02 422 – Chủ chuỗi tạo gói cho chi nhánh INACTIVE",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/packages",
+            "url": "{{baseUrl}}/api/v1/packages",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -498,7 +498,7 @@
           "name": "Dọn dẹp AC-F18.6.1-02 – Mở lại CN03 sau kiểm thử",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/branches/{{newBranchId}}/activate",
+            "url": "{{baseUrl}}/api/v1/branches/{{newBranchId}}/activate",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -522,7 +522,7 @@
           "name": "200 – Chủ chuỗi lọc danh mục gói theo CN02 (kèm gói toàn chuỗi)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/packages?branchId={{cn02Id}}",
+            "url": "{{baseUrl}}/api/v1/packages?branchId={{cn02Id}}",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -550,7 +550,7 @@
           "name": "Bước 2 – AC-F18.6.1-04 403 – Quản lý CN01 sửa gói toàn chuỗi",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{chainPackageId}}",
+            "url": "{{baseUrl}}/api/v1/packages/{{chainPackageId}}",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{managerCn01Token}}", "type": "string" }]
@@ -575,7 +575,7 @@
           "name": "AC-F18.6.1-03 200 – Chủ chuỗi sửa giá gói toàn chuỗi",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{chainPackageId}}",
+            "url": "{{baseUrl}}/api/v1/packages/{{chainPackageId}}",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -603,7 +603,7 @@
           "name": "AC-F18.6.1-03 200 – Chủ chuỗi ngừng bán gói toàn chuỗi",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/packages/{{chainPackageId}}/deactivate",
+            "url": "{{baseUrl}}/api/v1/packages/{{chainPackageId}}/deactivate",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -632,7 +632,7 @@
           "name": "AC-F18.7.2-04a 200 – Lễ tân CN02 xem ảnh hội viên CN01 có gói toàn chuỗi",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/members/{{visitingMemberId}}/avatar",
+            "url": "{{baseUrl}}/api/v1/members/{{visitingMemberId}}/avatar",
             "description": "Cho phép lễ tân chi nhánh khác xem ảnh đại diện để nhận diện tại quầy (BR-F18-07).",
             "auth": {
               "type": "bearer",
@@ -654,7 +654,7 @@
           "name": "AC-F18.7.2-04a 404 – Lễ tân CN02 không xem được chi tiết hồ sơ hội viên CN01",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/members/{{visitingMemberId}}",
+            "url": "{{baseUrl}}/api/v1/members/{{visitingMemberId}}",
             "description": "Không mở rộng sang xem hồ sơ chi tiết dù hội viên có gói toàn chuỗi (BR-F18-07).",
             "auth": {
               "type": "bearer",
@@ -676,7 +676,7 @@
           "name": "AC-F18.5.1-03b 200 – Chủ chuỗi lọc danh sách hội viên theo branchId",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/members?branchId={{cn02Id}}",
+            "url": "{{baseUrl}}/api/v1/members?branchId={{cn02Id}}",
             "description": "Chủ chuỗi lọc theo home_branch_id; bỏ trống branchId để xem toàn chuỗi (T045).",
             "auth": {
               "type": "bearer",
@@ -703,7 +703,7 @@
           "name": "AC-F18.8.1-01 200 – Chủ chuỗi xem báo cáo doanh thu theo gói toàn chuỗi",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/packages?from={{reportFrom}}&to={{reportTo}}",
+            "url": "{{baseUrl}}/api/v1/reports/packages?from={{reportFrom}}&to={{reportTo}}",
             "description": "Chủ chuỗi bỏ trống branchId trả scope=CHAIN, branch=null, cộng mọi chi nhánh kể cả INACTIVE và khách lẻ (BR-F18-12).",
             "auth": {
               "type": "bearer",
@@ -732,7 +732,7 @@
           "name": "AC-F18.8.1-04 200 – Chủ chuỗi xem báo cáo huấn luyện viên toàn chuỗi",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/trainers?from={{reportFrom}}&to={{reportTo}}",
+            "url": "{{baseUrl}}/api/v1/reports/trainers?from={{reportFrom}}&to={{reportTo}}",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -756,7 +756,7 @@
           "name": "AC-F18.8.1-04 200 – Chủ chuỗi xem báo cáo theo lớp toàn chuỗi",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/classes?from={{reportFrom}}&to={{reportTo}}",
+            "url": "{{baseUrl}}/api/v1/reports/classes?from={{reportFrom}}&to={{reportTo}}",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -780,7 +780,7 @@
           "name": "AC-F18.8.1-03 200 – Chủ chuỗi xem tỷ lệ giữ chân toàn chuỗi",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/retention?from={{reportFrom}}&to={{reportTo}}",
+            "url": "{{baseUrl}}/api/v1/reports/retention?from={{reportFrom}}&to={{reportTo}}",
             "auth": {
               "type": "bearer",
               "bearer": [{ "key": "token", "value": "{{ownerToken}}", "type": "string" }]
@@ -804,7 +804,7 @@
           "name": "AC-F18.8.1-05 200 – Quản lý CN01 gọi có branchId=CN02 vẫn chỉ trả CN01",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/reports/packages?from={{reportFrom}}&to={{reportTo}}&branchId={{cn02Id}}",
+            "url": "{{baseUrl}}/api/v1/reports/packages?from={{reportFrom}}&to={{reportTo}}&branchId={{cn02Id}}",
             "description": "Quản lý chi nhánh không có phạm vi toàn chuỗi và bị bỏ qua branchId gửi kèm.",
             "auth": {
               "type": "bearer",
