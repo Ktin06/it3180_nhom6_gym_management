@@ -83,7 +83,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 #### C. Luồng sự kiện chính (Basic Flow / Happy Path)
 
-1. PT mở mục "Lịch của tôi", chọn thứ trong tuần, giờ bắt đầu, giờ kết thúc và chi nhánh áp dụng cho khung giờ rảnh.
+1. PT mở mục "Lịch của tôi", chọn thứ trong tuần, giờ bắt đầu và giờ kết thúc cho khung giờ rảnh (chi nhánh lấy tự động theo chi nhánh làm việc `staff.branch_id` của PT; PT không chọn chi nhánh).
 
 2. Hệ thống kiểm tra tính hợp lệ của dữ liệu đầu vào (Bean Validation), gồm giờ kết thúc sau giờ bắt đầu.
 
@@ -150,15 +150,14 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 #### G. Thiết kế giao diện và API liên quan
 
-- **API Endpoint:** `POST /api/v1/pt/availabilities`, `PUT /api/v1/pt/availabilities/{id}`, `DELETE /api/v1/pt/availabilities/{id}`, `GET /api/v1/pt/schedule` **(đề xuất, thống nhất với người làm API)**
+- **API Endpoint:** `POST /api/v1/pt/availabilities`, `PUT /api/v1/pt/availabilities/{id}`, `DELETE /api/v1/pt/availabilities/{id}`, `GET /api/v1/pt/schedule?from=&to=` (mặc định 7 ngày tính từ hôm nay giờ Việt Nam; `from <= to`)
 
 - **Header:** `Authorization: Bearer <access_token>`
 
-- **Request Body (DTO):**
+- **Request Body (DTO):** *(trường `branchId` không bắt buộc; bỏ trống sẽ lấy chi nhánh làm việc của PT, gửi khác chi nhánh mình trả `403`)*
 
   ```json
   {
-    "branchId": 1,
     "dayOfWeek": 2,
     "startTime": "08:00:00",
     "endTime": "12:00:00"
@@ -191,7 +190,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **Given** PT Hòa đã đăng nhập
 
-    - **When** Thiếu `branchId`, `dayOfWeek`, `startTime` hoặc `endTime`; `dayOfWeek` ngoài khoảng 1–7; `endTime` bằng hoặc sớm hơn `startTime`; JSON sai cú pháp
+    - **When** Thiếu `dayOfWeek`, `startTime` hoặc `endTime`; `dayOfWeek` ngoài khoảng 1–7; `endTime` bằng hoặc sớm hơn `startTime`; JSON sai cú pháp
 
     - **Then** `400 Bad Request` kèm lỗi theo từng trường; không có khung nào được lưu
 
@@ -257,7 +256,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **When** Hòa sửa hoặc xóa khung `id=20`; hoặc sửa khung không tồn tại
 
-    - **Then** Khung của Nam bị Hòa sửa hoặc xóa trả `403` **"Bạn không có quyền thực hiện thao tác này."**; khung không tồn tại trả `404`; dữ liệu giữ nguyên
+    - **Then** Khung của Nam bị Hòa sửa trả `403` **"Bạn không có quyền sửa khung giờ rảnh của huấn luyện viên khác."**, xóa trả `403` **"Bạn không có quyền xóa khung giờ rảnh của huấn luyện viên khác."**; khung không tồn tại trả `404`; dữ liệu giữ nguyên
 
   - **AC-F9.1.1-11: Từ chối người không phải PT** (S2, S3)
 
@@ -279,7 +278,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - **Tác nhân phụ (nếu có):** PT (nhận buổi tập)
 
-- **Mô tả ngắn gọn:** Hội viên đặt buổi một kèm một trong giờ PT rảnh bằng gói PT hợp lệ; hệ thống giữ buổi nhưng chưa trừ số buổi của gói.
+- **Mô tả ngắn gọn:** Hội viên đặt buổi một kèm một cố định **60 phút** trong giờ PT rảnh bằng gói PT hợp lệ; hệ thống giữ buổi nhưng chưa trừ số buổi của gói.
 
 #### A. Tiền điều kiện (Preconditions)
 
@@ -329,13 +328,17 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - **E5 – Vi phạm quy tắc nghiệp vụ (422):** hệ thống từ chối kèm lý do bằng tiếng Việt, không tạo buổi, trong các trường hợp:
 
-  - Hội viên chỉ có gói kiểu TIME hoặc SESSION, không có gói PT ACTIVE.
+  - Hồ sơ hội viên đang ngừng hoạt động (`"Hồ sơ hội viên đang ngừng hoạt động, không đặt được buổi PT."`).
+
+  - Hội viên không có gói PT còn hiệu lực dùng được tại chi nhánh của huấn luyện viên (hoặc chỉ có gói kiểu TIME/SESSION).
+
+  - Gói PT đang trong thời gian bảo lưu vào ngày tập (`"Gói PT đang trong thời gian bảo lưu vào ngày tập."`).
 
   - Giờ đặt nằm ngoài giờ PT rảnh.
 
   - Đặt sát giờ, chưa đủ `PT_MIN_LEAD_HOURS` giờ.
 
-  - Trùng lịch với buổi PT hoặc lớp nhóm của PT, hoặc với lịch của hội viên.
+  - Trùng lịch với buổi PT hoặc lớp nhóm của PT, hoặc với lịch buổi PT hay lớp nhóm của hội viên.
 
   - Đã đặt đủ số buổi còn lại của gói. Ví dụ: gói còn 2 buổi và hội viên đang có 2 buổi `BOOKED` (chưa diễn ra, hoặc đã qua giờ mà chưa xác nhận) thì từ chối buổi thứ ba; hệ thống trả `ProblemDetail` (422): **"Bạn đã đặt đủ số buổi còn lại của gói PT. Vui lòng gia hạn gói để đặt thêm."**
 
@@ -414,12 +417,12 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - **Header:** `Authorization: Bearer <access_token>`
 
-- **Request Body (DTO):**
+- **Request Body (DTO):** *(thời lượng buổi cố định 60 phút, server tự tính `endAt = startAt + 60 phút`; hỗ trợ bí danh `ptId`, `startTime` để tương thích ngược)*
 
   ```json
   {
-    "ptId": 1,
-    "startTime": "2026-11-10T08:00:00Z"
+    "trainerId": 1,
+    "startAt": "2026-11-10T08:00:00Z"
   }
   ```
 
@@ -441,7 +444,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **Given** Hội viên An có gói PT `ACTIVE` còn 5 buổi; PT Hòa có khung thứ Ba 08:00–12:00; hôm nay là thứ Hai 23/11/2026 lúc 09:00; `PT_MIN_LEAD_HOURS = 12`
 
-    - **When** An gọi `POST /api/v1/pt-sessions` với `{"ptId": <Hòa>, "startTime": "2026-11-24T08:00:00+07:00"}`
+    - **When** An gọi `POST /api/v1/pt-sessions` với `{"trainerId": <Hòa>, "startAt": "2026-11-24T08:00:00+07:00"}`
 
     - **Then** `201 Created` kèm thông tin buổi; `pt_sessions.status = BOOKED`, gắn đúng gói PT của An; `remaining_sessions` của gói vẫn là 5
 
@@ -521,7 +524,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **Given** An đã đăng nhập
 
-    - **When** Thiếu `ptId` hoặc `startTime`, `startTime` sai định dạng, JSON sai cú pháp; hoặc `ptId` không tồn tại
+    - **When** Thiếu `trainerId` hoặc `startAt`, `startAt` sai định dạng, JSON sai cú pháp; hoặc `trainerId` không tồn tại
 
     - **Then** Dữ liệu sai trả `400 Bad Request` kèm lỗi theo trường; PT không tồn tại trả `404`; không có buổi nào được tạo
 
@@ -754,7 +757,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **When** Hòa xác nhận lúc 23:30 ngày 03/11; và một buổi khác Hòa xác nhận lúc 08:00 ngày 04/11; và quản lý chi nhánh xác nhận buổi quá hạn đó
 
-    - **Then** Lúc 23:30 ngày 03/11: `200 OK`. Lúc 08:00 ngày 04/11: `422 Unprocessable Content` **"Đã quá hạn xác nhận, liên hệ quản lý chi nhánh."**; buổi giữ nguyên. Quản lý chi nhánh xác nhận quá hạn: `200 OK` và có bản ghi `audit_logs`
+    - **Then** Lúc 23:30 ngày 03/11: `200 OK`. Lúc 08:00 ngày 04/11: `422 Unprocessable Content` **"Đã quá hạn xác nhận, liên hệ quản lý chi nhánh"**; buổi giữ nguyên. Quản lý chi nhánh xác nhận quá hạn: `200 OK` và có bản ghi `audit_logs`
 
   - **AC-F9.3.1-10: Chỉ PT được phân công mới xác nhận** (BR-F9.9, S3)
 
@@ -762,7 +765,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **When** Nam xác nhận buổi `id=1`; hoặc xác nhận buổi không tồn tại; hoặc người gọi không phải PT hay quản lý; hoặc không gửi token
 
-    - **Then** Lần lượt trả `403` **"Bạn không có quyền thực hiện thao tác này."**, `404`, `403`, `401`; buổi và gói giữ nguyên
+    - **Then** Lần lượt trả `403` **"Bạn chỉ được xác nhận buổi PT mình được phân công."**, `404`, `403`, `401`; buổi và gói giữ nguyên
 
   - **AC-F9.3.1-11: Quản lý chi nhánh xem danh sách buổi PT quá hạn chưa xác nhận** (BR-F9.19, S3)
 
@@ -790,7 +793,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - **Tác nhân chính:** PT
 
-- **Tác nhân phụ (nếu có):** Hội viên (học viên)
+- **Tác nhân phụ (nếu có):** Hội viên (học viên — xem giáo án qua huấn luyện viên, không có màn riêng cho hội viên xem giáo án trong cổng hội viên)
 
 - **Mô tả ngắn gọn:** PT soạn giáo án tập luyện cho học viên mình dạy.
 
@@ -830,13 +833,11 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 #### E. Quy tắc nghiệp vụ liên quan (Business Rules)
 
-- **BR-F9.10:** PT chỉ xem và ghi dữ liệu cho học viên có buổi PT 1-1 chưa hủy (`BOOKED`, `DONE`, `NO_SHOW`) với mình (S3). Dạy lớp nhóm không làm hội viên thành học viên PT (VD-26, chốt khi chạy thử Sprint 2; SRS F2 BR-F2-10 đã theo quy tắc này).
-
-- **[Cần chốt với nhóm]:** một hội viên có một giáo án hiện hành hay nhiều giáo án theo thời gian.
+- **BR-F9.10:** PT chỉ xem và ghi dữ liệu cho học viên có buổi PT 1-1 chưa hủy (`BOOKED`, `DONE`, `NO_SHOW`) với mình (S3). Dạy lớp nhóm không làm hội viên thành học viên PT (VD-26, chốt khi chạy thử Sprint 2; SRS F2 BR-F2-10 đã theo quy tắc này). Một hội viên có thể có nhiều giáo án theo thời gian (mỗi lần soạn tạo một bản ghi mới).
 
 #### F. Dữ liệu và bảng cơ sở dữ liệu liên quan
 
-- **Bảng tác động:** `workout_plans`; đọc `members`, `pt_sessions`, `class_sessions`
+- **Bảng tác động:** `workout_plans`; đọc `members`, `pt_sessions`
 
 - **Chi tiết trường dữ liệu:**
 
@@ -854,7 +855,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 #### G. Thiết kế giao diện và API liên quan
 
-- **API Endpoint:** `POST /api/v1/pt/members/{memberId}/workout-plans` **(đề xuất)**
+- **API Endpoint:** `GET /api/v1/pt/students` (danh sách học viên có buổi PT 1-1 với PT), `GET /api/v1/pt/members/{memberId}/workout-plans` (danh sách giáo án của học viên), `POST /api/v1/pt/members/{memberId}/workout-plans`
 
 - **Header:** `Authorization: Bearer <access_token>`
 
@@ -880,7 +881,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 ##### US-F9.4.1: Soạn giáo án
 
-- **User story:** Là **PT**, tôi muốn **soạn giáo án tập luyện cho học viên mình dạy**, để **học viên có kế hoạch tập rõ ràng theo mục tiêu**.
+- **User story:** Là **PT**, tôi muốn **soạn giáo án tập luyện cho học viên mình dạy**, để **học viên có kế hoạch tập rõ ràng theo mục tiêu (hội viên xem giáo án qua huấn luyện viên)**.
 
 - **BR liên quan:** BR-F9.10; S2, S3, S5
 
@@ -912,7 +913,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **When** Hòa soạn giáo án cho Cường
 
-    - **Then** `403` **"Bạn không có quyền thực hiện thao tác này."**; không có giáo án nào được lưu
+    - **Then** `403` **"Bạn chỉ thao tác được với học viên mình dạy."**; không có giáo án nào được lưu
 
   - **AC-F9.4.1-04: Hội viên không tồn tại**
 
@@ -990,13 +991,11 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - **BR-F9.10:** PT chỉ ghi dữ liệu cho học viên mình dạy (S3).
 
-- **BR-F9.11:** Nhật ký và chỉ số là dữ liệu đầu vào của biểu đồ tiến độ (UC-F9.6).
-
-- **[Cần chốt với nhóm]:** quan hệ với chỉ số cơ thể hội viên tự nhập ở F2, nếu có.
+- **BR-F9.11:** Nhật ký và chỉ số là dữ liệu đầu vào của biểu đồ tiến độ (UC-F9.6). Nhật ký tập (`workout_logs`) và chỉ số cơ thể (`body_metrics`) được ghi qua hai API độc lập; hội viên không tự nhập chỉ số cơ thể (chỉ nhân viên/PT ghi theo SRS F2 UC-F2.5).
 
 #### F. Dữ liệu và bảng cơ sở dữ liệu liên quan
 
-- **Bảng tác động:** `workout_logs`, `body_metrics`; đọc `members`, `staff`, `pt_sessions`, `class_sessions`, `class_bookings`
+- **Bảng tác động:** `workout_logs`, `body_metrics`; đọc `members`, `staff`, `pt_sessions`
 
 - **Chi tiết trường dữ liệu:**
 
@@ -1041,14 +1040,10 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 | --- | --- | --- |
 | `members` | `id`, `status`, `deleted_at` | Trả 404 (E3) nếu hội viên không tồn tại hoặc đã xóa mềm (`deleted_at` có giá trị) |
 | `staff` | `id`, `user_id`, `status` | Đổi `users.id` của PT đang đăng nhập (từ token) thành `staff.id` (`trainer_id`) |
-| `pt_sessions` | `trainer_id`, `member_id`, `status` | Có buổi PT giữa PT và hội viên thì có quan hệ dạy |
-| `class_sessions` | `id`, `trainer_id` | Tìm các buổi lớp nhóm do PT dạy |
-| `class_bookings` | `class_session_id`, `member_id`, `status` | Hội viên có đặt chỗ ở buổi lớp do PT dạy (booking chưa `CANCELLED`) thì có quan hệ dạy |
+| `pt_sessions` | `trainer_id`, `member_id`, `status` | Có buổi PT chưa hủy (`BOOKED`, `DONE`, `NO_SHOW`) giữa PT và hội viên thì có quan hệ dạy |
 | `audit_logs` | `user_id`, `action`, `entity`, `entity_id` | Lưu tài khoản PT tạo nhật ký tập, kể cả khi nhật ký không gắn buổi PT |
 
 - **Ràng buộc và kiểm tra áp dụng:**
-
-  - Ghi cả hai bảng trong cùng một giao dịch (bước 5); lỗi ở bảng nào thì không lưu bảng nào.
 
   - Thiếu `exercise`, thiếu `logged_at` hoặc `measured_at`, hoặc giá trị âm hoặc ngoài khoảng cho phép thì trả 400 (E1). Khoảng cho phép của từng chỉ số do code kiểm tra; ERD chỉ quy định độ rộng cột.
 
@@ -1057,12 +1052,6 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
   - Dữ liệu không xóa cứng; nếu cần sửa thì cập nhật dòng cũ hoặc ghi dòng mới.
 
   - Khi tạo nhật ký tập, hệ thống ghi `audit_logs` trong cùng giao dịch với `workout_logs`. Bản ghi có `action = CREATE`, `entity = workout_logs`, `entity_id = workout_logs.id` và `user_id` là tài khoản PT đang đăng nhập.
-
-- **Lưu ý (khớp mục "[Cần chốt với nhóm]" ở phần E):**
-
-  - `body_metrics` dùng chung cho PT ghi (UC này) và hội viên tự nhập (F2). Hai nguồn phân biệt qua `recorded_by` (là `users.id` của PT hay của chính hội viên). Bảng không có ràng buộc duy nhất `(member_id, measured_at)`, nên một ngày có thể có nhiều dòng; cần chốt biểu đồ tiến độ (UC-F9.6) lấy dòng nào hoặc hiển thị cả hai.
-
-  - Tra người tạo nhật ký qua `audit_logs.user_id` của bản ghi `CREATE` theo `workout_logs.id`. Cách này áp dụng cả khi `pt_session_id` rỗng. Việc có bổ sung cột `workout_logs.recorded_by` vào ERD hay không vẫn cần chốt nếu muốn hiển thị người ghi.
 
 #### G. Thiết kế giao diện và API liên quan
 
@@ -1132,7 +1121,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **When** Hòa ghi nhật ký cho An với `ptSessionId = 5`
 
-    - **Then** Yêu cầu bị từ chối (mã lỗi cần chốt, đề xuất `422`); không có dòng nào được lưu. Nếu `ptSessionId` rỗng (ghi ngoài buổi PT) thì được `201 Created`
+    - **Then** Yêu cầu bị từ chối với `422 Unprocessable Content`; không có dòng nào được lưu. Nếu `ptSessionId` rỗng (ghi ngoài buổi PT) thì được `201 Created`
 
   - **AC-F9.5.1-04: Dữ liệu sai bị từ chối** (S5)
 
@@ -1148,13 +1137,13 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **When** Hòa ghi nhật ký hoặc chỉ số cho Cường hoặc `memberId` đó
 
-    - **Then** Cường trả `403` **"Bạn không có quyền thực hiện thao tác này."**; hội viên không tồn tại hoặc đã xóa mềm trả `404`; không có dòng nào được lưu
+    - **Then** Cường trả `403` **"Bạn chỉ thao tác được với học viên mình dạy."**; hội viên không tồn tại hoặc đã xóa mềm trả `404`; không có dòng nào được lưu
 
-  - **AC-F9.5.1-06: Từ chối người không phải PT** (S2, S3)
+  - **AC-F9.5.1-06: Từ chối người không phải PT khi ghi nhật ký tập** (S2, S3)
 
     - **Given** Người gọi là Hội viên, Lễ tân, Quản lý hoặc Chủ chuỗi; hoặc không gửi token
 
-    - **When** Gọi API ghi nhật ký hoặc chỉ số
+    - **When** Gọi API ghi nhật ký tập (`POST /api/v1/pt/members/{memberId}/workout-logs`). *(Quyền ghi chỉ số cơ thể `POST /api/v1/members/{memberId}/body-metrics` áp dụng theo SRS F2 UC-F2.5.)*
 
     - **Then** Không có token hoặc token sai trả `401`; các trường hợp còn lại trả `403`
 
@@ -1178,7 +1167,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - **Tác nhân phụ (nếu có):** Không
 
-- **Mô tả ngắn gọn:** Xem biểu đồ tiến độ dựa trên nhật ký tập và chỉ số cơ thể thực tế, không có gợi ý bằng AI.
+- **Mô tả ngắn gọn:** Xem biểu đồ tiến độ (cân nặng từ `body_metrics` và mức tạ từ `workout_logs`) dựa trên dữ liệu thực tế, không có gợi ý bằng AI.
 
 #### A. Tiền điều kiện (Preconditions)
 
@@ -1220,9 +1209,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - **BR-F9.10:** PT chỉ xem được học viên có buổi PT 1-1 chưa hủy với mình (S3, VD-26).
 
-- **BR-F9.13:** Biểu đồ chỉ dựa trên dữ liệu thực; không có gợi ý bằng AI.
-
-- **[Cần chốt với nhóm]:** các chỉ số được vẽ trên biểu đồ.
+- **BR-F9.13:** Biểu đồ chỉ dựa trên dữ liệu thực (chỉ vẽ hai chuỗi **cân nặng** từ `body_metrics.weight` và **mức tạ** từ `workout_logs.weight`); không tính trung bình, không có gợi ý bằng AI. Khoảng thời gian xem tiến độ mặc định **90 ngày** đến hôm nay (giờ Việt Nam), tối đa **366 ngày** (`from <= to`).
 
 #### F. Dữ liệu và bảng cơ sở dữ liệu liên quan
 
@@ -1234,7 +1221,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 | --- | --- | --- | --- | --- |
 | `workout_logs` | `id` | `bigint` | PK, tự tăng | Mã nhật ký tập |
 | `workout_logs` | `member_id` | `bigint` | NOT NULL, FK → `members.id` | Hội viên thực hiện bài tập |
-| `workout_logs` | `pt_session_id` | `bigint` | Có thể NULL, FK → `pt_sessions.id` | Buổi PT liên quan; NULL nếu hội viên tự ghi |
+| `workout_logs` | `pt_session_id` | `bigint` | Có thể NULL, FK → `pt_sessions.id` | Buổi PT liên quan; NULL nếu ghi ngoài buổi PT |
 | `workout_logs` | `logged_at` | `date` | NOT NULL | Ngày ghi nhật ký |
 | `workout_logs` | `exercise` | `varchar(100)` | NOT NULL | Tên bài tập |
 | `workout_logs` | `sets` | `int` | Có thể NULL | Số hiệp |
@@ -1263,11 +1250,11 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - **Chỉ mục:** `(member_id, measured_at)`.
 
-- **Lưu ý:** Các chỉ số cơ thể gồm cân nặng, chiều cao, tỷ lệ mỡ và khối lượng cơ. Các trường chỉ số có thể NULL theo ERD.
+- **Lưu ý:** Các chỉ số cơ thể lưu trong `body_metrics` gồm cân nặng, chiều cao, tỷ lệ mỡ và khối lượng cơ (các trường chỉ số có thể NULL theo ERD); riêng biểu đồ tiến độ chỉ vẽ cân nặng và mức tạ theo BR-F9.13.
 
 #### G. Thiết kế giao diện và API liên quan
 
-- **API Endpoint:** `GET /api/v1/members/{memberId}/progress?from=...&to=...` **(đề xuất)**
+- **API Endpoint:** `GET /api/v1/members/{memberId}/progress?from=...&to=...`, `GET /api/v1/me/progress?from=...&to=...` (hội viên xem tiến độ của chính mình; bỏ trống khoảng ngày thì mặc định 90 ngày đến hôm nay, tối đa 366 ngày, `from <= to`)
 
 - **Header:** `Authorization: Bearer <access_token>`
 
@@ -1393,7 +1380,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
 - **E3 – Buổi không còn ở trạng thái đặt (422):** buổi đã `DONE`, `CANCELLED` hoặc `NO_SHOW`. Thông báo: **"Buổi tập không còn ở trạng thái đã đặt."**
 
-- **E4 – Hủy quá sát giờ (422):** hội viên hoặc lễ tân hủy khi còn ít hơn `PT_MIN_LEAD_HOURS` giờ. Thông báo: **"Chỉ được hủy buổi PT trước giờ bắt đầu ít nhất 12 giờ. Vui lòng liên hệ quầy."** Buổi vẫn diễn ra; hội viên vắng thì PT ghi `NO_SHOW`.
+- **E4 – Hủy quá sát giờ (422):** hội viên hoặc lễ tân hủy khi còn ít hơn `PT_MIN_LEAD_HOURS` giờ. Thông báo cho hội viên: **"Chỉ được hủy buổi PT trước giờ bắt đầu ít nhất 12 giờ. Vui lòng liên hệ quầy."**; thông báo cho lễ tân hủy hộ: **"Chỉ được hủy buổi PT trước giờ bắt đầu ít nhất 12 giờ."** (không có phần "Vui lòng liên hệ quầy."). Buổi vẫn diễn ra; hội viên vắng thì PT ghi `NO_SHOW`.
 
 - **E5 – Buổi đã bắt đầu (422):** quản lý hủy khi đã tới giờ bắt đầu.
 
@@ -1465,7 +1452,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **When** Lễ tân hủy hộ khi còn 13 giờ; và hủy hộ khi còn 11 giờ
 
-    - **Then** Còn 13 giờ: `200 OK`. Còn 11 giờ: `422` như AC-F9.7.1-02
+    - **Then** Còn 13 giờ: `200 OK`. Còn 11 giờ: `422 Unprocessable Content` **"Chỉ được hủy buổi PT trước giờ bắt đầu ít nhất 12 giờ."** (không có "Vui lòng liên hệ quầy.")
 
   - **AC-F9.7.1-05: Quản lý chi nhánh hủy hộ, có lý do, có dấu vết** (BR-F9.17)
 
@@ -1473,7 +1460,7 @@ Vai trò liên quan: **PT** và **Hội viên**. Dữ liệu huấn luyện viê
 
     - **When** Gọi hủy với `{"reason": "PT ốm đột xuất"}`
 
-    - **Then** `200 OK`; buổi `CANCELLED`; gói của hội viên không bị trừ; có bản ghi `audit_logs` ghi người hủy và lý do; hội viên nhận thông báo (F10, loại thông báo cần chốt)
+    - **Then** `200 OK`; buổi `CANCELLED`; gói của hội viên không bị trừ; có bản ghi `audit_logs` ghi người hủy và lý do; hội viên nhận thông báo (F10, loại `PT_SESSION_CANCELLED`)
 
   - **AC-F9.7.1-06: Quản lý hủy hộ phải nhập lý do** (BR-F9.17)
 

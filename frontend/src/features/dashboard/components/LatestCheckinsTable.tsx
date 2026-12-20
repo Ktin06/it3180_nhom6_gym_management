@@ -85,7 +85,7 @@ export function LatestCheckinsTable({
                   size="small"
                   icon={<LogoutOutlined />}
                   loading={checkoutBusyId === record.checkinId}
-                  disabled={checkoutBusyId !== null && checkoutBusyId !== record.checkinId}
+                  disabled={checkoutBusyId !== null}
                   aria-label={`Check-out nhanh cho ${record.fullName}`}
                   onClick={() => onQuickCheckout(record)}
                   style={{ minHeight: 34 }}

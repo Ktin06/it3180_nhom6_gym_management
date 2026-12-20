@@ -410,15 +410,20 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
   }
 
   const statusMeta = invoice ? INVOICE_STATUS_META[invoice.status] : undefined
+  const isTransferFeeInvoice = Boolean(
+    invoice?.items.some((item) => item.itemType === 'TRANSFER_FEE'),
+  )
   const canShowPdfButton =
     Boolean(invoice) &&
     canExportPdf &&
     (invoice?.status === 'PAID' || invoice?.status === 'REFUNDED')
-  const canShowRefundButton = Boolean(invoice) && canRefund && invoice?.status === 'PAID'
+  const canShowRefundButton =
+    Boolean(invoice) && canRefund && invoice?.status === 'PAID' && !isTransferFeeInvoice
   const currentRefundResult =
     invoice && refundResult?.invoiceId === invoice.id ? refundResult : undefined
-  const refundedByDisplay = currentRefundResult?.refundedByName
-    ? currentRefundResult.refundedByName
+  const refundedByName = currentRefundResult?.refundedByName ?? invoice?.refundedByName
+  const refundedByDisplay = refundedByName
+    ? refundedByName
     : invoice?.refundedBy !== null && invoice?.refundedBy !== undefined
       ? `Quản lý #${invoice.refundedBy}`
       : '—'
@@ -518,7 +523,14 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
               showIcon
               title={`Đã xác nhận thanh toán ${vndFormat.format(paymentResult.amount)} (${PAYMENT_METHOD_LABELS[paymentResult.method]}).`}
               description={
-                <ActivatedMemberships memberships={paymentResult.activatedMemberships} />
+                paymentResult.completedTransfer ? (
+                  <Typography.Text>
+                    Gói tập đã được chuyển nhượng thành công sang hội viên nhận (mã gói #
+                    {paymentResult.completedTransfer.toMembershipId}).
+                  </Typography.Text>
+                ) : (
+                  <ActivatedMemberships memberships={paymentResult.activatedMemberships} />
+                )
               }
             />
           )}
@@ -627,7 +639,7 @@ function InvoiceDetailContent({ api = invoicesApi }: InvoiceDetailPageProps) {
           {invoice.status === 'PENDING' && (
             <Card title="Thu tiền và xử lý hóa đơn chờ">
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                {canEditPromotion && (
+                {canEditPromotion && !isTransferFeeInvoice && (
                   <PromotionCodeInput
                     invoiceId={invoice.id}
                     appliedCode={invoice.promotionCode}

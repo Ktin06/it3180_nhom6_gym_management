@@ -145,3 +145,46 @@ it('TC-F18.3.1-05b: chủ chuỗi có thể mở lại chi nhánh đã ngừng',
   )
   await waitFor(() => expect(put).toHaveBeenCalledWith('/branches/2/activate'))
 })
+
+it('TC-F18.2.1-03b: giờ đóng sớm hơn hoặc bằng giờ mở thì báo lỗi ngay ở ô giờ đóng', async () => {
+  const post = vi.spyOn(http, 'post').mockResolvedValue({ data: second })
+  show()
+  fireEvent.click(await screen.findByRole('button', { name: 'Thêm chi nhánh' }))
+  const form = within(await screen.findByRole('dialog'))
+  fireEvent.change(form.getByLabelText('Mã chi nhánh'), { target: { value: 'CN03' } })
+  fireEvent.change(form.getByLabelText('Tên chi nhánh'), { target: { value: 'Đống Đa' } })
+  fireEvent.change(form.getByLabelText('Giờ mở cửa'), { target: { value: '22:00' } })
+  fireEvent.change(form.getByLabelText('Giờ đóng cửa'), { target: { value: '06:00' } })
+  fireEvent.click(form.getByRole('button', { name: 'Lưu' }))
+
+  expect(await form.findByText('Giờ đóng cửa phải sau giờ mở cửa.')).toBeInTheDocument()
+  expect(post).not.toHaveBeenCalled()
+})
+
+it('TC-F18.3.1-01c: ngừng chi nhánh không còn việc dở (mọi số bằng 0) thì ẩn bảng việc dở', async () => {
+  vi.mocked(http.get).mockImplementation(async (url) => {
+    if (url === '/branches') return { data: [second] }
+    if (url === '/branches/2/open-items') {
+      return {
+        data: {
+          branchId: 2,
+          activeStaff: 0,
+          openMemberships: 0,
+          upcomingClassSessions: 0,
+          upcomingPtSessions: 0,
+          pendingInvoices: 0,
+        },
+      }
+    }
+    return { data: second }
+  })
+  show()
+  fireEvent.click(
+    within(await screen.findByRole('row', { name: /CN02/ })).getByRole('button', { name: 'Ngừng' }),
+  )
+  const dialog = within(await screen.findByRole('dialog'))
+  await waitFor(() =>
+    expect(dialog.getByRole('button', { name: 'Xác nhận ngừng' })).not.toBeDisabled(),
+  )
+  expect(dialog.queryByText('Nhân viên đang hoạt động')).not.toBeInTheDocument()
+})

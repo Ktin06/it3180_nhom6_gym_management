@@ -2,6 +2,7 @@ package vn.edu.hust.nhom6.gym.feature.trainer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -32,7 +33,6 @@ import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 import vn.edu.hust.nhom6.gym.feature.auth.service.JwtTokenService;
 import vn.edu.hust.nhom6.gym.feature.trainer.PtSessionFixtures.Account;
 import vn.edu.hust.nhom6.gym.feature.trainer.PtSessionFixtures.Trainer;
-import vn.edu.hust.nhom6.gym.feature.trainer.event.PtSessionCancelledByManagerEvent;
 
 /**
  * Kiểm thử tích hợp API hủy buổi PT {@code POST /api/v1/pt-sessions/{id}/cancel} (F9, UC-F9.7, Q13, S2-19.2). SRS F9
@@ -42,7 +42,7 @@ import vn.edu.hust.nhom6.gym.feature.trainer.event.PtSessionCancelledByManagerEv
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import({TestcontainersConfiguration.class, MutableClockConfiguration.class, PtSessionEventProbe.class})
+@Import({TestcontainersConfiguration.class, MutableClockConfiguration.class})
 class PtSessionCancelApiIntegrationTest {
     static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 20, 6, 0);
     static final LocalDateTime AT_18 = LocalDateTime.of(2026, 11, 20, 18, 0);
@@ -52,7 +52,6 @@ class PtSessionCancelApiIntegrationTest {
     @Autowired JwtTokenService tokens;
     @Autowired MutableClock clock;
     @Autowired JsonMapper json;
-    @Autowired PtSessionEventProbe.Recorder events;
 
     PtSessionFixtures f;
     Trainer pt;
@@ -66,7 +65,7 @@ class PtSessionCancelApiIntegrationTest {
         clock.setVn(NOW);
         f = new PtSessionFixtures(jdbc, tokens);
         f.reset();
-        events.reset();
+        jdbc.execute("DELETE FROM notifications");
         pt = f.trainer(f.cn01);
         owner = f.ptMember(10);
         membership = f.ptMembershipOf(owner.memberId());
@@ -90,6 +89,11 @@ class PtSessionCancelApiIntegrationTest {
         return jdbc.queryForObject("SELECT COUNT(*) FROM audit_logs WHERE entity = 'pt_sessions'", Long.class);
     }
 
+    long notificationRows() {
+        return jdbc.queryForObject(
+            "SELECT COUNT(*) FROM notifications WHERE type = 'PT_SESSION_CANCELLED'", Long.class);
+    }
+
     // ---------------------------------------------------------------------------------------------------------------
     // Hội viên, lễ tân (BR-F9.16)
     // ---------------------------------------------------------------------------------------------------------------
@@ -107,7 +111,7 @@ class PtSessionCancelApiIntegrationTest {
         assertThat(f.status(id)).isEqualTo("CANCELLED");
         assertThat(f.remaining(membership)).isEqualTo(10);
         assertThat(auditRows()).as("hội viên hủy không ghi audit_logs (GĐ-5)").isZero();
-        assertThat(events.events()).isEmpty();
+        assertThat(notificationRows()).isZero();
 
         Account other = f.ptMember(10);
         mvc.perform(post("/api/v1/pt-sessions").with(f.bearer(other.userId(), UserRole.MEMBER))
@@ -154,7 +158,7 @@ class PtSessionCancelApiIntegrationTest {
     // ---------------------------------------------------------------------------------------------------------------
 
     @Test
-    @DisplayName("TC-F9.7.1-05a: quản lý chi nhánh hủy hộ khi còn 1 giờ, có lý do → 200, ghi audit_logs, phát sự kiện cho F10 sau commit")
+    @DisplayName("TC-F9.7.1-05a: quản lý chi nhánh hủy hộ khi còn 1 giờ, có lý do → 200, ghi audit_logs, tạo thông báo F10 trong DB và trên chuông")
     void managerCancelsWithReason() throws Exception {
         Long id = session(LocalDateTime.of(2026, 11, 20, 7, 0), "BOOKED");
 
@@ -175,15 +179,31 @@ class PtSessionCancelApiIntegrationTest {
         assertThat(audit.get("new_status")).isEqualTo("CANCELLED");
         assertThat(audit.get("reason")).isEqualTo("PT ốm đột xuất");
 
-        assertThat(events.events()).singleElement().satisfies(e -> {
-            assertThat(e.sessionId()).isEqualTo(id);
-            assertThat(e.memberId()).isEqualTo(owner.memberId());
-            assertThat(e.reason()).isEqualTo("PT ốm đột xuất");
-            assertThat(e.trainerId()).isEqualTo(pt.staffId());
-            assertThat(e.branchId()).isEqualTo(f.cn01);
-            assertThat(e.startAt().toInstant()).isEqualTo(vn(LocalDateTime.of(2026, 11, 20, 7, 0)).toInstant());
-            assertThat(e.cancelledBy()).isEqualTo(manager);
+        var rows = jdbc.queryForList("""
+            SELECT user_id, type, channel, status, related_entity, related_id, content
+            FROM notifications
+            WHERE related_entity = 'pt_sessions' AND related_id = ?
+            ORDER BY channel""", id);
+        assertThat(rows).hasSize(2);
+        assertThat(rows).extracting(r -> r.get("channel")).containsExactly("EMAIL", "IN_APP");
+        assertThat(rows).allSatisfy(r -> {
+            assertThat(r.get("user_id")).isEqualTo(owner.userId());
+            assertThat(r.get("type")).isEqualTo("PT_SESSION_CANCELLED");
+            assertThat((String) r.get("content")).contains("PT ốm đột xuất");
         });
+        assertThat(rows.get(0).get("status")).isEqualTo("PENDING");
+        assertThat(rows.get(1).get("status")).isEqualTo("SENT");
+
+        mvc.perform(get("/api/v1/me/notifications/unread-count").with(f.bearer(owner.userId(), UserRole.MEMBER)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.unreadCount").value(1));
+        mvc.perform(get("/api/v1/me/notifications").with(f.bearer(owner.userId(), UserRole.MEMBER)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content.length()").value(1))
+            .andExpect(jsonPath("$.content[0].type").value("PT_SESSION_CANCELLED"))
+            .andExpect(jsonPath("$.content[0].relatedEntity").value("pt_sessions"))
+            .andExpect(jsonPath("$.content[0].relatedId").value(id))
+            .andExpect(jsonPath("$.content[0].content", containsString("PT ốm đột xuất")));
     }
 
     @ParameterizedTest(name = "lý do = [{0}]")
@@ -194,7 +214,7 @@ class PtSessionCancelApiIntegrationTest {
         cancel(manager, UserRole.BRANCH_MANAGER, id, reason).andExpect(status().isBadRequest());
         assertThat(f.status(id)).isEqualTo("BOOKED");
         assertThat(auditRows()).isZero();
-        assertThat(events.events()).isEmpty();
+        assertThat(notificationRows()).isZero();
     }
 
     @Test

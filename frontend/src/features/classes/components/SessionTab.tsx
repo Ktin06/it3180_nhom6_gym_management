@@ -1,9 +1,10 @@
-import { Alert, Button, Popconfirm, Select, Typography } from 'antd'
+import { Alert, Button, Popconfirm, Typography } from 'antd'
 import { useState } from 'react'
+import { RequireSingleBranch } from '../../../components/RequireSingleBranch'
+import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import { useRemoteQuery } from '../../../services/use-remote-query'
 import { CalendarFilters, CalendarLink, ClassCalendar, ClassQueryState } from '../ClassCalendar'
 import { besideTrigger, rowState, useClassActions, useStampedList } from '../class-actions'
-import { dashboardApi } from '../../dashboard/api/dashboard'
 import type { CalendarFilter } from '../class-api'
 import { classDateKey, classNow, useClassClock } from '../class-time'
 import { managerClassApi, type ManagementSession } from '../manager-class-api'
@@ -182,33 +183,19 @@ export function ManagerSessionTab() {
   )
 }
 
-/** Chủ chuỗi: chọn chi nhánh rồi đổi hoặc hủy từng buổi (AC-F8.7.1-08). */
+/**
+ * Chủ chuỗi: đổi hoặc hủy từng buổi của chi nhánh đang chọn trên thanh trên (AC-F8.7.1-08, BR-F18-14). Đang chọn
+ * "Toàn chuỗi" thì nhắc chọn một chi nhánh. Chi nhánh đã ngừng vẫn chọn được để hủy các buổi còn người đặt.
+ */
 export function OwnerSessionTab() {
-  const branches = useRemoteQuery(dashboardApi.branches, undefined)
-  const [selected, setSelected] = useState<number>()
-  const branchId = selected ?? branches.data?.[0]?.id
+  const { branchId } = useSelectedBranch()
   return (
     <div className="class-calendar-page">
-      <ClassQueryState
-        {...branches}
-        empty={branches.data?.length === 0}
-        emptyLabel="Chưa có chi nhánh."
-      />
-      {branches.data && branchId !== undefined && (
-        <>
-          <div className="class-calendar-field">
-            <label htmlFor="owner-class-branch">Chi nhánh</label>
-            <Select
-              id="owner-class-branch"
-              size="large"
-              value={branchId}
-              onChange={setSelected}
-              options={branches.data.map(({ id, name }) => ({ value: id, label: name }))}
-            />
-          </div>
+      <RequireSingleBranch>
+        {branchId !== null && (
           <BranchSessions key={branchId} branchId={branchId} canEditAttendance={false} />
-        </>
-      )}
+        )}
+      </RequireSingleBranch>
     </div>
   )
 }

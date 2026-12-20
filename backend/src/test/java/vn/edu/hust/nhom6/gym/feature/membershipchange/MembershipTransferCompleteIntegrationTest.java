@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
@@ -61,9 +63,12 @@ class MembershipTransferCompleteIntegrationTest {
 
     private Long cn01;
     private Long receptionistId;
+    private Long trainerStaffId;
     private Long fromMemberId;
     private Long toMemberId;
     private Long sessionPkgId;
+    private Long timePkgId;
+    private Long ptPkgId;
 
     @BeforeEach
     void setUp() {
@@ -75,10 +80,16 @@ class MembershipTransferCompleteIntegrationTest {
 
         receptionistId = createUser("lt.f15p@gym.vn", UserRole.RECEPTIONIST);
         createStaff(receptionistId, cn01, "Lễ tân Pay");
+        Long trainerUserId = createUser("hlv.f15p@gym.vn", UserRole.TRAINER);
+        trainerStaffId = jdbc.queryForObject(
+            "INSERT INTO staff (user_id, branch_id, staff_code, full_name) VALUES (?, ?, ?, ?) RETURNING id",
+            Long.class, trainerUserId, cn01, "NV" + trainerUserId, "HLV Pay");
 
         fromMemberId = createMember("HV015050", "0915000050", cn01, "Nguyễn Văn A", "ACTIVE");
         toMemberId = createMember("HV015051", "0915000051", cn01, "Trần Thị B", "ACTIVE");
         sessionPkgId = createPackage("F15P_SES", "SESSION", 90, 10, cn01);
+        timePkgId = createPackage("F15P_TIME", "TIME", 90, null, cn01);
+        ptPkgId = createPackage("F15P_PT", "PT", 90, 10, cn01);
     }
 
     @AfterEach
@@ -127,11 +138,12 @@ class MembershipTransferCompleteIntegrationTest {
         assertThat(newM.get("freeze_count")).isEqualTo(1);
         assertThat(newM.get("invoice_item_id")).isNull();
 
-        Integer auditCount = jdbc.queryForObject("""
-            SELECT COUNT(*) FROM audit_logs
+        var completeAudit = jdbc.queryForMap("""
+            SELECT old_value::text AS old_val, new_value::text AS new_val FROM audit_logs
             WHERE entity = 'membership_transfers' AND entity_id = ? AND action = 'COMPLETE'
-            """, Integer.class, transferId);
-        assertThat(auditCount).isEqualTo(1);
+            """, transferId);
+        assertThat(completeAudit.get("old_val").toString()).contains(end.toString());
+        assertThat(completeAudit.get("new_val").toString()).contains(end.toString());
     }
 
     @Test
@@ -169,6 +181,12 @@ class MembershipTransferCompleteIntegrationTest {
         assertThat(invStatus).isEqualTo("CANCELLED");
         assertThat(trStatus).isEqualTo("CANCELLED");
         assertThat(mStatus).isEqualTo("ACTIVE");
+
+        Integer cancelAuditCount = jdbc.queryForObject("""
+            SELECT COUNT(*) FROM audit_logs
+            WHERE entity = 'invoices' AND entity_id = ? AND action = 'CANCEL' AND user_id = ?
+            """, Integer.class, invoiceId, receptionistId);
+        assertThat(cancelAuditCount).isEqualTo(1);
     }
 
     @Test
@@ -289,6 +307,116 @@ class MembershipTransferCompleteIntegrationTest {
         assertThat(trStatus).isEqualTo("CANCELLED");
     }
 
+    @Test
+    @DisplayName("TC-F15.5.1-07a: Đặt thêm buổi lớp sắp tới sau khi tạo chuyển nhượng -> thu phí trả 422 và giữ hóa đơn PENDING")
+    void upcomingClassBookedAfterTransferCreationBlocksPayment() throws Exception {
+        Long mId = createMembership(fromMemberId, timePkgId, "TIME", cn01, "ACTIVE",
+            TODAY.minusDays(10), TODAY.plusDays(45), null, 0);
+        Long transferId = createTransferViaApi(mId, toMemberId);
+        Long invoiceId = jdbc.queryForObject("SELECT invoice_id FROM membership_transfers WHERE id = ?", Long.class, transferId);
+
+        // Người chuyển đặt thêm buổi lớp sắp tới trong lúc chờ thu phí
+        Long roomId = jdbc.queryForObject(
+            "INSERT INTO rooms (branch_id, name, capacity) VALUES (?, 'Phòng F15P', 20) RETURNING id", Long.class, cn01);
+        Long classTypeId = jdbc.queryForObject(
+            "INSERT INTO class_types (name) VALUES ('Yoga F15P') RETURNING id", Long.class);
+        LocalDate clsDate = TODAY.plusDays(2);
+        Long scheduleId = jdbc.queryForObject("""
+            INSERT INTO class_schedules (branch_id, class_type_id, trainer_id, room_id, day_of_week, start_time, end_time, capacity, valid_from)
+            VALUES (?, ?, ?, ?, ?, '08:00', '09:00', 20, ?) RETURNING id
+            """, Long.class, cn01, classTypeId, trainerStaffId, roomId, clsDate.getDayOfWeek().getValue(), clsDate);
+        OffsetDateTime startAt = clsDate.atTime(8, 0).atZone(ZoneOffset.ofHours(7)).toOffsetDateTime().withOffsetSameInstant(ZoneOffset.UTC);
+        Long sessionId = jdbc.queryForObject("""
+            INSERT INTO class_sessions (class_schedule_id, branch_id, trainer_id, room_id, class_type_id, occurrence_date, start_at, end_at, capacity, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 20, 'SCHEDULED') RETURNING id
+            """, Long.class, scheduleId, cn01, trainerStaffId, roomId, classTypeId, clsDate, startAt, startAt.plusHours(1));
+        jdbc.update("INSERT INTO class_bookings (class_session_id, member_id, created_by, status) VALUES (?, ?, ?, 'BOOKED')",
+            sessionId, fromMemberId, receptionistId);
+
+        mvc.perform(post("/api/v1/invoices/{id}/payments", invoiceId)
+                .header(HttpHeaders.AUTHORIZATION, ltAuth())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"method": "CASH"}
+                    """))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.detail").value("Vui lòng hủy các lịch đã đặt của gói trước khi chuyển nhượng."));
+
+        assertThat(jdbc.queryForObject("SELECT status FROM invoices WHERE id = ?", String.class, invoiceId)).isEqualTo("PENDING");
+        assertThat(jdbc.queryForObject("SELECT status FROM membership_transfers WHERE id = ?", String.class, transferId)).isEqualTo("PENDING");
+    }
+
+    @Test
+    @DisplayName("TC-F15.5.1-07b: Đặt thêm buổi PT sau khi tạo chuyển nhượng -> thu phí trả 422 và giữ hóa đơn PENDING")
+    void ptSessionBookedAfterTransferCreationBlocksPayment() throws Exception {
+        Long mId = createMembership(fromMemberId, ptPkgId, "PT", cn01, "ACTIVE",
+            TODAY.minusDays(10), TODAY.plusDays(45), 5, 0);
+        Long transferId = createTransferViaApi(mId, toMemberId);
+        Long invoiceId = jdbc.queryForObject("SELECT invoice_id FROM membership_transfers WHERE id = ?", Long.class, transferId);
+
+        // Người chuyển đặt thêm buổi PT trong lúc chờ thu phí
+        OffsetDateTime startAt = TODAY.plusDays(2).atTime(10, 0)
+            .atZone(ZoneOffset.ofHours(7)).toOffsetDateTime().withOffsetSameInstant(ZoneOffset.UTC);
+        jdbc.update("""
+            INSERT INTO pt_sessions (trainer_id, member_id, membership_id, branch_id, start_at, end_at, status)
+            VALUES (?, ?, ?, ?, ?, ?, 'BOOKED')
+            """, trainerStaffId, fromMemberId, mId, cn01, startAt, startAt.plusHours(1));
+
+        mvc.perform(post("/api/v1/invoices/{id}/payments", invoiceId)
+                .header(HttpHeaders.AUTHORIZATION, ltAuth())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"method": "CASH"}
+                    """))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.detail").value("Vui lòng hủy các lịch đã đặt của gói trước khi chuyển nhượng."));
+
+        assertThat(jdbc.queryForObject("SELECT status FROM invoices WHERE id = ?", String.class, invoiceId)).isEqualTo("PENDING");
+        assertThat(jdbc.queryForObject("SELECT status FROM membership_transfers WHERE id = ?", String.class, transferId)).isEqualTo("PENDING");
+    }
+
+    @Test
+    @DisplayName("TC-F15.5.1-08a: Không cho hoàn tiền hóa đơn phí chuyển nhượng đã PAID (trả 422, giữ nguyên PAID và gói người nhận)")
+    void rejectsRefundOnPaidTransferFeeInvoice() throws Exception {
+        Long mId = createMembership(fromMemberId, sessionPkgId, "SESSION", cn01, "ACTIVE",
+            TODAY.minusDays(10), TODAY.plusDays(45), 6, 0);
+        Long transferId = createTransferViaApi(mId, toMemberId);
+        Long invoiceId = jdbc.queryForObject("SELECT invoice_id FROM membership_transfers WHERE id = ?", Long.class, transferId);
+
+        mvc.perform(post("/api/v1/invoices/{id}/payments", invoiceId)
+                .header(HttpHeaders.AUTHORIZATION, ltAuth())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"method": "CASH"}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("PAID"));
+
+        Long toMembershipId = jdbc.queryForObject(
+            "SELECT to_membership_id FROM membership_transfers WHERE id = ?", Long.class, transferId);
+
+        Long managerId = createUser("ql.f15p@gym.vn", UserRole.BRANCH_MANAGER);
+        createStaff(managerId, cn01, "Quản lý CN01");
+        String managerAuth = JwtTestSupport.bearerToken(managerId, "ql.f15p@gym.vn", UserRole.BRANCH_MANAGER);
+
+        mvc.perform(post("/api/v1/invoices/{id}/refund", invoiceId)
+                .header(HttpHeaders.AUTHORIZATION, managerAuth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"refundReason": "Thử hoàn tiền hóa đơn phí chuyển nhượng"}
+                    """))
+            .andExpect(status().isUnprocessableEntity())
+            .andExpect(jsonPath("$.detail").value("Không thể hoàn tiền hóa đơn phí chuyển nhượng gói tập."));
+
+        assertThat(jdbc.queryForObject("SELECT status FROM invoices WHERE id = ?", String.class, invoiceId)).isEqualTo("PAID");
+        assertThat(jdbc.queryForObject("SELECT status FROM memberships WHERE id = ?", String.class, toMembershipId)).isEqualTo("ACTIVE");
+        Integer refundAuditCount = jdbc.queryForObject("""
+            SELECT COUNT(*) FROM audit_logs
+            WHERE entity = 'invoices' AND entity_id = ? AND action = 'REFUND'
+            """, Integer.class, invoiceId);
+        assertThat(refundAuditCount).isZero();
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------------------------------
@@ -316,6 +444,12 @@ class MembershipTransferCompleteIntegrationTest {
             "payments",
             "invoice_items",
             "invoices",
+            "pt_sessions",
+            "class_bookings",
+            "class_sessions",
+            "class_schedules",
+            "class_types",
+            "rooms",
             "checkins",
             "memberships",
             "packages",

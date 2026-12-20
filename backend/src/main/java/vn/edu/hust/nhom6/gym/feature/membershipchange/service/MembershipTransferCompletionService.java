@@ -17,6 +17,7 @@ import vn.edu.hust.nhom6.gym.common.exception.BusinessRuleException;
 import vn.edu.hust.nhom6.gym.common.time.VnTime;
 import vn.edu.hust.nhom6.gym.feature.auditlog.service.AuditLogService;
 import vn.edu.hust.nhom6.gym.feature.invoice.dto.PaymentConfirmationDto.CompletedTransferDto;
+import vn.edu.hust.nhom6.gym.feature.invoice.entity.InvoiceStatus;
 import vn.edu.hust.nhom6.gym.feature.invoice.repository.InvoiceRepository;
 import vn.edu.hust.nhom6.gym.feature.member.entity.Member;
 import vn.edu.hust.nhom6.gym.feature.member.repository.MemberRepository;
@@ -28,6 +29,7 @@ import vn.edu.hust.nhom6.gym.feature.membershipchange.entity.MembershipTransfer;
 import vn.edu.hust.nhom6.gym.feature.membershipchange.entity.TransferStatus;
 import vn.edu.hust.nhom6.gym.feature.membershipchange.repository.MembershipFreezeRepository;
 import vn.edu.hust.nhom6.gym.feature.membershipchange.repository.MembershipTransferRepository;
+import vn.edu.hust.nhom6.gym.feature.membershipchange.repository.ScheduleLookupRepository;
 import vn.edu.hust.nhom6.gym.feature.packagecatalog.entity.PackageType;
 
 /**
@@ -46,6 +48,7 @@ public class MembershipTransferCompletionService {
     private final MembershipRepository memberships;
     private final MemberRepository members;
     private final InvoiceRepository invoices;
+    private final ScheduleLookupRepository scheduleLookup;
     private final AuditLogService auditLogs;
     private final VnTime vnTime;
     private final EntityManager entities;
@@ -73,6 +76,9 @@ public class MembershipTransferCompletionService {
         if (!isSourceUsable(from, today)) {
             return Optional.of(transfer.getId());
         }
+        if (hasPendingSchedule(from)) {
+            throw new BusinessRuleException("Vui lòng hủy các lịch đã đặt của gói trước khi chuyển nhượng.");
+        }
         if (!memberships.findSameType(transfer.getToMemberId(), from.getPackageType(),
                 from.getBranchId(), HELD_OR_WAITING).isEmpty()) {
             throw new BusinessRuleException("Người nhận đã có gói cùng loại.");
@@ -97,6 +103,14 @@ public class MembershipTransferCompletionService {
                 if (inv.isPending()) {
                     inv.cancel();
                     invoices.saveAndFlush(inv);
+                    auditLogs.record(
+                        AuditLogService.CANCEL,
+                        "invoices",
+                        inv.getId(),
+                        inv.getBranchId(),
+                        Map.of("status", InvoiceStatus.PENDING.name(), "total", inv.getTotal()),
+                        Map.of("status", InvoiceStatus.CANCELLED.name())
+                    );
                 }
             });
         }
@@ -119,6 +133,9 @@ public class MembershipTransferCompletionService {
             throw new BusinessRuleException(
                 "Gói tập đã hết buổi hoặc không còn sử dụng được. Yêu cầu chuyển nhượng và hóa đơn phí đã bị hủy.");
         }
+        if (hasPendingSchedule(from)) {
+            throw new BusinessRuleException("Vui lòng hủy các lịch đã đặt của gói trước khi chuyển nhượng.");
+        }
 
         MembershipStatus oldStatus = from.getStatus();
         from.markTransferred();
@@ -140,9 +157,10 @@ public class MembershipTransferCompletionService {
             "membership_transfers",
             transfer.getId(),
             branchId,
-            Map.of("status", TransferStatus.PENDING.name(), "fromMembershipStatus", oldStatus.name()),
+            Map.of("status", TransferStatus.PENDING.name(), "fromMembershipStatus", oldStatus.name(),
+                "membershipEndDate", from.getEndDate().toString()),
             Map.of("status", TransferStatus.COMPLETED.name(), "fromMembershipStatus", MembershipStatus.TRANSFERRED.name(),
-                "toMembershipId", newMembership.getId())
+                "toMembershipId", newMembership.getId(), "membershipEndDate", newMembership.getEndDate().toString())
         );
 
         return new CompletedTransferDto(transfer.getId(), newMembership.getId());
@@ -157,6 +175,16 @@ public class MembershipTransferCompletionService {
                 transfers.saveAndFlush(transfer);
             }
         });
+    }
+
+    private boolean hasPendingSchedule(Membership from) {
+        if (from.getPackageType() == PackageType.PT) {
+            return scheduleLookup.countAllBookedPtSessions(from.getId()) > 0;
+        }
+        if (from.getPackageType() == PackageType.TIME) {
+            return scheduleLookup.countAllBookedClassBookings(from.getMemberId(), from.getBranchId()) > 0;
+        }
+        return false;
     }
 
     private boolean isSourceUsable(Membership from, LocalDate today) {

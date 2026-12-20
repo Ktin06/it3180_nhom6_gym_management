@@ -134,6 +134,11 @@ public class PromotionService {
             newChanged.put("endAt", request.endAt().toInstant().toString());
         }
         diff(oldChanged, newChanged, "usageLimit", promo.getUsageLimit(), request.usageLimit());
+        if (newChanged.containsKey("value")) {
+            // Kèm loại giảm để màn nhật ký biết value là tiền hay phần trăm (BR-F17-03, BR-F17-10).
+            oldChanged.put("type", promo.getType().name());
+            newChanged.put("type", request.type().name());
+        }
 
         promo.update(request.type(), request.value(), request.maxDiscount(), request.minAmount(),
             request.startAt(), request.endAt(), request.usageLimit());
