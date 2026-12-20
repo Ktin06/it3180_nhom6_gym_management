@@ -77,7 +77,8 @@ export function formatAuditTime(timestamp: string): string {
 
 const money = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 })
 const moneyField = /^(price|total|amount|fee|baseSalary|discount|maxDiscount)$|(?:Price|Amount|Total)$/
-const isoTimestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/
+// Nhận cả dạng ISO (2026-12-25T03:00:00Z) lẫn dạng PostgreSQL ghi khi khóa đặt lớp (2026-12-25 10:00:00+07).
+const timestampText = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(Z|[+-]\d{2}(?::?\d{2})?)$/
 
 export function formatAuditValue(
   field: string,
@@ -88,9 +89,11 @@ export function formatAuditValue(
   if (typeof value === 'number' && (moneyField.test(field) || (field === 'value' && record?.type === 'FIXED'))) {
     return money.format(value)
   }
-  if (typeof value === 'string' && isoTimestamp.test(value)) {
-    const parsed = new Date(value)
-    if (!Number.isNaN(parsed.getTime())) return auditTime.format(parsed).replace(',', '')
+  const parts = typeof value === 'string' ? timestampText.exec(value) : null
+  if (parts) {
+    const [, date, time, offset] = parts
+    const iso = `${date}T${time}${offset.length === 3 ? `${offset}:00` : offset}`
+    if (!Number.isNaN(Date.parse(iso))) return formatAuditTime(iso)
   }
   return typeof value === 'string' ? value : JSON.stringify(value, null, 2)
 }
