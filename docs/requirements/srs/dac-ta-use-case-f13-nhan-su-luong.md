@@ -760,7 +760,7 @@ Vai trò viết tắt: QL = Quản lý chi nhánh, CC = Chủ chuỗi, LT = Lễ
 | 12 | `POST /api/v1/hr/payrolls/mark-paid` | QL | UC-F13.5 | M-13b |
 | — | `GET /api/v1/dashboard/branches` (có sẵn, F6) | CC | — | Chọn chi nhánh trên M-13a, M-13b |
 
-**Tham số `branchId`** (API 1, 7, 9): CC bắt buộc (thiếu: `400` *"Chủ chuỗi cần chọn chi nhánh."*; không tồn tại: `404` *"Không tìm thấy chi nhánh."*); QL bỏ qua, luôn là chi nhánh của mình (research R11).
+**Tham số `branchId`** (API 1, 7, 9): CC bắt buộc (thiếu: `400` *"Chủ chuỗi cần chọn chi nhánh."*; không tồn tại: `404` *"Không tìm thấy chi nhánh."*); QL gửi `branchId` khác chi nhánh của mình thì trả **`403`** (ngoại lệ F13 của BR-F18-04). API 2 (`POST /api/v1/hr/shifts`) không nhận tham số `branchId` vì chỉ QL gọi được và luôn dùng chi nhánh của QL.
 
 **Đối tượng ca** (dùng ở API 1–6):
 
