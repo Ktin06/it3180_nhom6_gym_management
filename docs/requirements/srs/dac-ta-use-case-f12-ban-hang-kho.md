@@ -581,7 +581,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
 - **BR-F12-12:** Thao tác đồng thời (NF6): mọi thay đổi tồn (nhập, điều chỉnh, trừ kho lúc thu tiền) khóa dòng `inventories` bằng `SELECT ... FOR UPDATE` trước khi kiểm và cộng trừ, nên chạy lần lượt, không mất số, không âm. Thu tiền hóa đơn nhiều dòng khóa các dòng tồn theo `product_id` tăng dần để tránh khóa chéo. Sửa sản phẩm không khóa (bảng `products` không có cột `version`; hai người sửa cùng lúc thì bản lưu sau thắng, nhật ký F17 giữ cả hai lần). Hóa đơn dùng khóa lạc quan `invoices.version` (BR-F5-05).
 - **BR-F12-13:** Phân quyền (S3):
   - Danh mục sản phẩm (UC-F12.1): **chỉ** `SUPER_ADMIN` tạo, sửa, ngừng, mở bán (danh mục chung toàn chuỗi; trưởng nhóm chốt lại 02/12 cho khớp BR-F18-06). `BRANCH_MANAGER` chỉ xem danh mục; gọi API ghi sản phẩm trả `403`.
-  - Kho (UC-F12.2–4): `BRANCH_MANAGER` chỉ chi nhánh của mình (trường chi nhánh trong request bị bỏ qua); `SUPER_ADMIN` mọi chi nhánh, bắt buộc gửi chi nhánh.
+  - Kho (UC-F12.2–4): `BRANCH_MANAGER` chỉ chi nhánh của mình (trường chi nhánh trong request bị bỏ qua); `SUPER_ADMIN` mọi chi nhánh, bắt buộc gửi chi nhánh. Với chi nhánh đã ngừng (`INACTIVE`), chỉ `SUPER_ADMIN` vẫn thao tác kho được để dọn dẹp dữ liệu, còn nhân viên chi nhánh đó bị chặn `403` (xem [BR-F18-03](dac-ta-use-case-f18-da-chi-nhanh.md#4-quy-tắc-áp-dụng-chung)).
   - Bán hàng (UC-F12.5–6): `RECEPTIONIST`, `BRANCH_MANAGER` ở chi nhánh của mình. `SUPER_ADMIN` không lập hóa đơn bán hàng (không gắn chi nhánh); thu tiền theo quyền của F5 (BR-F5-03).
   - Danh sách hàng đang bán kèm số tồn cho màn M-12b: `RECEPTIONIST`, `BRANCH_MANAGER`, chỉ chi nhánh mình. Lễ tân không gọi được API kho của UC-F12.2–4 (chốt 02/12).
   - `TRAINER`, `MEMBER`: `403` trên mọi API F12.

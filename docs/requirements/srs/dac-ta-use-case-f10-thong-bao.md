@@ -26,7 +26,7 @@ F10 thông báo khi gói sắp hết hạn hoặc hết buổi, khi cần nhắc
 
 Người nhận là **Hội viên có tài khoản** (thông báo gắn với `users.id`). Ở Sprint 1, tài liệu này chỉ đặc tả; phần hiện thực làm ở Sprint 2.
 
-Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng kênh `IN_APP`, một dòng kênh `EMAIL`.
+Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng kênh `IN_APP` (lưu với `status = SENT` và `sent_at` ngay khi tạo, `scheduled_at` rỗng) và một dòng kênh `EMAIL` (khởi tạo `status = PENDING`, hẹn gửi trong giờ mở cửa). Các loại thông báo (`notifications.type`) gồm `MEMBERSHIP_EXPIRING` (gói sắp hết hạn/hết buổi), `CLASS_REMINDER` (nhắc lịch lớp), `CLASS_RESCHEDULED` (đổi giờ lớp), `CLASS_ROOM_CHANGED` (đổi phòng lớp) và `CLASS_CANCELLED` (hủy buổi lớp).
 
 ---
 
@@ -57,7 +57,7 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
 - Hội viên có tài khoản (`members.user_id` có giá trị) và có một trong hai loại gói sau:
   - Gói ACTIVE hết hạn trong 7 ngày tới (theo `ban-chot-pham-vi.md`, mục "Dashboard (F6)").
   - Gói SESSION ACTIVE còn không quá `SESSION_WARNING_THRESHOLD` buổi (mặc định 2).
-- Hội viên chưa có gói nối tiếp (UPCOMING) cùng loại.
+- Hội viên chưa có gói nối tiếp (`UPCOMING`) cùng loại **và cùng chi nhánh** (cùng phạm vi `branch_id`, kể cả cùng rỗng với gói toàn chuỗi).
 - Gói này chưa có thông báo `MEMBERSHIP_EXPIRING` nào gắn với nó.
 
 #### B. Hậu điều kiện (Postconditions)
@@ -68,10 +68,10 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
 #### C. Luồng sự kiện chính (Basic Flow / Happy Path)
 
 1. Tác vụ định kỳ chạy và truy vấn `memberships`: gói ACTIVE có `end_date` trong 7 ngày tới, và gói SESSION ACTIVE có `remaining_sessions` không quá `SESSION_WARNING_THRESHOLD`.
-2. Hệ thống loại những gói đã có thông báo `MEMBERSHIP_EXPIRING` (tìm theo `related_entity`, `related_id`) và những gói mà hội viên đã có gói cùng loại nối tiếp ở trạng thái UPCOMING.
+2. Hệ thống loại những gói đã có thông báo `MEMBERSHIP_EXPIRING` (tìm theo `related_entity`, `related_id`) và những gói mà hội viên đã có gói cùng loại và cùng chi nhánh nối tiếp ở trạng thái UPCOMING.
 3. Hệ thống xác định tài khoản nhận qua `members.user_id`; hội viên chưa có tài khoản thì bỏ qua.
-4. Hệ thống tạo trong một giao dịch (`@Transactional`) hai dòng `notifications`: kênh `IN_APP` và kênh `EMAIL` (`status` = `PENDING`, `scheduled_at` = thời điểm gửi cho phép theo giờ mở cửa chi nhánh). Sau khi lưu, hệ thống đẩy thông báo `IN_APP` tới trình duyệt hội viên đang mở qua WebSocket (STOMP).
-5. Tác vụ gửi email quét các dòng `EMAIL` có `status` = `PENDING` và `scheduled_at` đã đến, gửi tới `users.email` qua Brevo, rồi cập nhật `status` = `SENT` và `sent_at`.
+4. Hệ thống tạo trong một giao dịch (`@Transactional`) hai dòng `notifications`: kênh `IN_APP` (`status` = `SENT` và `sent_at` ngay lúc lưu, `scheduled_at` rỗng) và kênh `EMAIL` (`status` = `PENDING`, `scheduled_at` = thời điểm gửi cho phép theo giờ mở cửa chi nhánh). Sau khi lưu, hệ thống đẩy thông báo `IN_APP` tới trình duyệt hội viên đang mở qua WebSocket (STOMP).
+5. Tác vụ gửi email quét các dòng `EMAIL` có `status` = `PENDING` và `scheduled_at` đã đến. Nếu điều kiện nhắc không còn hiệu lực (gói đã gia hạn/hết hiệu lực, tài khoản `DISABLED`, hoặc địa chỉ không gửi được), hệ thống bỏ không gửi và chuyển dòng `EMAIL` sang `FAILED`. Nếu còn hợp lệ, hệ thống gửi tới `users.email` qua Brevo, rồi cập nhật `status` = `SENT` và `sent_at`.
 
 #### D. Các luồng thay thế và ngoại lệ (Alternative / Exception Flows)
 
@@ -81,10 +81,10 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
   - Tại bước 4, hệ thống đặt `scheduled_at` vào giờ mở cửa kế tiếp; thông báo trong web hiển thị ngay.
 - **A3 – Hội viên không mở web lúc có thông báo:**
   - Tại bước 4, không có kết nối WebSocket nào; thông báo vẫn lưu trong `notifications` và hội viên thấy khi mở web (UC-F10.5).
-- **E1 – Gửi email thất bại:**
-  - Tại bước 5, dịch vụ email lỗi. Dòng email chuyển `FAILED`, thông báo trong web không bị ảnh hưởng **(cơ chế thử lại là đề xuất, cần nhóm xác nhận)**.
+- **E1 – Gửi email thất bại hoặc không còn hợp lệ:**
+  - Tại bước 5, dịch vụ email lỗi thì dòng `EMAIL` chuyển `FAILED`, **không thử lại**; thông báo trong web không bị ảnh hưởng. Nếu đến lúc gửi mà điều kiện nhắc không còn đúng (gói đã gia hạn/hết hiệu lực, tài khoản bị vô hiệu hóa...) thì hệ thống bỏ không gửi và cũng chuyển dòng `EMAIL` sang `FAILED`.
 - **E5 – Vi phạm quy tắc nghiệp vụ:**
-  - Hội viên đã gia hạn trước khi tác vụ chạy (có gói UPCOMING cùng loại): hệ thống không gửi thông báo, theo `ban-chot-pham-vi.md`.
+  - Hội viên đã gia hạn trước khi tác vụ chạy (có gói UPCOMING cùng loại và cùng chi nhánh): hệ thống không gửi thông báo, theo `ban-chot-pham-vi.md`.
 
 #### E. Quy tắc nghiệp vụ liên quan (Business Rules)
 
@@ -106,7 +106,7 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
 | `notifications` | `content` | `text` | | Nội dung (tên gói, ngày hết hạn hoặc số buổi còn lại) |
 | `notifications` | `channel` | `varchar` | NOT NULL, CHECK (IN_APP, EMAIL) | Kênh |
 | `notifications` | `related_entity`, `related_id` | `varchar(50)`, `bigint` | | `memberships` và mã gói, để mở đúng màn hình và chống gửi trùng |
-| `notifications` | `status` | `varchar` | NOT NULL, default `PENDING`, CHECK (PENDING, SENT, FAILED) | Trạng thái gửi |
+| `notifications` | `status` | `varchar` | NOT NULL, default `PENDING`, CHECK (PENDING, SENT, FAILED) | Trạng thái gửi (`IN_APP` lưu `SENT` ngay khi tạo; `EMAIL` khởi tạo `PENDING`, chuyển `SENT` khi gửi thành công hoặc `FAILED` khi lỗi / bỏ không gửi vì không còn đúng, không thử lại) |
 | `notifications` | `scheduled_at` | `timestamptz` | | Hẹn gửi email tới giờ mở cửa |
 | `notifications` | `sent_at` | `timestamptz` | | Thời điểm đã gửi |
 | `memberships` | `end_date`, `remaining_sessions`, `package_type`, `status` | `date`, `int`, `varchar`, `varchar` | | Điều kiện chọn gói sắp hết |
@@ -138,7 +138,7 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
     - **When** Tác vụ định kỳ tiếp tục chạy và kiểm tra lại gói tập đó.
     - **Then** Hệ thống không tạo thêm thông báo `IN_APP` hoặc `EMAIL` cho cùng gói tập.
   - **AC-F10.1.1-04: Không gửi thông báo khi hội viên đã có gói nối tiếp**
-    - **Given** Hội viên đã đăng ký một gói tập cùng loại ở trạng thái `UPCOMING`.
+    - **Given** Hội viên đã đăng ký một gói tập cùng loại và cùng chi nhánh (cùng phạm vi `branch_id`) ở trạng thái `UPCOMING`.
     - **When** Tác vụ định kỳ kiểm tra gói tập hiện tại sắp hết hạn hoặc sắp hết buổi.
     - **Then** Hệ thống không tạo thông báo `MEMBERSHIP_EXPIRING` cho gói hiện tại.
   - **AC-F10.1.1-05: Không tạo thông báo cho hội viên chưa có tài khoản**
@@ -185,7 +185,7 @@ Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng 
 #### D. Các luồng thay thế và ngoại lệ (Alternative / Exception Flows)
 
 - **A1 – Hội viên chưa có tài khoản:** hệ thống không tạo thông báo cho hội viên này.
-- **E1 – Gửi email thất bại:** dòng email chuyển `FAILED`; thông báo trong web vẫn có **(cơ chế thử lại là đề xuất)**.
+- **E1 – Gửi email thất bại hoặc không còn hợp lệ:** dòng email chuyển `FAILED`, **không thử lại**; thông báo trong web vẫn có. Email bỏ không gửi vì đến lúc gửi buổi lớp hoặc lượt đặt chỗ đã bị hủy (không còn đúng điều kiện nhắc) cũng chuyển `FAILED`.
 - **E5 – Lớp đã bị hủy hoặc hội viên đã hủy chỗ:** hệ thống không gửi nhắc (buổi CANCELLED hoặc lượt đặt chỗ CANCELLED).
 
 #### E. Quy tắc nghiệp vụ liên quan (Business Rules)
@@ -286,12 +286,12 @@ Use case "Gửi thông báo được đưa vào lớp từ danh sách chờ" kh�
 - **A1 – Buổi lớp chưa có hội viên nào:** không có thông báo nào được tạo.
 - **A2 – Hội viên chưa có tài khoản:** hệ thống không tạo thông báo cho hội viên này.
 - **A3 – Hội viên đã hủy chỗ trước khi đổi giờ:** hệ thống không báo cho hội viên đó (chỉ báo lượt đặt chỗ còn `BOOKED`).
-- **E1 – Gửi email thất bại:** giờ lớp vẫn được lưu; dòng email chuyển `FAILED`; thông báo trong web vẫn có **(cơ chế thử lại là đề xuất)**.
+- **E1 – Gửi email thất bại:** giờ lớp vẫn được lưu; dòng email chuyển `FAILED`, **không thử lại**; thông báo trong web vẫn có. Email bỏ không gửi vì không còn đúng điều kiện cũng chuyển `FAILED`.
 
 #### E. Quy tắc nghiệp vụ liên quan (Business Rules)
 
 - **BR-F10.1:** Mỗi sự kiện tạo một thông báo trong web và một email.
-- **BR-F10.6:** Thông báo phải nêu cả giờ cũ và giờ mới của buổi lớp.
+- **BR-F10.6:** Thông báo phải nêu cả giờ cũ và giờ mới của buổi lớp. Nếu buổi lớp bị đổi giờ từ lần thứ hai trở đi, "giờ cũ" nêu trong thông báo là **giờ bắt đầu ngay trước lần đổi đó** (không phải giờ gốc ban đầu).
 - **BR-F10.3:** Email chỉ gửi trong giờ mở cửa của chi nhánh.
 
 #### F. Dữ liệu và bảng cơ sở dữ liệu liên quan
@@ -307,7 +307,7 @@ Use case "Gửi thông báo được đưa vào lớp từ danh sách chờ" kh�
 | `class_types` | `name` | `varchar(100)` | NOT NULL | Tên lớp theo `class_sessions.class_type_id` |
 | `rooms` | `name` | `varchar(100)` | NOT NULL | Tên phòng trong nội dung thông báo, gồm phòng cũ và mới khi đổi phòng |
 | `class_bookings` | `status` | `varchar` | NOT NULL, CHECK (BOOKED, CANCELLED, ATTENDED, NO_SHOW) | Chỉ lấy lượt BOOKED |
-| `notifications` | `type` | `varchar(50)` | NOT NULL | Giá trị `CLASS_RESCHEDULED` |
+| `notifications` | `type` | `varchar(50)` | NOT NULL | Giá trị `CLASS_RESCHEDULED` (đổi giờ); các sự kiện lớp học khác từ F8 dùng `CLASS_ROOM_CHANGED` (đổi phòng) và `CLASS_CANCELLED` (hủy buổi) |
 | `notifications` | `related_entity`, `related_id` | `varchar(50)`, `bigint` | | `class_bookings` và mã đặt chỗ |
 
 #### G. Thiết kế giao diện và API liên quan
@@ -368,7 +368,7 @@ Use case "Gửi thông báo được đưa vào lớp từ danh sách chờ" kh�
 
 #### C. Luồng sự kiện chính (Basic Flow / Happy Path)
 
-1. Hội viên mở mục "Thông báo" trong cổng hội viên.
+1. Hội viên bấm **nút chuông thông báo** trên thanh tiêu đề để mở **ngăn kéo (drawer) thông báo** trong cổng hội viên (không phải trang riêng).
 2. Hệ thống kiểm tra tham số phân trang (Bean Validation).
 3. Hệ thống kiểm tra quyền và vai trò (S3); tài khoản lấy từ token.
 4. Hệ thống truy vấn các thông báo kênh `IN_APP` có `user_id` là tài khoản đó, mới nhất trước.
@@ -406,7 +406,7 @@ Use case "Gửi thông báo được đưa vào lớp từ danh sách chờ" kh�
 
 #### G. Thiết kế giao diện và API liên quan
 
-- **API Endpoint:** `GET /api/v1/me/notifications?page=0&size=20`; `PATCH /api/v1/me/notifications/{id}/read` **(đề xuất)**; kênh WebSocket (STOMP) để nhận thông báo mới **(đề xuất, thống nhất với người làm backend)**
+- **API Endpoint:** `GET /api/v1/me/notifications?page=0&size=20`; `GET /api/v1/me/notifications/unread-count` (đếm số thông báo `IN_APP` chưa đọc); `PATCH /api/v1/me/notifications/{id}/read`; kênh WebSocket (STOMP) để nhận thông báo mới.
 - **Header:** `Authorization: Bearer <access_token>`
 - **Request Body:** Không có.
 
@@ -420,7 +420,7 @@ Use case "Gửi thông báo được đưa vào lớp từ danh sách chờ" kh�
 - **Tiêu chí chấp nhận:**
   - **AC-F10.5.1-01: Xem danh sách thông báo của tài khoản đang đăng nhập** (BR-F10.7, S3)
     - **Given** Hội viên đã đăng nhập hợp lệ vào cổng hội viên và tài khoản có các thông báo trong bảng `notifications`.
-    - **When** Hội viên truy cập màn hình "Thông báo".
+    - **When** Hội viên bấm nút chuông thông báo trên thanh tiêu đề để mở ngăn kéo thông báo (không phải trang riêng).
     - **Then** Hệ thống chỉ trả về các thông báo có `user_id` bằng ID tài khoản lấy từ token và `channel = IN_APP`; không trả về thông báo của tài khoản khác hoặc các dòng kênh `EMAIL`.
   - **AC-F10.5.1-02: Sắp xếp và phân trang danh sách thông báo** (S5)
     - **Given** Hội viên có nhiều thông báo `IN_APP`.
