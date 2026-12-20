@@ -437,20 +437,21 @@ class ClassApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F8.8.1-05a: Tác vụ từ chối phòng ngừng hoạt động hoặc đã có buổi trùng giờ")
-    void generationRejectsInactiveRoomOrConflictingSession() {
+    @DisplayName("TC-F8.8.1-05a: Tác vụ từ chối phòng đã ngừng và chỉ bỏ qua ngày trùng giờ")
+    void generationRejectsInactiveRoomAndSkipsOnlyConflictingDate() {
         LocalDate day = NOW.toLocalDate();
-        var schedule = schedules.save(manager(), null, request(3, day, day));
+        var schedule = schedules.save(manager(), null, request(3, day, day.plusWeeks(1)));
         jdbc.update("UPDATE rooms SET status='INACTIVE' WHERE id=?", room);
         assertThatThrownBy(() -> schedules.generate(schedule.id(), day, day))
             .isInstanceOf(BusinessRuleException.class).hasMessageContaining("không hợp lệ");
 
         jdbc.update("UPDATE rooms SET status='ACTIVE' WHERE id=?", room);
         session(NOW.withHour(13), 1);
-        assertThatThrownBy(() -> schedules.generate(schedule.id(), day, day))
-            .isInstanceOf(ConflictException.class).hasMessageContaining("Trùng phòng");
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM class_sessions WHERE class_schedule_id=?",
-            Long.class, schedule.id())).isZero();
+        LocalDate next = day.plusWeeks(1);
+        assertThat(schedules.generate(schedule.id(), day, next)).isOne();
+        assertThat(schedules.generate(schedule.id(), day, next)).isZero();
+        assertThat(jdbc.queryForList("SELECT occurrence_date FROM class_sessions WHERE class_schedule_id=?",
+            LocalDate.class, schedule.id())).containsExactly(next);
     }
 
     @Test
