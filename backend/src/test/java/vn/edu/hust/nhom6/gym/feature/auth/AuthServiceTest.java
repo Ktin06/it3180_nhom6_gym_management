@@ -117,7 +117,7 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.register(request))
             .isInstanceOf(ConflictException.class)
-            .hasMessageContaining("Email đã được đăng ký");
+            .hasMessage("Email này đã được đăng ký tài khoản.");
 
         verify(userRepository, never()).save(any());
         verify(memberService, never()).registerMemberProfile(any(), any(), any(), any(), any());
@@ -326,7 +326,7 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.refresh(rawToken))
             .isInstanceOf(UnauthorizedException.class)
-            .hasMessageContaining("Phiên đăng nhập đã hết hạn hoặc không hợp lệ");
+            .hasMessage("Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.");
 
         verify(refreshTokenRepository).revokeAllByUserId(eq(77L), any(OffsetDateTime.class));
     }
@@ -356,7 +356,7 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.refresh(rawToken))
             .isInstanceOf(UnauthorizedException.class)
-            .hasMessageContaining("Phiên đăng nhập đã hết hạn hoặc không hợp lệ");
+            .hasMessage("Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.");
 
         verify(refreshTokenRepository, never()).revokeAllByUserId(any(), any());
     }
