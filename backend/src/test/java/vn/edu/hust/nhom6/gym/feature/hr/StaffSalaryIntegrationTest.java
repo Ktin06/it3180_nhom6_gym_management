@@ -125,6 +125,25 @@ class StaffSalaryIntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-F13.4.1-11a: Sửa lương nhân viên đã ngừng làm việc trả 422, không đổi lương và không ghi audit_logs")
+    void rejectsInactiveStaff() throws Exception {
+        var resigned = fx.staff("nghi@gym.vn", UserRole.RECEPTIONIST, fx.cn01, "LT09", "Lễ tân nghỉ", "0905555555", 6_000_000, null, "INACTIVE");
+
+        mvc.perform(put("/api/v1/hr/staff/{id}/salary", resigned.staffId())
+                        .with(fx.bearer(ql1.userId(), UserRole.BRANCH_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"baseSalary": 7000000, "commissionPercent": null}
+                                """))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value("Nhân viên đã ngừng làm việc."));
+
+        assertThat(jdbc.queryForObject("SELECT base_salary FROM staff WHERE id = ?", Integer.class, resigned.staffId()))
+                .isEqualTo(6_000_000);
+        assertThat(fx.count("audit_logs")).isZero();
+    }
+
+    @Test
     @DisplayName("TC-F13.4.1-05a: Quản lý sửa lương chính mình hoặc quản lý khác bị 403")
     void managerCannotEditSelfOrPeerManager() throws Exception {
         mvc.perform(put("/api/v1/hr/staff/{id}/salary", ql1.staffId())

@@ -1,11 +1,14 @@
 package vn.edu.hust.nhom6.gym.feature.hr.service;
 
+import java.text.Collator;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -43,6 +46,7 @@ public class ShiftService {
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final int MAX_RANGE_DAYS = 31;
+    private static final Collator VI_COLLATOR = Collator.getInstance(Locale.forLanguageTag("vi-VN"));
 
     private final ShiftRepository shiftRepository;
     private final AttendanceRepository attendanceRepository;
@@ -206,6 +210,12 @@ public class ShiftService {
 
         return shifts.stream()
                 .map(s -> ShiftDto.of(s, staffById.get(s.getStaffId()), attendanceByShiftId.get(s.getId()), now))
+                .sorted(Comparator
+                        .comparing(ShiftDto::date)
+                        .thenComparing(ShiftDto::startTime)
+                        .thenComparing(ShiftDto::endTime)
+                        .thenComparing(ShiftDto::staffName, Comparator.nullsLast(VI_COLLATOR))
+                        .thenComparingLong(ShiftDto::id))
                 .toList();
     }
 

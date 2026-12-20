@@ -2,13 +2,14 @@ import { Button, Modal, Select, Typography } from 'antd'
 import { isAxiosError } from 'axios'
 import { useState } from 'react'
 import { useAuth } from '../../../auth/useAuth'
+import { RequireSingleBranch } from '../../../components/RequireSingleBranch'
+import { useSelectedBranch } from '../../../hooks/useSelectedBranch'
 import { ClassQueryState } from '../../classes/ClassCalendar'
 import '../../classes/class-calendar.css'
 import { rowState, useClassActions, useStampedList } from '../../classes/class-actions'
 import { ClassNotices } from '../../classes/components/ClassNotices'
 import '../hr.css'
 import { hrApi } from '../api/hr-api'
-import { OwnerBranch } from '../components/OwnerBranch'
 import { PayrollTable } from '../components/PayrollTable'
 import { endedMonths, monthLabel } from '../hr-format'
 import type { PayrollQuery, PayrollSheet, PayrollStatus } from '../types/hr'
@@ -189,6 +190,7 @@ function PayrollByMonth({ branchId, canManage }: { branchId?: number; canManage:
 
 export function PayrollPage() {
   const owner = useAuth().user?.role === 'SUPER_ADMIN'
+  const { branchId } = useSelectedBranch()
   return (
     <section className="class-calendar-page hr-page" aria-labelledby="hr-payroll-heading">
       <header>
@@ -198,9 +200,9 @@ export function PayrollPage() {
         <Typography.Text type="secondary">Giờ Việt Nam</Typography.Text>
       </header>
       {owner ? (
-        <OwnerBranch>
-          {(branchId) => <PayrollByMonth branchId={branchId} canManage={false} />}
-        </OwnerBranch>
+        <RequireSingleBranch>
+          <PayrollByMonth branchId={branchId ?? undefined} canManage={false} />
+        </RequireSingleBranch>
       ) : (
         <PayrollByMonth canManage />
       )}

@@ -63,8 +63,8 @@ export function AuditLogDetailDialog({ id, onClose }: { id: number; onClose: () 
                   return (
                     <tr key={field} className={changed ? 'audit-log-changed' : undefined}>
                       <th scope="row">{field}</th>
-                      <td>{formatAuditValue(field, oldValue)}</td>
-                      <td>{formatAuditValue(field, newValue)}</td>
+                      <td>{formatAuditValue(field, oldValue, { ...after, ...before })}</td>
+                      <td>{formatAuditValue(field, newValue, { ...before, ...after })}</td>
                     </tr>
                   )
                 })}

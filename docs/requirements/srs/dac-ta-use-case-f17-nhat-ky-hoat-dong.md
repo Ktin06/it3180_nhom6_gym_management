@@ -174,7 +174,7 @@ F17 cũng là nơi liệt kê **những thay đổi S9 nào phải ghi** (mục 
 
 #### C. Luồng sự kiện chính
 1. Người dùng mở M-17 `/nhat-ky`. Mặc định hiện 7 ngày gần nhất (theo ngày Việt Nam), mới nhất trước, 20 dòng một trang.
-2. Người dùng chọn bộ lọc: người thao tác, bảng (`entity`), hành động (`action`), từ ngày – đến ngày; chủ chuỗi chọn thêm chi nhánh.
+2. Người dùng chọn bộ lọc: người thao tác, bảng (`entity`), hành động (`action`), từ ngày – đến ngày; chủ chuỗi lọc chi nhánh bằng ô chọn chi nhánh chung trên thanh trên (không có ô riêng trong bộ lọc; chọn "Toàn chuỗi" thì hiện mọi chi nhánh — BR-F18-14).
 3. Hệ thống kiểm định dạng (E1) và quyền (E2).
 4. Hệ thống giới hạn phạm vi theo vai trò (BR-F17-06), áp bộ lọc (BR-F17-07).
 5. Hệ thống trả `200` với danh sách phân trang (`PageResponse`). Mỗi dòng có: thời điểm (giờ Việt Nam), người thao tác (họ tên, vai trò; "Hệ thống" nếu rỗng), chi nhánh, hành động, bảng, mã bản ghi, tóm tắt thay đổi. Màn rộng dưới 640px (tối thiểu 360px) thì mỗi dòng hiện thành một thẻ, không cuộn ngang.
@@ -182,7 +182,7 @@ F17 cũng là nơi liệt kê **những thay đổi S9 nào phải ghi** (mục 
 #### D. Luồng thay thế và ngoại lệ
 - **A1 – Không có dòng nào:** trả `200` với danh sách rỗng; giao diện hiện *"Không có nhật ký phù hợp với bộ lọc."*
 - **A2 – Quản lý chọn chi nhánh khác:** quản lý gửi bộ lọc chi nhánh khác chi nhánh mình. Hệ thống bỏ qua bộ lọc đó và vẫn chỉ trả dòng của chi nhánh mình (không lộ việc chi nhánh kia có dữ liệu hay không).
-- **E1 – 400:** sai định dạng ngày; từ ngày sau đến ngày; khoảng ngày dài hơn 31 ngày; `size` ngoài 1–100; `page` âm. Thông báo: *"Khoảng thời gian không hợp lệ."* hoặc lỗi theo từng trường.
+- **E1 – 400:** sai định dạng ngày; từ ngày sau đến ngày; khoảng ngày dài hơn 31 ngày; `size` ngoài 1–100; `page` âm. Backend trả *"Khoảng thời gian không hợp lệ."* hoặc lỗi theo từng trường; giao diện báo *"Ngày kết thúc không được trước ngày bắt đầu."* và *"Khoảng ngày tối đa 31 ngày."*
 - **E2 – 401/403:** chưa đăng nhập (401); vai trò lễ tân, huấn luyện viên, hội viên (403): *"Bạn không có quyền thực hiện thao tác này."*
 
 #### E. Quy tắc nghiệp vụ liên quan
@@ -342,7 +342,7 @@ F17 cũng là nơi liệt kê **những thay đổi S9 nào phải ghi** (mục 
 
   Ba dòng "hạn chế đã biết" ghi vào báo cáo cuối kỳ; không mở issue trong Sprint 3.
 
-  **c. Chức năng Sprint 3 phải ghi qua `AuditLogService` ngay từ đầu:** F11 thanh lý thiết bị (BR-F11-12); F15 duyệt, từ chối, kết thúc sớm bảo lưu, hoàn tất chuyển nhượng (BR-F15-13); F13 sửa lương cứng, tỷ lệ hoa hồng (kế hoạch Sprint 3 mục 10.1); F12 đổi giá bán sản phẩm, điều chỉnh kho; F14 tạo, sửa, ngừng mã giảm giá (giá); F18 gán hoặc đổi chi nhánh, vai trò của nhân viên (phân quyền). SRS của F12, F14, F18 phải có BR trỏ về BR-F17-04.
+  **c. Chức năng Sprint 3 ghi qua `AuditLogService`:** F11 thanh lý thiết bị (BR-F11-12); F15 duyệt, từ chối, kết thúc sớm bảo lưu, hoàn tất chuyển nhượng (BR-F15-13); F13 bỏ ca (`DELETE`, bảng `shifts`) và sửa lương cứng, tỷ lệ hoa hồng (`UPDATE`, bảng `staff`); F12 đổi giá bán sản phẩm, điều chỉnh kho; F14 tạo, sửa, ngừng mã giảm giá (giá); F18 quản lý chi nhánh (tạo, sửa, ngừng hoạt động, mở lại). SRS của F12, F14, F18 có BR trỏ về BR-F17-04.
 
   **Không ghi:** đăng nhập, đổi mật khẩu, đọc dữ liệu, thao tác thường ngày đã có cột người làm riêng (check-in có `checkins.created_by`, thu tiền có `payments.received_by`).
 - **BR-F17-05:** Không bao giờ ghi vào `old_value`, `new_value` các khóa: `password`, `passwordHash`, `token`, `refreshToken`, `resetToken` (không phân biệt hoa thường). `AuditLogService` tự bỏ các khóa này, kể cả khi chức năng gọi lỡ truyền vào.
@@ -353,7 +353,7 @@ F17 cũng là nơi liệt kê **những thay đổi S9 nào phải ghi** (mục 
 - **BR-F17-07:** Bộ lọc: người thao tác (`userId`), bảng (`entity`), hành động (`action`), chi nhánh (chỉ chủ chuỗi), từ ngày – đến ngày theo **ngày Việt Nam**, tính cả hai đầu. Khoảng tối đa 31 ngày (chốt 02/12); không gửi khoảng thì mặc định 7 ngày gần nhất tính cả hôm nay; chỉ gửi `toDate` thì `fromDate = toDate − 6`; chỉ gửi `fromDate` thì `toDate` = hôm nay. Sắp `created_at` giảm dần, cùng thời điểm thì `id` giảm dần. Phân trang `PageResponse`, `size` 1–100, mặc định 20.
 - **BR-F17-08:** Tên `action` dùng chữ in hoa, nối gạch dưới. Hành động chung dùng `CREATE`, `UPDATE`, `DELETE`, `DEACTIVATE`, `CANCEL`; hành động nghiệp vụ riêng dùng tên riêng (`REFUND`, `APPROVE`, `REJECT`, `RETIRE`…). **Giữ nguyên** tên đã có ở bảng a, vì `ClassRepository.latestLock` đọc lại dòng `CLASS_BOOKING_LOCK` để tính mốc vi phạm đặt lớp (TV-03); đổi tên sẽ làm sai việc khóa đặt lớp. Giao diện có bảng nhãn tiếng Việt cho `action` và `entity`; mã chưa có nhãn thì hiện nguyên mã.
 - **BR-F17-09:** Trong bốn chỗ đang tự ghi nhật ký (bảng a), **chỉ `RefundAuditRepository` chuyển sang gọi `AuditLogService` trong Sprint 3**, giữ nguyên `action`, `entity` và các khóa JSON đang dùng; nhờ vậy cột `ip` của dòng hoàn tiền lấy đúng IP người dùng (BR-F17-03). Ba chỗ còn lại (`ClassRepository` của F8; `TrainerAuditRepository`, `WorkoutLogAuditRepository` của F9) **giữ nguyên**, vẫn tự `INSERT INTO audit_logs`, và được ghi vào báo cáo cuối kỳ là nợ kỹ thuật (trưởng nhóm chốt lại 02/12: không đáng rủi ro làm sai khóa đặt lớp sát code freeze, vì người dùng không thấy khác biệt). Chức năng mới (BR-F17-04 c) vẫn bắt buộc gọi `AuditLogService`, không viết `INSERT` riêng. Kiểm bằng AC-F17.1.2-04. Dòng đã ghi trước khi chuyển vẫn hiển thị bình thường (AC-F17.1.2-05), vì cùng bảng `audit_logs`.
-- **BR-F17-10:** Hiển thị: thời điểm theo giờ Việt Nam (`dd/MM/yyyy HH:mm:ss`); người thao tác là họ tên (`staff.full_name`; hội viên thì `members.full_name`; chủ chuỗi không có dòng `staff` nên dùng `users.email`) kèm vai trò (`users.role`); `user_id` rỗng hiện "Hệ thống". Tiền trong giá trị cũ, mới hiện dạng số nguyên VND có dấu chấm ngăn cách khi khóa là `price`, `total`, `amount`, `fee` hoặc kết thúc bằng `Price`, `Amount`, `Total` (ví dụ `unitPrice`, `discountAmount`).
+- **BR-F17-10:** Hiển thị: thời điểm (cả cột thời gian lẫn chuỗi thời điểm trong giá trị cũ, mới, dạng ISO hoặc dạng PostgreSQL) theo giờ Việt Nam (`dd/MM/yyyy HH:mm:ss`); người thao tác là họ tên (`staff.full_name`; hội viên thì `members.full_name`; chủ chuỗi không có dòng `staff` nên dùng `users.email`) kèm vai trò (`users.role`); `user_id` rỗng hiện "Hệ thống"; giá trị rỗng (`null`) trong giá trị cũ, mới hiện `—`. Tiền trong giá trị cũ, mới hiện dạng số nguyên VND có dấu chấm ngăn cách khi khóa là `price`, `total`, `amount`, `fee`, `baseSalary`, `discount`, `maxDiscount`, khóa `value` khi mã khuyến mãi giảm theo số tiền (`type = FIXED`), hoặc khóa kết thúc bằng `Price`, `Amount`, `Total` (ví dụ `unitPrice`, `discountAmount`).
 
 ---
 
@@ -406,36 +406,19 @@ Danh sách `entity` sẽ xuất hiện, để giao diện có nhãn (research R1
 | `pt_sessions` | `CANCEL`, `CONFIRM`, `NO_SHOW` | F9 | Buổi PT: Hủy, Xác nhận, Ghi vắng |
 | `trainer_availabilities` | `DELETE` | F9 | Khung giờ rảnh: Xóa |
 | `workout_logs` | `CREATE` | F9 | Nhật ký tập: Tạo |
-| `equipment` | do F11 đặt (research F11 R9 chưa nêu tên `action`) | F11 | thêm nhãn khi Gia Bảo chốt tên |
-| `memberships`, `membership_freezes`, `membership_transfers` | do F15 đặt theo BR-F17-08 (spec F15 chưa đặt tên) | F15 | thêm nhãn khi Hùng Lân chốt tên |
-| `staff` | `UPDATE` (đề xuất) | F13 | Nhân viên: Sửa |
-| `products`, `inventories`, `promotions`, `branches` | theo SRS F12, F14, F18 | F12, F14, F18 | thêm khi các SRS đó xong |
+| `equipment` | `RETIRE` | F11 | Thiết bị: Ngừng sử dụng |
+| `memberships`, `membership_freezes`, `membership_transfers` | `APPROVE`, `REJECT`, `CANCEL`, `EARLY_END`, `COMPLETE` | F15 | Gói hội viên, Bảo lưu gói, Chuyển nhượng gói |
+| `staff`, `shifts` | `UPDATE`, `DELETE` | F13 | Nhân viên: Sửa lương; Ca làm: Bỏ ca |
+| `products`, `inventories`, `promotions`, `branches` | `CREATE`, `UPDATE`, `DEACTIVATE`, `ACTIVATE`, `ADJUST_STOCK` | F12, F14, F18 | Sản phẩm, Tồn kho, Khuyến mãi, Chi nhánh |
 
 Tên `action` của F11, F13, F15 lấy theo spec/plan của các chức năng đó; bảng này chỉ để làm nhãn, không bắt buộc chức năng khác.
 
-### 5.3. Đối tượng `AuditLog` (entity Java)
-
-| Thuộc tính | Cột | Kiểu Java |
-| --- | --- | --- |
-| `id` | `id` | `Long` |
-| `userId` | `user_id` | `Long` |
-| `branchId` | `branch_id` | `Long` |
-| `action` | `action` | `String` |
-| `entity` | `entity` | `String` |
-| `entityId` | `entity_id` | `Long` |
-| `oldValue` | `old_value` | `Map<String, Object>`, `@JdbcTypeCode(SqlTypes.JSON)` |
-| `newValue` | `new_value` | `Map<String, Object>`, `@JdbcTypeCode(SqlTypes.JSON)` |
-| `ip` | `ip` | `String` |
-| `createdAt`, `updatedAt` | | kế thừa `BaseEntity` |
-
-Không có setter công khai sau khi tạo (BR-F17-01): chỉ một hàm tạo tĩnh `AuditLog.of(...)`.
-
-### 5.4. Kiểm tra dữ liệu (validation)
+### 5.3. Kiểm tra dữ liệu (validation)
 
 | Trường | Quy tắc | Lỗi |
 | --- | --- | --- |
 | `record(action, …)` | `action`, `entity` khác rỗng, tối đa 50 ký tự | Lỗi lập trình `IllegalArgumentException`, thao tác chính bị hủy (spec E1) |
-| `fromDate`, `toDate` (API) | Định dạng `yyyy-MM-dd`; `fromDate ≤ toDate`; `toDate − fromDate + 1 ≤ 31` | 400 *"Khoảng thời gian không hợp lệ."* |
+| `fromDate`, `toDate` (API / UI) | Định dạng `yyyy-MM-dd`; `fromDate ≤ toDate`; `toDate − fromDate + 1 ≤ 31` | API: 400 *"Khoảng thời gian không hợp lệ."*; UI: *"Ngày kết thúc không được trước ngày bắt đầu."* / *"Khoảng ngày tối đa 31 ngày."* |
 | Chỉ gửi một trong hai ngày | Thiếu `fromDate` thì `fromDate = toDate − 6`; thiếu `toDate` thì `toDate = hôm nay` | — |
 | `userId`, `branchId` | Số dương | 400 |
 | `entity`, `action` | Tối đa 50 ký tự | 400 |

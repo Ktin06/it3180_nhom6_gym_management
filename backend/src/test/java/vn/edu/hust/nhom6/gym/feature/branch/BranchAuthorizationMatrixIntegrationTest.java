@@ -151,10 +151,10 @@ class BranchAuthorizationMatrixIntegrationTest {
             "/api/v1/pt-sessions/overdue",
             "/api/v1/equipment",
             "/api/v1/inventories",
-            "/api/v1/hr/shifts",
+            "/api/v1/hr/shifts?from=2026-12-01&to=2026-12-07",
             "/api/v1/hr/staff",
             "/api/v1/hr/payrolls?month=2026-11",
-            "/api/v1/hr/my-shifts",
+            "/api/v1/hr/my-shifts?from=2026-12-01&to=2026-12-07",
             "/api/v1/promotions",
             "/api/v1/membership-freezes",
             "/api/v1/membership-transfers",
@@ -324,7 +324,7 @@ class BranchAuthorizationMatrixIntegrationTest {
 
         // 4. SUPER_ADMIN thiếu branchId -> 400; branchId không tồn tại -> 404
         var cc = sale.bearer(owner, UserRole.SUPER_ADMIN);
-        for (String url : new String[]{"/api/v1/hr/shifts", "/api/v1/hr/staff", "/api/v1/hr/payrolls?month=2026-11"}) {
+        for (String url : new String[]{"/api/v1/hr/shifts?from=2026-12-01&to=2026-12-07", "/api/v1/hr/staff", "/api/v1/hr/payrolls?month=2026-11"}) {
             mvc.perform(get(url).with(cc)).andExpect(status().isBadRequest());
             mvc.perform(get(url).param("branchId", "999999").with(cc)).andExpect(status().isNotFound());
         }

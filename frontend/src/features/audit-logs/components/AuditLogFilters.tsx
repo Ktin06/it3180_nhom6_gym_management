@@ -2,7 +2,6 @@ import { Alert, Button, Input } from 'antd'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { errorMessage } from '../../../services/api-error'
 import { useRemoteQuery } from '../../../services/use-remote-query'
-import { invoicesApi } from '../../invoices/api/invoices'
 import { auditLogsApi } from '../api/audit-logs-api'
 import { auditDateError, resolveAuditDates } from '../audit-dates'
 import { actionLabels, auditActorLabel, entityLabels } from '../labels'
@@ -12,50 +11,11 @@ function sameDates(first: AuditLogDates, second: AuditLogDates) {
   return first.fromDate === second.fromDate && first.toDate === second.toDate
 }
 
-function AuditBranchFilter({
-  value,
-  onChange,
-}: {
-  value?: number
-  onChange: (id?: number) => void
-}) {
-  const branches = useRemoteQuery(invoicesApi.branches, undefined)
-
-  return (
-    <div className="audit-log-filter">
-      <label htmlFor="audit-log-branch">Chi nhánh</label>
-      <select
-        id="audit-log-branch"
-        value={value ?? ''}
-        disabled={branches.loading || Boolean(branches.error)}
-        onChange={(event) => onChange(Number(event.target.value) || undefined)}
-      >
-        <option value="">{branches.loading ? 'Đang tải chi nhánh…' : 'Tất cả chi nhánh'}</option>
-        {branches.data?.map(({ id, name }) => (
-          <option key={id} value={id}>
-            {name}
-          </option>
-        ))}
-      </select>
-      {Boolean(branches.error) && (
-        <span className="audit-log-filter-message" role="status">
-          {errorMessage(branches.error)}{' '}
-          <Button type="link" size="small" onClick={branches.reload}>
-            Tải lại chi nhánh
-          </Button>
-        </span>
-      )}
-    </div>
-  )
-}
-
 export function AuditLogFilters({
   initial,
-  showBranch,
   onApply,
 }: {
   initial: AuditLogDates
-  showBranch: boolean
   onApply: (filter: AuditLogFilter) => void
 }) {
   const [draft, setDraft] = useState<AuditLogFilter>(initial)
@@ -188,12 +148,6 @@ export function AuditLogFilters({
           ))}
         </select>
       </label>
-      {showBranch && (
-        <AuditBranchFilter
-          value={draft.branchId}
-          onChange={(branchId) => setDraft({ ...draft, branchId })}
-        />
-      )}
       <Button type="primary" htmlType="submit" disabled={checkingActor} loading={checkingActor}>
         Áp dụng bộ lọc
       </Button>
