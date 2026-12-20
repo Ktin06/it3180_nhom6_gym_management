@@ -1,12 +1,14 @@
 package vn.edu.hust.nhom6.gym.feature.report.service;
 
 import java.math.BigDecimal;
+import java.text.Collator;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -42,6 +44,7 @@ import vn.edu.hust.nhom6.gym.feature.report.service.ReportScopeResolver.ReportSc
 @Transactional(readOnly = true)
 public class ReportService {
     public static final int RENEWAL_WINDOW_DAYS = 30;
+    private static final Collator VI_COLLATOR = Collator.getInstance(Locale.forLanguageTag("vi-VN"));
     private static final List<PackageType> RETENTION_TYPE_ORDER = List.of(
         PackageType.TIME, PackageType.SESSION, PackageType.PT);
 
@@ -117,7 +120,7 @@ public class ReportService {
                     cls == null ? 0L : cls.classAttendances());
             })
             .sorted(Comparator.comparingLong(TrainerReportRow::ptDone).reversed()
-                .thenComparing(TrainerReportRow::fullName))
+                .thenComparing(TrainerReportRow::fullName, VI_COLLATOR))
             .toList();
 
         return TrainerReportDto.of(scope.header(), rows);
@@ -144,7 +147,7 @@ public class ReportService {
                 ReportRates.percent(s.attended(), s.attended() + s.noShow())))
             .sorted(Comparator.comparing(ClassReportRow::fillRate,
                     Comparator.nullsLast(Comparator.reverseOrder()))
-                .thenComparing(ClassReportRow::classTypeName))
+                .thenComparing(ClassReportRow::classTypeName, VI_COLLATOR))
             .toList();
 
         return ClassReportDto.of(scope.header(), rows);

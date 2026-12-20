@@ -6,9 +6,11 @@ import type { PackageReportRow } from '../types/reports'
 export function PackageRevenueChart({
   rows,
   loading = false,
+  hasOtherRevenue = false,
 }: {
   rows: PackageReportRow[]
   loading?: boolean
+  hasOtherRevenue?: boolean
 }) {
   const maxRevenue = rows.reduce((max, row) => (row.revenue > max ? row.revenue : max), 0)
 
@@ -25,7 +27,13 @@ export function PackageRevenueChart({
       {loading ? (
         <Skeleton active paragraph={{ rows: 3 }} />
       ) : rows.length === 0 ? (
-        <Empty description="Không có số liệu trong kỳ đã chọn." />
+        <Empty
+          description={
+            hasOtherRevenue
+              ? 'Không có doanh thu gói tập trong kỳ đã chọn.'
+              : 'Không có số liệu trong kỳ đã chọn.'
+          }
+        />
       ) : (
         <div
           className="report-chart-list"

@@ -217,4 +217,20 @@ class TrainerReportIntegrationTest {
             .andExpect(jsonPath("$.rows[?(@.staffCode == 'PT01')].ptDone", hasItem(0)))
             .andExpect(jsonPath("$.rows[?(@.staffCode == 'PT01')].commission", hasItem(0)));
     }
+
+    @Test
+    @DisplayName("TC-F16.2.1-01c: khi bằng số buổi PT đã dạy thì xếp họ tên theo tiếng Việt, Đỗ An đứng trước Vũ Hà")
+    void sortsTrainersWithSamePtCountByVietnameseName() throws Exception {
+        f.trainerStaff(f.cn01, "PT01", "Vũ Hà", "ACTIVE");
+        f.trainerStaff(f.cn01, "PT02", "Đỗ An", "ACTIVE");
+        f.trainerStaff(f.cn01, "PT03", "Bùi Bình", "ACTIVE");
+
+        mvc.perform(get("/api/v1/reports/trainers").with(f.managerCn01())
+                .param("from", "2026-11-01")
+                .param("to", "2026-11-30"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.rows[0].fullName").value("Bùi Bình"))
+            .andExpect(jsonPath("$.rows[1].fullName").value("Đỗ An"))
+            .andExpect(jsonPath("$.rows[2].fullName").value("Vũ Hà"));
+    }
 }
