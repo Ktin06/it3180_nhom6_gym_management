@@ -86,7 +86,7 @@ File gồm:
 | Mục | Trả lời câu hỏi |
 | --- | --- |
 | 1. Tổng quan theo chức năng | Mỗi chức năng có bao nhiêu UC, US, AC; bao nhiêu AC đã có kiểm thử |
-| 2. Lỗi cần sửa | Có TC nào ghi mã AC không tồn tại (gõ sai, hoặc AC đã bị đổi số)? Có mã AC nào trùng? |
+| 2. Lỗi cần sửa | Có TC nào ghi mã AC không tồn tại (gõ sai, hoặc AC đã bị đổi số)? Có mã AC nào trùng? Mục 2.4 chỉ cảnh báo: mã TC nào đang dùng cho nhiều kiểm thử? |
 | 3. AC chưa có TC | Còn AC nào chưa có kiểm thử chứng minh? |
 | 4. Cây xuôi | Một US gồm những AC nào, mỗi AC được kiểm thử bởi hàm nào? |
 | 5. Bảng ngược | Một kiểm thử báo lỗi thì nó vi phạm AC, US, quy tắc nghiệp vụ nào? |
@@ -103,7 +103,7 @@ node scripts/export-truy-vet.cjs           # sinh lại docs/testing/ma-tran-tru
 node scripts/export-truy-vet.cjs --check   # chỉ kiểm tra, không ghi file
 ```
 
-Dòng cuối in ra tóm tắt, ví dụ `56 UC, 6 US, 43 AC (31 có TC, 12 chưa có), 63 TC, …; lỗi: 0 TC trỏ sai, 0 AC trùng, 0 US lạc`. Có lỗi ở mục 2 thì lệnh thoát với mã 1, để sau này CI dùng được.
+Dòng cuối in ra tóm tắt, ví dụ `56 UC, 6 US, 43 AC (31 có TC, 12 chưa có), 63 TC, …; lỗi: 0 TC trỏ sai, 0 AC trùng, 0 US lạc; cảnh báo: 0 mã TC trùng`. Có lỗi ở mục 2.1 đến 2.3 thì lệnh thoát với mã 1, để sau này CI dùng được. Mã TC trùng (mục 2.4) chỉ in cảnh báo, không làm lệnh thoát với mã 1; đổi một trong hai kiểm thử sang chữ kế tiếp còn trống của AC đó.
 
 ### Dùng khi nào
 
@@ -129,5 +129,5 @@ Vậy mã vừa sửa đã làm hỏng quy tắc "quản lý không được s�
 ### Script đọc gì
 
 - **SRS:** tiêu đề `### 3.x. UC-Fx.y: …`, tiêu đề `##### US-Fx.y.z: …`, dòng `- **BR liên quan:**`, `- **Issue:**` và dòng AC `- **AC-Fx.y.z-nn: tên** (BR-…)`. Viết đúng mẫu đặc tả thì script đọc được. AC ghi "(bỏ ngày …)" không tính.
-- **Backend:** mọi `@Test`, `@ParameterizedTest`, `@RepeatedTest` trong `backend/src/test/java`; mã TC lấy từ `@DisplayName`.
-- **Frontend:** `it(…)`, `test(…)`, `describe(…)` trong file `*.test.ts(x)` của `frontend/src`; mã TC ở đầu tên.
+- **Backend:** mọi `@Test`, `@ParameterizedTest`, `@RepeatedTest` trong `backend/src/test/java`; mã TC lấy từ `@DisplayName`, kể cả tên có dấu ngoặc lẻ như `[hôm nay, hôm nay+7)`.
+- **Frontend:** `it(…)`, `test(…)`, `describe(…)` và dạng `.each([…])(…)` trong file `*.test.ts(x)` của `frontend/src`; mã TC ở đầu tên. Một `it.each` tính là một kiểm thử, dù chạy nhiều bộ dữ liệu.
