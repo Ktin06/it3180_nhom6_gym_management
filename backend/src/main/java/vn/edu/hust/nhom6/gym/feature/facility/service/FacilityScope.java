@@ -7,6 +7,7 @@ import vn.edu.hust.nhom6.gym.common.exception.ForbiddenException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
 import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
+import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
 
 /**
@@ -24,6 +25,7 @@ public class FacilityScope {
     private static final String FORBIDDEN_MESSAGE = "Bạn không có quyền truy cập chức năng cơ sở vật chất.";
     private static final String OUT_OF_SCOPE_MESSAGE = "Không tìm thấy dữ liệu trong chi nhánh.";
 
+    private final BranchLookupService branches;
     private final StaffService staffService;
 
     /**
@@ -31,6 +33,9 @@ public class FacilityScope {
      */
     public Long resolveBranch(CurrentUser me, Long requestedBranchId) {
         if (me.isOwner()) {
+            if (requestedBranchId != null && !branches.exists(requestedBranchId)) {
+                throw new NotFoundException("Không tìm thấy chi nhánh.");
+            }
             return requestedBranchId;
         }
         return requireStaffBranchId(me);

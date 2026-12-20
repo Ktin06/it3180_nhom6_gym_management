@@ -108,7 +108,7 @@ export function PromotionForm(props: PromotionFormProps) {
             Chi nhánh
             <select name="branchId" aria-label="Chi nhánh">
               <option value="">Toàn chuỗi</option>
-              {props.branches.map((branch) => (
+              {props.branches.filter((branch) => branch.status === 'ACTIVE').map((branch) => (
                 <option key={branch.id} value={branch.id}>
                   {branch.name} ({branch.code})
                 </option>

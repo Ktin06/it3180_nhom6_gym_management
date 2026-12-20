@@ -4,6 +4,8 @@ import java.time.LocalDate;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import vn.edu.hust.nhom6.gym.common.json.StrictIntegerDeserializer;
 
 /**
  * Dữ liệu hoàn tất phiếu bảo trì kèm chi phí tùy chọn và cờ báo nhầm (F11 T030, S3-58, contracts/api.md mục 12,
@@ -14,6 +16,7 @@ public record CompleteRequest(
         LocalDate completedDate,
 
         @Min(value = 0, message = "Chi phí bảo trì không được âm.")
+        @JsonDeserialize(using = StrictIntegerDeserializer.class)
         Integer cost,
 
         Boolean falseAlarm) {

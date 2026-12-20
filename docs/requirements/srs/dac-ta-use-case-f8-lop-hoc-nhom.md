@@ -9,7 +9,7 @@
 
 ## 1. Tổng quan chức năng
 
-Khách xem lịch công khai. Hội viên có gói TIME phù hợp đặt và hủy chỗ, lễ tân được thao tác hộ trong chi nhánh. Lớp đầy thì từ chối đặt. Quản lý chi nhánh quản lý lịch lặp và buổi học, sửa điểm danh sau thời hạn của huấn luyện viên và gỡ khóa đặt lớp. Chủ chuỗi được đổi phòng, đổi giờ và hủy buổi riêng lẻ ở mọi chi nhánh. Huấn luyện viên xem và điểm danh buổi được phân công. Hệ thống sinh buổi từ lịch lặp và phát sự kiện thay đổi buổi cho F10.
+Khách xem lịch công khai. Hội viên có gói TIME phù hợp đặt và hủy chỗ, lễ tân được thao tác hộ trong chi nhánh. Lớp đầy thì từ chối đặt. Quản lý chi nhánh quản lý lịch lặp và buổi học, sửa điểm danh sau thời hạn của huấn luyện viên và gỡ khóa đặt lớp. Chủ chuỗi được đổi phòng, đổi giờ, sửa sức chứa và hủy buổi riêng lẻ ở mọi chi nhánh. Huấn luyện viên xem và điểm danh buổi được phân công. Hệ thống sinh buổi từ lịch lặp và phát sự kiện thay đổi buổi cho F10.
 
 [Sơ đồ hoạt động đặt và hủy chỗ](../../design/activity/so-do-hoat-dong-dat-cho-lop.drawio.svg) · [Sơ đồ use case hội viên](../../design/use-case/use-case-hoi-vien.drawio.svg)
 
@@ -115,6 +115,9 @@ Thành công tạo một chỗ `BOOKED` và ghi người đặt. Khi từ chối
 - **E4 – Trùng chỗ hoặc trùng giờ (409):** Nêu xung đột, kể cả khi hai yêu cầu chạy đồng thời.
 - **E5 – Vi phạm điều kiện đặt (422):** Nêu lý do về gói, khóa đặt, cửa sổ hoặc trạng thái buổi.
 - **E6 – Lớp đã đủ chỗ:** Từ chối và báo “Lớp đã đủ chỗ”. Không tạo dòng đặt chỗ.
+- **E7 – Chi nhánh đã ngừng (404):** Buổi học thuộc chi nhánh đã ngừng hoạt động.
+- **E8 – Hội viên đã ngừng (422):** Hội viên không ở trạng thái hoạt động.
+- **E9 – Gói đang bảo lưu (422):** Ngày học nằm trong thời gian bảo lưu và hội viên không có gói TIME phù hợp khác.
 
 #### E. Quy tắc nghiệp vụ liên quan
 
@@ -150,6 +153,7 @@ Lịch lớp của hội viên và thao tác đặt hộ tại quầy. [PR API #
     - **Given** Hội viên chỉ có SESSION/PT, TIME hết hiệu lực hoặc TIME không dùng được tại chi nhánh, hoặc đang bị khóa
     - **When** Hội viên hoặc lễ tân gửi yêu cầu đặt
     - **Then** Từ chối và báo cụ thể lý do; không ghi chỗ.
+    - **And** Hội viên tự đặt tại chi nhánh đã ngừng nhận `404`. Hội viên đã ngừng hoặc không còn gói TIME phù hợp ngoài thời gian bảo lưu vào ngày học nhận `422`. Không tạo chỗ.
   - **AC-F8.1.1-03: Lớp đủ chỗ** (BR-F8.1-03, BR-F8-01)
     - **Given** Số chỗ chiếm đã bằng sức chứa
     - **When** Hội viên hoặc lễ tân đặt hộ
@@ -461,7 +465,7 @@ Lưu kết quả và người điểm danh; nếu sửa thì audit cũ/mới. `N
 
 #### A. Tiền điều kiện
 
-Quản lý chi nhánh thao tác lịch lặp tại chi nhánh mình. Quản lý đúng chi nhánh hoặc chủ chuỗi được đổi phòng, đổi giờ hoặc hủy buổi riêng lẻ.
+Quản lý chi nhánh thao tác lịch lặp tại chi nhánh mình. Quản lý đúng chi nhánh hoặc chủ chuỗi được đổi phòng, đổi giờ, sửa sức chứa hoặc hủy buổi riêng lẻ.
 
 #### B. Hậu điều kiện
 
@@ -495,7 +499,7 @@ Lịch lặp hợp lệ được lưu hoặc ngừng cho các lần sinh sau. Th
 - **BR-F8.7-06:** Từ chối xung đột phòng hoặc huấn luyện viên khi có buổi thực tế trùng giờ, kể cả xung đột với buổi PT theo F9/NF6.
 - **BR-F8.4-03:** Đổi phòng giữ nguyên chỗ và phát sự kiện thay đổi phòng theo ADR 0014.
 - **BR-F8-03:** Khi đổi giờ, ghi giờ cũ qua `original_start_at`, giữ nguyên `occurrence_date` và chỗ đặt, phát sự kiện giờ cũ/mới. F10 xử lý thông báo ngoài giao dịch F8.
-- **BR-F8-04:** Quản lý chỉ thao tác trong chi nhánh mình. Chủ chuỗi có quyền đổi phòng, đổi giờ và hủy buổi riêng lẻ ở mọi chi nhánh. Lễ tân không có các quyền đó.
+- **BR-F8-04:** Quản lý chỉ thao tác trong chi nhánh mình. Chủ chuỗi có quyền đổi phòng, đổi giờ, sửa sức chứa và hủy buổi riêng lẻ ở mọi chi nhánh. Lễ tân không có các quyền đó.
 
 #### F. Dữ liệu và bảng cơ sở dữ liệu liên quan
 
@@ -546,6 +550,7 @@ Màn hình quản lý lịch lặp, phân công và thay đổi buổi. #198 xá
     - **Given** Có quản lý A, quản lý B, chủ chuỗi và lễ tân; buổi thuộc A
     - **When** Thử sửa lịch lặp, dùng tài nguyên ngoài chi nhánh hoặc đổi phòng, đổi giờ, hủy buổi
     - **Then** Lịch lặp chỉ do quản lý đúng chi nhánh thao tác bằng tài nguyên hợp lệ. Đổi phòng, đổi giờ và hủy buổi cho phép quản lý A hoặc chủ chuỗi, từ chối quản lý B và lễ tân.
+    - **And** Khi chi nhánh A đã ngừng, chủ chuỗi vẫn xem được lịch quản lý và hủy buổi chưa bắt đầu cùng các chỗ đã đặt. Lịch công khai và lịch hội viên ẩn chi nhánh A. Quản lý không được xem lịch chi nhánh đã ngừng.
   - **AC-F8.7.1-09: Đổi phòng giữ chỗ** (BR-F8.4-03, BR-F8.7-02, BR-F8.7-06)
     - **Given** Buổi có chỗ đặt và phòng mới hợp lệ, đủ sức chứa, không trùng
     - **When** Người có quyền đổi phòng
@@ -587,7 +592,7 @@ Mỗi lịch có tối đa một buổi cho mỗi ngày phát sinh. Không tạo
 
 - **A1 – Buổi đã có:** Bỏ qua ngày phát sinh, kể cả khi buổi đã đổi giờ.
 - **A2 – Lịch ngừng hoặc ngoài hiệu lực:** Không sinh.
-- **E1 – Tài nguyên không hợp lệ hoặc xung đột:** Không tạo buổi sai; ghi nhận nguyên nhân.
+- **E1 – Tài nguyên không hợp lệ hoặc xung đột:** Nếu phòng hoặc người dạy không hợp lệ, dừng sinh cho lịch đó và ghi log. Nếu trùng phòng hoặc người dạy, ghi log mã lịch, ngày và nguyên nhân, bỏ qua riêng ngày đó rồi tiếp tục các ngày sau.
 - **E2 – Hai tác vụ cùng sinh:** Ràng buộc duy nhất ngăn bản ghi trùng.
 
 #### E. Quy tắc nghiệp vụ liên quan
@@ -632,7 +637,7 @@ Tác vụ nội bộ. Buổi sinh ra dùng chung cho lịch công khai, hội vi
   - **AC-F8.8.1-05: Tài nguyên không còn dùng được** (BR-F8.8-01, BR-F8.8-03, BR-F8.7-06)
     - **Given** Phòng hoặc người dạy không còn hợp lệ hoặc đã có buổi thực tế trùng giờ
     - **When** Tác vụ sinh buổi
-    - **Then** Không tạo bản ghi sai hoặc trùng, ghi nhận nguyên nhân để xử lý.
+    - **Then** Không tạo bản ghi sai hoặc trùng, ghi nhận nguyên nhân để xử lý. Nếu ngày 20/12 trùng giờ nhưng ngày 27/12 hợp lệ, chỉ sinh buổi 27/12. Chạy lại không sinh thêm buổi trùng.
 
 ## 4. Quy tắc áp dụng chung
 

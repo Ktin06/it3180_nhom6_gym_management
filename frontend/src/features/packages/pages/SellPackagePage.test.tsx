@@ -2,6 +2,7 @@ import { App } from 'antd'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AxiosError, AxiosHeaders } from 'axios'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { ROLES } from '../../../auth/roles'
 import { menuForRole } from '../../../layouts/staff-menu'
@@ -298,6 +299,8 @@ describe('màn hình bán và gia hạn gói tại quầy F3', () => {
       await user.click(await screen.findByRole('button', { name: 'Chọn HV000030' }))
       await user.click(await screen.findByRole('button', { name: 'Chọn gói TIME-1M' }))
       expect(await screen.findByText('Đang có gói chờ cùng loại')).toBeInTheDocument()
+      expect(screen.getByText(/Gói 1 tháng đang ở trạng thái/)).toBeInTheDocument()
+      expect(screen.queryByText(/Gói Gói 1 tháng/)).not.toBeInTheDocument()
       expect(screen.getByRole('button', { name: /Tạo hóa đơn/ })).toBeDisabled()
       await user.click(screen.getByRole('button', { name: /Tạo hóa đơn/ }))
       expect(create).not.toHaveBeenCalled()
@@ -486,5 +489,83 @@ describe('màn hình bán và gia hạn gói tại quầy F3', () => {
       expect(canOpen(role, '/ban-goi')).toBe(false)
       expect(menuForRole(role).some((item) => item.path === '/ban-goi')).toBe(false)
     }
+  })
+
+  it('TC-F6.4.1-06c: đọc prefillMember từ route state kể cả khi hội viên chưa nằm trong danh sách tìm kiếm trả về', async () => {
+    const user = userEvent.setup()
+    const emptyMembers = {
+      list: vi.fn().mockResolvedValue({
+        content: [],
+        page: 0,
+        size: 10,
+        totalElements: 0,
+        totalPages: 0,
+      }),
+    }
+    const sales = createSalesStub({
+      15: [
+        {
+          id: 78,
+          packageId: 1,
+          packageName: 'Gói 1 tháng',
+          packageType: 'TIME',
+          branchId: 1,
+          status: 'ACTIVE',
+          startDate: '2026-11-01',
+          endDate: '2026-11-30',
+          totalSessions: null,
+          remainingSessions: null,
+          renewalStartDate: '2026-12-01',
+        },
+      ],
+    })
+    const listMemberships = vi.spyOn(sales, 'listMemberships')
+    const createInvoice = vi.spyOn(sales, 'createInvoice')
+
+    render(
+      <MemoryRouter
+        initialEntries={[
+          {
+            pathname: '/ban-goi',
+            state: {
+              prefillMember: {
+                id: 15,
+                memberCode: 'HV000015',
+                fullName: 'Trần Thị Mai',
+                phone: '0987654321',
+                status: 'ACTIVE',
+              },
+            },
+          },
+        ]}
+      >
+        <App>
+          <Routes>
+            <Route
+              path="/ban-goi"
+              element={
+                <SellPackagePage members={emptyMembers} packages={mockPackagesApi} sales={sales} />
+              }
+            />
+          </Routes>
+        </App>
+      </MemoryRouter>,
+    )
+
+    expect(
+      await screen.findByText('Đang chọn hội viên: HV000015 · Trần Thị Mai · 0987654321'),
+    ).toBeInTheDocument()
+    await waitFor(() => expect(listMemberships).toHaveBeenCalledWith(15))
+    expect(await screen.findByText('Đang hiệu lực')).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: 'Chọn gói TIME-1M' }))
+    expect(screen.getByText('Gia hạn nối tiếp')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Tạo hóa đơn/ }))
+    await waitFor(() =>
+      expect(createInvoice).toHaveBeenCalledWith({
+        memberId: 15,
+        items: [{ itemType: 'PACKAGE', packageId: 1 }],
+      }),
+    )
   })
 })

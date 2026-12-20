@@ -673,7 +673,7 @@ Table promotions {
   usage_limit int
   used_count int [not null, default: 0, note: 'CHECK used_count <= usage_limit']
   status active_status [not null, default: 'ACTIVE']
-  version int [not null, default: 0, note: 'khóa lạc quan (@Version): nhiều hóa đơn dùng cùng mã một lúc']
+  version int [not null, default: 0, note: 'khóa lạc quan (@Version) khi sửa mã. Áp, gỡ và trả lượt dùng khóa bi quan trên dòng khuyến mãi']
   created_at timestamptz [not null]
   updated_at timestamptz [not null]
 }

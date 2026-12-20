@@ -13,6 +13,7 @@ import {
   Typography,
 } from 'antd'
 import { useEffect, useRef, useState } from 'react'
+import { useInRouterContext, useLocation } from 'react-router-dom'
 import { invoicesApi } from '../../invoices/api/invoices'
 import { membersApi } from '../../members/api/members'
 import type { MemberQuery, MembersGateway, MemberSummary } from '../../members/types/member'
@@ -78,10 +79,40 @@ function resolveSaleMode(memberships: HeldMembership[], pkg: GymPackage): SaleMo
   return { kind: 'new' }
 }
 
+export type PrefillMember = Pick<
+  MemberSummary,
+  'id' | 'memberCode' | 'fullName' | 'phone' | 'status'
+>
+
+function parsePrefillMember(raw: unknown): PrefillMember | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined
+  const candidate = raw as Record<string, unknown>
+  if (
+    typeof candidate.id !== 'number' ||
+    !Number.isInteger(candidate.id) ||
+    candidate.id <= 0 ||
+    typeof candidate.memberCode !== 'string' ||
+    !candidate.memberCode.trim() ||
+    typeof candidate.fullName !== 'string' ||
+    typeof candidate.phone !== 'string' ||
+    (candidate.status !== 'ACTIVE' && candidate.status !== 'INACTIVE')
+  ) {
+    return undefined
+  }
+  return {
+    id: candidate.id,
+    memberCode: candidate.memberCode,
+    fullName: candidate.fullName,
+    phone: candidate.phone,
+    status: candidate.status,
+  }
+}
+
 export interface SellPackagePageProps {
   members?: Pick<MembersGateway, 'list'>
   packages?: Pick<PackagesGateway, 'list'>
   sales?: PackageSalesGateway
+  initialMember?: PrefillMember
 }
 
 function CreatedPackageInvoiceCard({ initialInvoice }: { initialInvoice: PackageInvoice }) {
@@ -186,25 +217,50 @@ function CreatedPackageInvoiceCard({ initialInvoice }: { initialInvoice: Package
   )
 }
 
-/** Màn hình lễ tân bán mới hoặc gia hạn gói tại quầy (UC-F3.5, S2-08.1). */
-export function SellPackagePage({
+function SellPackageContent({
   members = membersApi,
   packages = packagesApi,
   sales = packageSalesApi,
+  initialMember,
 }: SellPackagePageProps) {
   const { message } = App.useApp()
-  const memberList = useRemoteQuery(members.list, initialMemberQuery)
+  const memberList = useRemoteQuery(
+    members.list,
+    initialMember
+      ? { ...initialMemberQuery, keyword: initialMember.memberCode }
+      : initialMemberQuery,
+  )
   const packageList = useRemoteQuery(packages.list, initialPackageQuery)
-  const [memberKeyword, setMemberKeyword] = useState('')
-  const [selectedMember, setSelectedMember] = useState<MemberSummary>()
+  const [memberKeyword, setMemberKeyword] = useState(initialMember?.memberCode ?? '')
+  const [selectedMember, setSelectedMember] = useState<PrefillMember | undefined>(initialMember)
   const [selectedPackage, setSelectedPackage] = useState<GymPackage>()
   const [memberships, setMemberships] = useState<HeldMembership[]>([])
-  const [loadingMemberships, setLoadingMemberships] = useState(false)
+  const [loadingMemberships, setLoadingMemberships] = useState(Boolean(initialMember))
   const [membershipsError, setMembershipsError] = useState<unknown>()
   const [creating, setCreating] = useState(false)
   const [invoiceError, setInvoiceError] = useState<unknown>()
   const [createdInvoice, setCreatedInvoice] = useState<PackageInvoice>()
   const membershipRequest = useRef(0)
+
+  useEffect(() => {
+    if (!initialMember) return
+    const requestId = ++membershipRequest.current
+    sales.listMemberships(initialMember.id).then(
+      (rows) => {
+        if (requestId === membershipRequest.current) {
+          setMemberships(rows)
+          setLoadingMemberships(false)
+        }
+      },
+      (cause: unknown) => {
+        if (requestId === membershipRequest.current) {
+          setMemberships([])
+          setMembershipsError(cause)
+          setLoadingMemberships(false)
+        }
+      },
+    )
+  }, [initialMember, sales])
 
   useEffect(
     () => () => {
@@ -324,6 +380,15 @@ export function SellPackagePage({
               style={{ marginBottom: 16 }}
             />
           )}
+          {selectedMember &&
+            !(memberList.data?.content ?? []).some((item) => item.id === selectedMember.id) && (
+              <Alert
+                type="info"
+                showIcon
+                style={{ marginBottom: 12 }}
+                title={`Đang chọn hội viên: ${selectedMember.memberCode} · ${selectedMember.fullName} · ${selectedMember.phone}`}
+              />
+            )}
           <div aria-busy={memberList.loading}>
             {memberList.loading ? (
               <Spin description="Đang tải hội viên…" />
@@ -555,7 +620,7 @@ export function SellPackagePage({
                       <>
                         <Tag color="orange">Đang có gói chờ cùng loại</Tag>{' '}
                         <span>
-                          Gói {saleMode.membership.packageName} đang ở trạng thái{' '}
+                          {saleMode.membership.packageName} đang ở trạng thái{' '}
                           {MEMBERSHIP_STATUS_LABELS[saleMode.membership.status].label}.
                         </span>
                       </>
@@ -594,5 +659,22 @@ export function SellPackagePage({
         )}
       </div>
     </section>
+  )
+}
+
+function SellPackageWithRouter(props: SellPackagePageProps) {
+  const location = useLocation()
+  const state = location.state as { prefillMember?: unknown } | null | undefined
+  const prefill = parsePrefillMember(state?.prefillMember) ?? props.initialMember
+  return <SellPackageContent key={prefill?.id ?? 'default'} {...props} initialMember={prefill} />
+}
+
+/** Màn hình lễ tân bán mới hoặc gia hạn gói tại quầy (UC-F3.5, S2-08.1). */
+export function SellPackagePage(props: SellPackagePageProps) {
+  const inRouter = useInRouterContext()
+  return inRouter ? (
+    <SellPackageWithRouter {...props} />
+  ) : (
+    <SellPackageContent key={props.initialMember?.id ?? 'default'} {...props} />
   )
 }
