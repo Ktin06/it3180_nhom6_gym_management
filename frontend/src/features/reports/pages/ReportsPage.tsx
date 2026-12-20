@@ -138,9 +138,18 @@ export function ReportsPage({
   const loading = waitingForBranch || !currentResult
   const loadError = waitingForBranch ? undefined : currentResult?.error
   const tabData =
-    loadResult?.tab === activeTab && loadResult.branchId === effectiveBranchId
+    !loadError && loadResult?.tab === activeTab && loadResult.branchId === effectiveBranchId
       ? (currentResult?.data ?? loadResult.data)
       : undefined
+  const packageData =
+    activeTab === 'packages' ? (tabData as PackageReportDto | undefined) : undefined
+  const hasOtherPackageRevenue = Boolean(
+    packageData &&
+    packageData.rows.length === 0 &&
+    (packageData.totals.productRevenue > 0 ||
+      packageData.totals.transferFeeRevenue > 0 ||
+      packageData.totals.total > 0),
+  )
 
   const activeQuery = {
     from: period.from,
@@ -232,29 +241,21 @@ export function ReportsPage({
             {
               key: 'packages',
               label: 'Theo gói',
-              children: (
+              children: loadError ? null : (
                 <div aria-busy={loading}>
                   <PackageRevenueChart
-                    rows={
-                      activeTab === 'packages' && tabData ? (tabData as PackageReportDto).rows : []
-                    }
+                    rows={packageData?.rows ?? []}
                     loading={loading}
+                    hasOtherRevenue={hasOtherPackageRevenue}
                   />
-                  <PackageReportTable
-                    data={
-                      activeTab === 'packages'
-                        ? (tabData as PackageReportDto | undefined)
-                        : undefined
-                    }
-                    loading={loading}
-                  />
+                  <PackageReportTable data={packageData} loading={loading} />
                 </div>
               ),
             },
             {
               key: 'trainers',
               label: 'Theo huấn luyện viên',
-              children: (
+              children: loadError ? null : (
                 <div aria-busy={loading}>
                   <TrainerReportTable
                     data={
@@ -270,7 +271,7 @@ export function ReportsPage({
             {
               key: 'classes',
               label: 'Theo lớp',
-              children: (
+              children: loadError ? null : (
                 <div aria-busy={loading}>
                   <ClassReportTable
                     data={
@@ -284,7 +285,7 @@ export function ReportsPage({
             {
               key: 'retention',
               label: 'Tỷ lệ giữ chân',
-              children: (
+              children: loadError ? null : (
                 <div aria-busy={loading}>
                   <RetentionReportTable
                     data={

@@ -29,6 +29,7 @@ import vn.edu.hust.nhom6.gym.common.time.MutableClock;
 import vn.edu.hust.nhom6.gym.common.time.MutableClockConfiguration;
 import vn.edu.hust.nhom6.gym.feature.auth.JwtTestSupport;
 import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
+import vn.edu.hust.nhom6.gym.feature.membership.service.MembershipLifecycleService;
 
 /**
  * Kiểm thử tích hợp US-F15.3.1 — Hủy yêu cầu bảo lưu, kết thúc bảo lưu sớm
@@ -54,11 +55,15 @@ class MembershipFreezeCancelIntegrationTest {
     @Autowired
     private JsonMapper json;
 
+    @Autowired
+    private MembershipLifecycleService lifecycleService;
+
     private Long cn01;
     private Long managerId;
     private Long receptionistId;
     private Long memberId;
     private Long timePkgId;
+    private Long sessionPkgId;
 
     @BeforeEach
     void setUp() {
@@ -79,6 +84,10 @@ class MembershipFreezeCancelIntegrationTest {
         timePkgId = jdbc.queryForObject("""
             INSERT INTO packages (branch_id, code, name, type, duration_days, price, status)
             VALUES (?, 'F15K_TIME', 'Gói Cancel', 'TIME', 90, 500000, 'ACTIVE') RETURNING id
+            """, Long.class, cn01);
+        sessionPkgId = jdbc.queryForObject("""
+            INSERT INTO packages (branch_id, code, name, type, duration_days, session_count, price, status)
+            VALUES (?, 'F15K_SES', 'Gói buổi Cancel', 'SESSION', 30, 10, 500000, 'ACTIVE') RETURNING id
             """, Long.class, cn01);
     }
 
@@ -201,6 +210,52 @@ class MembershipFreezeCancelIntegrationTest {
             .andExpect(status().isConflict());
     }
 
+    @Test
+    @DisplayName("TC-F15.2.1-11a: Kết thúc bảo lưu trên gói SESSION đã 0 buổi không dời ngược ngày của gói nối tiếp")
+    void cancelApprovedFreezeOnExhaustedSessionDoesNotShiftUpcoming() throws Exception {
+        // Gói SESSION đã duyệt bảo lưu 15 ngày (20/12 -> 03/01), hội viên tập hết buổi trước ngày bảo lưu (remaining = 0)
+        // nên gói nối tiếp đã được kéo về bắt đầu 20/12..18/01 (30 ngày).
+        Long exhaustedId = createSessionMembership("ACTIVE", LocalDate.of(2026, 11, 1), LocalDate.of(2027, 1, 15), 0, 1);
+        LocalDate upStartExpected = LocalDate.of(2026, 12, 20);
+        LocalDate upEndExpected = LocalDate.of(2027, 1, 18);
+        Long upcomingId = createSessionMembership("UPCOMING", upStartExpected, upEndExpected, 10, 0);
+        Long freezeId = createFreeze(exhaustedId, LocalDate.of(2026, 12, 20), LocalDate.of(2027, 1, 3), "APPROVED");
+
+        mvc.perform(post("/api/v1/membership-freezes/{id}/cancel", freezeId)
+                .header(HttpHeaders.AUTHORIZATION, JwtTestSupport.bearerToken(managerId, "ql.f15c@gym.vn", UserRole.BRANCH_MANAGER)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("CANCELLED"));
+
+        LocalDate upStart = jdbc.queryForObject("SELECT start_date FROM memberships WHERE id = ?", LocalDate.class, upcomingId);
+        LocalDate upEnd = jdbc.queryForObject("SELECT end_date FROM memberships WHERE id = ?", LocalDate.class, upcomingId);
+        assertThat(upStart).isEqualTo(upStartExpected);
+        assertThat(upEnd).isEqualTo(upEndExpected);
+    }
+
+    @Test
+    @DisplayName("TC-F15.2.1-11b: Tác vụ nền bỏ qua đóng băng gói SESSION còn 0 buổi để gói cũ EXPIRED, gói nối tiếp ACTIVE và check-in được")
+    void dailyJobSkipsFreezingExhaustedSessionAndActivatesUpcoming() throws Exception {
+        // Gói SESSION đã hết buổi từ trước (remaining_sessions = 0, không có check-in hôm nay),
+        // có bảo lưu APPROVED bắt đầu đúng hôm nay (15/12 -> 29/12), và gói nối tiếp UPCOMING bắt đầu hôm nay.
+        Long exhaustedId = createSessionMembership("ACTIVE", LocalDate.of(2026, 11, 1), LocalDate.of(2027, 1, 15), 0, 1);
+        Long upcomingId = createSessionMembership("UPCOMING", TODAY, TODAY.plusDays(29), 10, 0);
+        createFreeze(exhaustedId, TODAY, TODAY.plusDays(14), "APPROVED");
+
+        lifecycleService.runDaily(TODAY);
+
+        String oldStatus = jdbc.queryForObject("SELECT status FROM memberships WHERE id = ?", String.class, exhaustedId);
+        String nextStatus = jdbc.queryForObject("SELECT status FROM memberships WHERE id = ?", String.class, upcomingId);
+        assertThat(oldStatus).isEqualTo("EXPIRED");
+        assertThat(nextStatus).isEqualTo("ACTIVE");
+
+        // Hội viên check-in được bằng gói nối tiếp vừa kích hoạt
+        mvc.perform(post("/api/v1/checkins")
+                .header(HttpHeaders.AUTHORIZATION, JwtTestSupport.bearerToken(receptionistId, "lt.f15c@gym.vn", UserRole.RECEPTIONIST))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("memberId", memberId))))
+            .andExpect(status().isCreated());
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------------------------------
@@ -234,6 +289,13 @@ class MembershipFreezeCancelIntegrationTest {
             INSERT INTO memberships (member_id, package_id, package_type, branch_id, sold_branch_id, start_date, end_date, freeze_count, status)
             VALUES (?, ?, 'TIME', ?, ?, ?, ?, ?, ?) RETURNING id
             """, Long.class, memberId, timePkgId, cn01, cn01, start, end, freezeCount, status);
+    }
+
+    private Long createSessionMembership(String status, LocalDate start, LocalDate end, int remainingSessions, int freezeCount) {
+        return jdbc.queryForObject("""
+            INSERT INTO memberships (member_id, package_id, package_type, branch_id, sold_branch_id, start_date, end_date, total_sessions, remaining_sessions, freeze_count, status)
+            VALUES (?, ?, 'SESSION', ?, ?, ?, ?, 10, ?, ?, ?) RETURNING id
+            """, Long.class, memberId, sessionPkgId, cn01, cn01, start, end, remainingSessions, freezeCount, status);
     }
 
     private Long createFreeze(Long membershipId, LocalDate fromDate, LocalDate toDate, String status) {

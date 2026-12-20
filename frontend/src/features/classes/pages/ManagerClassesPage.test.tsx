@@ -7,6 +7,7 @@ import { beginSession } from '../../../auth/session-store'
 import * as auth from '../../../auth/useAuth'
 import { http } from '../../../services/http'
 import { membersApi } from '../../members/api/members'
+import { dashboardApi } from '../../dashboard/api/dashboard'
 import { classApi } from '../class-api'
 import * as classTime from '../class-time'
 import { managerClassApi, type ClassSchedule, type ManagementSession } from '../manager-class-api'
@@ -144,7 +145,7 @@ beforeEach(() => {
   vi.spyOn(classTime, 'useClassClock').mockReturnValue(NOW)
   vi.spyOn(classTime, 'classNow').mockReturnValue(NOW)
   vi.spyOn(managerClassApi, 'sessions').mockResolvedValue([session()])
-  vi.spyOn(classApi, 'branches').mockResolvedValue([{ id: 1, name: 'Chi nhánh 1' }])
+  vi.spyOn(dashboardApi, 'branches').mockResolvedValue([{ id: 1, code: 'CN01', name: 'Chi nhánh 1', status: 'ACTIVE' }])
   vi.spyOn(managerClassApi, 'rooms').mockResolvedValue([
     { id: 1, branchId: 1, name: 'Phòng A', capacity: 20, status: 'ACTIVE' },
     { id: 2, branchId: 1, name: 'Phòng B', capacity: 25, status: 'ACTIVE' },
@@ -762,9 +763,9 @@ describe('quản lý lớp học M-04', () => {
   })
 
   it('TC-F8.7.1-08e: chủ chuỗi đổi chi nhánh rồi quay lại khi yêu cầu còn chờ thì buổi vẫn khóa và kết quả vẫn hiện', async () => {
-    vi.spyOn(classApi, 'branches').mockResolvedValue([
-      { id: 1, name: 'Chi nhánh 1' },
-      { id: 2, name: 'Chi nhánh 2' },
+    vi.spyOn(dashboardApi, 'branches').mockResolvedValue([
+      { id: 1, code: 'CN01', name: 'Chi nhánh 1', status: 'ACTIVE' },
+      { id: 2, code: 'CN02', name: 'Chi nhánh 2', status: 'INACTIVE' },
     ])
     vi.spyOn(managerClassApi, 'sessions').mockImplementation(async (filter) =>
       filter.branchId === 1 ? [session()] : [],

@@ -168,11 +168,13 @@ class ProgressApiIntegrationTest {
         as(pt.userId(), UserRole.TRAINER, progressOf(student.memberId()).param("from", "2026-11-21")
                 .param("to", "2026-11-20"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.detail").value("Ngày bắt đầu không được sau ngày kết thúc."));
+            .andExpect(jsonPath("$.detail").value("Ngày bắt đầu không được sau ngày kết thúc."))
+            .andExpect(jsonPath("$.errors.from").value("Ngày bắt đầu không được sau ngày kết thúc."));
         as(pt.userId(), UserRole.TRAINER, progressOf(student.memberId()).param("from", "2025-11-20")
                 .param("to", "2026-11-21"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.detail").value("Khoảng thời gian xem tiến độ tối đa 366 ngày."));
+            .andExpect(jsonPath("$.detail").value("Khoảng thời gian xem tiến độ tối đa 366 ngày."))
+            .andExpect(jsonPath("$.errors.to").value("Khoảng thời gian xem tiến độ tối đa 366 ngày."));
         as(pt.userId(), UserRole.TRAINER, progressOf(student.memberId()).param("from", "2025-11-21")
                 .param("to", "2026-11-21"))
             .andExpect(status().isOk());

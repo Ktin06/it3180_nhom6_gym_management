@@ -53,7 +53,7 @@ public class MemberAvatarService {
         // Khóa dòng cha cả khi chưa có ảnh: hai lần upload đầu tiên không tạo hai dòng (NF6).
         members.requireEditableForUpdate(actor, memberId);
         if (file == null || file.isEmpty()) {
-            throw new InvalidRequestException("Vui lòng chọn file ảnh đại diện không rỗng.");
+            throw InvalidRequestException.ofField("file", "Vui lòng chọn file ảnh đại diện không rỗng.");
         }
         if (file.getSize() > MAX_UPLOAD_BYTES) {
             throw new MaxUploadSizeExceededException(MAX_UPLOAD_BYTES);
@@ -62,7 +62,7 @@ public class MemberAvatarService {
         try {
             input = file.getBytes();
         } catch (IOException ex) {
-            throw new InvalidRequestException("Không thể đọc file ảnh tải lên.");
+            throw InvalidRequestException.ofField("file", "Không thể đọc file ảnh tải lên.");
         }
         if (input.length > MAX_UPLOAD_BYTES) {
             throw new MaxUploadSizeExceededException(MAX_UPLOAD_BYTES);
@@ -94,7 +94,7 @@ public class MemberAvatarService {
                 int width = reader.getWidth(0);
                 int height = reader.getHeight(0);
                 if (width <= 0 || height <= 0 || width > MAX_INPUT_EDGE || height > MAX_INPUT_EDGE) {
-                    throw new InvalidRequestException("Mỗi cạnh ảnh phải từ 1 đến 8.000 điểm ảnh.");
+                    throw InvalidRequestException.ofField("file", "Mỗi cạnh ảnh phải từ 1 đến 8.000 điểm ảnh.");
                 }
                 double scale = Math.min(1.0, (double) MAX_OUTPUT_EDGE / Math.max(width, height));
                 int targetWidth = Math.max(1, (int) Math.round(width * scale));
@@ -139,7 +139,7 @@ public class MemberAvatarService {
                     return jpeg;
                 }
             }
-            throw new InvalidRequestException("Ảnh sau khi nén vượt quá 100 KiB.");
+            throw InvalidRequestException.ofField("file", "Ảnh sau khi nén vượt quá 100 KiB.");
         } finally {
             image.flush();
         }
@@ -157,13 +157,13 @@ public class MemberAvatarService {
             output.flush();
             return bytes.toByteArray();
         } catch (IOException ex) {
-            throw new InvalidRequestException("Không thể nén ảnh JPEG.");
+            throw InvalidRequestException.ofField("file", "Không thể nén ảnh JPEG.");
         } finally {
             writer.dispose();
         }
     }
 
     private static InvalidRequestException invalidImage() {
-        return new InvalidRequestException("File tải lên phải là ảnh JPEG hoặc PNG hợp lệ.");
+        return InvalidRequestException.ofField("file", "File tải lên phải là ảnh JPEG hoặc PNG hợp lệ.");
     }
 }

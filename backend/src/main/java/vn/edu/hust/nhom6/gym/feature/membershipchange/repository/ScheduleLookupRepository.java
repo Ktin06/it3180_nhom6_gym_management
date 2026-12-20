@@ -64,13 +64,32 @@ public class ScheduleLookupRepository {
         return count.longValue();
     }
 
-    public long countAllBookedClassBookings(Long memberId) {
+    public long countAllBookedClassBookings(Long memberId, Long branchId) {
+        OffsetDateTime now = vnTime.now();
+        if (branchId == null) {
+            Number count = (Number) entities.createNativeQuery("""
+                SELECT COUNT(*) FROM class_bookings cb
+                JOIN class_sessions cs ON cs.id = cb.class_session_id
+                WHERE cb.member_id = :memberId
+                  AND cb.status = 'BOOKED'
+                  AND cs.end_at > :now
+                """)
+                .setParameter("memberId", memberId)
+                .setParameter("now", now)
+                .getSingleResult();
+            return count.longValue();
+        }
         Number count = (Number) entities.createNativeQuery("""
-            SELECT COUNT(*) FROM class_bookings
-            WHERE member_id = :memberId
-              AND status = 'BOOKED'
+            SELECT COUNT(*) FROM class_bookings cb
+            JOIN class_sessions cs ON cs.id = cb.class_session_id
+            WHERE cb.member_id = :memberId
+              AND cb.status = 'BOOKED'
+              AND cs.end_at > :now
+              AND cs.branch_id = :branchId
             """)
             .setParameter("memberId", memberId)
+            .setParameter("now", now)
+            .setParameter("branchId", branchId)
             .getSingleResult();
         return count.longValue();
     }

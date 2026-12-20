@@ -62,22 +62,7 @@ export function LatestCheckinsTable({
       key: 'status',
       render: (_, record) =>
         record.status === 'CHECKED_IN' ? (
-          <div className="dashboard-status-cell">
-            <Tag color="green">Đang tập</Tag>
-            {canCheckout && (
-              <Button
-                size="small"
-                icon={<LogoutOutlined />}
-                loading={checkoutBusyId === record.checkinId}
-                disabled={checkoutBusyId !== null && checkoutBusyId !== record.checkinId}
-                aria-label={`Check-out nhanh cho ${record.fullName}`}
-                onClick={() => onQuickCheckout(record)}
-                style={{ minHeight: 34 }}
-              >
-                Check-out
-              </Button>
-            )}
-          </div>
+          <Tag color="green">Đang tập</Tag>
         ) : (
           <div className="dashboard-status-cell">
             <Tag color="default">Đã về</Tag>
@@ -87,6 +72,32 @@ export function LatestCheckinsTable({
           </div>
         ),
     },
+    ...(canCheckout
+      ? [
+          {
+            title: 'Thao tác',
+            key: 'action',
+            width: 112,
+            fixed: 'right' as const,
+            render: (_: unknown, record: LatestCheckin) =>
+              record.status === 'CHECKED_IN' ? (
+                <Button
+                  size="small"
+                  icon={<LogoutOutlined />}
+                  loading={checkoutBusyId === record.checkinId}
+                  disabled={checkoutBusyId !== null && checkoutBusyId !== record.checkinId}
+                  aria-label={`Check-out nhanh cho ${record.fullName}`}
+                  onClick={() => onQuickCheckout(record)}
+                  style={{ minHeight: 34 }}
+                >
+                  Check-out
+                </Button>
+              ) : (
+                <Typography.Text type="secondary">—</Typography.Text>
+              ),
+          },
+        ]
+      : []),
   ]
 
   return (

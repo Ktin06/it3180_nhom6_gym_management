@@ -54,7 +54,7 @@ public class CheckinController {
             + "chuỗi TIME/SESSION ở ACTIVE hoặc FROZEN (BR-F18-07; chỉ trả các gói toàn chuỗi). Không thỏa trả 404. "
             + "Hồ sơ ngừng hoạt động vẫn trả 200 kèm status. Ảnh lấy qua GET /api/v1/members/{id}/avatar khi hasAvatar = true.")
     public MemberSearchDto search(Authentication auth, @RequestParam(required = false)
-            @Size(max = 20, message = "Từ khóa tìm kiếm tối đa 20 ký tự.") String keyword) {
+            @Size(max = 20, message = "Vui lòng nhập mã hội viên hợp lệ (ví dụ: HV000123) hoặc số điện thoại 10 chữ số.") String keyword) {
         return checkins.search(CurrentUser.from(auth), keyword);
     }
 

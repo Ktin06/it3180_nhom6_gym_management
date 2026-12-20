@@ -8,11 +8,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.*;
 
+import vn.edu.hust.nhom6.gym.common.exception.ForbiddenException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.staff.service.StaffService;
@@ -78,7 +78,9 @@ class StaffBranchIntegrationTest {
     void userWithoutStaffProfileIsDeniedRatherThanAssignedToCn01() {
         Long userId = user("unassigned-branch@example.com");
 
-        assertThatThrownBy(() -> staffService.requireBranchId(userId)).isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> staffService.requireBranchId(userId))
+            .isInstanceOf(ForbiddenException.class)
+            .hasMessage("Nhân viên chưa có chi nhánh làm việc hợp lệ.");
     }
 
     @Test
@@ -88,7 +90,9 @@ class StaffBranchIntegrationTest {
         staff(userId, defaultBranchId(), "NV_TEST_01");
         jdbc.update("UPDATE staff SET status = 'INACTIVE' WHERE user_id = ?", userId);
 
-        assertThatThrownBy(() -> staffService.requireBranchId(userId)).isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> staffService.requireBranchId(userId))
+            .isInstanceOf(ForbiddenException.class)
+            .hasMessage("Nhân viên chưa có chi nhánh làm việc hợp lệ.");
     }
 
     @Test
@@ -98,14 +102,18 @@ class StaffBranchIntegrationTest {
         staff(userId, defaultBranchId(), "NV_TEST_01");
         jdbc.update("UPDATE branches SET status = 'INACTIVE' WHERE code = 'CN01'");
 
-        assertThatThrownBy(() -> staffService.requireBranchId(userId)).isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> staffService.requireBranchId(userId))
+            .isInstanceOf(ForbiddenException.class)
+            .hasMessage("Chi nhánh làm việc không tồn tại hoặc đã ngừng hoạt động.");
     }
 
     @Test
     @DisplayName("TC-F1.6.1-03f: mã người dùng không hợp lệ không bao giờ nhận chi nhánh mặc định")
     void invalidOrUnknownUserIdsNeverReceiveDefaultBranch() {
         for (Long userId : Arrays.asList(null, 0L, -1L, Long.MAX_VALUE)) {
-            assertThatThrownBy(() -> staffService.requireBranchId(userId)).isInstanceOf(AccessDeniedException.class);
+            assertThatThrownBy(() -> staffService.requireBranchId(userId))
+                .isInstanceOf(ForbiddenException.class)
+                .hasMessage("Nhân viên chưa có chi nhánh làm việc hợp lệ.");
         }
     }
 
