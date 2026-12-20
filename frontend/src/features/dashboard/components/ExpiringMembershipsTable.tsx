@@ -6,7 +6,11 @@ import type { ExpiringMembership } from '../types/dashboard'
 
 export interface ExpiringMembershipsTableProps {
   items: ExpiringMembership[]
+  totalCount?: number
   loading?: boolean
+  canLoadMore?: boolean
+  loadingMore?: boolean
+  onLoadMore?: () => void
   canRenew: boolean
   onRenew: (item: ExpiringMembership) => void
   loadAvatar?: (memberId: number) => Promise<Blob>
@@ -15,7 +19,11 @@ export interface ExpiringMembershipsTableProps {
 /** Bảng cảnh báo gói sắp hết hạn / sắp hết buổi (UC-F6.4). */
 export function ExpiringMembershipsTable({
   items,
+  totalCount,
   loading = false,
+  canLoadMore = false,
+  loadingMore = false,
+  onLoadMore,
   canRenew,
   onRenew,
   loadAvatar,
@@ -115,6 +123,19 @@ export function ExpiringMembershipsTable({
           emptyText: <Empty description="Chưa có gói nào sắp hết hạn hoặc sắp hết buổi." />,
         }}
       />
+      {totalCount !== undefined && totalCount > items.length && (
+        <div className="dashboard-table-footer">
+          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+            Đang hiển thị {items.length}/{totalCount} gói
+            {!canLoadMore ? ' (tối đa 100 dòng)' : ''}
+          </Typography.Text>
+          {canLoadMore && onLoadMore && (
+            <Button size="small" loading={loadingMore} onClick={onLoadMore}>
+              Xem thêm
+            </Button>
+          )}
+        </div>
+      )}
     </Card>
   )
 }

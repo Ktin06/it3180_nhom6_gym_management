@@ -13,7 +13,7 @@ import { dashboardApi } from '../api/dashboard'
 import { ExpiringMembershipsTable } from '../components/ExpiringMembershipsTable'
 import { HourlyCheckinChart } from '../components/HourlyCheckinChart'
 import { LatestCheckinsTable } from '../components/LatestCheckinsTable'
-import { vndFormat } from '../dashboard-format'
+import { formatRevenueShare, vndFormat } from '../dashboard-format'
 import type {
   DashboardGateway,
   DashboardStats,
@@ -26,6 +26,8 @@ import './DashboardPage.css'
 
 /** Chu kỳ tự tải lại dữ liệu Dashboard trong nền khi tab đang hiển thị (SRS F6, BR-F6.1). */
 export const DASHBOARD_REFRESH_INTERVAL_MS = 30_000
+const DEFAULT_EXPIRING_LIMIT = 10
+const MAX_EXPIRING_LIMIT = 100
 
 interface DashboardSnapshot {
   stats: DashboardStats
@@ -37,6 +39,7 @@ interface DashboardSnapshot {
 interface DashboardRequest {
   nonce: number
   silent: boolean
+  expiringLimit: number
 }
 
 interface CheckoutLock {
@@ -73,7 +76,11 @@ function DashboardContent({
 
   const nonceRef = useRef(0)
   const inFlightRef = useRef(false)
-  const [request, setRequest] = useState<DashboardRequest>({ nonce: 0, silent: false })
+  const [request, setRequest] = useState<DashboardRequest>({
+    nonce: 0,
+    silent: false,
+    expiringLimit: DEFAULT_EXPIRING_LIMIT,
+  })
   const [result, setResult] = useState<{
     nonce: number
     data?: DashboardSnapshot
@@ -85,9 +92,13 @@ function DashboardContent({
     text: string
   } | null>(null)
 
-  function triggerReload(silent: boolean) {
+  function triggerReload(silent: boolean, nextExpiringLimit?: number) {
     const nextNonce = ++nonceRef.current
-    setRequest({ nonce: nextNonce, silent })
+    setRequest((prev) => ({
+      nonce: nextNonce,
+      silent,
+      expiringLimit: nextExpiringLimit ?? prev.expiringLimit,
+    }))
     return nextNonce
   }
 
@@ -98,7 +109,7 @@ function DashboardContent({
     Promise.all([
       api.stats(branchId),
       api.hourlyCheckins(branchId),
-      api.expiringMemberships({ branchId, limit: 10 }),
+      api.expiringMemberships({ branchId, limit: request.expiringLimit }),
       api.latestCheckins({ branchId, limit: 10 }),
     ]).then(
       ([statsData, hourlyData, expiringData, latestData]) => {
@@ -305,8 +316,14 @@ function DashboardContent({
               </div>
               <div className="dashboard-kpi-value">{vndFormat.format(stats.todayRevenue)}</div>
               <div className="dashboard-kpi-sub">
-                <span>Tiền mặt: {vndFormat.format(stats.cashRevenue)}</span>
-                <span>Chuyển khoản: {vndFormat.format(stats.transferRevenue)}</span>
+                <span>
+                  Tiền mặt: {vndFormat.format(stats.cashRevenue)} (
+                  {formatRevenueShare(stats.cashRevenue, stats.todayRevenue)})
+                </span>
+                <span>
+                  Chuyển khoản: {vndFormat.format(stats.transferRevenue)} (
+                  {formatRevenueShare(stats.transferRevenue, stats.todayRevenue)})
+                </span>
               </div>
             </Card>
 
@@ -337,7 +354,14 @@ function DashboardContent({
 
             <ExpiringMembershipsTable
               items={snapshot.expiring}
+              totalCount={stats.expiringPackagesCount}
               loading={false}
+              canLoadMore={
+                stats.expiringPackagesCount > snapshot.expiring.length &&
+                request.expiringLimit < MAX_EXPIRING_LIMIT
+              }
+              loadingMore={loading && request.expiringLimit > DEFAULT_EXPIRING_LIMIT}
+              onLoadMore={() => triggerReload(false, MAX_EXPIRING_LIMIT)}
               canRenew={canRenew}
               onRenew={handleRenew}
               loadAvatar={loadAvatar}

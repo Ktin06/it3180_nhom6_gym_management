@@ -546,6 +546,26 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-F6.4.1-08a: BR-F6.5 – loại trừ hội viên INACTIVE khỏi cả bảng cảnh báo gói sắp hết hạn và ô đếm KPI")
+    void excludesInactiveMembersFromExpiringListAndCount() throws Exception {
+        Long activeMember = f.member(f.cn01, "Hội viên đang hoạt động");
+        Long inactiveMember = f.member(f.cn01, "Hội viên đã ngừng");
+
+        Long activeMs = f.membership(activeMember, "TIME", f.cn01, "ACTIVE", TODAY.minusDays(27), TODAY.plusDays(2), null);
+        f.membership(inactiveMember, "TIME", f.cn01, "ACTIVE", TODAY.minusDays(27), TODAY.plusDays(1), null);
+        jdbc.update("UPDATE members SET status = 'INACTIVE' WHERE id = ?", inactiveMember);
+
+        mvc.perform(get("/api/v1/dashboard/expiring-memberships").with(f.receptionCn01()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$[0].membershipId").value(activeMs));
+
+        mvc.perform(get("/api/v1/dashboard/stats").with(f.receptionCn01()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.expiringPackagesCount").value(1));
+    }
+
+    @Test
     @DisplayName("TC-F6.5.1-01a: KB – 10 lượt check-in mới nhất trong ngày có hasAvatar, không có avatarUrl, đúng trạng thái và thời lượng, không gồm lượt 23:30 hôm qua")
     void latestCheckinsTopTenWithHasAvatarAndNoAvatarUrl() throws Exception {
         Long mWithAvatar = f.member(f.cn01, "Có ảnh đại diện");
