@@ -550,6 +550,7 @@ Màn hình quản lý lịch lặp, phân công và thay đổi buổi. #198 xá
     - **Given** Có quản lý A, quản lý B, chủ chuỗi và lễ tân; buổi thuộc A
     - **When** Thử sửa lịch lặp, dùng tài nguyên ngoài chi nhánh hoặc đổi phòng, đổi giờ, hủy buổi
     - **Then** Lịch lặp chỉ do quản lý đúng chi nhánh thao tác bằng tài nguyên hợp lệ. Đổi phòng, đổi giờ và hủy buổi cho phép quản lý A hoặc chủ chuỗi, từ chối quản lý B và lễ tân.
+    - **And** Khi chi nhánh A đã ngừng, chủ chuỗi vẫn xem được lịch quản lý và hủy buổi chưa bắt đầu cùng các chỗ đã đặt. Lịch công khai và lịch hội viên ẩn chi nhánh A. Quản lý không được xem lịch chi nhánh đã ngừng.
   - **AC-F8.7.1-09: Đổi phòng giữ chỗ** (BR-F8.4-03, BR-F8.7-02, BR-F8.7-06)
     - **Given** Buổi có chỗ đặt và phòng mới hợp lệ, đủ sức chứa, không trùng
     - **When** Người có quyền đổi phòng

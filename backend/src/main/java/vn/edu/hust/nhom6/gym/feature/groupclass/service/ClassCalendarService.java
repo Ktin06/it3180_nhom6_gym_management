@@ -11,6 +11,7 @@ import vn.edu.hust.nhom6.gym.common.exception.InvalidRequestException;
 import vn.edu.hust.nhom6.gym.common.exception.NotFoundException;
 import vn.edu.hust.nhom6.gym.common.security.CurrentUser;
 import vn.edu.hust.nhom6.gym.common.time.VnTime;
+import vn.edu.hust.nhom6.gym.feature.branch.service.BranchLookupService;
 import vn.edu.hust.nhom6.gym.feature.auth.entity.UserRole;
 import vn.edu.hust.nhom6.gym.feature.groupclass.dto.ClassDtos.BranchOption;
 import vn.edu.hust.nhom6.gym.feature.groupclass.dto.ClassDtos.CalendarSession;
@@ -26,6 +27,7 @@ public class ClassCalendarService {
     private static final int DEFAULT_DAYS = 7;
     private static final int MAX_DAYS = 31;
     private final ClassCalendarRepository calendars;
+    private final BranchLookupService branches;
     private final VnTime time;
     private final StaffService staff;
 
@@ -64,8 +66,14 @@ public class ClassCalendarService {
         }
         Range range = range(from, to);
         Long scope = actor.isOwner() ? branchId : staff.requireBranchId(actor.userId());
-        requireActiveBranch(scope);
-        return calendars.managementSessions(scope, range.start(), range.end());
+        if (actor.isOwner()) {
+            if (scope != null && !branches.exists(scope)) {
+                throw new NotFoundException("Không tìm thấy chi nhánh.");
+            }
+        } else {
+            requireActiveBranch(scope);
+        }
+        return calendars.managementSessions(actor.isOwner(), scope, range.start(), range.end());
     }
 
     private void requireActiveBranch(Long branchId) {

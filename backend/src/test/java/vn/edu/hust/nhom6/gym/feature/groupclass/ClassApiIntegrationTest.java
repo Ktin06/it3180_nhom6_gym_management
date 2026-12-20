@@ -136,6 +136,33 @@ class ClassApiIntegrationTest {
 
     private CurrentUser actor() { return new CurrentUser(user, UserRole.MEMBER); }
     private CurrentUser manager() { return new CurrentUser(manager, UserRole.BRANCH_MANAGER); }
+
+    @Test
+    @DisplayName("TC-F8.7.1-08g: Chủ chuỗi xem và hủy buổi đã có người đặt tại chi nhánh đã ngừng")
+    void ownerCanFindAndCancelBookedSessionAfterBranchClosure() throws Exception {
+        long id = session(NOW.plusHours(2), 2);
+        long booking = bookings.book(actor(), id, member).id();
+        String owner = bearer(user("owner", "SUPER_ADMIN"), "SUPER_ADMIN");
+        jdbc.update("UPDATE branches SET status='INACTIVE' WHERE id=?", branch);
+        try {
+            String filter = String.valueOf(branch);
+            mvc.perform(get("/api/v1/class-sessions").header("Authorization", owner).param("branchId", filter))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(id));
+            mvc.perform(get("/api/v1/class-sessions").header("Authorization", bearer(manager, "BRANCH_MANAGER")))
+                .andExpect(status().isForbidden());
+            mvc.perform(get("/api/v1/public/class-sessions").param("branchId", filter))
+                .andExpect(status().isNotFound());
+            mvc.perform(get("/api/v1/members/me/class-sessions").header("Authorization", bearer(user, "MEMBER"))
+                .param("branchId", filter)).andExpect(status().isNotFound());
+            mvc.perform(put("/api/v1/class-sessions/{id}/cancel", id).header("Authorization", owner))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELLED"));
+            assertThat(jdbc.queryForObject("SELECT status FROM class_bookings WHERE id=?", String.class, booking))
+                .isEqualTo("CANCELLED");
+        } finally {
+            jdbc.update("UPDATE branches SET status='ACTIVE' WHERE id=?", branch);
+        }
+    }
+
     private String bearer(long id, String role) { return "Bearer " + tokens.generateAccessToken(id, "test@f8.example", UserRole.valueOf(role)); }
 
     @Test
