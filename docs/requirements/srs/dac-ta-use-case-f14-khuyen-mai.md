@@ -115,6 +115,7 @@ Phòng tập phát mã giảm giá để kéo khách mua gói hoặc mua hàng t
     - **Given** Loại `PERCENT`
     - **When** Gửi giá trị 0, 1, 100, 101
     - **Then** 1 và 100 trả `201`; 0 và 101 trả `422`
+    - **And** Nếu gửi số lẻ như `100.5` hoặc `-0.9` cho `value`, `maxDiscount`, `minAmount`, `usageLimit`, `branchId`, API trả `400` kèm tên trường và không lưu thay đổi.
   - **AC-F14.1.1-05: Biên số tiền và mức giảm tối đa** (BR-F14-02)
     - **Given** Loại `FIXED`
     - **When** Gửi giá trị 999, rồi 1.000; gửi `FIXED` kèm mức giảm tối đa 100.000
@@ -191,6 +192,7 @@ Phòng tập phát mã giảm giá để kéo khách mua gói hoặc mua hàng t
     - **Given** Mã `HE2026` kết thúc 31/12/2026, `usage_limit = 100`, `used_count = 40`
     - **When** Quản lý sửa kết thúc thành 15/01/2027, `usage_limit = 150`
     - **Then** Trả `200`; mã có giá trị mới; `code`, `used_count` không đổi
+    - **And** Nếu gửi số lẻ như `100.5` hoặc `-0.9` cho `value`, `maxDiscount`, `minAmount`, `usageLimit`, `version`, API trả `400` kèm tên trường và không lưu thay đổi.
   - **AC-F14.2.1-02: Số lượt tối đa nhỏ hơn số đã dùng** (BR-F14-10)
     - **Given** `used_count = 40`
     - **When** Sửa `usage_limit` thành 39, rồi 40

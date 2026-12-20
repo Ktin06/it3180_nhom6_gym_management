@@ -386,6 +386,7 @@ BR-F13-01, BR-F13-09, BR-F13-10, BR-F13-11.
     - **Given** An: lương cứng 6.000.000, tỷ lệ 0,1000
     - **When** Quản lý Hà sửa lương cứng 6.500.000, tỷ lệ 12,5%
     - **Then** Trả `200`; `base_salary = 6500000`, `commission_rate = 0.1250`; có một dòng `audit_logs` hành động `UPDATE`, bảng `staff`, mã của An, chi nhánh 1, giá trị cũ `{"baseSalary": 6000000, "commissionRate": 0.1}`, giá trị mới `{"baseSalary": 6500000, "commissionRate": 0.125}`
+    - **And** Nếu gửi số lẻ như `100.5` hoặc `-0.9` cho `baseSalary`, API trả `400` kèm tên trường và không lưu thay đổi.
   - **AC-F13.4.1-03: Biên giá trị** (BR-F13-11)
     - **Given** Huấn luyện viên An
     - **When** Gửi lương cứng 0 và tỷ lệ 0%; rồi tỷ lệ 100%; rồi lương cứng −1; rồi tỷ lệ 100,01%; rồi tỷ lệ 12,345%

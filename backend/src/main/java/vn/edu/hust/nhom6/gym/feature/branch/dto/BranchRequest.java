@@ -9,6 +9,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.groups.Default;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import vn.edu.hust.nhom6.gym.common.json.StrictIntegerDeserializer;
 import vn.edu.hust.nhom6.gym.common.validation.ValidPhone;
 
 /**
@@ -40,6 +42,7 @@ public record BranchRequest(
         LocalTime closeTime,
 
         @Positive(message = "Sức chứa phải lớn hơn 0.")
+        @JsonDeserialize(using = StrictIntegerDeserializer.class)
         Integer capacity) {
 
     /** Nhóm kiểm tra khi tạo mới chi nhánh (bao gồm toàn bộ ràng buộc mặc định và mã chi nhánh). */
