@@ -731,6 +731,8 @@ Chức năng **F5 – Thanh toán tại quầy** là trung tâm dòng tiền và
 
   Giữ đúng bốn điều kiện: chỉ có chỗ ATTENDED mà không có check-in không được tự bổ sung thành điều kiện đã dùng thứ năm (VD-22).
 
+  **Hóa đơn phí chuyển nhượng (`TRANSFER_FEE`):** không được hoàn tiền (trả `422` *"Không thể hoàn tiền hóa đơn phí chuyển nhượng gói tập."*), xem quy tắc `BR-F15-09` và `AC-F15.5.1-08` tại [SRS F15](dac-ta-use-case-f15-bao-luu-va-chuyen-nhuong.md).
+
   Ví dụ: lễ tân bán nhầm gói TIME 3 tháng thay vì 1 tháng, phát hiện trước khi hội viên check-in lần đầu: hoàn được. Hội viên đã tập 2 tuần rồi xin hoàn: bị từ chối (E7).
 
 #### F. Dữ liệu và bảng cơ sở dữ liệu liên quan
