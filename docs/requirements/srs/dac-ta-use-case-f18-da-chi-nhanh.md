@@ -177,6 +177,7 @@ Giao diện M-18a và ô chọn chi nhánh M-18b trên thanh trên do Nguyễn A
     - **Given** Form thêm chi nhánh
     - **When** Gửi giờ đóng = giờ mở; giờ đóng trước giờ mở; sức chứa `0`; mã `cn-2` (chữ thường, có gạch)
     - **Then** Mỗi trường hợp trả `400`; giờ đóng sau giờ mở 1 phút và sức chứa `1` thì trả `201`
+    - **And** Nếu gửi số lẻ như `100.5` hoặc `-0.9` cho `capacity`, API trả `400` kèm tên trường và không lưu thay đổi.
   - **AC-F18.2.1-04: Sửa không đổi mã** (BR-F18-01)
     - **Given** Chi nhánh `CN02`
     - **When** Chủ chuỗi sửa tên, giờ đóng thành 23:00 và gửi kèm `code = CN09`

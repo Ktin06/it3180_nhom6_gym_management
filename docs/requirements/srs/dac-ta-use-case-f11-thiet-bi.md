@@ -371,6 +371,7 @@ Từ v1 đến v3 hệ thống chạy với một chi nhánh mặc định (bả
     - **Given** Phiếu `IN_PROGRESS`
     - **When** Hoàn tất với chi phí 0, bỏ trống, và -1
     - **Then** 0 và bỏ trống được; -1 trả `400`
+    - **And** Nếu gửi số lẻ như `100.5` hoặc `-0.9` cho `cost`, API trả `400` kèm tên trường và không lưu thay đổi.
   - **AC-F11.4.1-08: Bước chuyển không hợp lệ** (BR-F11-08)
     - **Given** Phiếu `DONE`; hoặc phiếu `IN_PROGRESS`
     - **When** Cập nhật phiếu `DONE` bất kỳ; hẹn ngày cho phiếu `IN_PROGRESS`

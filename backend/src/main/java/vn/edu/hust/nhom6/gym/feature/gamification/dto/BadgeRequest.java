@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import tools.jackson.databind.annotation.JsonDeserialize;
+import vn.edu.hust.nhom6.gym.common.json.StrictIntegerDeserializer;
 import vn.edu.hust.nhom6.gym.feature.gamification.entity.RuleType;
 
 /**

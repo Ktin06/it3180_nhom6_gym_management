@@ -104,6 +104,7 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
     - **Given** Gói TIME `ACTIVE` của chi nhánh lễ tân, `end_date` còn 60 ngày, `freeze_count = 0`, không có lịch đặt
     - **When** Lễ tân gửi bảo lưu từ hôm nay đến hôm nay + 14 ngày (15 ngày)
     - **Then** Trả `201`, có dòng `membership_freezes` `PENDING`, `requested_by` = lễ tân; `memberships` không đổi
+    - **And** Nếu gửi số lẻ như `100.5` hoặc `-0.9` cho `membershipId`, API trả `400` kèm tên trường và không lưu thay đổi.
   - **AC-F15.1.1-02: Số ngày ở biên** (BR-F15-02)
     - **Given** `FREEZE_MIN_DAYS = 7`, `FREEZE_MAX_DAYS = 30`
     - **When** Gửi khoảng 7 ngày, 30 ngày, 6 ngày, 31 ngày
@@ -344,6 +345,7 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
     - **Given** Gói TIME `ACTIVE` còn 45 ngày; người nhận có hồ sơ `ACTIVE`, chưa có gói TIME; `TRANSFER_FEE = 200000`
     - **When** Lễ tân tạo chuyển nhượng
     - **Then** Trả `201`; yêu cầu `PENDING`, `fee = 200000`; hóa đơn `PENDING` có một dòng `TRANSFER_FEE` 200.000 đ; gói cũ vẫn `ACTIVE`
+    - **And** Nếu gửi số lẻ như `100.5` hoặc `-0.9` cho `fromMembershipId`, `toMemberId`, API trả `400` kèm tên trường và không lưu thay đổi.
   - **AC-F15.4.1-02: Biên số ngày còn lại** (BR-F15-07)
     - **Given** `TRANSFER_MIN_DAYS = 30`
     - **When** Gói còn đúng 30 ngày (tính cả hôm nay), rồi còn 29 ngày
