@@ -26,7 +26,7 @@ F10 thông báo khi gói sắp hết hạn hoặc hết buổi, khi cần nhắc
 
 Người nhận là **Hội viên có tài khoản** (thông báo gắn với `users.id`). Ở Sprint 1, tài liệu này chỉ đặc tả; phần hiện thực làm ở Sprint 2.
 
-Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng kênh `IN_APP` (lưu với `status = SENT` và `sent_at` ngay khi tạo, `scheduled_at` rỗng) và một dòng kênh `EMAIL` (khởi tạo `status = PENDING`, hẹn gửi trong giờ mở cửa). Các loại thông báo (`notifications.type`) gồm `MEMBERSHIP_EXPIRING` (gói sắp hết hạn/hết buổi), `CLASS_REMINDER` (nhắc lịch lớp), `CLASS_RESCHEDULED` (đổi giờ lớp), `CLASS_ROOM_CHANGED` (đổi phòng lớp) và `CLASS_CANCELLED` (hủy buổi lớp).
+Mỗi sự kiện tạo **hai dòng** trong bảng `notifications`: một dòng kênh `IN_APP` (lưu với `status = SENT` và `sent_at` ngay khi tạo, `scheduled_at` rỗng) và một dòng kênh `EMAIL` (khởi tạo `status = PENDING`, hẹn gửi trong giờ mở cửa). Các loại thông báo (`notifications.type`) gồm `MEMBERSHIP_EXPIRING` (gói sắp hết hạn/hết buổi), `CLASS_REMINDER` (nhắc lịch lớp), `CLASS_RESCHEDULED` (đổi giờ lớp), `CLASS_ROOM_CHANGED` (đổi phòng lớp), `CLASS_CANCELLED` (hủy buổi lớp) và `PT_SESSION_CANCELLED` (quản lý chi nhánh hủy buổi PT, SRS F9 UC-F9.7).
 
 ---
 
