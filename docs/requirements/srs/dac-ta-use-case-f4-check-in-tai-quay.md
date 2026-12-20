@@ -145,7 +145,7 @@ Chức năng **F4 – Check-in tại quầy** là nghiệp vụ cốt lõi tại
   - Nếu sử dụng gói `SESSION` và đây là lần đầu tiên check-in trong ngày: `session_deducted = true`, đồng thời giảm `memberships.remaining_sessions` đi 1 đơn vị. Nếu số buổi còn lại về 0, gói **vẫn giữ trạng thái `ACTIVE` đến hết ngày** (để hội viên có thể quay lại tập tiếp trong ngày mà không bị trừ thêm/từ chối); tác vụ nền đầu ngày hôm sau chuyển gói về `EXPIRED`. Nếu hội viên đã có gói gia hạn nối tiếp (`UPCOMING`) cùng loại, gói đó được kéo lịch về bắt đầu từ ngày mai (BR-F4.7).
   - Nếu sử dụng gói `TIME` hoặc gói `SESSION` đã trừ buổi trong ngày: `session_deducted = false`, không thay đổi số buổi.
   - Nếu hội viên có lịch lớp học nhóm trong khung giờ từ `now() - 15 phút` đến `now() + 60 phút`: cập nhật `class_bookings.arrived_at = now()`.
-  - Màn hình hiển thị thông báo check-in thành công màu xanh lá, kèm âm thanh thông báo và thông tin gói tập được áp dụng.
+  - Màn hình hiển thị thông báo check-in thành công màu xanh lá và thông tin gói tập được áp dụng.
 - **Thất bại:** Giao dịch bị rollback, không tạo bản ghi `checkins`, không trừ số buổi của gói.
 
 #### C. Luồng sự kiện chính
@@ -377,7 +377,7 @@ Chức năng **F4 – Check-in tại quầy** là nghiệp vụ cốt lõi tại
 
 #### B. Hậu điều kiện
 - Bản ghi `checkins` gần nhất của hội viên được cập nhật `checked_out_at = now()`.
-- Số lượng hội viên đang có mặt tại phòng tập trên Dashboard (F6) giảm đi 1.
+- Số lượng hội viên đang có mặt tại phòng tập trên Dashboard (F6) giảm đi 1 nếu hội viên không còn lượt check-in mở nào khác trong ngày (vì F6 đếm `COUNT(DISTINCT member_id)`; nếu hội viên vẫn còn lượt check-in chưa check-out khác trong ngày thì số người đang tập không giảm).
 
 #### C. Luồng sự kiện chính
 1. Lễ tân tìm kiếm hội viên hoặc chọn từ danh sách "Hội viên đang tập".

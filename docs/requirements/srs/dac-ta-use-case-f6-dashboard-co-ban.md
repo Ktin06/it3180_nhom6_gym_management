@@ -16,7 +16,7 @@
 
 ## 1. Tổng quan chức năng
 
-Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu tiên mà nhân viên lễ tân (`RECEPTIONIST`) và quản lý chi nhánh (`BRANCH_MANAGER`) nhìn thấy khi đăng nhập vào hệ thống; chủ chuỗi (`SUPER_ADMIN`) xem được dashboard của từng chi nhánh bằng cách chọn chi nhánh:
+Chức năng **F6 – Dashboard cơ bản** là màn hình theo dõi vận hành trong ngày của phòng tập; sau khi đăng nhập, nhân viên lễ tân (`RECEPTIONIST`) và quản lý chi nhánh (`BRANCH_MANAGER`) vào trang lối tắt theo vai trò rồi mở Dashboard từ menu hoặc lối tắt; chủ chuỗi (`SUPER_ADMIN`) xem được dashboard của từng chi nhánh bằng ô chọn chi nhánh chung trên thanh trên (M-18b):
 - Cung cấp cái nhìn toàn diện, tức thời về tình hình vận hành phòng tập gym tại chi nhánh trong ngày.
 - **Thống kê theo thời gian thực số lượng hội viên đang có mặt:** Đếm số hội viên duy nhất (`COUNT(DISTINCT member_id)`) có lượt check-in trong ngày mà chưa có mốc thời gian check-out (`checked_out_at IS NULL`), tránh trường hợp một hội viên check-in nhiều lần bị đếm trùng (VD-25).
 - **Tổng số lượt check-in trong ngày:** Đếm tổng số lượt khách đến tập từ đầu ngày đến thời điểm hiện tại (`COUNT(*)`), kèm biểu đồ cột thể hiện mật độ check-in theo từng khung giờ (trong giờ mở cửa của chi nhánh, `branches.open_time` – `branches.close_time`) nhằm nhận biết giờ cao điểm.
@@ -58,7 +58,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
 #### C. Luồng sự kiện chính
 1. Người dùng mở trang Dashboard.
 2. Hệ thống xác định chi nhánh cần lấy dữ liệu (`branch_id`):
-   - **Với `RECEPTIONIST` và `BRANCH_MANAGER`:** Hệ thống luôn sử dụng `staff.branch_id` từ hồ sơ nhân viên trong phiên làm việc, tự động bỏ qua tham số `branchId` nếu có truyền từ giao diện.
+   - **Với `RECEPTIONIST` và `BRANCH_MANAGER`:** Nếu tham số `branchId` truyền lên sai định dạng (không phải số nguyên dương) thì hệ thống vẫn trả `400 Bad Request` cho mọi vai trò. Khi `branchId` hợp lệ hoặc không truyền, hệ thống luôn sử dụng `staff.branch_id` từ hồ sơ nhân viên trong phiên làm việc và bỏ qua `branchId` truyền từ giao diện.
    - **Với `SUPER_ADMIN`:** Bắt buộc phải truyền tham số query `?branchId={id}` trên URL để chỉ định chi nhánh muốn xem (`id` là số nguyên, khóa `branches.id` kiểu `bigint`). Nếu thiếu tham số `branchId`, hệ thống trả về mã lỗi `400 Bad Request` với thông báo: *"Chủ chuỗi cần chọn chi nhánh cụ thể để xem Dashboard."* Nếu `branchId` không tồn tại trong `branches`, hệ thống trả về `404 Not Found` (`NotFoundException`) với thông báo: *"Không tìm thấy chi nhánh."*, không trả các chỉ số bằng 0.
 3. Hệ thống thực hiện truy vấn đếm:
    ```sql
@@ -68,7 +68,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
      AND checked_in_at >= :dayStart AND checked_in_at < :dayEnd
      AND checked_out_at IS NULL;
    ```
-4. Hệ thống trả về con số đếm và hiển thị trên thẻ Stat Card "Hội viên đang tập" kèm chỉ báo trạng thái hoạt động. Giao diện tự động tải lại dữ liệu trong nền mỗi **30 giây** khi tab đang hiển thị (dừng khi tab bị ẩn, không làm nháy màn hình).
+4. Hệ thống trả về con số đếm và hiển thị trên thẻ Stat Card **"Hội viên đang tập"** kèm chấm xanh tĩnh báo trạng thái hoạt động. Giao diện tự động tải lại dữ liệu trong nền mỗi **30 giây** khi tab đang hiển thị (dừng khi tab bị ẩn, không làm nháy màn hình).
 
 #### D. Các luồng thay thế và ngoại lệ
 
@@ -97,7 +97,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
   - **AC-F6.1.1-01: Đếm chính xác số hội viên duy nhất đang tập và tổng lượt check-in** (BR-F6.1, VD-25)
     - **Given** Trong ngày hôm nay tại chi nhánh: hội viên A có 2 lượt check-in chưa check-out; hội viên B có 1 lượt check-in chưa check-out; hội viên C có 1 lượt check-in đã check-out; ngoài ra có 1 lượt check-in lúc 23:30 hôm qua chưa check-out.
     - **When** Lễ tân mở màn hình Dashboard.
-    - **Then** Chỉ số "Số người đang tập" hiển thị là **2** (đếm số hội viên duy nhất A và B, không đếm trùng lượt của A theo VD-25). Chỉ số "Lượt check-in hôm nay" hiển thị là **4** (đếm tổng số sự kiện check-in của A, B, C phát sinh hôm nay). Lượt check-in lúc 23:30 hôm qua không được tính vào cả hai chỉ số.
+    - **Then** Thẻ KPI **"Hội viên đang tập"** hiển thị là **2** (đếm số hội viên duy nhất A và B, không đếm trùng lượt của A theo VD-25). Thẻ KPI **"Lượt check-in hôm nay"** hiển thị là **4** (đếm tổng số sự kiện check-in của A, B, C phát sinh hôm nay). Lượt check-in lúc 23:30 hôm qua không được tính vào cả hai chỉ số.
   - **AC-F6.1.1-02: Chủ chuỗi bắt buộc phải chọn chi nhánh cụ thể** (S3)
     - **Given** Người dùng đăng nhập với vai trò Chủ chuỗi (`SUPER_ADMIN`).
     - **When** Gọi API `GET /api/v1/dashboard/stats` không truyền tham số `branchId`; hoặc truyền `?branchId=1` (chi nhánh tồn tại); hoặc truyền `?branchId=999` (chi nhánh không tồn tại).
@@ -214,7 +214,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
      AND p.paid_at >= :dayStart AND p.paid_at < :dayEnd;
    ```
 2. **Quy tắc bắt buộc:** Truy vấn sử dụng `LEFT JOIN members m ON i.member_id = m.id` vì đối với các hóa đơn khách lẻ mua nước, khăn, phụ kiện tại quầy, trường `member_id` có giá trị `NULL`. Nếu dùng `INNER JOIN` sẽ làm thất thoát số liệu doanh thu bán lẻ (Quy tắc nghiệp vụ dễ làm sai số 8).
-3. Hệ thống định dạng tiền tệ theo tiêu chuẩn Việt Nam (ví dụ: `15.450.000 đ`) và hiển thị trên thẻ Stat Card "Doanh thu hôm nay".
+3. Hệ thống định dạng tiền tệ theo tiêu chuẩn Việt Nam dùng ký hiệu `₫` (ví dụ: `15.450.000 ₫`) và hiển thị trên thẻ KPI **"Doanh thu hôm nay"**.
 
 #### D. Các luồng thay thế và ngoại lệ
 
@@ -298,7 +298,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
 #### H. User story và tiêu chí chấp nhận (Acceptance Criteria)
 
 ##### US-F6.4.1: Gói sắp hết hạn
-- **User story:** Là **Lễ tân hoặc Quản lý chi nhánh**, tôi muốn **xem danh sách hội viên có gói tập sắp hết hạn hoặc sắp hết buổi**, để **chủ động liên hệ tư vấn gia hạn kịp thời**.
+- **User story:** Là **Lễ tân, Quản lý chi nhánh hoặc Chủ chuỗi**, tôi muốn **xem danh sách hội viên có gói tập sắp hết hạn hoặc sắp hết buổi**, để **chủ động liên hệ tư vấn gia hạn kịp thời**.
 - **BR liên quan:** BR-F6.5; VD-25 (loại trừ xóa mềm, phân trang, ưu tiên gói 0 buổi).
 - **Version / Sprint:** v1 / Sprint 2
 - **Issue:** #148
@@ -326,7 +326,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
   - **AC-F6.4.1-06: Thao tác Gia hạn nhanh trên giao diện**
     - **Given** Lễ tân xem danh sách cảnh báo trên Dashboard.
     - **When** Bấm nút "Gia hạn" tại một dòng hội viên.
-    - **Then** Hệ thống điều hướng sang màn hình Bán gói tập (F3), tự động điền sẵn thông tin hội viên và tải danh mục gói phù hợp. Chủ chuỗi xem Dashboard thì không hiển thị nút Gia hạn này.
+    - **Then** Hệ thống điều hướng sang màn hình Bán gói tập (F3), tự động điền sẵn thông tin hội viên và tải danh mục gói phù hợp. Quản lý chi nhánh và Chủ chuỗi xem Dashboard thì không hiển thị nút Gia hạn này (màn hình bán gói `/ban-goi` chỉ mở cho Lễ tân).
   - **AC-F6.4.1-07: Xem thêm danh sách gói sắp hết hạn tới 100 dòng** (VD-25)
     - **Given** Chi nhánh có hơn 10 gói sắp hết hạn (ví dụ 25 gói); lần tải đầu tiên bảng hiển thị 10 dòng mặc định.
     - **When** Người dùng bấm nút **"Xem thêm"** ở cuối bảng cảnh báo gói sắp hết hạn.
@@ -368,7 +368,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
    LIMIT 10;
    ```
 2. Hiển thị bảng kèm tag trạng thái:
-   - Nếu `checked_out_at IS NULL`: Tag xanh lá "Đang tập" kèm nút bấm "Check-out nhanh".
+   - Nếu `checked_out_at IS NULL`: Tag xanh lá "Đang tập" kèm nút bấm **"Check-out"**.
    - Nếu `checked_out_at IS NOT NULL`: Tag xám "Đã về" kèm thời lượng tập.
 
 #### D. Các luồng thay thế và ngoại lệ
@@ -390,7 +390,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
 #### H. User story và tiêu chí chấp nhận (Acceptance Criteria)
 
 ##### US-F6.5.1: Lượt check-in mới nhất (Live Feed)
-- **User story:** Là **Lễ tân hoặc Quản lý chi nhánh**, tôi muốn **xem dòng danh sách các lượt check-in mới nhất hôm nay**, để **theo dõi hội viên vừa ra vào và hỗ trợ check-out nhanh**.
+- **User story:** Là **Lễ tân, Quản lý chi nhánh hoặc Chủ chuỗi**, tôi muốn **xem dòng danh sách các lượt check-in mới nhất hôm nay**, để **theo dõi hội viên vừa ra vào và hỗ trợ check-out nhanh**.
 - **BR liên quan:** BR-F6.1, BR-F6.4; VD-25 (GĐ-2).
 - **Version / Sprint:** v1 / Sprint 2
 - **Issue:** #149
@@ -401,7 +401,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
     - **Then** Hệ thống hiển thị 10 lượt check-in mới nhất trong ngày (cho phép tùy chỉnh `limit` từ 1 đến 50); mỗi dòng hiển thị giờ check-in (theo giờ Việt Nam), cờ `hasAvatar`, trạng thái ("Đang tập" hoặc "Đã về"), thời lượng tập luyện; không bao gồm lượt check-in lúc 23:30 của ngày hôm qua.
   - **AC-F6.5.1-02: Thao tác Check-out nhanh từ danh sách Live Feed**
     - **Given** Lễ tân thấy một dòng hội viên có trạng thái "Đang tập" trên bảng Live Feed.
-    - **When** Lễ tân bấm nút "Check-out nhanh".
+    - **When** Lễ tân bấm nút **"Check-out"**.
     - **Then** Hệ thống gọi API check-out của F4 (`POST /api/v1/checkins/{id}/checkout`), sau đó tự động làm mới lại dữ liệu Dashboard; nếu xảy ra lỗi thì hiển thị đúng thông báo lỗi của API. Chủ chuỗi xem Dashboard thì không hiển thị nút này.
 
 ---
@@ -432,7 +432,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
 - **Quyền truy cập:** `RECEPTIONIST`, `BRANCH_MANAGER`, `SUPER_ADMIN`
 - **Quy tắc tham số `branchId`:**
   - Với `SUPER_ADMIN`: Tham số `?branchId=` là **bắt buộc**, kiểu số nguyên (trả về 400 Bad Request nếu không truyền hoặc sai kiểu, 404 Not Found nếu chi nhánh không tồn tại).
-  - Với `RECEPTIONIST` và `BRANCH_MANAGER`: Tham số `?branchId=` là tùy chọn và luôn bị ghi đè bởi `staff.branch_id` từ hồ sơ của chính nhân viên đó.
+  - Với `RECEPTIONIST` và `BRANCH_MANAGER`: Tham số `?branchId=` là tùy chọn; nếu truyền sai định dạng (không phải số nguyên dương) thì vẫn trả `400 Bad Request` như mọi vai trò; nếu hợp lệ thì luôn bị ghi đè bởi `staff.branch_id` từ hồ sơ của chính nhân viên đó.
 - **Response Success (200 OK):**
   ```json
   {
@@ -489,7 +489,13 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
 
 - **Endpoint:** `GET /api/v1/dashboard/latest-checkins?limit=10`. Giới hạn kết quả từ 1 đến 50, mặc định 10.
 - **Quyền truy cập và tham số `branchId`:** áp dụng mục 6.1.
-- **Kết quả:** danh sách lượt check-in trong ngày, mới nhất trước. Mỗi lượt gồm mã lượt check-in, thông tin hội viên, cờ `hasAvatar`, gói tập, phương thức check-in, giờ vào/ra, thời lượng và trạng thái.
+- **Kết quả:** danh sách lượt check-in trong ngày, mới nhất trước. Mỗi phần tử gồm các trường: `checkinId`, `memberId`, `memberCode`, `fullName`, `hasAvatar` (không trả `avatarUrl` theo ADR 0011), `packageName`, `packageType`, `method`, `checkedInAt`, `checkedOutAt`, `durationMinutes`, `status`.
+
+### 6.5. Lấy danh sách chi nhánh cho Dashboard
+
+- **Endpoint:** `GET /api/v1/dashboard/branches`
+- **Quyền truy cập:** Chỉ `SUPER_ADMIN` (các vai trò khác nhận `403 Forbidden`).
+- **Kết quả (`200 OK`):** danh sách toàn bộ chi nhánh theo thứ tự `id` (gồm cả `INACTIVE` để xem số liệu lịch sử), mỗi phần tử gồm `{ "id", "code", "name", "status" }`. Trên giao diện hiện tại, chủ chuỗi chọn chi nhánh qua ô chọn chung M-18b (`useSelectedBranch` dùng `GET /api/v1/branches`).
 
 ---
 
