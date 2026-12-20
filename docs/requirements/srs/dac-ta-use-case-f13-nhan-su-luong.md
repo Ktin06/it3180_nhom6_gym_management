@@ -154,7 +154,7 @@ BR-F13-01, BR-F13-02, BR-F13-03, BR-F13-04, BR-F13-08, BR-F13-16, BR-F13-17.
   - **AC-F13.1.1-10: Xem lịch ca theo tuần** (BR-F13-08)
     - **Given** Chi nhánh 1 có 5 ca trong tuần 07/12–13/12/2026, trong đó một ca đã bỏ; chi nhánh 2 có 3 ca cùng tuần
     - **When** Quản lý chi nhánh 1 xem tuần 07/12–13/12
-    - **Then** Thấy 4 ca của chi nhánh 1, mỗi ca có họ tên, vai trò nhân viên, giờ bắt đầu, giờ kết thúc theo giờ Việt Nam và trạng thái chấm công; không thấy ca đã bỏ, không thấy ca chi nhánh 2
+    - **Then** Thấy 4 ca của chi nhánh 1, mỗi ca có họ tên, vai trò nhân viên, giờ bắt đầu, giờ kết thúc theo giờ Việt Nam và trạng thái chấm công; không thấy ca đã bỏ, không thấy ca chi nhánh 2; các ca cùng giờ xếp theo họ tên tiếng Việt
 
 ##### US-F13.1.2: Sửa hoặc bỏ ca chưa diễn ra
 - **User story:** Là **quản lý chi nhánh**, tôi muốn **sửa giờ, đổi người hoặc bỏ ca chưa diễn ra**, để **sửa lịch khi xếp nhầm hoặc nhân viên đổi ca**.
@@ -331,8 +331,8 @@ BR-F13-01, BR-F13-05, BR-F13-08.
     - **Then** Trả `403`
   - **AC-F13.3.1-04: Giới hạn khoảng ngày** (BR-F13-08)
     - **Given** Bình
-    - **When** Xem 01/11–02/12 (32 ngày); rồi 05/12–01/12
-    - **Then** Cả hai trả `422` *"Khoảng ngày không hợp lệ (tối đa 31 ngày)."*
+    - **When** Xem 01/11–02/12 (32 ngày); rồi 05/12–01/12; rồi chỉ gửi một trong hai ngày `from`, `to`
+    - **Then** Hai lần đầu trả `422` *"Khoảng ngày không hợp lệ (tối đa 31 ngày)."*; lần thiếu ngày trả `400`
 
 ---
 
