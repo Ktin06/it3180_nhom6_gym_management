@@ -54,6 +54,7 @@ public class MemberService {
     private final BranchLookupService branches;
     private final BranchAccessService branchAccess;
     private final TrainerStudentAccess trainerAccess;
+    private final MemberPhoneLookup phoneLookup;
     private final MemberMapper mapper;
     private final Validator validator;
 
@@ -72,7 +73,7 @@ public class MemberService {
         } catch (DataIntegrityViolationException ex) {
             String cause = String.valueOf(ex.getMostSpecificCause().getMessage());
             if (cause.contains("uq_members_phone")) {
-                String code = members.findByPhone(phone).map(Member::getMemberCode).orElse(null);
+                String code = phoneLookup.findMemberCodeByPhone(phone).orElse(null);
                 throw new ConflictException(code != null ? duplicatePhoneForCounter(code) : PHONE_TAKEN_BY_OTHER);
             }
             throw ex;

@@ -38,6 +38,7 @@ class MemberServiceTest {
     @Mock BranchLookupService branches;
     @Mock BranchAccessService branchAccess;
     @Mock TrainerStudentAccess trainerAccess;
+    @Mock MemberPhoneLookup phoneLookup;
     @Mock Validator validator;
     MemberService service;
     final CurrentUser receptionist = new CurrentUser(10L, UserRole.RECEPTIONIST);
@@ -46,7 +47,7 @@ class MemberServiceTest {
     @BeforeEach
     void setUp() {
         service = new MemberService(repository, avatars, accounts, staff, branches, branchAccess,
-            trainerAccess, new MemberMapper(), validator);
+            trainerAccess, phoneLookup, new MemberMapper(), validator);
     }
 
     @Test
@@ -93,11 +94,8 @@ class MemberServiceTest {
     @DisplayName("TC-F2.1.1-02g: trùng SĐT đồng thời khi tạo tại quầy trả 409 kèm mã hội viên nếu tra được")
     void concurrentDuplicatePhoneStillGetsFrontDeskGuidance() {
         when(staff.requireBranchId(10L)).thenReturn(7L);
-        Member existing = new Member();
-        existing.setMemberCode("HV000099");
-        when(repository.findByPhone("0912345678"))
-            .thenReturn(Optional.empty())
-            .thenReturn(Optional.of(existing));
+        when(repository.findByPhone("0912345678")).thenReturn(Optional.empty());
+        when(phoneLookup.findMemberCodeByPhone("0912345678")).thenReturn(Optional.of("HV000099"));
         when(repository.nextMemberCode()).thenReturn(1L);
         when(repository.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("lỗi",
             new RuntimeException("duplicate key value violates unique constraint \"uq_members_phone\"")));
