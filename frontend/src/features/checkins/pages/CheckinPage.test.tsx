@@ -16,19 +16,13 @@ import type {
 import { CheckinPage } from './CheckinPage'
 
 function apiError(status: number, detail: string): AxiosError {
-  return new AxiosError(
-    detail,
-    'ERR_BAD_RESPONSE',
-    undefined,
-    undefined,
-    {
-      status,
-      statusText: String(status),
-      headers: {},
-      config: { headers: new AxiosHeaders() },
-      data: { status, detail },
-    },
-  )
+  return new AxiosError(detail, 'ERR_BAD_RESPONSE', undefined, undefined, {
+    status,
+    statusText: String(status),
+    headers: {},
+    config: { headers: new AxiosHeaders() },
+    data: { status, detail },
+  })
 }
 
 function emptyPage(): PageResponse<CheckinHistoryItem> {
@@ -236,9 +230,7 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
     await user.type(screen.getByLabelText(/Tìm hội viên/i), 'HV000009')
     await user.click(screen.getByRole('button', { name: /Tra cứu/i }))
 
-    expect(
-      await screen.findByText(/Hồ sơ hội viên này đã ngừng hoạt động/i),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(/Hồ sơ hội viên này đã ngừng hoạt động/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Xác nhận Check-in/i })).toBeDisabled()
   })
 
@@ -551,9 +543,7 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
 
     // Chuyển trang 2
     await user.click(screen.getByTitle('2'))
-    await waitFor(() =>
-      expect(history).toHaveBeenCalledWith(expect.objectContaining({ page: 1 })),
-    )
+    await waitFor(() => expect(history).toHaveBeenCalledWith(expect.objectContaining({ page: 1 })))
   })
 
   it('TC-F4.1.1-06b: S3 – route /checkins và menu Check-in (F4) chỉ mở cho RECEPTIONIST và BRANCH_MANAGER', () => {
@@ -568,7 +558,10 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
       expect(item?.ready, role).toBe(true)
     }
     for (const role of ['SUPER_ADMIN', 'TRAINER', 'MEMBER'] as const) {
-      expect(menuForRole(role).find((m) => m.path === '/checkins'), role).toBeUndefined()
+      expect(
+        menuForRole(role).find((m) => m.path === '/checkins'),
+        role,
+      ).toBeUndefined()
     }
   })
 
@@ -588,12 +581,12 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
     await user.type(input, 'HV000012')
     await user.click(screen.getByRole('button', { name: /Tra cứu/i }))
 
-    const visitingTag = await screen.findByText('Hội viên chi nhánh Chi nhánh Bách Khoa')
+    const visitingTag = await screen.findByText('Hội viên Chi nhánh Bách Khoa')
     expect(visitingTag).toBeInTheDocument()
     expect(visitingTag.closest('.checkin-visiting-tag')).not.toBeNull()
 
     await user.click(screen.getByRole('button', { name: /Tra cứu/i }))
     await waitFor(() => expect(searchMember).toHaveBeenCalledTimes(2))
-    expect(screen.queryByText(/Hội viên chi nhánh/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Hội viên Chi nhánh/i)).not.toBeInTheDocument()
   })
 })

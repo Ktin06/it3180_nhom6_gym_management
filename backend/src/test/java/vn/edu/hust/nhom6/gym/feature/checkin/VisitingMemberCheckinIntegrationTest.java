@@ -162,7 +162,7 @@ class VisitingMemberCheckinIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F18.7.2-03b: Hội viên CN01 chỉ có gói riêng, gói toàn chuỗi EXPIRED hoặc gói PT toàn chuỗi → tìm và check-in ở CN02 đều trả 404")
+    @DisplayName("TC-F18.7.2-03b: Hội viên CN01 chỉ có gói riêng, gói toàn chuỗi EXPIRED hoặc gói PT toàn chuỗi không có buổi hôm nay tại CN02 → tìm và check-in ở CN02 đều trả 404")
     void visitingMemberWithoutActiveOrFrozenChainTimeOrSessionGets404() throws Exception {
         Account localOnly = c.member();
         c.time(localOnly.memberId());
@@ -172,7 +172,21 @@ class VisitingMemberCheckinIntegrationTest {
             LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 30), null);
 
         Account ptChainOnly = c.member();
-        c.membership(ptChainOnly.memberId(), "PT", null, "ACTIVE", 10);
+        Long ptPkg = c.membership(ptChainOnly.memberId(), "PT", null, "ACTIVE", 10);
+        // Buổi PT ngày mai tại CN02, buổi đã hủy hôm nay tại CN02, buổi hôm nay tại CN01 đều không mở check-in ở CN02
+        Long trainerCn02 = jdbc.queryForObject(
+            "SELECT id FROM staff WHERE branch_id = ? LIMIT 1", Long.class, c.cn02);
+        Long trainerCn01 = jdbc.queryForObject(
+            "SELECT id FROM staff WHERE branch_id = ? LIMIT 1", Long.class, c.cn01);
+        jdbc.update("""
+            INSERT INTO pt_sessions (trainer_id, member_id, membership_id, branch_id, start_at, end_at, status)
+            VALUES (?, ?, ?, ?, '2026-11-21 10:00:00+07', '2026-11-21 11:00:00+07', 'BOOKED'),
+                   (?, ?, ?, ?, '2026-11-20 14:00:00+07', '2026-11-20 15:00:00+07', 'CANCELLED'),
+                   (?, ?, ?, ?, '2026-11-20 15:00:00+07', '2026-11-20 16:00:00+07', 'BOOKED')
+            """,
+            trainerCn02, ptChainOnly.memberId(), ptPkg, c.cn02,
+            trainerCn02, ptChainOnly.memberId(), ptPkg, c.cn02,
+            trainerCn01, ptChainOnly.memberId(), ptPkg, c.cn01);
 
         for (Account denied : new Account[] { localOnly, expiredChain, ptChainOnly }) {
             search(receptionCn02(), code(denied.memberId()))
@@ -181,6 +195,36 @@ class VisitingMemberCheckinIntegrationTest {
                 .andExpect(status().isNotFound());
             assertThat(c.checkins(denied.memberId())).isZero();
         }
+    }
+
+    @Test
+    @DisplayName("TC-F18.7.2-09a: Hội viên CN01 chỉ có gói PT toàn chuỗi và hôm nay có buổi PT BOOKED tại CN02 → tìm và check-in tại CN02 thành công, không trừ buổi")
+    void visitingMemberWithChainPtBookedTodayAtOtherBranchCanCheckinWithoutDeduction() throws Exception {
+        Account hv = c.member();
+        Long ptPkg = c.membership(hv.memberId(), "PT", null, "ACTIVE", 10);
+        Long trainerCn02 = jdbc.queryForObject(
+            "SELECT id FROM staff WHERE branch_id = ? LIMIT 1", Long.class, c.cn02);
+        jdbc.update("""
+            INSERT INTO pt_sessions (trainer_id, member_id, membership_id, branch_id, start_at, end_at, status)
+            VALUES (?, ?, ?, ?, '2026-11-20 15:00:00+07', '2026-11-20 16:00:00+07', 'BOOKED')
+            """, trainerCn02, hv.memberId(), ptPkg, c.cn02);
+
+        search(receptionCn02(), code(hv.memberId()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.memberId").value(hv.memberId()))
+            .andExpect(jsonPath("$.memberships", hasSize(1)))
+            .andExpect(jsonPath("$.memberships[0].id").value(ptPkg))
+            .andExpect(jsonPath("$.memberships[0].packageType").value("PT"));
+
+        checkin(receptionCn02(), hv.memberId())
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.appliedMembership.id").value(ptPkg))
+            .andExpect(jsonPath("$.appliedMembership.packageType").value("PT"))
+            .andExpect(jsonPath("$.appliedMembership.sessionDeducted").value(false));
+
+        Integer remaining = jdbc.queryForObject(
+            "SELECT remaining_sessions FROM memberships WHERE id = ?", Integer.class, ptPkg);
+        assertThat(remaining).isEqualTo(10);
     }
 
     @Test

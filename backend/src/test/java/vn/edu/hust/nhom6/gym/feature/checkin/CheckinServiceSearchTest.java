@@ -85,7 +85,7 @@ class CheckinServiceSearchTest {
         when(lookup.findMember(memberId)).thenReturn(Optional.of(member));
         when(lookup.findMemberships(memberId)).thenReturn(List.of(chainPkg, homePkg));
         when(lookup.hasAvatar(memberId)).thenReturn(true);
-        when(branchAccess.canServeVisitingMember(memberId)).thenReturn(true);
+        when(branchAccess.canServeVisitingMemberAt(memberId, 2L)).thenReturn(true);
 
         // Lễ tân CN02 tìm hội viên CN01: trả homeBranchName và chỉ giữ gói toàn chuỗi
         when(staff.requireBranchId(20L)).thenReturn(2L);
