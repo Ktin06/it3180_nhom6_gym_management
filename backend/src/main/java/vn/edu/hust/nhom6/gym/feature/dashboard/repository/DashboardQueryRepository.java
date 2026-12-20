@@ -30,6 +30,7 @@ public class DashboardQueryRepository {
             JOIN packages p ON p.id = ms.package_id
             WHERE ms.status = 'ACTIVE'
               AND m.deleted_at IS NULL
+              AND m.status = 'ACTIVE'
               AND (
                   (ms.end_date >= CAST(:today AS date) AND ms.end_date < CAST(:expireBefore AS date))
                   OR (ms.package_type = 'SESSION' AND ms.remaining_sessions <= :sessionThreshold)

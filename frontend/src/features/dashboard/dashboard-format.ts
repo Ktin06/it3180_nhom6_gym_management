@@ -7,6 +7,16 @@ export const vndFormat = new Intl.NumberFormat('vi-VN', {
   currency: 'VND',
 })
 
+const vnPercentFormat = new Intl.NumberFormat('vi-VN', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
+
+export function formatRevenueShare(part: number, total: number): string {
+  if (total <= 0) return '—'
+  return `${vnPercentFormat.format((part / total) * 100)}%`
+}
+
 const vnTimeFormatter = new Intl.DateTimeFormat('vi-VN', {
   timeZone: VN_TIME_ZONE,
   hour: '2-digit',

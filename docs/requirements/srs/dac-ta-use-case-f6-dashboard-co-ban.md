@@ -244,6 +244,10 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
     - **Given** Trong ngày hôm nay tại chi nhánh có: 01 hóa đơn mua gói tập trị giá 2.000.000 đ thanh toán chuyển khoản (`BANK_TRANSFER`, PAID, payment CONFIRMED); 01 hóa đơn mua nước của khách lẻ không có tài khoản hội viên (`member_id IS NULL`) trị giá 50.000 đ thanh toán tiền mặt (`CASH`, PAID, payment CONFIRMED); 01 khoản thanh toán bị hủy/hoàn tiền (`REFUNDED`); và 01 hóa đơn đang chờ thanh toán (`PENDING`).
     - **When** Người dùng xem Dashboard doanh thu.
     - **Then** Tổng doanh thu hôm nay hiển thị chính xác là **2.050.000 đ**, trong đó tiền mặt là **50.000 đ** và chuyển khoản là **2.000.000 đ**. Hệ thống chỉ tính các khoản thanh toán `CONFIRMED` thuộc hóa đơn `PAID` phát sinh hôm nay theo giờ Việt Nam; không bị thất thoát tiền của khách lẻ và không tính các hóa đơn đã hoàn tiền hoặc đang chờ thanh toán.
+  - **AC-F6.3.1-02: Hiển thị tỷ lệ phần trăm tiền mặt và chuyển khoản** (BR-F6.2)
+    - **Given** Doanh thu hôm nay là `2.170.000 ₫` gồm tiền mặt `50.000 ₫` và chuyển khoản `2.120.000 ₫`; hoặc doanh thu hôm nay bằng `0 ₫`.
+    - **When** Người dùng xem thẻ KPI "Doanh thu hôm nay" trên Dashboard.
+    - **Then** Cạnh số tiền mặt và chuyển khoản hiển thị tỷ lệ phần trăm làm tròn 1 chữ số thập phân (`2,3%` và `97,7%`); khi tổng doanh thu bằng `0` thì hiển thị `"—"` thay vì chia cho `0`.
 
 ---
 
@@ -262,7 +266,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
 
 #### C. Luồng sự kiện chính
 1. Hệ thống tìm kiếm các gói tập thỏa mãn toàn bộ các điều kiện nghiệp vụ:
-   - **Trạng thái gói:** `memberships.status = 'ACTIVE'`.
+   - **Trạng thái gói và hồ sơ:** `memberships.status = 'ACTIVE'`, `members.status = 'ACTIVE'` và `members.deleted_at IS NULL` (loại trừ hội viên đã ngừng hoạt động hoặc đã xóa mềm vì không thể bán/gia hạn gói cho họ).
    - **Sắp hết hạn hoặc sắp hết buổi** (thỏa một trong hai):
      - **Sắp hết hạn (chuẩn 7 ngày tới):** `memberships.end_date >= :today AND memberships.end_date < :today + 7` (`:today` là ngày Việt Nam do ứng dụng tính, xem BR-F6.4) (không dùng `BETWEEN` để tránh lấy cả 2 đầu mút dẫn tới 8 ngày).
      - **Sắp hết buổi:** `memberships.package_type = 'SESSION' AND memberships.remaining_sessions <= :sessionThreshold`, với `:sessionThreshold` đọc từ `system_configs` khóa `SESSION_WARNING_THRESHOLD` (mặc định 2; giá trị của chi nhánh ghi đè giá trị toàn chuỗi). Gói còn 0 buổi nhưng vẫn `ACTIVE` (vừa trừ buổi cuối hôm nay) cũng được cảnh báo.
@@ -323,6 +327,14 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
     - **Given** Lễ tân xem danh sách cảnh báo trên Dashboard.
     - **When** Bấm nút "Gia hạn" tại một dòng hội viên.
     - **Then** Hệ thống điều hướng sang màn hình Bán gói tập (F3), tự động điền sẵn thông tin hội viên và tải danh mục gói phù hợp. Chủ chuỗi xem Dashboard thì không hiển thị nút Gia hạn này.
+  - **AC-F6.4.1-07: Xem thêm danh sách gói sắp hết hạn tới 100 dòng** (VD-25)
+    - **Given** Chi nhánh có hơn 10 gói sắp hết hạn (ví dụ 25 gói); lần tải đầu tiên bảng hiển thị 10 dòng mặc định.
+    - **When** Người dùng bấm nút **"Xem thêm"** ở cuối bảng cảnh báo gói sắp hết hạn.
+    - **Then** Giao diện tải lại `GET /api/v1/dashboard/expiring-memberships` với `limit=100` để số dòng hiển thị khớp với ô đếm KPI (tối đa 100 dòng) và ẩn nút "Xem thêm" khi đã hiển thị đủ.
+  - **AC-F6.4.1-08: Loại trừ hội viên đã ngừng hoạt động khỏi cảnh báo gia hạn** (BR-F6.5)
+    - **Given** Hội viên có hồ sơ ở trạng thái `INACTIVE` nhưng vẫn còn gói tập `ACTIVE` sắp hết hạn trong 7 ngày tới hoặc sắp hết buổi.
+    - **When** Gọi `GET /api/v1/dashboard/expiring-memberships` và `GET /api/v1/dashboard/stats`.
+    - **Then** Hội viên `INACTIVE` không xuất hiện trong bảng cảnh báo và không được tính vào chỉ số `expiringPackagesCount`.
 
 ---
 
@@ -400,7 +412,7 @@ Chức năng **F6 – Dashboard cơ bản** là màn hình trung tâm đầu ti�
 - **BR-F6.2 (Toàn vẹn doanh thu):** Mọi tính toán doanh thu phải dựa trên các khoản thanh toán đã xác nhận (`payments.status = 'CONFIRMED'`) thuộc hóa đơn đã thanh toán (`invoices.status = 'PAID'`). Bắt buộc dùng `LEFT JOIN` với bảng `members` để không bỏ sót các hóa đơn khách lẻ (Quy tắc số 8).
 - **BR-F6.3 (Đơn vị tiền tệ):** Tiền là số nguyên VND (kiểu `integer`), không dùng số thực để tránh sai số dấu phẩy động (Quy tắc số 6).
 - **BR-F6.4 (Khung ngày giờ):** Toàn bộ phân nhóm ngày và giờ trên Dashboard được chuyển đổi theo múi giờ Việt Nam (`UTC+7`, `Asia/Ho_Chi_Minh`), dù dữ liệu lưu trữ trong CSDL dưới dạng UTC (`timestamptz`). Tham số `:today` là ngày hiện tại theo giờ Việt Nam; `:dayStart`, `:dayEnd` là 00:00 hôm nay và 00:00 ngày mai theo giờ Việt Nam (đổi sang `OffsetDateTime`). Cả ba do ứng dụng tính (`ZoneId.of("Asia/Ho_Chi_Minh")`) rồi truyền vào truy vấn; không dùng `CURRENT_DATE` của PostgreSQL vì máy chủ chạy theo UTC.
-- **BR-F6.5 (Quy tắc lọc cảnh báo gói sắp hết hạn):** Khoảng thời gian cảnh báo là 7 ngày đặt thành hằng số trong mã nguồn (bản chốt không có dấu `*` và ERD không có cấu hình này). Khoảng lọc tính theo công thức nửa mở `end_date >= :today AND end_date < :today + 7` ngày. Ngưỡng sắp hết buổi của gói `SESSION` là tham số có dấu `*` trong bản chốt, đọc từ `system_configs` khóa `SESSION_WARNING_THRESHOLD` (mặc định 2), không viết cứng; gói thỏa một trong hai điều kiện thì được cảnh báo, mỗi gói chỉ xuất hiện một lần. Bắt buộc loại trừ các hội viên đã có gói `UPCOMING` cùng loại và cùng phạm vi chi nhánh. Các điều kiện dùng cột chép sẵn trên `memberships` (`package_type`, `branch_id`), không dùng cột của `packages` (bảng này đặt tên cột là `type`). Với gói dùng toàn chuỗi (`memberships.branch_id IS NULL`), chỉ hiển thị cảnh báo tại chi nhánh gốc của hội viên (`members.home_branch_id = :branchId`).
+- **BR-F6.5 (Quy tắc lọc cảnh báo gói sắp hết hạn):** Khoảng thời gian cảnh báo là 7 ngày đặt thành hằng số trong mã nguồn (bản chốt không có dấu `*` và ERD không có cấu hình này). Khoảng lọc tính theo công thức nửa mở `end_date >= :today AND end_date < :today + 7` ngày. Ngưỡng sắp hết buổi của gói `SESSION` là tham số có dấu `*` trong bản chốt, đọc từ `system_configs` khóa `SESSION_WARNING_THRESHOLD` (mặc định 2), không viết cứng; gói thỏa một trong hai điều kiện thì được cảnh báo, mỗi gói chỉ xuất hiện một lần. Bắt buộc loại trừ hội viên đã ngừng hoạt động (`members.status <> 'ACTIVE'`), hội viên đã xóa mềm (`members.deleted_at IS NOT NULL`) và các hội viên đã có gói `UPCOMING` cùng loại và cùng phạm vi chi nhánh. Các điều kiện dùng cột chép sẵn trên `memberships` (`package_type`, `branch_id`), không dùng cột của `packages` (bảng này đặt tên cột là `type`). Với gói dùng toàn chuỗi (`memberships.branch_id IS NULL`), chỉ hiển thị cảnh báo tại chi nhánh gốc của hội viên (`members.home_branch_id = :branchId`).
 
 ---
 

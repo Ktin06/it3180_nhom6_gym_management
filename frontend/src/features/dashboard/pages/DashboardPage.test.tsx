@@ -324,8 +324,10 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
     expect(revenueCard).toHaveTextContent(/2\.170\.000/)
     expect(revenueCard).toHaveTextContent(/Tiền mặt/i)
     expect(revenueCard).toHaveTextContent(/50\.000/)
+    expect(revenueCard).toHaveTextContent(/\(2,3%\)/)
     expect(revenueCard).toHaveTextContent(/Chuyển khoản/i)
     expect(revenueCard).toHaveTextContent(/2\.120\.000/)
+    expect(revenueCard).toHaveTextContent(/\(97,7%\)/)
 
     const expiringCard = screen.getByTestId('kpi-expiring-packages')
     expect(within(expiringCard).getByText('4')).toBeInTheDocument()
@@ -653,5 +655,65 @@ describe('DashboardPage (F6 – S2-12.2)', () => {
 
     expect(menuForRole('TRAINER').some((entry) => entry.path === '/dashboard')).toBe(false)
     expect(menuForRole('MEMBER').some((entry) => entry.path === '/dashboard')).toBe(false)
+  })
+
+  it('TC-F6.3.1-02a: doanh thu bằng 0 hiển thị dấu — cho tỷ lệ tiền mặt và chuyển khoản', async () => {
+    const api = createDashboardStub({
+      stats: vi.fn().mockResolvedValue({
+        ...sampleStats,
+        todayRevenue: 0,
+        cashRevenue: 0,
+        transferRevenue: 0,
+      }),
+    })
+    renderDashboard({ role: 'RECEPTIONIST', api })
+
+    const revenueCard = await screen.findByTestId('kpi-today-revenue')
+    expect(revenueCard).toHaveTextContent(/Tiền mặt:.*\(—\)/)
+    expect(revenueCard).toHaveTextContent(/Chuyển khoản:.*\(—\)/)
+  })
+
+  it('TC-F6.4.1-07a: khi số gói sắp hết hạn lớn hơn 10 thì hiện nút Xem thêm và bấm để tải tới 100 dòng khớp ô đếm', async () => {
+    const user = userEvent.setup()
+    const makeExpiringList = (count: number): ExpiringMembership[] =>
+      Array.from({ length: count }, (_, idx) => ({
+        membershipId: 100 + idx,
+        memberId: 100 + idx,
+        memberCode: `HV000${100 + idx}`,
+        fullName: `Hội viên ${idx + 1}`,
+        phone: `0900000${String(idx).padStart(3, '0')}`,
+        hasAvatar: false,
+        packageName: 'Gói 1 tháng',
+        packageType: 'TIME',
+        endDate: '2026-11-24',
+        daysRemaining: 3,
+        remainingSessions: null,
+        warningReason: 'EXPIRING_DATE',
+      }))
+
+    const expiringMock = vi
+      .fn()
+      .mockResolvedValueOnce(makeExpiringList(10))
+      .mockResolvedValueOnce(makeExpiringList(25))
+    const api = createDashboardStub({
+      stats: vi.fn().mockResolvedValue({ ...sampleStats, expiringPackagesCount: 25 }),
+      expiringMemberships: expiringMock,
+    })
+
+    renderDashboard({ role: 'RECEPTIONIST', api })
+
+    const expiringSection = await screen.findByTestId('expiring-memberships-section')
+    expect(within(expiringSection).getByText('Đang hiển thị 10/25 gói')).toBeInTheDocument()
+    const loadMoreBtn = within(expiringSection).getByRole('button', { name: 'Xem thêm' })
+
+    await user.click(loadMoreBtn)
+
+    await waitFor(() =>
+      expect(expiringMock).toHaveBeenLastCalledWith({ branchId: undefined, limit: 100 }),
+    )
+    expect(await within(expiringSection).findByText('Hội viên 25')).toBeInTheDocument()
+    expect(
+      within(expiringSection).queryByRole('button', { name: 'Xem thêm' }),
+    ).not.toBeInTheDocument()
   })
 })
