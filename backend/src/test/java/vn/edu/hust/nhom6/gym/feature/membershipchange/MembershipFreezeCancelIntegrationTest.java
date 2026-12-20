@@ -200,14 +200,20 @@ class MembershipFreezeCancelIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F15.3.1-03b: Hủy bảo lưu APPROVED tương lai khi gói đã chuyển EXPIRED trả 409 có kiểm soát, không ném 500")
+    @DisplayName("TC-F15.3.1-06a: Hủy bảo lưu APPROVED tương lai khi gói đã chuyển EXPIRED trả 409 đúng câu báo, dữ liệu không đổi")
     void cancelApprovedFreezeWhenMembershipExpiredReturns409() throws Exception {
         Long mId = createMembership("EXPIRED", LocalDate.of(2026, 11, 1), LocalDate.of(2027, 1, 15), 1);
         Long freezeId = createFreeze(mId, TODAY.plusDays(2), TODAY.plusDays(10), "APPROVED");
 
         mvc.perform(post("/api/v1/membership-freezes/{id}/cancel", freezeId)
                 .header(HttpHeaders.AUTHORIZATION, JwtTestSupport.bearerToken(managerId, "ql.f15c@gym.vn", UserRole.BRANCH_MANAGER)))
-            .andExpect(status().isConflict());
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.detail").value("Gói tập đã hết hạn hoặc không còn hiệu lực."));
+
+        assertThat(jdbc.queryForObject("SELECT status FROM membership_freezes WHERE id = ?", String.class, freezeId))
+            .isEqualTo("APPROVED");
+        assertThat(jdbc.queryForObject("SELECT end_date FROM memberships WHERE id = ?", LocalDate.class, mId))
+            .isEqualTo(LocalDate.of(2027, 1, 15));
     }
 
     @Test

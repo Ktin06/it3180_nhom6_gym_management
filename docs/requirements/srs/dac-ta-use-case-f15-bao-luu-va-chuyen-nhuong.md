@@ -42,8 +42,8 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
 | Mã UC | Tên Use Case | Tác nhân chính | Mức ưu tiên | Sprint thực hiện |
 | --- | --- | --- | --- | --- |
 | **UC-F15.1** | Tạo yêu cầu bảo lưu gói | Lễ tân, Quản lý | Cao | Sprint 3 |
-| **UC-F15.2** | Duyệt hoặc từ chối yêu cầu bảo lưu | Quản lý chi nhánh | Cao | Sprint 3 |
-| **UC-F15.3** | Hủy yêu cầu bảo lưu, kết thúc bảo lưu sớm | Lễ tân (hủy yêu cầu chờ), Quản lý | Trung bình | Sprint 3 |
+| **UC-F15.2** | Duyệt hoặc từ chối yêu cầu bảo lưu | Quản lý chi nhánh, Chủ chuỗi | Cao | Sprint 3 |
+| **UC-F15.3** | Hủy yêu cầu bảo lưu, kết thúc bảo lưu sớm | Lễ tân (hủy yêu cầu chờ), Quản lý, Chủ chuỗi | Trung bình | Sprint 3 |
 | **UC-F15.4** | Tạo yêu cầu chuyển nhượng và hóa đơn phí | Lễ tân, Quản lý | Cao | Sprint 3 |
 | **UC-F15.5** | Hoàn tất hoặc hủy chuyển nhượng theo hóa đơn phí | Hệ thống (do F5 kích hoạt) | Cao | Sprint 3 |
 | **UC-F15.6** | Xem danh sách yêu cầu bảo lưu, chuyển nhượng | Lễ tân, Quản lý, Chủ chuỗi | Trung bình | Sprint 3 |
@@ -79,6 +79,7 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
 - **E5 – 422:** vi phạm quy tắc. Mỗi trường hợp một thông báo:
   - Gói không ở `ACTIVE` (BR-F15-01): *"Chỉ bảo lưu được gói đang sử dụng."*
   - Gói SESSION, PT hết buổi (BR-F15-01): *"Gói tập đã hết buổi, không thể bảo lưu."*
+  - Gói đang có yêu cầu chuyển nhượng chờ thanh toán (BR-F15-01): *"Gói tập đang có yêu cầu chuyển nhượng chờ thanh toán."*
   - Số ngày ngoài khoảng (BR-F15-02): *"Mỗi lần bảo lưu từ {FREEZE_MIN_DAYS} đến {FREEZE_MAX_DAYS} ngày."*
   - `fromDate` trước hôm nay hoặc sau `end_date` (BR-F15-02): *"Ngày bắt đầu bảo lưu phải từ hôm nay đến ngày hết hạn của gói."*
   - Đã bảo lưu đủ số lần (BR-F15-03): *"Gói tập đã bảo lưu tối đa {FREEZE_MAX_TIMES} lần."*
@@ -142,6 +143,10 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
     - **Given** Gói có yêu cầu `APPROVED` từ 10/12 đến 24/12; hôm nay 05/12 (hoặc 15/12)
     - **When** Lễ tân gửi thêm một yêu cầu bảo lưu
     - **Then** Trả `422` *"Gói tập đang có kỳ bảo lưu chưa kết thúc."*; ngày 25/12 trở đi thì gửi được
+  - **AC-F15.1.1-11: Chặn bảo lưu khi gói đang chờ chuyển nhượng** (BR-F15-01)
+    - **Given** Gói `ACTIVE` đang có một yêu cầu chuyển nhượng `PENDING`
+    - **When** Nhân viên tạo yêu cầu bảo lưu mới (hoặc quản lý/chủ chuỗi duyệt yêu cầu bảo lưu `PENDING`) cho gói này
+    - **Then** Trả `422` *"Gói tập đang có yêu cầu chuyển nhượng chờ thanh toán."*; không tạo/duyệt yêu cầu bảo lưu
 ---
 
 ### 3.2. UC-F15.2: Duyệt hoặc từ chối yêu cầu bảo lưu
@@ -172,7 +177,7 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
   - Chuyển gói `FROZEN` về `ACTIVE` nếu yêu cầu `APPROVED` gần nhất có `to_date < hôm nay`.
   - Chạy **trước** tác vụ chuyển `EXPIRED` của F3; chạy lại không đổi thêm.
 - **E2 – 401/403:** lễ tân bấm duyệt hoặc từ chối trả `403`.
-- **E3 – 404:** yêu cầu không tồn tại hoặc ngoài chi nhánh.
+- **E3 – 404:** yêu cầu không tồn tại (*"Yêu cầu bảo lưu không tồn tại trên hệ thống."*) hoặc gói ngoài phạm vi chi nhánh (*"Gói tập không tồn tại trên hệ thống."*).
 - **E4 – 409:** yêu cầu không còn `PENDING` (đã duyệt, từ chối, hủy), hoặc hai quản lý duyệt cùng lúc (khóa lạc quan `memberships.version`): *"Yêu cầu bảo lưu đã được xử lý."*
 - **E5 – 422:** kiểm lại ở bước 3 không đạt, cùng thông báo như UC-F15.1 E5. Yêu cầu vẫn `PENDING` để quản lý từ chối.
 
@@ -257,8 +262,8 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
 
 #### D. Luồng thay thế và ngoại lệ
 - **E2 – 403:** lễ tân kết thúc sớm yêu cầu `APPROVED`.
-- **E3 – 404:** yêu cầu không tồn tại hoặc ngoài chi nhánh.
-- **E4 – 409:** yêu cầu đã `REJECTED`, `CANCELLED`, hoặc `APPROVED` đã qua `to_date`.
+- **E3 – 404:** yêu cầu không tồn tại (*"Yêu cầu bảo lưu không tồn tại trên hệ thống."*) hoặc gói ngoài phạm vi chi nhánh (*"Gói tập không tồn tại trên hệ thống."*).
+- **E4 – 409:** yêu cầu đã `REJECTED`, `CANCELLED` (*"Yêu cầu bảo lưu đã được xử lý."*), hoặc `APPROVED` đã qua `to_date` (*"Kỳ bảo lưu đã kết thúc."*), hoặc gói đã hết hạn / không còn ở trạng thái `ACTIVE`, `FROZEN` (*"Gói tập đã hết hạn hoặc không còn hiệu lực."*).
 
 #### E. Quy tắc nghiệp vụ liên quan
 - BR-F15-06, BR-F15-12, BR-F15-13.
@@ -294,6 +299,10 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
     - **Given** Yêu cầu `APPROVED` từ hôm nay đến hôm nay + 14; gói đã `FROZEN`
     - **When** Quản lý kết thúc bảo lưu ngay trong ngày
     - **Then** Trả `200`; yêu cầu `CANCELLED`, `to_date` giữ nguyên; `end_date` bớt đủ 15 ngày; gói `ACTIVE`
+  - **AC-F15.3.1-06: Gói đã hết hạn hoặc không còn hiệu lực trả 409 khi kết thúc bảo lưu** (BR-F15-06)
+    - **Given** Yêu cầu bảo lưu `APPROVED` có `to_date ≥ hôm nay`, nhưng gói không còn ở `ACTIVE` hay `FROZEN` (ví dụ đã `EXPIRED` hoặc `TRANSFERRED`)
+    - **When** Quản lý hoặc Chủ chuỗi gọi kết thúc bảo lưu sớm
+    - **Then** Trả `409 Conflict` *"Gói tập đã hết hạn hoặc không còn hiệu lực."*; dữ liệu không đổi
 
 ---
 
@@ -321,7 +330,7 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
 #### D. Luồng thay thế và ngoại lệ
 - **E1 – 400:** thiếu `fromMembershipId`, `toMemberId`. Request có trường số tiền thì bỏ qua, không dùng (S7).
 - **E2 – 401/403:** vai trò không phải Lễ tân, Quản lý (403), kể cả chủ chuỗi.
-- **E3 – 404:** gói hoặc hồ sơ người nhận không tồn tại, hoặc gói ngoài chi nhánh.
+- **E3 – 404:** gói không tồn tại hoặc ngoài phạm vi chi nhánh (*"Gói tập không tồn tại trên hệ thống."*), hoặc hồ sơ người nhận không tồn tại (*"Hội viên nhận không tồn tại trên hệ thống."*).
 - **E4 – 409:** gói đã có chuyển nhượng `PENDING`: *"Gói tập đang có yêu cầu chuyển nhượng chờ thanh toán."*
 - **E5 – 422:**
   - Gói không `ACTIVE`, hoặc có bảo lưu `PENDING`/`APPROVED` chưa kết thúc (BR-F15-07): *"Chỉ chuyển nhượng được gói đang sử dụng, không trong thời gian bảo lưu."*
@@ -331,6 +340,7 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
   - Người nhận trùng người chuyển, hoặc hồ sơ không `ACTIVE` (BR-F15-08): *"Người nhận không hợp lệ."*
   - Gói riêng một chi nhánh nhưng người nhận thuộc chi nhánh khác (BR-F15-08): *"Người nhận phải thuộc cùng chi nhánh với gói tập."*
   - Người nhận đã có gói cùng loại, cùng phạm vi chi nhánh ở `ACTIVE`, `FROZEN`, `UPCOMING` hoặc `PENDING` (BR-F15-08): *"Người nhận đã có gói cùng loại."*
+  - Người nhận đang có yêu cầu chuyển nhượng `PENDING` khác cho gói cùng loại, cùng phạm vi chi nhánh (BR-F15-08): *"Người nhận đang có yêu cầu chuyển nhượng chờ thanh toán cho gói cùng loại."*
 
 #### E. Quy tắc nghiệp vụ liên quan
 - BR-F15-07, BR-F15-08, BR-F15-09, BR-F15-12.
@@ -387,6 +397,10 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
     - **Given** Gói TIME riêng CN01 đang `ACTIVE` và một gói TIME toàn chuỗi đang `ACTIVE`; người nhận là hội viên `ACTIVE` thuộc CN02
     - **When** Nhân viên tạo chuyển nhượng từng gói cho hội viên CN02
     - **Then** Gói riêng CN01 bị từ chối `422` (*"Người nhận phải thuộc cùng chi nhánh với gói tập."*), gói toàn chuỗi tạo thành công `201`
+  - **AC-F15.4.1-11: Chặn hai chuyển nhượng chờ cùng loại cho cùng người nhận** (BR-F15-08)
+    - **Given** Người nhận đang có một yêu cầu chuyển nhượng `PENDING` cho gói cùng loại và cùng phạm vi chi nhánh
+    - **When** Nhân viên tạo thêm một yêu cầu chuyển nhượng khác cùng loại và cùng phạm vi chi nhánh cho chính người nhận đó
+    - **Then** Trả `422` *"Người nhận đang có yêu cầu chuyển nhượng chờ thanh toán cho gói cùng loại."*
 
 ---
 
@@ -443,7 +457,7 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
   - **AC-F15.5.1-04: Hoa hồng PT của gói nhận** (BR-F15-10)
     - **Given** Gói PT nhận chuyển nhượng, huấn luyện viên xác nhận một buổi
     - **When** Tính `commission_amount` (F9)
-    - **Then** Dùng dòng hóa đơn của gói gốc, tìm qua `membership_transfers` (ERD `pt_sessions.commission_amount`). Mã F9 hiện chưa làm (xem mục 6)
+    - **Then** Dùng dòng hóa đơn của gói gốc, truy ngược chuỗi `membership_transfers` (`status = COMPLETED`) trong `PtCommissionLookupRepository` (ERD `pt_sessions.commission_amount`)
   - **AC-F15.5.1-05: Hóa đơn phí tại quầy không tự hủy** (BR-F15-11)
     - **Given** Hóa đơn phí chuyển nhượng `PENDING`, `source = COUNTER`, đã quá `PENDING_INVOICE_TTL_DAYS` ngày
     - **When** Tác vụ tự hủy hóa đơn chờ (F7) chạy
@@ -492,16 +506,16 @@ Phòng tập không hoàn tiền khi hội viên đổi ý (BR-F5-14). Thay vào
 
 ## 4. Quy tắc áp dụng chung
 
-- **BR-F15-01:** Chỉ bảo lưu gói `ACTIVE`. Gói SESSION, PT có `remaining_sessions = 0` thì không bảo lưu. Kiểm cả lúc tạo và lúc duyệt ([Bản chốt phạm vi](../ban-chot-pham-vi.md) dòng 88; ADR 0005 mục 31).
+- **BR-F15-01:** Chỉ bảo lưu gói `ACTIVE`. Gói SESSION, PT có `remaining_sessions = 0` thì không bảo lưu; gói đang có yêu cầu chuyển nhượng `PENDING` cũng không bảo lưu (422). Kiểm cả lúc tạo và lúc duyệt ([Bản chốt phạm vi](../ban-chot-pham-vi.md) dòng 88; ADR 0005 mục 31).
 - **BR-F15-02:** Mỗi lần bảo lưu N ngày, N = `to_date − from_date + 1`, trong khoảng `FREEZE_MIN_DAYS`–`FREEZE_MAX_DAYS` (mặc định 7–30). `from_date` từ hôm nay (giờ Việt Nam) đến `end_date` của gói.
 - **BR-F15-03:** Mỗi gói bảo lưu tối đa `FREEZE_MAX_TIMES` lần (mặc định 2), đếm bằng `freeze_count` (tăng khi duyệt). Mỗi gói chỉ một bảo lưu tại một thời điểm: không tạo yêu cầu mới khi còn yêu cầu `PENDING` (409), hoặc yêu cầu `APPROVED` có `to_date ≥ hôm nay` (422).
 - **BR-F15-04:** Duyệt thì cộng N vào `end_date` của gói, và vào `start_date`, `end_date` của gói `UPCOMING` cùng loại, cùng phạm vi chi nhánh nối tiếp, trong cùng giao dịch (ADR 0005 mục 15). Gói ở `FROZEN` từ `from_date` đến hết `to_date`, sau đó về `ACTIVE`; riêng gói `SESSION` đã còn `0` buổi (`remaining_sessions = 0`) thì tác vụ nền bỏ qua không đóng băng.
 - **BR-F15-05:** Không bảo lưu khi hội viên còn `class_bookings` `BOOKED` hoặc `pt_sessions` `BOOKED` của gói rơi vào khoảng bảo lưu. Kiểm cả lúc tạo và lúc duyệt (chốt 01/12).
 - **BR-F15-06:** Kết thúc yêu cầu `APPROVED` có `from_date ≥ hôm nay` (chưa bắt đầu, hoặc bắt đầu đúng hôm nay): yêu cầu `CANCELLED`, `end_date` của gói và gói nối tiếp bớt đủ N ngày (trừ gói `SESSION` đã hết buổi thì không dời ngược gói nối tiếp), gói về `ACTIVE`. Kết thúc khi `from_date < hôm nay ≤ to_date`: `to_date` = hôm qua (luôn `≥ from_date`), `end_date` bớt số ngày chưa dùng (`to_date cũ − hôm nay + 1`), tương tự không dời ngược gói nối tiếp nếu gói `SESSION` đã hết buổi. Lần bảo lưu đã duyệt vẫn tính vào `freeze_count`. (trưởng nhóm chốt 01/12: trả lại ngày chưa dùng)
 - **BR-F15-07:** Chỉ chuyển nhượng gói `ACTIVE`, không có bảo lưu `PENDING` hoặc đang hiệu lực, còn ít nhất `TRANSFER_MIN_DAYS` ngày (`end_date − hôm nay + 1 ≥ TRANSFER_MIN_DAYS`, mặc định 30), gói SESSION, PT còn ít nhất 1 buổi, không còn lịch lớp chưa kết thúc (`end_at > now`, lọc theo chi nhánh của gói nếu gói riêng chi nhánh) hoặc buổi PT `BOOKED`, không có chuyển nhượng `PENDING` khác ([Bản chốt phạm vi](../ban-chot-pham-vi.md) dòng 89).
-- **BR-F15-08:** Người nhận phải có hồ sơ hội viên `ACTIVE`, khác người chuyển, thuộc cùng chi nhánh nếu gói chuyển là gói riêng một chi nhánh (gói toàn chuỗi không ràng buộc chi nhánh người nhận), và chưa có gói cùng loại, cùng phạm vi chi nhánh ở `ACTIVE`, `FROZEN`, `UPCOMING`, `PENDING` (giữ BR-F3-10). Chuyển nhượng do nhân viên tạo, không cần quản lý duyệt; `approved_by` ghi người tạo. (trưởng nhóm chốt 01/12)
+- **BR-F15-08:** Người nhận phải có hồ sơ hội viên `ACTIVE`, khác người chuyển, thuộc cùng chi nhánh nếu gói chuyển là gói riêng một chi nhánh (gói toàn chuỗi không ràng buộc chi nhánh người nhận), chưa có gói cùng loại, cùng phạm vi chi nhánh ở `ACTIVE`, `FROZEN`, `UPCOMING`, `PENDING` (giữ BR-F3-10), và chưa có yêu cầu chuyển nhượng `PENDING` khác cho gói cùng loại, cùng phạm vi chi nhánh. Chuyển nhượng do nhân viên tạo, không cần quản lý duyệt; `approved_by` ghi người tạo. (trưởng nhóm chốt 01/12)
 - **BR-F15-09:** Phí = `TRANSFER_FEE` đọc lúc tạo, server tính (S7). Hóa đơn phí không áp mã giảm giá F14 (`discount_amount = 0`); F14 từ chối mã trên hóa đơn có dòng `TRANSFER_FEE`. Hóa đơn phí chuyển nhượng không được hoàn tiền ở F5 (trả `422`). Hóa đơn phí bắt buộc gắn một hội viên ([Bản chốt phạm vi](../ban-chot-pham-vi.md) dòng 128); hóa đơn gắn với **người nhận**. (trưởng nhóm chốt 01/12)
-- **BR-F15-10:** Hóa đơn phí `PAID` thì, trong cùng giao dịch: kiểm lại BR-F15-07 về số buổi và lịch lớp/PT còn treo `BOOKED`; gói cũ `TRANSFERRED`; gói mới cho người nhận như bảng mục 3.5 F; chuyển nhượng `COMPLETED`. Hết buổi giữa chừng thì không nhận phí, hủy yêu cầu và hóa đơn; còn lịch `BOOKED` thì trả `422` yêu cầu hủy lịch trước và giữ hóa đơn `PENDING`.
+- **BR-F15-10:** Hóa đơn phí `PAID` thì, trong cùng giao dịch: kiểm lại BR-F15-07 về số buổi và lịch lớp/PT còn treo `BOOKED`; gói cũ `TRANSFERRED`; gói mới cho người nhận như bảng mục 5.3; chuyển nhượng `COMPLETED`. Hết buổi giữa chừng thì không nhận phí, hủy yêu cầu và hóa đơn; còn lịch `BOOKED` thì trả `422` yêu cầu hủy lịch trước và giữ hóa đơn `PENDING`.
 - **BR-F15-11:** Hóa đơn phí `CANCELLED` thì chuyển nhượng `CANCELLED`, gói cũ giữ nguyên. Người nhận ngừng hoạt động trước khi thu phí thì lễ tân hủy hóa đơn (UC-F15.5 A3). Hóa đơn phí lập tại quầy (`COUNTER`) không tự hủy theo `PENDING_INVOICE_TTL_DAYS` (tác vụ đó chỉ cho `MEMBER_PORTAL`, F7).
 - **BR-F15-12:** Lễ tân, quản lý chỉ thao tác gói có `branch_id` = chi nhánh mình, hoặc gói toàn chuỗi của hội viên có `home_branch_id` = chi nhánh mình. Ngoài phạm vi trả `404`. Chủ chuỗi xem mọi chi nhánh và chỉ được duyệt, từ chối, kết thúc bảo lưu sớm; chủ chuỗi tạo yêu cầu bảo lưu, tạo chuyển nhượng hoặc thu phí trả `403` (BR-F18-05, chốt lại 02/12). Chỉ quản lý, chủ chuỗi duyệt, từ chối, kết thúc bảo lưu sớm (S3).
 - **BR-F15-14:** Không đặt lớp nhóm hoặc buổi PT mới vào ngày nằm trong kỳ bảo lưu `APPROVED` của gói (kể cả kỳ chưa bắt đầu). F8, F9 kiểm khi đặt (mục 6).
@@ -626,8 +640,8 @@ Thứ tự ghi: gói cũ `TRANSFERRED` và flush **trước**, rồi mới lưu 
 - **F5:** gọi F15 khi thu tiền hoặc hủy hóa đơn có dòng `TRANSFER_FEE`.
 - **F3:** tác vụ nền 00:00; tác vụ bảo lưu (UC-F15.2 A2) chạy trước tác vụ `EXPIRED`.
 - **F4:** E5 đã xử lý gói `FROZEN`, không cần sửa.
-- **F8 (Gia Bảo), F9 (Trọng Việt):** thêm kiểm BR-F15-14 khi đặt lịch. Hiện cả hai chỉ kiểm gói `ACTIVE` lúc đặt (`ClassBookingService`, `PtSessionService`).
-- **F9 (Trọng Việt):** `PtCommissionLookupRepository` tìm dòng hóa đơn qua `memberships.invoice_item_id`; gói nhận chuyển nhượng có cột này rỗng nên hoa hồng sai. Cần tìm qua `membership_transfers` về gói gốc (AC-F15.5.1-04).
+- **F8 (Gia Bảo), F9 (Trọng Việt):** đã kiểm BR-F15-14 khi đặt lịch qua `MembershipFreezeQueryService` (`ClassBookingService`, `PtSessionService`).
+- **F9 (Trọng Việt):** `PtCommissionLookupRepository` đã truy ngược chuỗi `membership_transfers` (`status = COMPLETED`) để lấy dòng hóa đơn của gói gốc khi `memberships.invoice_item_id` rỗng (AC-F15.5.1-04).
 
 ---
 
@@ -664,8 +678,9 @@ CC không làm việc tại quầy (BR-F18-05, chốt lại 02/12): API 1, 6 và
 ```json
 {
   "id": 5, "membershipId": 12, "memberId": 30, "memberName": "Nguyễn Văn A", "packageName": "Gói 3 tháng",
-  "fromDate": "2026-12-10", "toDate": "2026-12-24", "days": 15, "reason": "Đi công tác",
-  "status": "PENDING", "requestedBy": 7, "requestedByName": "Lễ tân B", "createdAt": "2026-12-01T03:00:00Z"
+  "branchId": 1, "fromDate": "2026-12-10", "toDate": "2026-12-24", "days": 15, "reason": "Đi công tác",
+  "status": "PENDING", "requestedBy": 7, "requestedByName": "Lễ tân B",
+  "approvedBy": null, "decidedAt": null, "createdAt": "2026-12-01T03:00:00Z"
 }
 ```
 
@@ -710,7 +725,7 @@ Lỗi: `403`, `404`, `409`.
   "membershipStatus": "ACTIVE", "membershipEndDate": "2027-01-19" }
 ```
 
-Lỗi: `403` lễ tân với yêu cầu `APPROVED`; `404`; `409` đã `REJECTED`, `CANCELLED` hoặc đã qua `to_date`.
+Lỗi: `403` lễ tân với yêu cầu `APPROVED`; `404` (*"Yêu cầu bảo lưu không tồn tại trên hệ thống."* hoặc *"Gói tập không tồn tại trên hệ thống."* nếu ngoài chi nhánh); `409` đã `REJECTED`, `CANCELLED`, đã qua `to_date`, hoặc gói đã hết hạn / không còn ở `ACTIVE`, `FROZEN` (*"Gói tập đã hết hạn hoặc không còn hiệu lực."*).
 
 ### 7.5. Danh sách yêu cầu bảo lưu
 
@@ -732,12 +747,15 @@ Lỗi: `403` lễ tân với yêu cầu `APPROVED`; `404`; `409` đã `REJECTED`
 {
   "id": 3, "fromMembershipId": 12, "fromMemberId": 30, "fromMemberName": "Nguyễn Văn A",
   "toMemberId": 40, "toMemberName": "Trần Thị C", "packageName": "Gói 3 tháng",
-  "endDate": "2027-01-14", "remainingSessions": null,
-  "fee": 200000, "invoiceId": 88, "invoiceCode": "HD000088", "status": "PENDING"
+  "branchId": 1, "endDate": "2027-01-14",
+  "fee": 200000, "invoiceId": 88, "invoiceCode": "HD000088", "status": "PENDING",
+  "createdAt": "2026-12-01T03:00:00Z"
 }
 ```
 
-Lỗi: `400`; `401`; `403`; `404`; `409` đã có chuyển nhượng chờ; `422` (E5, xem spec UC-F15.4).
+> Lưu ý: `TransferDto` dùng `@JsonInclude(NON_NULL)`, nên với gói `TIME` phản hồi **không có** trường `remainingSessions` (chỉ trả với gói `SESSION`, `PT`), và chỉ có `toMembershipId` khi `status = COMPLETED`. So với bản nháp ban đầu, phản hồi trả thêm các trường `branchId` và `createdAt`.
+
+Lỗi: `400`; `401`; `403`; `404` (*"Gói tập không tồn tại trên hệ thống."* hoặc *"Hội viên nhận không tồn tại trên hệ thống."*); `409` đã có chuyển nhượng chờ; `422` (E5, xem spec UC-F15.4).
 
 ### 7.7. Danh sách chuyển nhượng
 
