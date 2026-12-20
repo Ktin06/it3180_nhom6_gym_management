@@ -182,7 +182,7 @@ F17 cũng là nơi liệt kê **những thay đổi S9 nào phải ghi** (mục 
 #### D. Luồng thay thế và ngoại lệ
 - **A1 – Không có dòng nào:** trả `200` với danh sách rỗng; giao diện hiện *"Không có nhật ký phù hợp với bộ lọc."*
 - **A2 – Quản lý chọn chi nhánh khác:** quản lý gửi bộ lọc chi nhánh khác chi nhánh mình. Hệ thống bỏ qua bộ lọc đó và vẫn chỉ trả dòng của chi nhánh mình (không lộ việc chi nhánh kia có dữ liệu hay không).
-- **E1 – 400:** sai định dạng ngày; từ ngày sau đến ngày; khoảng ngày dài hơn 31 ngày; `size` ngoài 1–100; `page` âm. Thông báo: *"Khoảng thời gian không hợp lệ."* hoặc lỗi theo từng trường.
+- **E1 – 400:** sai định dạng ngày; từ ngày sau đến ngày; khoảng ngày dài hơn 31 ngày; `size` ngoài 1–100; `page` âm. Backend trả *"Khoảng thời gian không hợp lệ."* hoặc lỗi theo từng trường; giao diện báo *"Ngày kết thúc không được trước ngày bắt đầu."* và *"Khoảng ngày tối đa 31 ngày."*
 - **E2 – 401/403:** chưa đăng nhập (401); vai trò lễ tân, huấn luyện viên, hội viên (403): *"Bạn không có quyền thực hiện thao tác này."*
 
 #### E. Quy tắc nghiệp vụ liên quan
@@ -342,7 +342,7 @@ F17 cũng là nơi liệt kê **những thay đổi S9 nào phải ghi** (mục 
 
   Ba dòng "hạn chế đã biết" ghi vào báo cáo cuối kỳ; không mở issue trong Sprint 3.
 
-  **c. Chức năng Sprint 3 phải ghi qua `AuditLogService` ngay từ đầu:** F11 thanh lý thiết bị (BR-F11-12); F15 duyệt, từ chối, kết thúc sớm bảo lưu, hoàn tất chuyển nhượng (BR-F15-13); F13 sửa lương cứng, tỷ lệ hoa hồng (kế hoạch Sprint 3 mục 10.1); F12 đổi giá bán sản phẩm, điều chỉnh kho; F14 tạo, sửa, ngừng mã giảm giá (giá); F18 gán hoặc đổi chi nhánh, vai trò của nhân viên (phân quyền). SRS của F12, F14, F18 phải có BR trỏ về BR-F17-04.
+  **c. Chức năng Sprint 3 ghi qua `AuditLogService`:** F11 thanh lý thiết bị (BR-F11-12); F15 duyệt, từ chối, kết thúc sớm bảo lưu, hoàn tất chuyển nhượng (BR-F15-13); F13 bỏ ca (`DELETE`, bảng `shifts`) và sửa lương cứng, tỷ lệ hoa hồng (`UPDATE`, bảng `staff`); F12 đổi giá bán sản phẩm, điều chỉnh kho; F14 tạo, sửa, ngừng mã giảm giá (giá); F18 quản lý chi nhánh (tạo, sửa, ngừng hoạt động, mở lại). SRS của F12, F14, F18 có BR trỏ về BR-F17-04.
 
   **Không ghi:** đăng nhập, đổi mật khẩu, đọc dữ liệu, thao tác thường ngày đã có cột người làm riêng (check-in có `checkins.created_by`, thu tiền có `payments.received_by`).
 - **BR-F17-05:** Không bao giờ ghi vào `old_value`, `new_value` các khóa: `password`, `passwordHash`, `token`, `refreshToken`, `resetToken` (không phân biệt hoa thường). `AuditLogService` tự bỏ các khóa này, kể cả khi chức năng gọi lỡ truyền vào.
@@ -406,36 +406,19 @@ Danh sách `entity` sẽ xuất hiện, để giao diện có nhãn (research R1
 | `pt_sessions` | `CANCEL`, `CONFIRM`, `NO_SHOW` | F9 | Buổi PT: Hủy, Xác nhận, Ghi vắng |
 | `trainer_availabilities` | `DELETE` | F9 | Khung giờ rảnh: Xóa |
 | `workout_logs` | `CREATE` | F9 | Nhật ký tập: Tạo |
-| `equipment` | do F11 đặt (research F11 R9 chưa nêu tên `action`) | F11 | thêm nhãn khi Gia Bảo chốt tên |
-| `memberships`, `membership_freezes`, `membership_transfers` | do F15 đặt theo BR-F17-08 (spec F15 chưa đặt tên) | F15 | thêm nhãn khi Hùng Lân chốt tên |
-| `staff` | `UPDATE` (đề xuất) | F13 | Nhân viên: Sửa |
-| `products`, `inventories`, `promotions`, `branches` | theo SRS F12, F14, F18 | F12, F14, F18 | thêm khi các SRS đó xong |
+| `equipment` | `RETIRE` | F11 | Thiết bị: Ngừng sử dụng |
+| `memberships`, `membership_freezes`, `membership_transfers` | `APPROVE`, `REJECT`, `CANCEL`, `EARLY_END`, `COMPLETE` | F15 | Gói hội viên, Bảo lưu gói, Chuyển nhượng gói |
+| `staff`, `shifts` | `UPDATE`, `DELETE` | F13 | Nhân viên: Sửa lương; Ca làm: Bỏ ca |
+| `products`, `inventories`, `promotions`, `branches` | `CREATE`, `UPDATE`, `DEACTIVATE`, `ACTIVATE`, `ADJUST_STOCK` | F12, F14, F18 | Sản phẩm, Tồn kho, Khuyến mãi, Chi nhánh |
 
 Tên `action` của F11, F13, F15 lấy theo spec/plan của các chức năng đó; bảng này chỉ để làm nhãn, không bắt buộc chức năng khác.
 
-### 5.3. Đối tượng `AuditLog` (entity Java)
-
-| Thuộc tính | Cột | Kiểu Java |
-| --- | --- | --- |
-| `id` | `id` | `Long` |
-| `userId` | `user_id` | `Long` |
-| `branchId` | `branch_id` | `Long` |
-| `action` | `action` | `String` |
-| `entity` | `entity` | `String` |
-| `entityId` | `entity_id` | `Long` |
-| `oldValue` | `old_value` | `Map<String, Object>`, `@JdbcTypeCode(SqlTypes.JSON)` |
-| `newValue` | `new_value` | `Map<String, Object>`, `@JdbcTypeCode(SqlTypes.JSON)` |
-| `ip` | `ip` | `String` |
-| `createdAt`, `updatedAt` | | kế thừa `BaseEntity` |
-
-Không có setter công khai sau khi tạo (BR-F17-01): chỉ một hàm tạo tĩnh `AuditLog.of(...)`.
-
-### 5.4. Kiểm tra dữ liệu (validation)
+### 5.3. Kiểm tra dữ liệu (validation)
 
 | Trường | Quy tắc | Lỗi |
 | --- | --- | --- |
 | `record(action, …)` | `action`, `entity` khác rỗng, tối đa 50 ký tự | Lỗi lập trình `IllegalArgumentException`, thao tác chính bị hủy (spec E1) |
-| `fromDate`, `toDate` (API) | Định dạng `yyyy-MM-dd`; `fromDate ≤ toDate`; `toDate − fromDate + 1 ≤ 31` | 400 *"Khoảng thời gian không hợp lệ."* |
+| `fromDate`, `toDate` (API / UI) | Định dạng `yyyy-MM-dd`; `fromDate ≤ toDate`; `toDate − fromDate + 1 ≤ 31` | API: 400 *"Khoảng thời gian không hợp lệ."*; UI: *"Ngày kết thúc không được trước ngày bắt đầu."* / *"Khoảng ngày tối đa 31 ngày."* |
 | Chỉ gửi một trong hai ngày | Thiếu `fromDate` thì `fromDate = toDate − 6`; thiếu `toDate` thì `toDate = hôm nay` | — |
 | `userId`, `branchId` | Số dương | 400 |
 | `entity`, `action` | Tối đa 50 ký tự | 400 |
