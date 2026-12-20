@@ -14,5 +14,5 @@ import vn.edu.hust.nhom6.gym.feature.invoice.entity.InvoiceStatus;
 public record InvoiceDetailDto(Long id, String code, Long branchId, Long memberId, String memberCode,
         String memberName, String memberPhone, Long createdBy, InvoiceSource source, String promotionCode,
         int subtotal, int discount, int total, InvoiceStatus status, OffsetDateTime paidAt, Long refundedBy,
-        OffsetDateTime refundedAt, String refundReason, OffsetDateTime createdAt, OffsetDateTime updatedAt,
-        List<InvoiceItemDto> items, List<InvoicePaymentDto> payments) { }
+        String refundedByName, OffsetDateTime refundedAt, String refundReason, OffsetDateTime createdAt,
+        OffsetDateTime updatedAt, List<InvoiceItemDto> items, List<InvoicePaymentDto> payments) { }
