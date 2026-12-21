@@ -110,6 +110,7 @@ const QUOTE = /["'`]/;
 
 // Vị trí ngay sau khoảng trắng và chú thích, tính từ i.
 function skipBlank(text, i) {
+  if (i >= text.length) return text.length; // lastIndex vượt cuối chuỗi thì regex sticky trả về 0, gây quét lại từ đầu
   const re = /(?:\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/)*/y;
   re.lastIndex = i;
   re.exec(text);
@@ -121,7 +122,40 @@ function skipString(text, i) {
   const quote = text.startsWith('"""', i) ? '"""' : text[i];
   let j = i + quote.length;
   while (j < text.length && !text.startsWith(quote, j)) j += text[j] === '\\' ? 2 : 1;
-  return j + quote.length;
+  return Math.min(j + quote.length, text.length);
+}
+
+// text[i] là '/': có phải mở một regex literal của JS/TS không (như /^[A-Z']+$/i)? Đúng khi ký tự có nghĩa đứng
+// trước là toán tử, dấu mở ngoặc, dấu phẩy… hoặc từ khóa như return; sau tên biến, số, ) hay ] thì là phép chia.
+// Không tính dấu < vì </p> là thẻ đóng JSX, không phải regex.
+function isRegexStart(text, i) {
+  if (text[i] !== '/' || text[i + 1] === '/' || text[i + 1] === '*') return false;
+  let k = i - 1;
+  while (k >= 0 && /\s/.test(text[k])) k--;
+  if (k < 0) return true;
+  if (/[(,=:[!&|?{};+\-*%>~^]/.test(text[k])) return true;
+  const word = /[\w$]+$/.exec(text.slice(Math.max(0, k - 10), k + 1));
+  return Boolean(word && /^(return|typeof|case|in|of|void|delete|throw|new|await|yield)$/.test(word[0]));
+}
+
+// text[i] mở một regex literal: trả vị trí ngay sau cờ (g, i, …). Dấu / trong [...] không kết thúc regex.
+// Tới cuối dòng mà chưa gặp / đóng thì dừng ở đó, không đọc cờ: có thể đó là phép chia bị đoán nhầm.
+function skipRegex(text, i) {
+  let j = i + 1;
+  let inClass = false;
+  while (j < text.length && text[j] !== '\n') {
+    if (text[j] === '\\') j += 2;
+    else {
+      if (text[j] === '[') inClass = true;
+      else if (text[j] === ']') inClass = false;
+      else if (text[j] === '/' && !inClass) break;
+      j++;
+    }
+  }
+  if (text[j] !== '/') return j;
+  j++;
+  while (j < text.length && /[a-z]/i.test(text[j])) j++;
+  return j;
 }
 
 // text[i] là dấu mở: trả vị trí ngay sau dấu đóng tương ứng. Dấu ngoặc nằm trong chuỗi và chú thích không tính,
@@ -132,6 +166,7 @@ function skipBalanced(text, i, open, close) {
     const next = skipBlank(text, i);
     if (next > i) i = next;
     else if (QUOTE.test(text[i])) i = skipString(text, i);
+    else if (isRegexStart(text, i)) i = skipRegex(text, i);
     else {
       if (text[i] === open) depth++;
       else if (text[i] === close && text[i - 1] !== '=' && --depth === 0) return i + 1;
@@ -139,6 +174,23 @@ function skipBalanced(text, i, open, close) {
     }
   }
   return i;
+}
+
+// Nội dung các chuỗi "…" (kể cả khối """…""") nằm giữa from và to, bỏ qua chú thích: dùng cho @DisplayName("a" + "b").
+function stringsBetween(text, from, to) {
+  const out = [];
+  let i = from;
+  while (i < to) {
+    const next = skipBlank(text, i);
+    if (next > i) { i = next; continue; }
+    if (text[i] === '"') {
+      const q = text.startsWith('"""', i) ? 3 : 1;
+      const end = skipString(text, i);
+      out.push(text.slice(i + q, end - q));
+      i = end;
+    } else i++;
+  }
+  return out;
 }
 
 // Các phương thức kiểm thử JUnit trong một file: [{name, label}], label là nội dung @DisplayName (rỗng nếu không có).
@@ -162,7 +214,7 @@ function javaTests(text) {
       if (text[open] === '(') {
         i = skipBalanced(text, open, '(', ')');
         if (name === 'DisplayName') {
-          label = [...text.slice(open, i).matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((x) => x[1]).join('');
+          label = stringsBetween(text, open + 1, i - 1).join('');
         }
       }
       continue;
@@ -202,6 +254,7 @@ function vitestTests(text) {
       continue;
     }
     if (QUOTE.test(text[i])) i = skipString(text, i);
+    else if (isRegexStart(text, i)) i = skipRegex(text, i);
     else {
       word.lastIndex = i;
       i = word.exec(text) ? word.lastIndex : i + 1;
@@ -398,6 +451,9 @@ function build() {
     summary: `${tot.uc} UC, ${tot.us} US, ${tot.ac} AC (${tot.ok} có TC, ${tot.ac - tot.ok} chưa có), ${tot.tc} TC, ${untaggedTotal} kiểm thử chưa gắn mã; lỗi: ${orphans.length} TC trỏ sai, ${duplicates.length} AC trùng, ${usWithoutUc.length} US lạc; cảnh báo: ${shared.length} mã TC trùng`,
   };
 }
+
+module.exports = { javaTests, vitestTests };
+if (require.main !== module) return;
 
 const result = build();
 for (const w of result.warnings) console.warn(w);
