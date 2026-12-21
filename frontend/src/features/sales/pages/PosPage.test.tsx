@@ -247,7 +247,7 @@ describe('màn hình bán hàng tại quầy M-12b (F12)', () => {
     expect(screen.getByRole('button', { name: 'Thu tiền' })).toBeInTheDocument()
   })
 
-  it('TC-F12.5.1-09b, TC-F12.6.1-01b: áp và gỡ mã giảm giá qua M-14b, thu tiền xong làm mới tồn và xóa giỏ', async () => {
+  it('TC-F12.5.1-09b, TC-F12.6.1-01e: áp và gỡ mã giảm giá qua M-14b, thu tiền xong làm mới tồn và xóa giỏ', async () => {
     const user = userEvent.setup()
     const postSpy = vi.spyOn(http, 'post').mockResolvedValue({ data: PROMO_APPLIED_DATA })
     const deleteSpy = vi.spyOn(http, 'delete').mockResolvedValue({ data: PROMO_REMOVED_DATA })

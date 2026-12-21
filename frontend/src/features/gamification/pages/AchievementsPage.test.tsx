@@ -139,7 +139,7 @@ describe('Thành tích của hội viên (F19, M-19)', () => {
     expect(screen.getByText('—')).toBeVisible()
   })
 
-  it('TC-F19.2.1-01c: hiện dòng Ngày tập gần nhất khi có lastCheckinDate', async () => {
+  it('TC-F19.2.1-01d: hiện dòng Ngày tập gần nhất khi có lastCheckinDate', async () => {
     vi.mocked(gamificationApi.achievements).mockResolvedValue({
       ...achievements,
       lastCheckinDate: '2026-12-06',

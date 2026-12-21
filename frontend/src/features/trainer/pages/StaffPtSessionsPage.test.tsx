@@ -136,7 +136,7 @@ afterEach(() => {
 })
 
 describe('quản lý buổi PT tại quầy và buổi quá hạn M-06 (F9)', () => {
-  it('TC-F9.7.1-13b, TC-F9.7.1-04b, TC-F9.3.1-12b: lễ tân xem buổi PT của hội viên, hủy hộ không cần lý do, ẩn tab quá hạn và hiện lỗi hủy sát giờ', async () => {
+  it('TC-F9.7.1-13d, TC-F9.7.1-04c, TC-F9.3.1-12b: lễ tân xem buổi PT của hội viên, hủy hộ không cần lý do, ẩn tab quá hạn và hiện lỗi hủy sát giờ', async () => {
     const user = userEvent.setup()
     const api = makeGateway({
       cancelPtSession: vi
@@ -169,7 +169,7 @@ describe('quản lý buổi PT tại quầy và buổi quá hạn M-06 (F9)', ()
     ).toBeInTheDocument()
   })
 
-  it('TC-F9.7.1-05b, TC-F9.7.1-06b: quản lý chi nhánh hủy hộ bắt buộc nhập lý do và gửi kèm lý do', async () => {
+  it('TC-F9.7.1-05b, TC-F9.7.1-06d: quản lý chi nhánh hủy hộ bắt buộc nhập lý do và gửi kèm lý do', async () => {
     const user = userEvent.setup()
     const api = makeGateway()
     renderPage('BRANCH_MANAGER', api)
@@ -194,7 +194,7 @@ describe('quản lý buổi PT tại quầy và buổi quá hạn M-06 (F9)', ()
     expect(await screen.findByText(/Đã hủy buổi PT/)).toBeInTheDocument()
   })
 
-  it('TC-F9.3.1-11b, TC-F9.3.1-01b, TC-F9.3.1-08b: quản lý mở tab Buổi PT chưa xác nhận và bấm Đã diễn ra / Hội viên vắng', async () => {
+  it('TC-F9.3.1-11c, TC-F9.3.1-01d, TC-F9.3.1-08f: quản lý mở tab Buổi PT chưa xác nhận và bấm Đã diễn ra / Hội viên vắng', async () => {
     const user = userEvent.setup()
     const listOverdue = vi
       .fn()

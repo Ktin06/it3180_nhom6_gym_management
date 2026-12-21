@@ -334,7 +334,7 @@ it('TC-F14.2.1-05b: quản lý chỉ xem mã toàn chuỗi, chủ chuỗi có th
   expect(within(row).getByRole('button', { name: 'Mở lại' })).toBeEnabled()
 })
 
-it('TC-F14.3.1-02b, TC-F14.3.1-03b, TC-F18.4.1-01d: báo trạng thái API và lọc mã trong chi nhánh đã chọn', async () => {
+it('TC-F14.3.1-02d, TC-F14.3.1-03b, TC-F18.4.1-01d: báo trạng thái API và lọc mã trong chi nhánh đã chọn', async () => {
   const all = [
     percent,
     chain,

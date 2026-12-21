@@ -546,7 +546,7 @@ describe('CheckinPage (F4 – S2-11.3)', () => {
     await waitFor(() => expect(history).toHaveBeenCalledWith(expect.objectContaining({ page: 1 })))
   })
 
-  it('TC-F4.1.1-06b: S3 – route /checkins và menu Check-in (F4) chỉ mở cho RECEPTIONIST và BRANCH_MANAGER', () => {
+  it('TC-F4.1.1-06c: S3 – route /checkins và menu Check-in (F4) chỉ mở cho RECEPTIONIST và BRANCH_MANAGER', () => {
     expect(canOpen('RECEPTIONIST', '/checkins')).toBe(true)
     expect(canOpen('BRANCH_MANAGER', '/checkins')).toBe(true)
     expect(canOpen('SUPER_ADMIN', '/checkins')).toBe(false)

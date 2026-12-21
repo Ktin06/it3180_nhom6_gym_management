@@ -31,7 +31,7 @@ describe('form thêm và sửa gói tập F3', () => {
   it.each([
     ['chain', null],
     ['2', 2],
-  ])('TC-F18.6.1-01b: chủ chuỗi tạo gói trong phạm vi %s', async (scope, branchId) => {
+  ])('TC-F18.6.1-01d: chủ chuỗi tạo gói trong phạm vi %s', async (scope, branchId) => {
     const api = createMockPackagesApi()
     const create = vi.spyOn(api, 'create')
     render(

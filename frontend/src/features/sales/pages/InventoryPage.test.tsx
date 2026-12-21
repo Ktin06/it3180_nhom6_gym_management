@@ -105,7 +105,7 @@ describe('màn hình quản lý kho M-12a (F12)', () => {
     expect(listSpy).not.toHaveBeenCalled()
   })
 
-  it('TC-F12.4.1-01b: hiển thị đúng nhãn tình trạng Còn hàng, Sắp hết, Hết hàng và Ngừng bán', async () => {
+  it('TC-F12.4.1-01d: hiển thị đúng nhãn tình trạng Còn hàng, Sắp hết, Hết hàng và Ngừng bán', async () => {
     renderInventoryPage('BRANCH_MANAGER')
 
     expect(await screen.findByText('NUOC-SUOI-500')).toBeInTheDocument()

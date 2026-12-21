@@ -165,35 +165,42 @@ describe('đặt và hủy lớp hộ tại quầy M-05 (F8)', () => {
     expect(screen.getByRole('button', { name: 'Hủy hộ Yoga Buổi Sáng' })).toBeInTheDocument()
   })
 
-  it.each([
-    [
-      'TC-F8.1.1-02c',
+  async function expectBookingError(status: number, detail: string) {
+    const user = userEvent.setup()
+    const api = makeGateway({
+      bookForMember: vi.fn().mockRejectedValue(problemError(status, detail)),
+    })
+    renderPage('RECEPTIONIST', api)
+
+    await screen.findByText('Yoga Buổi Sáng')
+    await user.type(screen.getByLabelText('Tìm hội viên'), '0912345678')
+    await user.click(screen.getByRole('button', { name: 'Tìm hội viên' }))
+    await user.click(await screen.findByRole('button', { name: 'Chọn Nguyễn Minh Anh' }))
+    await user.click(screen.getByRole('button', { name: 'Đặt hộ Yoga Buổi Sáng' }))
+
+    expect(await screen.findByText(detail)).toBeInTheDocument()
+  }
+
+  it('TC-F8.1.1-02c: hiển thị lỗi khi đặt hộ hội viên không có gói hợp lệ', async () => {
+    await expectBookingError(
       422,
       'Hội viên cần gói TIME đang ACTIVE, dùng được tại chi nhánh và còn hiệu lực ngày học.',
-    ],
-    ['TC-F8.1.1-03e', 409, 'Lớp đã đủ chỗ'],
-    ['TC-F8.1.1-05b', 409, 'Hội viên đã có lịch trùng giờ. Hãy hủy buổi kia trước.'],
-    ['TC-F8.1.1-09b', 422, 'Hội viên đang bị khóa đặt lớp.'],
-  ])(
-    '%s: hiển thị nguyên văn lỗi tiếng Việt từ backend khi đặt hộ bị từ chối',
-    async (_tc, status, detail) => {
-      const user = userEvent.setup()
-      const api = makeGateway({
-        bookForMember: vi.fn().mockRejectedValue(problemError(status, detail)),
-      })
-      renderPage('RECEPTIONIST', api)
+    )
+  })
 
-      await screen.findByText('Yoga Buổi Sáng')
-      await user.type(screen.getByLabelText('Tìm hội viên'), '0912345678')
-      await user.click(screen.getByRole('button', { name: 'Tìm hội viên' }))
-      await user.click(await screen.findByRole('button', { name: 'Chọn Nguyễn Minh Anh' }))
-      await user.click(screen.getByRole('button', { name: 'Đặt hộ Yoga Buổi Sáng' }))
+  it('TC-F8.1.1-03e: hiển thị lỗi khi đặt hộ vào lớp đã đủ chỗ', async () => {
+    await expectBookingError(409, 'Lớp đã đủ chỗ')
+  })
 
-      expect(await screen.findByText(detail)).toBeInTheDocument()
-    },
-  )
+  it('TC-F8.1.1-05c: hiển thị lỗi khi đặt hộ trùng giờ', async () => {
+    await expectBookingError(409, 'Hội viên đã có lịch trùng giờ. Hãy hủy buổi kia trước.')
+  })
 
-  it('TC-F8.3.1-01b, TC-F8.3.1-02b, TC-F8.3.1-08b: tra cứu trước rồi mới hủy theo mã với Popconfirm, cập nhật lại thẻ buổi lớp', async () => {
+  it('TC-F8.1.1-02d: hiển thị lỗi khi đặt hộ hội viên đang bị khóa đặt lớp', async () => {
+    await expectBookingError(422, 'Hội viên đang bị khóa đặt lớp.')
+  })
+
+  it('TC-F8.3.1-01c, TC-F8.3.1-02b, TC-F8.3.1-08b: tra cứu trước rồi mới hủy theo mã với Popconfirm, cập nhật lại thẻ buổi lớp', async () => {
     const user = userEvent.setup()
     const api = makeGateway({
       cancelBooking: vi
@@ -235,7 +242,7 @@ describe('đặt và hủy lớp hộ tại quầy M-05 (F8)', () => {
     expect(screen.getByRole('button', { name: 'Đặt hộ Yoga Buổi Sáng' })).toBeInTheDocument()
   })
 
-  it('TC-F8.1.1-09b: quản lý chi nhánh thấy nút Đặt hộ bị khóa cùng lưu ý quyền', async () => {
+  it('TC-F8.1.1-09c: quản lý chi nhánh thấy nút Đặt hộ bị khóa cùng lưu ý quyền', async () => {
     const user = userEvent.setup()
     const api = makeGateway()
     renderPage('BRANCH_MANAGER', api)

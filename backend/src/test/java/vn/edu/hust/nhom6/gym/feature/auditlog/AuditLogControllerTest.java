@@ -129,6 +129,11 @@ class AuditLogControllerTest {
 
         mvc.perform(get("/api/v1/audit-logs")
                 .header(HttpHeaders.AUTHORIZATION, ownerToken)
+                .param("size", "0"))
+            .andExpect(status().isBadRequest());
+
+        mvc.perform(get("/api/v1/audit-logs")
+                .header(HttpHeaders.AUTHORIZATION, ownerToken)
                 .param("page", "-1"))
             .andExpect(status().isBadRequest());
 
