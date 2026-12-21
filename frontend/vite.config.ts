@@ -19,5 +19,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // Trang lớn render chậm khi cả bộ chạy song song trên máy nhiều luồng (#487 MOC-01).
+    testTimeout: 15000,
   },
 })
