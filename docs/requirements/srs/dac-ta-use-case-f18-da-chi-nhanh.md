@@ -940,7 +940,7 @@ public boolean canServeVisitingMemberAt(Long memberId, Long branchId)
 
 ### 8.2. Giả định cần người duyệt xác nhận
 
-> **Trưởng nhóm xác nhận 02/12:** đồng ý mọi giả định dưới đây. Các giả định này nay là quy tắc của chức năng; khi ghép SRS giữ nguyên mục này.
+> **Trưởng nhóm xác nhận 02/12:** đồng ý mọi giả định dưới đây. Các giả định này nay là quy tắc của chức năng.
 
 - **A1:** Dữ liệu mẫu S3-13 có ít nhất `CN01`, `CN02` `ACTIVE`, mỗi chi nhánh đủ một quản lý, một lễ tân, một huấn luyện viên, và vài hội viên có gói toàn chuỗi (kế hoạch Sprint 3 mục 6 đã có "cả hai chi nhánh").
 - **A2:** Chi nhánh mặc định là chi nhánh mã `CN01` (`BranchLookupService.DEFAULT_BRANCH_CODE`), không có cột riêng đánh dấu mặc định.
