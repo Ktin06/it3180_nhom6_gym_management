@@ -33,6 +33,23 @@ const half = total / 2; it('TC-F1.1.1-01b: sau phép chia', () => {})`;
   assert.deepEqual(labels(vitestTests(src)), ['TC-F1.1.1-01a: sau regex', 'TC-F1.1.1-01b: sau phép chia']);
 });
 
+test('Vitest: chú thích trước regex không che các kiểm thử ở những dòng sau', () => {
+  for (const comment of ['/* họ */', '// họ\n', '/* họ */ // cho phép dấu nháy\n']) {
+    const src = `const validName = ${comment} /^[A-Z']+$/i
+it('TC-F1.1.1-01a: tên hợp lệ', () => {})
+test('TC-F1.1.1-01b: tên không hợp lệ', () => {})`;
+    assert.deepEqual(labels(vitestTests(src)), [
+      'TC-F1.1.1-01a: tên hợp lệ', 'TC-F1.1.1-01b: tên không hợp lệ',
+    ], comment);
+  }
+});
+
+test('Vitest: phân biệt regex và phép chia sau chú thích trong bảng it.each', () => {
+  const src = `it.each([[/* mẫu */ /[)']/, total /* chia đôi */ / 2]])('TC-F1.1.1-01a: bảng dữ liệu', () => {})
+it('TC-F1.1.1-01b: sau bảng', () => {})`;
+  assert.deepEqual(labels(vitestTests(src)), ['TC-F1.1.1-01a: bảng dữ liệu', 'TC-F1.1.1-01b: sau bảng']);
+});
+
 test('Vitest: thẻ đóng JSX và phép chia ở cuối dòng không che kiểm thử', () => {
   const src = `render(<p>Tên</p>); it('TC-F1.1.1-01a: sau JSX', () => {})
 const n = i++ / 2
