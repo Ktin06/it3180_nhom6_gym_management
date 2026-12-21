@@ -846,7 +846,7 @@ Lỗi: `401`, `403`, `404`.
 
 ### 8.2. Giả định cần người duyệt xác nhận
 
-> **Trưởng nhóm xác nhận 02/12:** đồng ý mọi giả định dưới đây (giả định 5 kèm điều kiện ghi ở cuối dòng). Các giả định này nay là quy tắc của chức năng; khi ghép SRS giữ nguyên mục này.
+> **Trưởng nhóm xác nhận 02/12:** đồng ý mọi giả định dưới đây (giả định 5 kèm điều kiện ghi ở cuối dòng). Các giả định này nay là quy tắc của chức năng.
 
 1. Báo hỏng đổi thiết bị sang `BROKEN` ngay, không chờ quản lý xác nhận.
 2. Không thanh lý khi còn phiếu mở: máy không sửa được thì quản lý hoàn tất phiếu (ghi chi phí kiểm tra nếu có) rồi thanh lý.

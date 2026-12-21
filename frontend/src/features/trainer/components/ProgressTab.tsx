@@ -1,7 +1,7 @@
 import { Alert, Button, Card, Empty, Input, Skeleton, Space, Typography } from 'antd'
 import { useCallback, useState } from 'react'
 import { useRemoteQuery } from '../../../services/use-remote-query'
-import { trainerApiDetailMessage } from '../api/trainer-api'
+import { trainerApiDetailMessage, trainerApiFieldErrors } from '../api/trainer-api'
 import { formatVnDate } from '../trainer-time'
 import type { ProgressQuery, TrainerStudentsGateway } from '../types/trainer'
 
@@ -50,6 +50,8 @@ export function ProgressTab({ memberId, api }: ProgressTabProps) {
   }
 
   const data = progressQuery.data
+  const fieldErrors = trainerApiFieldErrors(progressQuery.error)
+  const hasDateError = Boolean(fieldErrors.from || fieldErrors.to)
   const weightPoints = (data?.bodyMetrics ?? []).filter((m) => m.weight !== null)
   const maxBodyWeight = weightPoints.reduce((max, item) => Math.max(max, item.weight ?? 0), 0)
 
@@ -72,8 +74,10 @@ export function ProgressTab({ memberId, api }: ProgressTabProps) {
               id={`progress-from-${memberId}`}
               type="date"
               value={fromInput}
+              status={fieldErrors.from ? 'error' : undefined}
               onChange={(e) => setFromInput(e.target.value)}
             />
+            {fieldErrors.from && <div className="trainer-field-error">{fieldErrors.from}</div>}
           </div>
           <div className="feature-filter">
             <label htmlFor={`progress-to-${memberId}`}>Đến ngày</label>
@@ -81,8 +85,10 @@ export function ProgressTab({ memberId, api }: ProgressTabProps) {
               id={`progress-to-${memberId}`}
               type="date"
               value={toInput}
+              status={fieldErrors.to ? 'error' : undefined}
               onChange={(e) => setToInput(e.target.value)}
             />
+            {fieldErrors.to && <div className="trainer-field-error">{fieldErrors.to}</div>}
           </div>
           <Space wrap>
             <Button type="primary" onClick={applyFilter}>
@@ -104,7 +110,7 @@ export function ProgressTab({ memberId, api }: ProgressTabProps) {
         </Card>
       )}
 
-      {Boolean(progressQuery.error) && (
+      {Boolean(progressQuery.error) && !hasDateError && (
         <Alert
           type="error"
           showIcon

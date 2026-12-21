@@ -333,6 +333,39 @@ describe('TrainerStudentsPage (Học viên, giáo án, nhật ký, chỉ số, t
       await screen.findByText('Bạn chỉ thao tác được với học viên mình dạy.'),
     ).toBeInTheDocument()
   })
+  it('TC-F9.6.1-05b: khoảng ngày ngược hoặc quá dài hiện lỗi 400 dưới đúng ô ngày, sửa lại thì hết lỗi', async () => {
+    const user = userEvent.setup()
+    const reversed = 'Ngày bắt đầu không được sau ngày kết thúc.'
+    const tooLong = 'Khoảng thời gian xem tiến độ tối đa 366 ngày.'
+    const getProgress = vi
+      .fn<TrainerStudentsGateway['getProgress']>()
+      .mockResolvedValueOnce(makeProgress())
+      .mockRejectedValueOnce(axiosProblem(400, reversed, { from: reversed }))
+      .mockRejectedValueOnce(axiosProblem(400, tooLong, { to: tooLong }))
+      .mockResolvedValue(makeProgress())
+    renderStudentsPage(makeGateway({ getProgress }))
+    await screen.findByRole('button', { name: /Nguyễn Văn An/i })
+    await user.click(screen.getByRole('tab', { name: 'Tiến độ' }))
+    const panel = await screen.findByRole('tabpanel', { name: 'Tiến độ' })
+    const from = within(panel).getByLabelText('Từ ngày')
+    const to = within(panel).getByLabelText('Đến ngày')
+    const submit = within(panel).getByRole('button', { name: 'Xem tiến độ' })
+
+    await user.type(from, '2026-12-20')
+    await user.type(to, '2026-12-01')
+    await user.click(submit)
+    expect(await within(panel).findByText(reversed)).toBe(from.nextElementSibling)
+    expect(within(panel).queryByRole('alert')).not.toBeInTheDocument()
+
+    await user.click(submit)
+    expect(await within(panel).findByText(tooLong)).toBe(to.nextElementSibling)
+    expect(within(panel).queryByText(reversed)).not.toBeInTheDocument()
+
+    await user.click(submit)
+    await waitFor(() => expect(within(panel).queryByText(tooLong)).not.toBeInTheDocument())
+    expect(getProgress).toHaveBeenCalledTimes(4)
+  })
+
   it('TC-F9.5.1-03e: mở trang không truyền now thì chỉ tải lịch buổi PT một lần, không gọi API lặp vô hạn', async () => {
     const getScheduleMock = vi.fn(async () => makeSchedule())
     const api = makeGateway({ getSchedule: getScheduleMock })

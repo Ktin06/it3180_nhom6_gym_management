@@ -627,7 +627,7 @@ BR-F13-01, BR-F13-12, BR-F13-13, BR-F13-14, BR-F13-15, BR-F13-16, BR-F13-17.
 ## 5. Bảng dữ liệu liên quan
 
 Nguồn: `erd-v2.dbml` nhóm 7 (Nhân sự), migration `V7_01`–`V7_04`. **Một migration mới**: thêm `shifts.deleted_at` (research R1).
-File này là **mục F** của SRS; khi xuất SRS, mỗi bảng đặt vào mục F của UC ghi ở cột "Dùng ở".
+Mục này là **mục F** (dữ liệu) của các UC ở mục 3: mỗi bảng thuộc mục F của UC ghi ở cột "Dùng ở".
 
 ### 5.1. Bảng F13 ghi
 
@@ -742,7 +742,7 @@ Không thêm khóa `system_configs`: F13 không có tham số có dấu `*` (gi�
 
 ## 7. API
 
-File này là **mục G** của SRS. Mọi API có `Authorization: Bearer <access_token>`, lỗi trả `ProblemDetail` tiếng Việt.
+Mục này là **mục G** (API) của các UC ở mục 3. Mọi API có `Authorization: Bearer <access_token>`, lỗi trả `ProblemDetail` tiếng Việt.
 
 Vai trò viết tắt: QL = Quản lý chi nhánh, CC = Chủ chuỗi, LT = Lễ tân, HLV = Huấn luyện viên. Hội viên nhận `403` trên mọi API dưới đây.
 
@@ -975,7 +975,7 @@ Rộng từ 360px (NF4): lịch tuần chuyển thành danh sách theo ngày khi
 
 ### 8.2. Giả định cần người duyệt xác nhận
 
-> **Trưởng nhóm xác nhận 02/12:** đồng ý mọi giả định dưới đây (giả định 3 kèm điều kiện ghi ở cuối dòng). Các giả định này nay là quy tắc của chức năng; khi ghép SRS giữ nguyên mục này.
+> **Trưởng nhóm xác nhận 02/12:** đồng ý mọi giả định dưới đây (giả định 3 kèm điều kiện ghi ở cuối dòng). Các giả định này nay là quy tắc của chức năng.
 
 1. Ca nằm trọn trong một ngày Việt Nam (không có ca qua đêm). Phòng tập thường đóng cửa ban đêm; quy tắc này giúp ca thuộc đúng một ngày, một tháng.
 2. Nhân viên vừa đi muộn vừa về sớm trong cùng ca: quản lý chọn một trạng thái (đề xuất "Đi muộn"), vì mỗi ca chỉ có một dòng `attendances` với một `status`. Không ảnh hưởng tiền vì đi muộn, về sớm không trừ.

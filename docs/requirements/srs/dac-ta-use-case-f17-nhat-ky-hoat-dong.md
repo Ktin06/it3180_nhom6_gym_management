@@ -360,7 +360,7 @@ F17 cũng là nơi liệt kê **những thay đổi S9 nào phải ghi** (mục 
 ## 5. Bảng dữ liệu liên quan
 
 Nguồn: `erd-v2.dbml` (bảng `audit_logs`), migration `V1_04__create_audit_logs.sql`, `V8_03__add_all_foreign_keys.sql`. **Không có migration mới** (research R1).
-File này là **mục F** của SRS; khi xuất SRS, mỗi bảng dưới đây đặt vào mục F của UC ghi ở cột "Dùng ở".
+Mục này là **mục F** (dữ liệu) của các UC ở mục 3: mỗi bảng dưới đây thuộc mục F của UC ghi ở cột "Dùng ở".
 
 ### 5.1. Bảng và cột
 
@@ -430,8 +430,6 @@ Tên `action` của F11, F13, F15 lấy theo spec/plan của các chức năng �
 
 ## 6. Tích hợp với chức năng liên quan
 
-> Mục F (dữ liệu) và G (API) của từng UC do bước `plan` sinh ra (`data-model.md`, `contracts/`), ghép vào khi xuất SRS.
-
 - **N1 (S3-10, Nguyễn Anh Tú):** route `/nhat-ky`, mục menu "Nhật ký hoạt động" cho `SUPER_ADMIN`, `BRANCH_MANAGER`, trang tạm.
 - **N3 (S3-12, Đức Việt) đi trước S3-20 và trước F11, F12, F13, F14, F15, F18:** các chức năng này gọi `AuditLogService` (BR-F17-04 c).
 - **F3, F5 (Thái Hùng Lân):** bổ sung ghi nhật ký sửa gói, ngừng bán gói, hủy hóa đơn chờ (BR-F17-04 b); chuyển `RefundAuditRepository` sang `AuditLogService` (BR-F17-09). Một issue.
@@ -442,7 +440,7 @@ Tên `action` của F11, F13, F15 lấy theo spec/plan của các chức năng �
 
 ## 7. API
 
-File này là **mục G** của SRS. Mọi API có `Authorization: Bearer <access_token>`, lỗi trả `ProblemDetail` tiếng Việt.
+Mục này là **mục G** (API) của các UC ở mục 3. Mọi API có `Authorization: Bearer <access_token>`, lỗi trả `ProblemDetail` tiếng Việt.
 
 Vai trò viết tắt: QL = Quản lý chi nhánh (`BRANCH_MANAGER`), CC = Chủ chuỗi (`SUPER_ADMIN`). Vai trò khác nhận `403`.
 
@@ -588,7 +586,7 @@ Tự điền: `user_id` (phiên đăng nhập), `ip` (request), `created_at` (UT
 
 ### 8.2. Giả định cần người duyệt xác nhận
 
-> **Trưởng nhóm xác nhận 02/12:** đồng ý mọi giả định dưới đây. Các giả định này nay là quy tắc của chức năng; khi ghép SRS giữ nguyên mục này.
+> **Trưởng nhóm xác nhận 02/12:** đồng ý mọi giả định dưới đây. Các giả định này nay là quy tắc của chức năng.
 
 1. Việc xem nhật ký không tự ghi nhật ký (tránh nhật ký phình ra vì chính nó).
 2. (Đã chốt ở mục Clarifications: mặc định 7 ngày, tối đa 31 ngày mỗi lần lọc.)

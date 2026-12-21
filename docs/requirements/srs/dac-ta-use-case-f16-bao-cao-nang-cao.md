@@ -316,7 +316,7 @@ UC-F16.1 đến UC-F16.4 dùng chung bộ lọc và quy tắc phân quyền (BR-
 - Như UC-F16.1.
 
 #### C. Luồng sự kiện chính
-1. Quản lý mở tab "Giữ chân", chọn kỳ.
+1. Quản lý mở tab "Tỷ lệ giữ chân", chọn kỳ.
 2. Hệ thống kiểm như UC-F16.1 bước 2.
 3. Hệ thống lấy các gói bán tại chi nhánh có ngày hết hạn trong kỳ, xét từng gói đã được gia hạn hay chưa (BR-F16-09).
 4. Hệ thống trả số gói hết hạn, số gói được gia hạn và tỷ lệ, tách theo loại gói `TIME`, `SESSION`, `PT` và dòng tổng.
@@ -460,7 +460,7 @@ UC-F16.1 đến UC-F16.4 dùng chung bộ lọc và quy tắc phân quyền (BR-
   - **Buổi PT:** `pt_sessions.branch_id` = chi nhánh, ngày Việt Nam của `start_at` (ngày tập) trong kỳ, kể cả buổi xác nhận muộn sang ngày sau (chốt 02/12). Không dùng `confirmed_at`. Cột "PT đã dạy" = số buổi `DONE`; "hội viên vắng" = `NO_SHOW`; "chưa xác nhận" = `BOOKED` có `end_at` trước thời điểm xem. Buổi `CANCELLED` không đếm.
   - **Buổi lớp:** `class_sessions.branch_id` = chi nhánh, `trainer_id` là huấn luyện viên (người dạy thực tế, đã tính dạy thay), ngày Việt Nam của `start_at` trong kỳ, `status ≠ CANCELLED`, `end_at` trước thời điểm xem. Cột "buổi lớp đã dạy" = số buổi; "lượt đến lớp" = số `class_bookings` `ATTENDED` của các buổi đó.
   - Sắp xếp theo "PT đã dạy" giảm dần, rồi họ tên.
-- **BR-F16-07:** Hoa hồng của huấn luyện viên = tổng `pt_sessions.commission_amount` của các buổi `DONE` ở BR-F16-06. F16 **không tự tính lại** hoa hồng; số đã chốt lúc xác nhận buổi (F9, bản chốt phạm vi dòng 120) là nguồn duy nhất, để báo cáo khớp bảng lương F13 (trưởng nhóm chốt 02/12). Hoa hồng thuộc kỳ của ngày tập như BR-F16-06; F13 cần dùng cùng mốc để hoa hồng tháng ở báo cáo và bảng lương bằng nhau (ghi vào đặc tả F13). Bảng lương F13 là lương của **người**, báo cáo F16 là hoa hồng phát sinh **tại chi nhánh**: hai số chỉ bằng nhau khi huấn luyện viên không chuyển chi nhánh trong tháng (chuyển chi nhánh có từ v4, F18), vì `pt_sessions.branch_id` là chi nhánh của huấn luyện viên lúc đặt buổi (trưởng nhóm chốt 02/12). Buổi của gói nhận chuyển nhượng hiện có hoa hồng 0 do lỗi G1 ở F9; khi F9 sửa (mục 6), các buổi xác nhận sau đó tự đúng, F16 không đổi gì.
+- **BR-F16-07:** Hoa hồng của huấn luyện viên = tổng `pt_sessions.commission_amount` của các buổi `DONE` ở BR-F16-06. F16 **không tự tính lại** hoa hồng; số đã chốt lúc xác nhận buổi (F9, bản chốt phạm vi dòng 120) là nguồn duy nhất, để báo cáo khớp bảng lương F13 (trưởng nhóm chốt 02/12). Hoa hồng thuộc kỳ của ngày tập như BR-F16-06; F13 cần dùng cùng mốc để hoa hồng tháng ở báo cáo và bảng lương bằng nhau (ghi vào đặc tả F13). Bảng lương F13 là lương của **người**, báo cáo F16 là hoa hồng phát sinh **tại chi nhánh**: hai số chỉ bằng nhau khi huấn luyện viên không chuyển chi nhánh trong tháng (chuyển chi nhánh có từ v4, F18), vì `pt_sessions.branch_id` là chi nhánh của huấn luyện viên lúc đặt buổi (trưởng nhóm chốt 02/12). Lỗi G1 ở F9 (hoa hồng gói nhận chuyển nhượng) đã được sửa trong F9 nên các buổi xác nhận đều có hoa hồng đúng.
 - **BR-F16-08:** Báo cáo theo lớp gộp theo `class_sessions.class_type_id`, chi nhánh đang xem, ngày Việt Nam của `start_at` trong kỳ (giờ bắt đầu thực tế, kể cả buổi đã đổi giờ). Cho mỗi loại lớp:
   - **Số buổi** = buổi `status ≠ CANCELLED` có `end_at` trước thời điểm xem (mã F8 hiện không chuyển buổi sang `COMPLETED`, nên dựa vào giờ kết thúc). **Buổi bị hủy** = buổi `CANCELLED` trong kỳ.
   - **Tổng chỗ** = tổng `capacity` của các buổi được tính. **Lượt đặt** = chỗ đặt `status ≠ CANCELLED` của các buổi đó. **Có mặt** = `ATTENDED`. **Vắng** = `NO_SHOW`.
@@ -478,10 +478,10 @@ UC-F16.1 đến UC-F16.4 dùng chung bộ lọc và quy tắc phân quyền (BR-
 - **BR-F16-10:** F16 chỉ đọc. Mọi truy vấn là truy vấn chỉ đọc đặt trong gói `feature/report`, có tham số, không thêm hàm vào repository của chức năng khác (kế hoạch Sprint 3 mục 7). Xem, xuất báo cáo không ghi `audit_logs` (không phải thay đổi S9). Phi chức năng: NF1 – mỗi API xem phản hồi dưới 2 giây với kỳ 31 ngày trên dữ liệu mẫu staging.
 - **BR-F16-11:** Xuất file:
   - Một file cho **một** báo cáo (tab đang xem), cùng bộ lọc, cùng số liệu với API xem tương ứng.
-  - Phần đầu: tên báo cáo, tên và mã chi nhánh, kỳ (`dd/MM/yyyy – dd/MM/yyyy`), họ tên người xuất, thời điểm xuất theo giờ Việt Nam.
+  - Phần đầu: tên báo cáo, tên và mã chi nhánh (hoặc `"Toàn chuỗi"` khi chủ chuỗi xem toàn chuỗi theo BR-F18-12), kỳ (`dd/MM/yyyy – dd/MM/yyyy`), họ tên người xuất (mặc định `"Chủ chuỗi"` nếu tài khoản không có hồ sơ nhân viên), thời điểm xuất theo giờ Việt Nam.
   - Excel (`.xlsx`): một sheet; ô tiền và ô số là kiểu số (không phải chữ), định dạng có dấu phân cách hàng nghìn; tỷ lệ là số phần trăm.
   - PDF: khổ A4, chữ tiếng Việt có dấu đúng (nhúng font như hóa đơn PDF của F5).
-  - Tên file: `bao-cao-<loai>-<mã chi nhánh>-<from>-<to>.<xlsx|pdf>`, trong đó `<loai>` là `theo-goi`, `theo-huan-luyen-vien`, `theo-lop`, `giu-chan`; ngày dạng `YYYY-MM-DD`.
+  - Tên file: `bao-cao-<loai>-<mã chi nhánh>-<from>-<to>.<xlsx|pdf>`, trong đó `<loai>` là `theo-goi`, `theo-huan-luyen-vien`, `theo-lop`, `giu-chan`; `<mã chi nhánh>` là mã chi nhánh (ví dụ `CN01`) hoặc `toan-chuoi` khi xem toàn chuỗi; ngày dạng `YYYY-MM-DD`.
   - File không có biểu đồ (BR-F16-12).
 - **BR-F16-12:** Tab "Theo gói" có một biểu đồ cột ngang doanh thu theo gói, đặt trên bảng, cùng thứ tự với bảng; vẽ bằng thẻ và CSS như biểu đồ check-in của F6 (`HourlyCheckinChart`), không thêm thư viện biểu đồ. Ba tab còn lại chỉ có bảng (chốt 02/12).
 
@@ -638,9 +638,9 @@ Không có. F16 không đổi trạng thái nào.
 
 - **N4 (S3-13, Nguyễn Phú Trọng, gộp 03/12):** thư viện xuất Excel trong `pom.xml` (đề xuất Apache POI `poi-ooxml`; PDF dùng OpenPDF đã có). Dữ liệu mẫu: hóa đơn `PAID` trải 3 tháng ở cả hai chi nhánh, có khách lẻ, có giảm giá, có một hóa đơn `REFUNDED`; buổi PT `DONE` có `commission_amount`, `NO_SHOW`; buổi lớp có điểm danh; **gói hết hạn trong tháng 10–11, có người gia hạn trong 30 ngày, có người không** (cho BR-F16-09).
 - **N1 (S3-10, Nguyễn Anh Tú):** route `/bao-cao`, mục menu "Báo cáo" cho `BRANCH_MANAGER`, `SUPER_ADMIN`, trang tạm `reports/pages/ReportsPage.tsx`.
-- **F9 (Nguyễn Trọng Việt):** sửa lỗi G1 (hoa hồng gói nhận chuyển nhượng, `HKT/van-de-can-quyet-01-12.md` mục 9.1) trước 05/12. F16 không sửa mã F9.
+- **F9 (Nguyễn Trọng Việt):** đã sửa lỗi G1 (hoa hồng gói nhận chuyển nhượng). F16 giữ nguyên đọc `commission_amount` đã chốt.
 - **F18 (S3-28, Lê Phước Minh Quân, 08/12):** thêm lựa chọn toàn chuỗi cho chủ chuỗi trên cùng API và màn M-16; dựa vào S3-30 (Nguyễn Trọng Việt).
-- **Danh sách chi nhánh cho chủ chuỗi:** dùng `GET /api/v1/dashboard/branches` (F6) cho tới khi có `GET /api/v1/branches` (S3-30).
+- **Chọn chi nhánh cho chủ chuỗi:** dùng ô chọn chi nhánh chung M-18b (`useSelectedBranch` đọc `GET /api/v1/branches`), như các trang quản trị khác; riêng trang hóa đơn F5 vẫn giữ ô chọn riêng (giả định A5 của SRS F18).
 - **F12, F14, F15:** không đổi; F16 đọc `invoice_items` theo `item_type`.
 
 ---
@@ -658,7 +658,7 @@ Vai trò viết tắt: QL = Quản lý chi nhánh, CC = Chủ chuỗi. Lễ tân
 | 3 | `GET /api/v1/reports/classes` | QL, CC | UC-F16.3 |
 | 4 | `GET /api/v1/reports/retention` | QL, CC | UC-F16.4 |
 | 5 | `GET /api/v1/reports/{type}/export` | QL, CC | UC-F16.5 |
-| — | `GET /api/v1/dashboard/branches` (có sẵn, F6) | CC | Chọn chi nhánh trên M-16 |
+| — | `GET /api/v1/branches` (ô chọn chi nhánh chung M-18b, F18) | CC | Chọn chi nhánh hoặc Toàn chuỗi trên M-16 |
 
 ### Tham số chung (API 1–5)
 
@@ -763,7 +763,7 @@ Luôn trả đủ ba dòng `TIME`, `SESSION`, `PT` theo thứ tự này, kể c�
 | `xlsx` | `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` |
 | `pdf` | `application/pdf` |
 
-`Content-Disposition: attachment; filename="bao-cao-theo-goi-CN01-2026-11-01-2026-11-30.xlsx"` (BR-F16-11).
+`Content-Disposition: attachment; filename="bao-cao-theo-goi-CN01-2026-11-01-2026-11-30.xlsx"` (hoặc `bao-cao-theo-goi-toan-chuoi-2026-11-01-2026-11-30.xlsx` khi xem toàn chuỗi; BR-F16-11).
 
 Lỗi trả `ProblemDetail` JSON như API xem (giao diện đọc lỗi từ blob như F5, research R8).
 
