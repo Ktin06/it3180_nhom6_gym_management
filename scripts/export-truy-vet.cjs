@@ -128,13 +128,12 @@ function skipString(text, i) {
 // text[i] là '/': có phải mở một regex literal của JS/TS không (như /^[A-Z']+$/i)? Đúng khi ký tự có nghĩa đứng
 // trước là toán tử, dấu mở ngoặc, dấu phẩy… hoặc từ khóa như return; sau tên biến, số, ) hay ] thì là phép chia.
 // Không tính dấu < vì </p> là thẻ đóng JSX, không phải regex.
-function isRegexStart(text, i) {
+// prev là vị trí ngay trước khi bỏ qua khoảng trắng và chú thích bằng skipBlank().
+function isRegexStart(text, i, prev) {
   if (text[i] !== '/' || text[i + 1] === '/' || text[i + 1] === '*') return false;
-  let k = i - 1;
-  while (k >= 0 && /\s/.test(text[k])) k--;
-  if (k < 0) return true;
-  if (/[(,=:[!&|?{};+\-*%>~^]/.test(text[k])) return true;
-  const word = /[\w$]+$/.exec(text.slice(Math.max(0, k - 10), k + 1));
+  if (prev < 0) return true;
+  if (/[(,=:[!&|?{};+\-*%>~^]/.test(text[prev])) return true;
+  const word = /[\w$]+$/.exec(text.slice(Math.max(0, prev - 10), prev + 1));
   return Boolean(word && /^(return|typeof|case|in|of|void|delete|throw|new|await|yield)$/.test(word[0]));
 }
 
@@ -163,10 +162,11 @@ function skipRegex(text, i) {
 function skipBalanced(text, i, open, close) {
   let depth = 0;
   while (i < text.length) {
-    const next = skipBlank(text, i);
-    if (next > i) i = next;
-    else if (QUOTE.test(text[i])) i = skipString(text, i);
-    else if (isRegexStart(text, i)) i = skipRegex(text, i);
+    const prev = i - 1;
+    i = skipBlank(text, i);
+    if (i >= text.length) break;
+    if (QUOTE.test(text[i])) i = skipString(text, i);
+    else if (isRegexStart(text, i, prev)) i = skipRegex(text, i);
     else {
       if (text[i] === open) depth++;
       else if (text[i] === close && text[i - 1] !== '=' && --depth === 0) return i + 1;
@@ -237,7 +237,10 @@ function vitestTests(text) {
   const call = /(it|test|describe)(\.each\b)?\s*(?=[(<])/y;
   const word = /[\w$.]+/y;
   let i = 0;
-  while ((i = skipBlank(text, i)) < text.length) {
+  while (i < text.length) {
+    const prev = i - 1;
+    i = skipBlank(text, i);
+    if (i >= text.length) break;
     call.lastIndex = i;
     const m = call.exec(text);
     if (m) {
@@ -254,7 +257,7 @@ function vitestTests(text) {
       continue;
     }
     if (QUOTE.test(text[i])) i = skipString(text, i);
-    else if (isRegexStart(text, i)) i = skipRegex(text, i);
+    else if (isRegexStart(text, i, prev)) i = skipRegex(text, i);
     else {
       word.lastIndex = i;
       i = word.exec(text) ? word.lastIndex : i + 1;
