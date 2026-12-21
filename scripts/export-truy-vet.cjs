@@ -178,20 +178,34 @@ function javaTests(text) {
 }
 
 // Các lời gọi it, test, describe trong một file Vitest, gồm cả dạng .each(bảng dữ liệu)('tên', …): [{fn, label}].
+// Quét lần lượt như javaTests: bỏ qua chú thích (// …, /* … */) và nội dung chuỗi, nên lời gọi nằm trong chú thích
+// hay trong chuỗi không bị tính là kiểm thử.
 function vitestTests(text) {
   const out = [];
-  const re = /\b(it|test|describe)(\.each\b)?\s*(?=[(<])/g;
-  let m;
-  while ((m = re.exec(text))) {
-    let i = re.lastIndex;
-    if (m[2]) {
-      if (text[i] === '<') i = skipBlank(text, skipBalanced(text, i, '<', '>')); // kiểu: it.each<Role>(…)
-      if (text[i] !== '(') continue;
-      i = skipBlank(text, skipBalanced(text, i, '(', ')')); // bảng dữ liệu
+  const call = /(it|test|describe)(\.each\b)?\s*(?=[(<])/y;
+  const word = /[\w$.]+/y;
+  let i = 0;
+  while ((i = skipBlank(text, i)) < text.length) {
+    call.lastIndex = i;
+    const m = call.exec(text);
+    if (m) {
+      i = call.lastIndex; // không nhảy qua đối số: it, test lồng trong describe vẫn được quét
+      let j = i;
+      if (m[2]) {
+        if (text[j] === '<') j = skipBlank(text, skipBalanced(text, j, '<', '>')); // kiểu: it.each<Role>(…)
+        if (text[j] !== '(') continue;
+        j = skipBlank(text, skipBalanced(text, j, '(', ')')); // bảng dữ liệu
+      }
+      if (text[j] !== '(') continue;
+      j = skipBlank(text, j + 1);
+      if (j < text.length && QUOTE.test(text[j])) out.push({ fn: m[1], label: text.slice(j + 1, skipString(text, j) - 1) });
+      continue;
     }
-    if (text[i] !== '(') continue;
-    i = skipBlank(text, i + 1);
-    if (i < text.length && QUOTE.test(text[i])) out.push({ fn: m[1], label: text.slice(i + 1, skipString(text, i) - 1) });
+    if (QUOTE.test(text[i])) i = skipString(text, i);
+    else {
+      word.lastIndex = i;
+      i = word.exec(text) ? word.lastIndex : i + 1;
+    }
   }
   return out;
 }

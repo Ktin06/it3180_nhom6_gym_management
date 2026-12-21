@@ -13,10 +13,10 @@
 | F3 | 5 | 6 | 45 | 45 | 0 | 141 |
 | F4 | 5 | 5 | 37 | 37 | 0 | 64 |
 | F5 | 5 | 5 | 51 | 51 | 0 | 165 |
-| F6 | 5 | 5 | 16 | 16 | 0 | 30 |
+| F6 | 5 | 5 | 19 | 19 | 0 | 33 |
 | F7 | 5 | 5 | 36 | 36 | 0 | 80 |
 | F8 | 9 | 9 | 56 | 56 | 0 | 144 |
-| F9 | 7 | 7 | 70 | 70 | 0 | 258 |
+| F9 | 7 | 7 | 70 | 70 | 0 | 259 |
 | F10 | 5 | 4 | 25 | 25 | 0 | 62 |
 | F11 | 6 | 7 | 47 | 47 | 0 | 63 |
 | F12 | 6 | 7 | 54 | 54 | 0 | 96 |
@@ -27,7 +27,7 @@
 | F17 | 3 | 5 | 26 | 26 | 0 | 52 |
 | F18 | 8 | 9 | 51 | 51 | 0 | 94 |
 | F19 | 4 | 4 | 33 | 33 | 0 | 55 |
-| **Tổng** | **105** | **114** | **810** | **810** | **0** | **1912** |
+| **Tổng** | **105** | **114** | **813** | **813** | **0** | **1916** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -1024,6 +1024,8 @@ Không có.
   - **US-F6.3.1** Doanh thu trong ngày (#147) ✅ mọi AC có TC
     - AC-F6.3.1-01 Doanh thu bao gồm cả khách lẻ và phân loại theo hình thức thanh toán (BR-F6.2, BR-F6.3)
       - TC-F6.3.1-01a `DashboardApiIntegrationTest#todayRevenueIncludesWalkInAndExcludesInvalidStatusesAndOtherDays`
+    - AC-F6.3.1-02 Hiển thị tỷ lệ phần trăm tiền mặt và chuyển khoản (BR-F6.2)
+      - TC-F6.3.1-02a `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.3.1-02a: doanh thu bằng 0 hiển thị dấu — cho tỷ lệ tiề`
 - **UC-F6.4** Xem danh sách cảnh báo gói tập sắp hết hạn
   - **US-F6.4.1** Gói sắp hết hạn (#148) ✅ mọi AC có TC
     - AC-F6.4.1-01 Lọc chính xác các gói hết hạn trong vòng 7 ngày tới (BR-F6.5)
@@ -1040,6 +1042,10 @@ Không có.
       - TC-F6.4.1-06a `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.4.1-06a: KB1 – bảng gói sắp hết hiển thị đúng lý do, s`
       - TC-F6.4.1-06b `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.5.1-02b, TC-F6.4.1-06b: E1 – check-out nhanh lỗi hiện `
       - TC-F6.4.1-06c `features/packages/pages/SellPackagePage.test.tsx › TC-F6.4.1-06c: đọc prefillMember từ route state kể cả khi hộ`
+    - AC-F6.4.1-07 Xem thêm danh sách gói sắp hết hạn tới 100 dòng
+      - TC-F6.4.1-07a `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.4.1-07a: khi số gói sắp hết hạn lớn hơn 10 thì hiện nú`
+    - AC-F6.4.1-08 Loại trừ hội viên đã ngừng hoạt động khỏi cảnh báo gia hạn (BR-F6.5)
+      - TC-F6.4.1-08a `DashboardApiIntegrationTest#excludesInactiveMembersFromExpiringListAndCount`
 - **UC-F6.5** Xem danh sách lượt check-in mới nhất (Live Feed)
   - **US-F6.5.1** Lượt check-in mới nhất (Live Feed) (#149) ✅ mọi AC có TC
     - AC-F6.5.1-01 Danh sách các lượt check-in mới nhất trong ngày
@@ -1683,6 +1689,7 @@ Không có.
       - TC-F9.6.1-04b `features/trainer/pages/TrainerStudentsPage.test.tsx › TC-F9.6.1-04b: biểu đồ tiến độ rỗng hiện chưa có dữ liệu, có`
     - AC-F9.6.1-05 Khoảng thời gian sai
       - TC-F9.6.1-05a `ProgressApiIntegrationTest#invalidRange`
+      - TC-F9.6.1-05b `features/trainer/pages/TrainerStudentsPage.test.tsx › TC-F9.6.1-05b: khoảng ngày ngược hoặc quá dài hiện lỗi 400 d`
     - AC-F9.6.1-06 Chỉ dựa trên dữ liệu thực, không có gợi ý AI (BR-F9.13)
       - TC-F9.6.1-06a `ProgressApiIntegrationTest#rawDataOnly`
     - AC-F9.6.1-07 Từ chối người chưa đăng nhập hoặc vai trò khác
@@ -3749,6 +3756,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F6.2.1-01b | AC-F6.2.1-01 | US-F6.2.1 | UC-F6.2 | BR-F6.4 | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.2.1-01b: KB1 – biểu đồ cột theo giờ bằng div/CSS hiển ` |
 | TC-F6.2.1-02a | AC-F6.2.1-02 | US-F6.2.1 | UC-F6.2 | BR-F6.4 | `DashboardApiIntegrationTest#hourlyCheckinsEarlyOpeningTimeAndVd13` |
 | TC-F6.3.1-01a | AC-F6.3.1-01 | US-F6.3.1 | UC-F6.3 | BR-F6.2, BR-F6.3, BR-F6.4 | `DashboardApiIntegrationTest#todayRevenueIncludesWalkInAndExcludesInvalidStatusesAndOtherDays` |
+| TC-F6.3.1-02a | AC-F6.3.1-02 | US-F6.3.1 | UC-F6.3 | BR-F6.2, BR-F6.3, BR-F6.4 | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.3.1-02a: doanh thu bằng 0 hiển thị dấu — cho tỷ lệ tiề` |
 | TC-F6.4.1-01a | AC-F6.4.1-01 | US-F6.4.1 | UC-F6.4 | BR-F6.5 | `DashboardApiIntegrationTest#expiringMembershipsDateWindowAndConfigThreshold` |
 | TC-F6.4.1-02a | AC-F6.4.1-02 | US-F6.4.1 | UC-F6.4 | BR-F6.5 | `DashboardApiIntegrationTest#expiringMembershipsDateWindowAndConfigThreshold` |
 | TC-F6.4.1-03a | AC-F6.4.1-03 | US-F6.4.1 | UC-F6.4 | BR-F6.5 | `DashboardApiIntegrationTest#expiringMembershipsExcludesUpcomingAndScopesChainPackagesToHomeBranch` |
@@ -3757,6 +3765,8 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F6.4.1-06a | AC-F6.4.1-06 | US-F6.4.1 | UC-F6.4 | BR-F6.5 | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.4.1-06a: KB1 – bảng gói sắp hết hiển thị đúng lý do, s` |
 | TC-F6.4.1-06b | AC-F6.4.1-06 | US-F6.4.1 | UC-F6.4 | BR-F6.5 | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.5.1-02b, TC-F6.4.1-06b: E1 – check-out nhanh lỗi hiện ` |
 | TC-F6.4.1-06c | AC-F6.4.1-06 | US-F6.4.1 | UC-F6.4 | BR-F6.5 | `features/packages/pages/SellPackagePage.test.tsx › TC-F6.4.1-06c: đọc prefillMember từ route state kể cả khi hộ` |
+| TC-F6.4.1-07a | AC-F6.4.1-07 | US-F6.4.1 | UC-F6.4 | BR-F6.5 | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.4.1-07a: khi số gói sắp hết hạn lớn hơn 10 thì hiện nú` |
+| TC-F6.4.1-08a | AC-F6.4.1-08 | US-F6.4.1 | UC-F6.4 | BR-F6.5 | `DashboardApiIntegrationTest#excludesInactiveMembersFromExpiringListAndCount` |
 | TC-F6.5.1-01a | AC-F6.5.1-01 | US-F6.5.1 | UC-F6.5 | BR-F6.1, BR-F6.4 | `DashboardApiIntegrationTest#latestCheckinsTopTenWithHasAvatarAndNoAvatarUrl` |
 | TC-F6.5.1-01b | AC-F6.5.1-01 | US-F6.5.1 | UC-F6.5 | BR-F6.1, BR-F6.4 | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.5.1-01b, TC-F6.5.1-02a: KB1 – bảng lượt check-in mới n` |
 | TC-F6.5.1-02a | AC-F6.5.1-02 | US-F6.5.1 | UC-F6.5 | BR-F6.1, BR-F6.4 | `features/dashboard/pages/DashboardPage.test.tsx › TC-F6.5.1-01b, TC-F6.5.1-02a: KB1 – bảng lượt check-in mới n` |
@@ -4199,6 +4209,7 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F9.6.1-04a | AC-F9.6.1-04 | US-F9.6.1 | UC-F9.6 | BR-F9.10, BR-F9.12, BR-F9.13 | `ProgressApiIntegrationTest#emptyProgress` |
 | TC-F9.6.1-04b | AC-F9.6.1-04 | US-F9.6.1 | UC-F9.6 | BR-F9.10, BR-F9.12, BR-F9.13 | `features/trainer/pages/TrainerStudentsPage.test.tsx › TC-F9.6.1-04b: biểu đồ tiến độ rỗng hiện chưa có dữ liệu, có` |
 | TC-F9.6.1-05a | AC-F9.6.1-05 | US-F9.6.1 | UC-F9.6 | BR-F9.10, BR-F9.12, BR-F9.13 | `ProgressApiIntegrationTest#invalidRange` |
+| TC-F9.6.1-05b | AC-F9.6.1-05 | US-F9.6.1 | UC-F9.6 | BR-F9.10, BR-F9.12, BR-F9.13 | `features/trainer/pages/TrainerStudentsPage.test.tsx › TC-F9.6.1-05b: khoảng ngày ngược hoặc quá dài hiện lỗi 400 d` |
 | TC-F9.6.1-06a | AC-F9.6.1-06 | US-F9.6.1 | UC-F9.6 | BR-F9.13, BR-F9.10, BR-F9.12 | `ProgressApiIntegrationTest#rawDataOnly` |
 | TC-F9.6.1-07a | AC-F9.6.1-07 | US-F9.6.1 | UC-F9.6 | BR-F9.10, BR-F9.12, BR-F9.13 | `ProgressApiIntegrationTest#otherRoles` |
 | TC-F9.7.1-01a | AC-F9.7.1-01 | US-F9.7.1 | UC-F9.7 | BR-F9.16, BR-F9.17 | `PtSessionCancelApiIntegrationTest#memberCancelsAtExactlyTwelveHours` |
