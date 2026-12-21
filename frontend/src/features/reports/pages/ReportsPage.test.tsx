@@ -204,7 +204,7 @@ describe('màn hình báo cáo nâng cao M-16 (F16)', () => {
     )
   })
 
-  it('TC-F16.1.2-01b, TC-F18.8.1-01b: báo cáo mặc định toàn chuỗi và dùng ô chọn chung', async () => {
+  it('TC-F16.1.2-01b, TC-F18.8.1-01c: báo cáo mặc định toàn chuỗi và dùng ô chọn chung', async () => {
     const api = createMockReportsApi()
     const pkgSpy = vi.spyOn(api, 'packages')
     renderReportsPage('SUPER_ADMIN', { api })
@@ -291,7 +291,7 @@ describe('màn hình báo cáo nâng cao M-16 (F16)', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('TC-F16.5.1-01c: nút Xuất Excel và Xuất PDF gọi đúng loại tab đang xem và hiển thị lỗi khi thất bại', async () => {
+  it('TC-F16.5.1-01d: nút Xuất Excel và Xuất PDF gọi đúng loại tab đang xem và hiển thị lỗi khi thất bại', async () => {
     const user = userEvent.setup()
     const api = createMockReportsApi()
     const exportSpy = vi.spyOn(api, 'exportReport')

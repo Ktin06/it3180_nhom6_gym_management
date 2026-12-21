@@ -34,7 +34,7 @@ describe('kết nối API báo cáo F16', () => {
     expect(result.filename).toBe('bao-cao-theo-goi-CN01-2026-11-01-2026-11-30.xlsx')
   })
 
-  it('TC-F16.5.1-03b: gọi đúng 4 API xem và 4 loại xuất báo cáo', async () => {
+  it('TC-F16.5.1-03d: xem và xuất cả bốn báo cáo ở định dạng Excel và PDF', async () => {
     const get = vi.spyOn(http, 'get').mockResolvedValue({ data: {} })
     const query = { from: '2026-11-01', to: '2026-11-30' }
 
@@ -47,6 +47,28 @@ describe('kết nối API báo cáo F16', () => {
     expect(get).toHaveBeenNthCalledWith(2, '/reports/trainers', { params: query })
     expect(get).toHaveBeenNthCalledWith(3, '/reports/classes', { params: query })
     expect(get).toHaveBeenNthCalledWith(4, '/reports/retention', { params: query })
+
+    const reports = [
+      ['packages', 'theo-goi'],
+      ['trainers', 'theo-huan-luyen-vien'],
+      ['classes', 'theo-lop'],
+      ['retention', 'giu-chan'],
+    ] as const
+    for (const [type, slug] of reports) {
+      for (const format of ['xlsx', 'pdf'] as const) {
+        const blob = new Blob([`${type}.${format}`])
+        get.mockResolvedValueOnce({ data: blob })
+        const result = await liveReportsApi.exportReport(type, format, query)
+
+        expect(get).toHaveBeenLastCalledWith(`/reports/${type}/export`, {
+          params: { ...query, format },
+          responseType: 'blob',
+        })
+        expect(result.blob).toBe(blob)
+        expect(result.filename).toBe(`bao-cao-${slug}-2026-11-01-2026-11-30.${format}`)
+      }
+    }
+    expect(get).toHaveBeenCalledTimes(12)
   })
 
   it('TC-F16.5.1-05b: giải mã ProblemDetail JSON khi API xuất file trả blob lỗi', async () => {

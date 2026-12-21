@@ -281,67 +281,72 @@ describe('chi tiết hóa đơn và thanh toán F5', () => {
     expect(screen.queryByRole('button', { name: 'Xác nhận đã nhận tiền' })).not.toBeInTheDocument()
   })
 
-  it.each([
-    ['TC-F14.4.1-15c', 'áp', null, 'HE2026', 2850000],
-    ['TC-F14.5.1-01d', 'gỡ', 'HE2026', null, 3000000],
-  ] as const)(
-    '%s: tự tải lại hóa đơn và VietQR khi %s mã gặp 409',
-    async (_testCase, action, oldCode, newCode, newTotal) => {
-      const detail =
-        'Dữ liệu hóa đơn vừa được cập nhật bởi thao tác khác. Vui lòng tải lại hóa đơn.'
-      const oldTotal = oldCode ? 2850000 : 3000000
-      const request = vi.spyOn(http, action === 'áp' ? 'post' : 'delete')
-      request.mockRejectedValueOnce(axiosProblem(409, detail))
-      const api = makeApi({
-        detail: vi
-          .fn()
-          .mockResolvedValueOnce(
-            makeInvoice({
-              promotionCode: oldCode,
-              discount: 3000000 - oldTotal,
-              total: oldTotal,
-            }),
-          )
-          .mockResolvedValueOnce(
-            makeInvoice({
-              promotionCode: newCode,
-              discount: 3000000 - newTotal,
-              total: newTotal,
-            }),
-          ),
-        vietqr: vi
-          .fn()
-          .mockResolvedValueOnce({ ...sampleVietQr, total: oldTotal })
-          .mockResolvedValueOnce({
-            ...sampleVietQr,
-            total: newTotal,
-            qrImageUrl: '/latest-qr.png',
+  async function expectInvoiceRefreshOnConflict(action: 'áp' | 'gỡ') {
+    const oldCode = action === 'áp' ? null : 'HE2026'
+    const newCode = action === 'áp' ? 'HE2026' : null
+    const newTotal = newCode ? 2850000 : 3000000
+    const detail =
+      'Dữ liệu hóa đơn vừa được cập nhật bởi thao tác khác. Vui lòng tải lại hóa đơn.'
+    const oldTotal = oldCode ? 2850000 : 3000000
+    const request = vi.spyOn(http, action === 'áp' ? 'post' : 'delete')
+    request.mockRejectedValueOnce(axiosProblem(409, detail))
+    const api = makeApi({
+      detail: vi
+        .fn()
+        .mockResolvedValueOnce(
+          makeInvoice({
+            promotionCode: oldCode,
+            discount: 3000000 - oldTotal,
+            total: oldTotal,
           }),
-      })
-      renderDetail(api)
+        )
+        .mockResolvedValueOnce(
+          makeInvoice({
+            promotionCode: newCode,
+            discount: 3000000 - newTotal,
+            total: newTotal,
+          }),
+        ),
+      vietqr: vi
+        .fn()
+        .mockResolvedValueOnce({ ...sampleVietQr, total: oldTotal })
+        .mockResolvedValueOnce({
+          ...sampleVietQr,
+          total: newTotal,
+          qrImageUrl: '/latest-qr.png',
+        }),
+    })
+    renderDetail(api)
 
-      await screen.findByText('HD000088')
-      fireEvent.click(screen.getByLabelText('Chuyển khoản'))
-      await screen.findByAltText(/Mã VietQR/)
-      if (action === 'áp') {
-        fireEvent.change(screen.getByLabelText('Mã giảm giá'), { target: { value: 'GIAM50K' } })
-      }
-      fireEvent.click(screen.getByRole('button', { name: action === 'áp' ? 'Áp dụng' : 'Gỡ mã' }))
+    await screen.findByText('HD000088')
+    fireEvent.click(screen.getByLabelText('Chuyển khoản'))
+    await screen.findByAltText(/Mã VietQR/)
+    if (action === 'áp') {
+      fireEvent.change(screen.getByLabelText('Mã giảm giá'), { target: { value: 'GIAM50K' } })
+    }
+    fireEvent.click(screen.getByRole('button', { name: action === 'áp' ? 'Áp dụng' : 'Gỡ mã' }))
 
-      expect(await screen.findByText(detail)).toBeVisible()
-      expect(api.detail).toHaveBeenCalledTimes(2)
-      await waitFor(() =>
-        expect(screen.getByAltText(/Mã VietQR/)).toHaveAttribute('src', '/latest-qr.png'),
-      )
-      expect(api.vietqr).toHaveBeenCalledTimes(2)
-      if (newCode) {
-        expect(screen.getByText(`Giảm giá (${newCode})`)).toBeVisible()
-      } else {
-        expect(screen.getByLabelText('Mã giảm giá')).toBeVisible()
-      }
-      expect(request).toHaveBeenCalledOnce()
-    },
-  )
+    expect(await screen.findByText(detail)).toBeVisible()
+    expect(api.detail).toHaveBeenCalledTimes(2)
+    await waitFor(() =>
+      expect(screen.getByAltText(/Mã VietQR/)).toHaveAttribute('src', '/latest-qr.png'),
+    )
+    expect(api.vietqr).toHaveBeenCalledTimes(2)
+    if (newCode) {
+      expect(screen.getByText(`Giảm giá (${newCode})`)).toBeVisible()
+    } else {
+      expect(screen.getByLabelText('Mã giảm giá')).toBeVisible()
+    }
+    expect(request).toHaveBeenCalledOnce()
+  }
+
+  it('TC-F14.4.1-21b: áp mã gặp 409 thì tải lại hóa đơn, hiện mã đã áp và cập nhật VietQR', async () => {
+    await expectInvoiceRefreshOnConflict('áp')
+  })
+
+  it('TC-F14.5.1-08a: gỡ mã gặp 409 thì tải lại hóa đơn và VietQR theo tổng mới', async () => {
+    await expectInvoiceRefreshOnConflict('gỡ')
+  })
 
   it('TC-F5.3.1-05c: đổi mã hóa đơn trong route phải tải dữ liệu mới và reset phương thức', async () => {
     const user = userEvent.setup()

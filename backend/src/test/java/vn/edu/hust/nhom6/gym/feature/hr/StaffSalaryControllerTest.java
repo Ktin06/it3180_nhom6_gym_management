@@ -68,7 +68,7 @@ class StaffSalaryControllerTest {
         "5000000, 100.01",
         "5000000, 12.345"
     })
-    @DisplayName("TC-F13.4.1-03a: Giá trị biên sai lương âm, tỷ lệ âm, vượt 100 hoặc quá 2 chữ số thập phân trả 400")
+    @DisplayName("TC-F13.4.1-03c: Giá trị biên sai lương âm, tỷ lệ âm, vượt 100 hoặc quá 2 chữ số thập phân trả 400")
     void rejectsInvalidSalaryAndCommissionBoundaries(int baseSalary, String commissionPercent) throws Exception {
         mvc.perform(put("/api/v1/hr/staff/5/salary")
                         .with(jwt().jwt(j -> j.subject("1"))

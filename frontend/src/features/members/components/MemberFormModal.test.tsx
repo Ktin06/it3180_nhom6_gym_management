@@ -369,7 +369,7 @@ describe('form hồ sơ hội viên', () => {
     expect(createAccount).toHaveBeenCalledTimes(4)
   })
 
-  it('TC-F2.4.2-08b: mở hồ sơ chưa có ảnh thì hiện chữ cái đầu và không gọi API ảnh', async () => {
+  it('TC-F2.4.2-08d: mở hồ sơ chưa có ảnh thì hiện chữ cái đầu và không gọi API ảnh', async () => {
     const api = createMockMembersApi()
     const member = { ...(await api.detail(1)), hasAvatar: false }
     const getAvatar = vi.spyOn(api, 'getAvatar')

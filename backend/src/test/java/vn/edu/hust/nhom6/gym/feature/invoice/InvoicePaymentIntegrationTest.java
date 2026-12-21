@@ -126,7 +126,7 @@ class InvoicePaymentIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F5.2.1-02a, TC-F3.5.1-03c: Thu tiền gia hạn khi gói TIME cũ ACTIVE tới 31/12: gói mới UPCOMING 01/01–30/01, gói cũ giữ nguyên")
+    @DisplayName("TC-F5.2.1-02a, TC-F3.5.1-03e: Thu tiền gia hạn khi gói TIME cũ ACTIVE tới 31/12: gói mới UPCOMING 01/01–30/01, gói cũ giữ nguyên")
     void payRenewalAfterActiveTimePackageIsUpcoming() throws Exception {
         Long old = f.membership(member, timePkg, "TIME", f.cn01, "ACTIVE",
             LocalDate.of(2026, 12, 2), LocalDate.of(2026, 12, 31), null);
@@ -163,7 +163,7 @@ class InvoicePaymentIntegrationTest {
     }
 
     @Test
-    @DisplayName("TC-F5.2.1-02c, TC-F3.5.1-04d: Thu tiền gia hạn khi gói SESSION cũ còn hạn tới 30/11 nhưng đã 0 buổi: gói mới UPCOMING bắt đầu ngày mai")
+    @DisplayName("TC-F5.2.1-02c, TC-F3.5.1-04f: Thu tiền gia hạn khi gói SESSION cũ còn hạn tới 30/11 nhưng đã 0 buổi: gói mới UPCOMING bắt đầu ngày mai")
     void payRenewalAfterEmptySessionPackageStartsTomorrow() throws Exception {
         Long session = f.pkg("SES_10", "SESSION", 10, 800_000, f.cn01, "ACTIVE");
         Long old = f.membership(member, session, "SESSION", f.cn01, "ACTIVE", LocalDate.of(2026, 11, 1),

@@ -108,7 +108,7 @@ async function chooseMembership(label: string) {
   })
 }
 
-it('TC-F15.2.1-07b: đang chờ duyệt thì chỉ gửi một POST và giữ bộ lọc hiện tại', async () => {
+it('TC-F15.2.1-07d: đang chờ duyệt thì chỉ gửi một POST và giữ bộ lọc hiện tại', async () => {
   let finish = () => {}
   const post = vi.spyOn(http, 'post').mockImplementation(
     () =>

@@ -290,7 +290,7 @@ describe('quản lý lớp học M-04', () => {
     expect(managerClassApi.schedules).not.toHaveBeenCalled()
   })
 
-  it('TC-F18.4.1-01f, TC-F18.4.1-02b: M-04 của chủ chuỗi theo chi nhánh trên thanh chung, Toàn chuỗi thì nhắc chọn chi nhánh', async () => {
+  it('TC-F18.4.1-01f, TC-F18.4.1-02c: M-04 của chủ chuỗi theo chi nhánh trên thanh chung, Toàn chuỗi thì nhắc chọn chi nhánh', async () => {
     vi.spyOn(branchesApi, 'list').mockResolvedValue([branch(1), branch(2, 'INACTIVE')])
     vi.spyOn(managerClassApi, 'sessions').mockImplementation(async (filter) =>
       filter.branchId === 2 ? [session({ branchId: 2, branchName: 'Chi nhánh 2' })] : [],

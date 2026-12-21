@@ -403,6 +403,10 @@ Phòng tập phát mã giảm giá để kéo khách mua gói hoặc mua hàng t
     - **Given** Hội viên tự gửi yêu cầu mua gói 1.000.000 ở cổng F7, hóa đơn `MEMBER_PORTAL` `PENDING` còn hạn; mã `GIAM50K`
     - **When** Hội viên ra quầy, lễ tân mở hóa đơn ở `/hoa-don/{id}` và áp `GIAM50K`
     - **Then** Trả `200`; `discount = 50.000`, `total = 950.000`; thu tiền ở F5 theo 950.000
+  - **AC-F14.4.1-21: Hóa đơn vừa bị thao tác khác cập nhật** (BR-F14-12)
+    - **Given** Lễ tân A đang mở hóa đơn chờ tạm tính 3.000.000, chưa áp mã; lễ tân B vừa áp `HE2026` (giảm 150.000) cho chính hóa đơn này
+    - **When** Lễ tân A áp mã `GIAM50K`
+    - **Then** API trả `409` (E4); giao diện hiện nguyên câu lỗi, tự tải lại hóa đơn và VietQR theo dữ liệu mới, ô M-14b hiện "Đã áp mã HE2026", `total = 2.850.000`. Lần tải lại bị lỗi thì khóa nút "Áp dụng" và hiện nút "Tải lại hóa đơn"
 
 ---
 
@@ -445,7 +449,7 @@ Phòng tập phát mã giảm giá để kéo khách mua gói hoặc mua hàng t
 
 ##### US-F14.5.1: Lễ tân gỡ mã nhập nhầm
 - **User story:** Là **lễ tân**, tôi muốn **gỡ mã đã áp khỏi hóa đơn chờ**, để **áp mã đúng mà không phải hủy và lập lại hóa đơn**.
-- **BR liên quan:** BR-F14-06, BR-F14-07, BR-F14-09, BR-F14-11
+- **BR liên quan:** BR-F14-06, BR-F14-07, BR-F14-09, BR-F14-11, BR-F14-12
 - **Version / Sprint:** v3 / Sprint 3
 - **Tiêu chí chấp nhận:**
   - **AC-F14.5.1-01: Gỡ mã** (BR-F14-07)
@@ -476,6 +480,10 @@ Phòng tập phát mã giảm giá để kéo khách mua gói hoặc mua hàng t
     - **Given** Hóa đơn `PAID` đã áp mã, `used_count = 41`
     - **When** Quản lý hoàn tiền (F5)
     - **Then** Hóa đơn `REFUNDED`; `used_count` vẫn 41 (hoàn tiền không trả lượt)
+  - **AC-F14.5.1-08: Hóa đơn vừa bị thao tác khác cập nhật** (BR-F14-12)
+    - **Given** Hóa đơn chờ tạm tính 3.000.000 đang hiện đã áp `HE2026`; người khác vừa gỡ mã khỏi hóa đơn này
+    - **When** Lễ tân bấm "Gỡ mã"
+    - **Then** API trả `409` (E4); giao diện hiện nguyên câu lỗi, tự tải lại hóa đơn và VietQR theo `total = 3.000.000`, ô nhập mã hiện lại
 
 ---
 

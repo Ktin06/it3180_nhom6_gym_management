@@ -80,6 +80,13 @@ describe('menu quản lý F2/F3', () => {
 })
 
 describe('menu nhân viên đọc quyền từ ROUTE_ACCESS', () => {
+  it('TC-F17.2.2-03b: chỉ chủ chuỗi và quản lý chi nhánh có mục Nhật ký hoạt động', () => {
+    for (const role of ROLES) {
+      const hasAuditLog = menuForRole(role).some((item) => item.path === '/nhat-ky')
+      expect(hasAuditLog, role).toBe(role === 'SUPER_ADMIN' || role === 'BRANCH_MANAGER')
+    }
+  })
+
   it('TC-F5.3.1-08i: menu Thanh toán bật đúng vai trò theo quyền route', () => {
     for (const role of ['SUPER_ADMIN', 'BRANCH_MANAGER', 'RECEPTIONIST'] as const) {
       expect(menuForRole(role).some((item) => item.path === '/hoa-don' && item.ready)).toBe(true)

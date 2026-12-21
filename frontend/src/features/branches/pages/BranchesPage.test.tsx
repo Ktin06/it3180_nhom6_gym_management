@@ -146,7 +146,7 @@ it('TC-F18.3.1-05b: chủ chuỗi có thể mở lại chi nhánh đã ngừng',
   await waitFor(() => expect(put).toHaveBeenCalledWith('/branches/2/activate'))
 })
 
-it('TC-F18.2.1-03b: giờ đóng sớm hơn hoặc bằng giờ mở thì báo lỗi ngay ở ô giờ đóng', async () => {
+it('TC-F18.2.1-03c: giờ đóng sớm hơn hoặc bằng giờ mở thì báo lỗi ngay ở ô giờ đóng', async () => {
   const post = vi.spyOn(http, 'post').mockResolvedValue({ data: second })
   show()
   fireEvent.click(await screen.findByRole('button', { name: 'Thêm chi nhánh' }))

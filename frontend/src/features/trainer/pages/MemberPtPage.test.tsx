@@ -131,16 +131,21 @@ describe('buổi PT của hội viên M-03', () => {
     expect(await screen.findByText('Đã đặt buổi PT 60 phút.')).toBeVisible()
   })
 
-  it.each([
-    ['TC-F9.2.1-07c', 422, 'Bạn không có gói PT đang hiệu lực.'],
-    ['TC-F9.2.1-10g', 409, 'Khung giờ này vừa có người khác đặt.'],
-  ])('%s: lỗi đặt buổi hiện nguyên câu của API', async (_code, status, detail) => {
+  async function expectBookingError(status: number, detail: string) {
     vi.spyOn(memberPtApi, 'book').mockRejectedValue(problem(status, detail))
     const { user, form } = await chooseTrainer()
 
     await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
 
     expect(await screen.findByText(detail)).toBeVisible()
+  }
+
+  it('TC-F9.2.1-07c: hiện lỗi đặt buổi khi không có gói PT đang hiệu lực', async () => {
+    await expectBookingError(422, 'Bạn không có gói PT đang hiệu lực.')
+  })
+
+  it('TC-F9.2.1-10g: hiện lỗi đặt buổi khi khung giờ vừa có người khác đặt', async () => {
+    await expectBookingError(409, 'Khung giờ này vừa có người khác đặt.')
   })
 
   it('TC-F9.2.1-01f: đặt xong sau khi đã chuyển tab thì Buổi của tôi tải lại và hiện buổi mới', async () => {
@@ -608,35 +613,37 @@ describe('buổi PT của hội viên M-03', () => {
     expect(book).toHaveBeenCalledTimes(1)
   })
 
-  it.each([
-    ['TC-F9.2.1-10m', false, 'Khung giờ này vừa được đặt. Vui lòng chọn giờ khác.'],
-    ['TC-F9.2.1-01j', true, 'Đã đặt buổi PT 60 phút.'],
-  ])(
-    '%s: đổi huấn luyện viên khi đang chờ đặt thì kết quả ghi rõ huấn luyện viên và giờ của lượt đã gửi',
-    async (_code, succeeds, text) => {
-      vi.mocked(memberPtApi.trainers).mockResolvedValue([
-        { id: 3, fullName: 'Lê Văn Huấn', specialties: 'Giảm cân' },
-        { id: 4, fullName: 'Trần Thị Mới', specialties: null },
-      ])
-      const pending = deferred<void>()
-      vi.spyOn(memberPtApi, 'book').mockReturnValue(pending.promise)
-      const { user, form } = await chooseTrainer()
+  async function expectOriginalBookingNotice(succeeds: boolean, text: string) {
+    vi.mocked(memberPtApi.trainers).mockResolvedValue([
+      { id: 3, fullName: 'Lê Văn Huấn', specialties: 'Giảm cân' },
+      { id: 4, fullName: 'Trần Thị Mới', specialties: null },
+    ])
+    const pending = deferred<void>()
+    vi.spyOn(memberPtApi, 'book').mockReturnValue(pending.promise)
+    const { user, form } = await chooseTrainer()
 
-      await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
-      await user.click(screen.getByRole('combobox', { name: 'Huấn luyện viên' }))
-      await user.click(await screen.findByTitle('Trần Thị Mới'))
-      await fillBooking(user, '2099-01-12', '09:00')
-      await act(async () => {
-        if (succeeds) pending.resolve()
-        else pending.reject(problem(409, text))
-      })
+    await user.click(within(form).getByRole('button', { name: 'Đặt buổi' }))
+    await user.click(screen.getByRole('combobox', { name: 'Huấn luyện viên' }))
+    await user.click(await screen.findByTitle('Trần Thị Mới'))
+    await fillBooking(user, '2099-01-12', '09:00')
+    await act(async () => {
+      if (succeeds) pending.resolve()
+      else pending.reject(problem(409, text))
+    })
 
-      const notice = (await screen.findByText(text)).closest<HTMLElement>('[role="alert"]')!
-      expect(
-        within(notice).getByText('Lượt đặt với HLV Lê Văn Huấn lúc 10:00 ngày 05/01/2099'),
-      ).toBeVisible()
-    },
-  )
+    const notice = (await screen.findByText(text)).closest<HTMLElement>('[role="alert"]')!
+    expect(
+      within(notice).getByText('Lượt đặt với HLV Lê Văn Huấn lúc 10:00 ngày 05/01/2099'),
+    ).toBeVisible()
+  }
+
+  it('TC-F9.2.1-10m: đổi HLV trong khi chờ, lỗi trùng giờ ghi đúng HLV và giờ đã gửi', async () => {
+    await expectOriginalBookingNotice(false, 'Khung giờ này vừa được đặt. Vui lòng chọn giờ khác.')
+  })
+
+  it('TC-F9.2.1-01j: đổi HLV trong khi chờ, thông báo thành công ghi đúng HLV và giờ đã gửi', async () => {
+    await expectOriginalBookingNotice(true, 'Đã đặt buổi PT 60 phút.')
+  })
 
   it('TC-F9.7.1-02f: kết quả hủy của nhiều buổi thì mỗi câu ghi rõ buổi của nó', async () => {
     vi.spyOn(memberPtApi, 'cancel')

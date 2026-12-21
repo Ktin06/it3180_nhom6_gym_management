@@ -302,12 +302,13 @@ describe('Ca làm của chi nhánh (F13, M-13a)', () => {
     expect(screen.getByRole('button', { name: 'Xếp ca' })).toBeDisabled()
   })
 
-  it('TC-F13.4.1-09b: sửa lương ở tab Nhân viên, bảng tải lại sau khi lưu', async () => {
+  it('TC-F13.4.1-04c: sửa lương lễ tân không gửi tỷ lệ hoa hồng, bảng tải lại sau khi lưu', async () => {
     const update = vi.spyOn(hrApi, 'updateSalary').mockResolvedValue(binh)
     const user = renderPage()
     await user.click(screen.getByRole('tab', { name: 'Nhân viên' }))
     await user.click(await screen.findByRole('button', { name: 'Sửa lương' }))
     const dialog = await screen.findByRole('dialog', { name: 'Sửa lương · Trần Thị Bình' })
+    expect(within(dialog).queryByLabelText('Tỷ lệ hoa hồng (%)')).not.toBeInTheDocument()
     await user.clear(within(dialog).getByLabelText('Lương cứng (đ)'))
     await user.type(within(dialog).getByLabelText('Lương cứng (đ)'), '5500000')
     vi.mocked(hrApi.staff).mockResolvedValue({

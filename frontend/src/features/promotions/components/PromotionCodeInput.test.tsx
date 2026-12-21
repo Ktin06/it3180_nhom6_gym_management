@@ -40,7 +40,7 @@ function changeCode(value: string) {
 }
 
 describe('ô áp và gỡ mã giảm giá M-14b', () => {
-  it('TC-F14.4.1-01b, TC-F14.4.1-16b: gửi mã và dùng tổng do server trả, khóa nút khi đang gửi', async () => {
+  it('TC-F14.4.1-01d, TC-F14.4.1-16b: gửi mã và dùng tổng do server trả, khóa nút khi đang gửi', async () => {
     let resolve!: (response: { data: typeof applied }) => void
     const post = vi.spyOn(http, 'post').mockReturnValue(
       new Promise<{ data: typeof applied }>((done) => {
