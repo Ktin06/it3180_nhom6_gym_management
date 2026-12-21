@@ -159,7 +159,7 @@ Mỗi ràng buộc dưới đây cần ít nhất một ca kiểm thử. Cột "
 - [x] Gói PT không dùng để check-in tập tự do; có cả TIME và SESSION thì dùng TIME (01/11). Hội viên chỉ có gói PT được check-in đúng ngày có buổi PT đã đặt, không trừ buổi (19/11).
 - [x] Khách lẻ mua hàng tại quầy: `invoices.member_id` để rỗng, không tạo hồ sơ mặc định (31/10).
 - [x] Không lưu lịch sử giá gói tập; giá lúc bán trong `invoice_items.unit_price` là đủ (31/10).
-- [x] Giới hạn check-in liên chi nhánh của gói toàn chuỗi: để đến v4 (31/10).
+- [x] Hội viên đến chi nhánh khác (31/10 để đến v4; chốt 02/12, cập nhật 20/12): nhân viên chi nhánh khác chỉ phục vụ hội viên có gói toàn chuỗi TIME hoặc SESSION ở ACTIVE hoặc FROZEN, và chỉ để check-in, check-out, đặt và hủy chỗ lớp; hội viên chỉ có gói PT toàn chuỗi thì chỉ check-in đúng ngày có buổi PT tại chi nhánh đó. Không xem, sửa hồ sơ hay bán gói (BR-F18-07, [SRS F18](../../requirements/srs/dac-ta-use-case-f18-da-chi-nhanh.md)).
 - [x] Đăng nhập chỉ bằng email; mỗi thông tin chỉ lưu ở một nơi (31/10).
 - [x] Trạng thái lưu `varchar` kèm `CHECK` thay vì kiểu enum của PostgreSQL (31/10).
 - [x] F7 tạo hóa đơn chờ do hội viên gửi; tự hủy sau 3 ngày (01/11).

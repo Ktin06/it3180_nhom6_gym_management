@@ -85,16 +85,20 @@ it('TC-F18.4.1-04a: đăng xuất rồi đăng nhập lại xóa lựa chọn c�
   login()
   show()
   await screen.findByRole('option', { name: /CN02/ })
-  expect(screen.getByRole('combobox')).toHaveValue('')
-  expect(localStorage.getItem('gym.selectedBranch.21')).toBeNull()
+  await waitFor(() => {
+    expect(screen.getByRole('combobox')).toHaveValue('')
+    expect(localStorage.getItem('gym.selectedBranch.21')).toBeNull()
+  })
 })
 
 it('TC-F18.4.1-01b: chi nhánh không còn tồn tại quay về Toàn chuỗi', async () => {
   localStorage.setItem('gym.selectedBranch.21', '99')
   show()
   await screen.findByRole('option', { name: /CN01/ })
-  expect(screen.getByRole('combobox')).toHaveValue('')
-  expect(localStorage.getItem('gym.selectedBranch.21')).toBeNull()
+  await waitFor(() => {
+    expect(screen.getByRole('combobox')).toHaveValue('')
+    expect(localStorage.getItem('gym.selectedBranch.21')).toBeNull()
+  })
 })
 
 it('TC-F18.4.1-01e: lỗi tải giữ lựa chọn đã lưu và chặn nội dung đến khi tải lại', async () => {

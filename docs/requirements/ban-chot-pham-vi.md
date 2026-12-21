@@ -28,7 +28,7 @@ Hệ thống có 6 vai trò: 5 vai trò có tài khoản đăng nhập, riêng k
 | Vai trò | Là ai | Quyền chính |
 | --- | --- | --- |
 | Chủ chuỗi (Super Admin) | Chủ doanh nghiệp | Quản lý chi nhánh, tài khoản quản lý, cấu hình hệ thống, xem báo cáo toàn chuỗi, xem nhật ký hoạt động |
-| Quản lý chi nhánh | Người điều hành một cơ sở | Quản lý gói tập, lớp học, nhân viên, ca làm, thiết bị, kho, khuyến mãi; duyệt bảo lưu, hoàn tiền; xem báo cáo chi nhánh |
+| Quản lý chi nhánh | Người điều hành một cơ sở | Quản lý gói tập, lớp học, nhân viên, ca làm, thiết bị, kho, khuyến mãi; duyệt bảo lưu, hoàn tiền; xem báo cáo chi nhánh, xem nhật ký hoạt động của chi nhánh mình |
 | Lễ tân | Nhân viên trực quầy | Tạo hồ sơ hội viên, tạo tài khoản cho hồ sơ có sẵn, check-in tại quầy, bán gói, bán hàng tại quầy, thu tiền, in hóa đơn; đăng ký khuôn mặt (v5) |
 | Huấn luyện viên (PT) | Nhân viên dạy | Khai báo lịch rảnh, xem lịch dạy, điểm danh lớp, xác nhận buổi PT, soạn giáo án, ghi tiến độ và chỉ số cơ thể học viên |
 | Hội viên | Khách đã đăng ký | Xem gói và lịch sử tập, gửi yêu cầu mua hoặc gia hạn gói (thanh toán tại quầy), đặt lớp, đặt lịch PT, xem tiến độ, nhận thông báo, huy hiệu |
@@ -178,8 +178,8 @@ Nhóm đã chốt ReactJS + Java Spring Boot + PostgreSQL. Spring Boot được 
 | Backend | Java, Spring Boot (Spring Web, Spring Security, Spring Data JPA) | Phân tầng rõ, khớp sơ đồ lớp; có sẵn phân quyền, validate, giao dịch |
 | Cơ sở dữ liệu | PostgreSQL, Flyway | Flyway quản lý thay đổi schema bằng các file migration có đánh số, 8 người không sửa đè nhau |
 | Nhận diện khuôn mặt (v5) | face-api.js chạy trên trình duyệt | Dùng mô hình có sẵn, không cần máy chủ AI riêng |
-| Thời gian thực | WebSocket của Spring (STOMP) | Thông báo tức thời, số người đang tập |
-| Email | Spring Mail qua SMTP | Nhắc hết hạn, nhắc lịch lớp, báo đổi giờ lớp |
+| Thời gian thực | WebSocket của Spring (STOMP) | Thông báo tức thời. Số người đang tập trên dashboard tự tải lại định kỳ (mỗi 30 giây, BR-F6.1), không dùng WebSocket |
+| Email | Brevo, gọi API HTTP ([ADR 0013](../decisions/0013-gui-email-qua-brevo.md)) | Nhắc hết hạn, nhắc lịch lớp, báo đổi giờ lớp |
 | Thanh toán | VietQR (mã chuyển khoản có sẵn số tiền) | Miễn phí; lễ tân xác nhận thủ công |
 | Tài liệu API | Swagger (springdoc-openapi), sinh tự động | Không phải viết tay |
 | Kiểm thử | JUnit 5, Mockito, Testcontainers, Postman | Kiểm thử đơn vị, kiểm thử với PostgreSQL thật, kiểm thử API |
@@ -210,3 +210,4 @@ Nhóm đã chốt ReactJS + Java Spring Boot + PostgreSQL. Spring Boot được 
 | 04/11 – 12/11/2026 | Sau review đặc tả F8 (trưởng nhóm chốt ở [PR #79](https://github.com/Ktin06/it3180_nhom6_gym_management/pull/79); chi tiết trong đặc tả F8 mục 7): danh sách chờ theo [ADR 0010](../decisions/0010-danh-sach-cho-tu-dong-dua-vao-lop-ban-2.md), thay ADR 0003 (ân hạn tính từ lúc được đưa vào lớp, không từ lúc gửi email; trùng thời điểm vào chờ thì xếp theo thứ tự ghi nhận; xét danh sách chờ trước người đặt mới; dưới 30 phút\* đóng cả đặt mới và vào chờ; rời danh sách chờ không bị phạt). Cửa sổ đặt chỗ 7 ngày\* tính theo ngày lịch giờ Việt Nam. "Tháng" khi đếm vi phạm là tháng dương lịch giờ Việt Nam, chỉ đếm vi phạm sau lần khóa gần nhất; mỗi vi phạm chỉ tính cho một lần khóa, sửa điểm danh thì tính lại ngay (dưới ngưỡng thì gỡ khóa). Hạn xác nhận đổi giờ là mốc đến trước giữa 60 phút\* và giờ học mới; đổi giờ nhiều lần thì tính lại hạn từ lần đổi mới nhất. Sĩ số mới không nhỏ hơn số chỗ đang giữ. Điểm danh từ giờ học đến 23:59 cùng ngày, sau đó quản lý chi nhánh sửa. Chỉ quản lý chi nhánh và chủ chuỗi được đổi phòng, đổi giờ, hủy buổi. Chỗ đặt ghi người bấm đặt (hội viên hoặc lễ tân) |
 | 19/11/2026 | Bỏ danh sách chờ lớp học nhóm theo [ADR 0014](../decisions/0014-bo-danh-sach-cho-lop-hoc-nhom.md), thay ADR 0010: còn chỗ thì đặt, đầy là hết chỗ; bỏ tự động đưa vào lớp, ân hạn, xác nhận lại khi đổi giờ; đổi giờ thì giữ chỗ, buổi đã đổi giờ hủy không phạt; sửa điểm danh không tự tính lại khóa, quản lý gỡ khóa bằng tay. F8 đổi độ khó từ Khó thành Trung bình |
 | 19/11/2026 | Hoàn tiền (F5) chỉ để sửa sai sót khi thu tiền và chỉ khi gói chưa được dùng; không hoàn khi hội viên đổi ý. Hoàn tiền không dời gói gia hạn nối tiếp. F9: khung rảnh của một huấn luyện viên không chồng nhau, chỉ xóa hoặc thu hẹp khi không còn buổi đã đặt; hội viên hủy buổi PT trước 12 giờ\*, huấn luyện viên không tự hủy, quản lý chi nhánh hủy hộ; buổi PT vắng mặt (NO_SHOW) vẫn trừ buổi; hạn xác nhận buổi PT 23:59 cùng ngày. F4: hội viên chỉ có gói PT được check-in đúng ngày có buổi PT |
+| 21/12/2026 | Dọn chữ cũ theo [#487](https://github.com/Ktin06/it3180_nhom6_gym_management/issues/487) phần d: email gửi qua Brevo ([ADR 0013](../decisions/0013-gui-email-qua-brevo.md)) thay SMTP; số người đang tập trên dashboard tự tải lại định kỳ, không dùng WebSocket (SRS F6, BR-F6.1); quản lý chi nhánh xem nhật ký hoạt động của chi nhánh mình (chốt 02/12, SRS F17) |

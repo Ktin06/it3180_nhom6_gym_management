@@ -75,7 +75,7 @@ Từ v1 đến v3, vận hành với một chi nhánh mặc định; chức năn
 - Người dùng thao tác bằng web responsive trên máy tính và điện thoại, giao diện tiếng Việt. Máy tại quầy phục vụ lễ tân; webcam phục vụ F20 khi triển khai v5.
 - Thanh toán chỉ tại quầy bằng tiền mặt hoặc chuyển khoản VietQR. Lễ tân hoặc quản lý xác nhận đã nhận tiền; hệ thống không tự đối soát ngân hàng. Yêu cầu mua/gia hạn gửi từ F7 tạo hóa đơn chờ, gói chỉ kích hoạt sau khi hóa đơn đã thanh toán. Căn cứ: [ADR 0004](../../decisions/0004-thanh-toan-chi-tai-quay.md).
 - Dữ liệu nghiệp vụ lưu tập trung trong PostgreSQL. Các thời điểm lưu UTC; nghiệp vụ theo ngày Việt Nam dùng múi giờ `Asia/Ho_Chi_Minh`, theo [quy tắc mã nguồn](../../guides/quy-tac-ma-nguon.md).
-- Email qua SMTP và thông báo trong web thuộc F10. Trình duyệt gọi API cùng domain qua proxy; WebSocket kết nối theo [ADR 0008](../../decisions/0008-goi-api-cung-domain.md). Đây là ràng buộc thiết kế đã chọn, không phải bằng chứng tích hợp đã hoạt động.
+- Email qua Brevo ([ADR 0013](../../decisions/0013-gui-email-qua-brevo.md)) và thông báo trong web thuộc F10. Trình duyệt gọi API cùng domain qua proxy; WebSocket kết nối theo [ADR 0008](../../decisions/0008-goi-api-cung-domain.md). Đây là ràng buộc thiết kế đã chọn, không phải bằng chứng tích hợp đã hoạt động.
 - Nền tảng triển khai theo [ADR 0001](../../decisions/0001-cong-nghe.md): Vercel cho frontend, Render cho backend, Neon cho cơ sở dữ liệu. Chi tiết công nghệ và phiên bản giữ tại ADR này.
 
 ### 3.3. Ngoài phạm vi
