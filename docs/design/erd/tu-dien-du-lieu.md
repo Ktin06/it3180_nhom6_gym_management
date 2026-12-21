@@ -4,7 +4,7 @@
 - **Cập nhật:** 12/11/2026.
 - **Nguồn chuẩn:** [erd-v2.dbml](erd-v2.dbml); mục đích bảng theo [thiết kế dữ liệu](thiet-ke-du-lieu.md).
 - **Phạm vi:** 40 bảng, 428 cột, 92 quan hệ, 46 khai báo chỉ mục và 25 tập giá trị Enum.
-- **SHA-256 DBML (chuẩn hóa xuống dòng LF):** `c47ce7b149ddd9b5699688e2c2d189781f8dc2467e9f3c4b095bef8d1e05abd6`.
+- **SHA-256 DBML (chuẩn hóa xuống dòng LF):** `576193e13f06a36f6518f9d8cd5c0cffb8913013e1f83d8bbb76d6958db2bf6a`.
 
 ## 1. Cách đọc và cập nhật
 
@@ -160,7 +160,7 @@ Thông báo trong web và email. [Khai báo nguồn](erd-v2.dbml#L215).
 | --- | --- | --- | --- | --- |
 | `id` | `bigint` | Không | PK; IDENTITY | Khóa chính của bản ghi |
 | `user_id` | `bigint` | Không | FK → `users.id` | Tham chiếu users.id |
-| `type` | `varchar(50)` | Không | — | Loại bản ghi<br>DBML: CLASS_PROMOTED, CLASS_RESCHEDULED, CLASS_CANCELLED, CLASS_REMINDER, MEMBERSHIP_EXPIRING, ... |
+| `type` | `varchar(50)` | Không | — | Loại bản ghi<br>DBML: MEMBERSHIP_EXPIRING, CLASS_REMINDER, CLASS_RESCHEDULED, CLASS_ROOM_CHANGED, CLASS_CANCELLED, PT_SESSION_CANCELLED (SRS F10 mục 1) |
 | `title` | `varchar(255)` | Không | — | Tiêu đề |
 | `content` | `text` | Có | — | Nội dung |
 | `channel` | `notification_channel` | Không | [Tập giá trị](#enum-notification_channel) | Kênh gửi thông báo |
