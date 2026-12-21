@@ -21,13 +21,13 @@
 | F11 | 6 | 7 | 47 | 47 | 0 | 63 |
 | F12 | 6 | 7 | 54 | 54 | 0 | 96 |
 | F13 | 5 | 7 | 64 | 64 | 0 | 113 |
-| F14 | 5 | 5 | 48 | 48 | 0 | 87 |
+| F14 | 5 | 5 | 50 | 50 | 0 | 87 |
 | F15 | 6 | 6 | 48 | 48 | 0 | 70 |
 | F16 | 5 | 6 | 41 | 41 | 0 | 69 |
 | F17 | 3 | 5 | 26 | 26 | 0 | 53 |
 | F18 | 8 | 9 | 51 | 51 | 0 | 94 |
 | F19 | 4 | 4 | 33 | 33 | 0 | 55 |
-| **Tổng** | **105** | **114** | **813** | **813** | **0** | **1927** |
+| **Tổng** | **105** | **114** | **815** | **815** | **0** | **1927** |
 
 Chức năng có US = 0 là chức năng chưa viết lại SRS theo ADR 0012 (chưa có mã US, AC).
 
@@ -2424,7 +2424,6 @@ Không có.
     - AC-F14.4.1-15 Hai hóa đơn tranh lượt cuối (BR-F14-12)
       - TC-F14.4.1-15a `InvoicePromotionConcurrencyIntegrationTest#twoInvoicesRaceForLastPromotionUse`
       - TC-F14.4.1-15b `InvoicePromotionConcurrencyIntegrationTest#twoDifferentPromotionsRaceOnSameInvoice`
-      - TC-F14.4.1-15d `features/packages/pages/SellPackagePage.test.tsx › TC-F14.4.1-15d: tải lại hóa đơn vừa tạo khi áp mã gặp 409 và`
     - AC-F14.4.1-16 Nhập chữ thường, có khoảng trắng (BR-F14-01)
       - TC-F14.4.1-16a `InvoicePromotionApplyIntegrationTest#applyPercentWithMaxDiscountAndNormalizedInput`
       - TC-F14.4.1-16b `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.4.1-01d, TC-F14.4.1-16b: gửi mã và dùng tổng do serve`
@@ -2437,17 +2436,18 @@ Không có.
       - TC-F14.4.1-19a `InvoicePromotionIntegrationTest#invoiceDetailAndPdfShowPromotionCodeWhenApplied`
       - TC-F14.4.1-19b `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-19b: chủ chuỗi thấy mã đã áp trên hóa đơn chờ`
       - TC-F14.4.1-19c `InvoicePromotionIntegrationTest#inactivePromotionStillDisplaysOnDetailAndPdfAndReleasesOnCancel`
-      - TC-F14.4.1-19d `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-19d: áp mã gặp 409 thì tải lại hóa đơn, hiện mã đ`
     - AC-F14.4.1-20 Áp mã cho hóa đơn chờ do hội viên tạo ở F7 (BR-F14-14)
       - TC-F14.4.1-20a `InvoicePromotionApplyIntegrationTest#lockedDiscountAfterDeactivateAndMemberPortalInvoice`
       - TC-F14.4.1-20b `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-20b, TC-F14.5.1-01c: áp và gỡ mã hóa đơn hội viên`
+    - AC-F14.4.1-21 Hóa đơn vừa bị thao tác khác cập nhật (BR-F14-12)
+      - TC-F14.4.1-21a `features/packages/pages/SellPackagePage.test.tsx › TC-F14.4.1-21a: tải lại hóa đơn vừa tạo khi áp mã gặp 409 và`
+      - TC-F14.4.1-21b `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-21b: áp mã gặp 409 thì tải lại hóa đơn, hiện mã đ`
 - **UC-F14.5** Gỡ mã khỏi hóa đơn, trả lượt khi hóa đơn bị hủy
   - **US-F14.5.1** Lễ tân gỡ mã nhập nhầm ✅ mọi AC có TC
     - AC-F14.5.1-01 Gỡ mã (BR-F14-07)
       - TC-F14.5.1-01a `InvoicePromotionRemoveIntegrationTest#removePromotionRestoresTotalsAndAllowsReapply`
       - TC-F14.5.1-01b `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.5.1-01b: gỡ mã theo hóa đơn và cập nhật tổng từ phản `
       - TC-F14.5.1-01c `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-20b, TC-F14.5.1-01c: áp và gỡ mã hóa đơn hội viên`
-      - TC-F14.5.1-01d `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.5.1-01d: gỡ mã gặp 409 thì tải lại hóa đơn và VietQR `
     - AC-F14.5.1-02 Gỡ mã rồi áp mã khác (BR-F14-07)
       - TC-F14.5.1-02a `InvoicePromotionRemoveIntegrationTest#removePromotionRestoresTotalsAndAllowsReapply`
     - AC-F14.5.1-03 Gỡ mã sai trạng thái (BR-F14-06)
@@ -2462,6 +2462,8 @@ Không có.
       - TC-F14.5.1-06a `InvoicePromotionRemoveIntegrationTest#removeDeactivatedPromotionStillReleasesUsage`
     - AC-F14.5.1-07 Hoàn tiền hóa đơn có mã (BR-F14-07)
       - TC-F14.5.1-07a `InvoicePromotionRemoveIntegrationTest#refundPaidInvoiceDoesNotReleasePromotionUsage`
+    - AC-F14.5.1-08 Hóa đơn vừa bị thao tác khác cập nhật (BR-F14-12)
+      - TC-F14.5.1-08a `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.5.1-08a: gỡ mã gặp 409 thì tải lại hóa đơn và VietQR `
 
 ### F15
 
@@ -4642,7 +4644,6 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F14.4.1-14a | AC-F14.4.1-14 | US-F14.4.1 | UC-F14.4 | BR-F14-09, BR-F14-01, BR-F14-03, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#applyAuthorizationAndBranchScope` |
 | TC-F14.4.1-15a | AC-F14.4.1-15 | US-F14.4.1 | UC-F14.4 | BR-F14-12, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-14, BR-F14-15 | `InvoicePromotionConcurrencyIntegrationTest#twoInvoicesRaceForLastPromotionUse` |
 | TC-F14.4.1-15b | AC-F14.4.1-15 | US-F14.4.1 | UC-F14.4 | BR-F14-12, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-14, BR-F14-15 | `InvoicePromotionConcurrencyIntegrationTest#twoDifferentPromotionsRaceOnSameInvoice` |
-| TC-F14.4.1-15d | AC-F14.4.1-15 | US-F14.4.1 | UC-F14.4 | BR-F14-12, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-14, BR-F14-15 | `features/packages/pages/SellPackagePage.test.tsx › TC-F14.4.1-15d: tải lại hóa đơn vừa tạo khi áp mã gặp 409 và` |
 | TC-F14.4.1-16a | AC-F14.4.1-16 | US-F14.4.1 | UC-F14.4 | BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#applyPercentWithMaxDiscountAndNormalizedInput` |
 | TC-F14.4.1-16b | AC-F14.4.1-16 | US-F14.4.1 | UC-F14.4 | BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.4.1-01d, TC-F14.4.1-16b: gửi mã và dùng tổng do serve` |
 | TC-F14.4.1-16c | AC-F14.4.1-16 | US-F14.4.1 | UC-F14.4 | BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14, BR-F14-15 | `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.4.1-16c: báo lỗi mã dài 51 ký tự tính cả khoảng trắng` |
@@ -4651,21 +4652,22 @@ Dùng khi một kiểm thử báo lỗi: tìm mã TC để biết nó vi phạm 
 | TC-F14.4.1-19a | AC-F14.4.1-19 | US-F14.4.1 | UC-F14.4 | BR-F14-15, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14 | `InvoicePromotionIntegrationTest#invoiceDetailAndPdfShowPromotionCodeWhenApplied` |
 | TC-F14.4.1-19b | AC-F14.4.1-19 | US-F14.4.1 | UC-F14.4 | BR-F14-15, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-19b: chủ chuỗi thấy mã đã áp trên hóa đơn chờ` |
 | TC-F14.4.1-19c | AC-F14.4.1-19 | US-F14.4.1 | UC-F14.4 | BR-F14-15, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14 | `InvoicePromotionIntegrationTest#inactivePromotionStillDisplaysOnDetailAndPdfAndReleasesOnCancel` |
-| TC-F14.4.1-19d | AC-F14.4.1-19 | US-F14.4.1 | UC-F14.4 | BR-F14-15, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-14 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-19d: áp mã gặp 409 thì tải lại hóa đơn, hiện mã đ` |
 | TC-F14.4.1-20a | AC-F14.4.1-20 | US-F14.4.1 | UC-F14.4 | BR-F14-14, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-15 | `InvoicePromotionApplyIntegrationTest#lockedDiscountAfterDeactivateAndMemberPortalInvoice` |
 | TC-F14.4.1-20b | AC-F14.4.1-20 | US-F14.4.1 | UC-F14.4 | BR-F14-14, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-12, BR-F14-15 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-20b, TC-F14.5.1-01c: áp và gỡ mã hóa đơn hội viên` |
-| TC-F14.5.1-01a | AC-F14.5.1-01 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionRemoveIntegrationTest#removePromotionRestoresTotalsAndAllowsReapply` |
-| TC-F14.5.1-01b | AC-F14.5.1-01 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.5.1-01b: gỡ mã theo hóa đơn và cập nhật tổng từ phản ` |
-| TC-F14.5.1-01c | AC-F14.5.1-01 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-20b, TC-F14.5.1-01c: áp và gỡ mã hóa đơn hội viên` |
-| TC-F14.5.1-01d | AC-F14.5.1-01 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.5.1-01d: gỡ mã gặp 409 thì tải lại hóa đơn và VietQR ` |
-| TC-F14.5.1-02a | AC-F14.5.1-02 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionRemoveIntegrationTest#removePromotionRestoresTotalsAndAllowsReapply` |
-| TC-F14.5.1-03a | AC-F14.5.1-03 | US-F14.5.1 | UC-F14.5 | BR-F14-06, BR-F14-07, BR-F14-09, BR-F14-11 | `InvoicePromotionRemoveIntegrationTest#removeInvalidStatusOrWithoutPromotionReturns422` |
-| TC-F14.5.1-04a | AC-F14.5.1-04 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionIntegrationTest#cancelPendingInvoiceAtCounterReleasesPromotionUsage` |
-| TC-F14.5.1-04b | AC-F14.5.1-04 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionIntegrationTest#concurrentCancelOfSamePendingInvoiceReleasesPromotionOnce` |
-| TC-F14.5.1-04c | AC-F14.5.1-04 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionIntegrationTest#inactivePromotionStillDisplaysOnDetailAndPdfAndReleasesOnCancel` |
-| TC-F14.5.1-05a | AC-F14.5.1-05 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionIntegrationTest#expiredPortalInvoiceCancelReleasesPromotionUsage` |
-| TC-F14.5.1-06a | AC-F14.5.1-06 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionRemoveIntegrationTest#removeDeactivatedPromotionStillReleasesUsage` |
-| TC-F14.5.1-07a | AC-F14.5.1-07 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11 | `InvoicePromotionRemoveIntegrationTest#refundPaidInvoiceDoesNotReleasePromotionUsage` |
+| TC-F14.4.1-21a | AC-F14.4.1-21 | US-F14.4.1 | UC-F14.4 | BR-F14-12, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-14, BR-F14-15 | `features/packages/pages/SellPackagePage.test.tsx › TC-F14.4.1-21a: tải lại hóa đơn vừa tạo khi áp mã gặp 409 và` |
+| TC-F14.4.1-21b | AC-F14.4.1-21 | US-F14.4.1 | UC-F14.4 | BR-F14-12, BR-F14-01, BR-F14-03, BR-F14-09, BR-F14-14, BR-F14-15 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-21b: áp mã gặp 409 thì tải lại hóa đơn, hiện mã đ` |
+| TC-F14.5.1-01a | AC-F14.5.1-01 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11, BR-F14-12 | `InvoicePromotionRemoveIntegrationTest#removePromotionRestoresTotalsAndAllowsReapply` |
+| TC-F14.5.1-01b | AC-F14.5.1-01 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11, BR-F14-12 | `features/promotions/components/PromotionCodeInput.test.tsx › TC-F14.5.1-01b: gỡ mã theo hóa đơn và cập nhật tổng từ phản ` |
+| TC-F14.5.1-01c | AC-F14.5.1-01 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11, BR-F14-12 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.4.1-20b, TC-F14.5.1-01c: áp và gỡ mã hóa đơn hội viên` |
+| TC-F14.5.1-02a | AC-F14.5.1-02 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11, BR-F14-12 | `InvoicePromotionRemoveIntegrationTest#removePromotionRestoresTotalsAndAllowsReapply` |
+| TC-F14.5.1-03a | AC-F14.5.1-03 | US-F14.5.1 | UC-F14.5 | BR-F14-06, BR-F14-07, BR-F14-09, BR-F14-11, BR-F14-12 | `InvoicePromotionRemoveIntegrationTest#removeInvalidStatusOrWithoutPromotionReturns422` |
+| TC-F14.5.1-04a | AC-F14.5.1-04 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11, BR-F14-12 | `InvoicePromotionIntegrationTest#cancelPendingInvoiceAtCounterReleasesPromotionUsage` |
+| TC-F14.5.1-04b | AC-F14.5.1-04 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11, BR-F14-12 | `InvoicePromotionIntegrationTest#concurrentCancelOfSamePendingInvoiceReleasesPromotionOnce` |
+| TC-F14.5.1-04c | AC-F14.5.1-04 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11, BR-F14-12 | `InvoicePromotionIntegrationTest#inactivePromotionStillDisplaysOnDetailAndPdfAndReleasesOnCancel` |
+| TC-F14.5.1-05a | AC-F14.5.1-05 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11, BR-F14-12 | `InvoicePromotionIntegrationTest#expiredPortalInvoiceCancelReleasesPromotionUsage` |
+| TC-F14.5.1-06a | AC-F14.5.1-06 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11, BR-F14-12 | `InvoicePromotionRemoveIntegrationTest#removeDeactivatedPromotionStillReleasesUsage` |
+| TC-F14.5.1-07a | AC-F14.5.1-07 | US-F14.5.1 | UC-F14.5 | BR-F14-07, BR-F14-06, BR-F14-09, BR-F14-11, BR-F14-12 | `InvoicePromotionRemoveIntegrationTest#refundPaidInvoiceDoesNotReleasePromotionUsage` |
+| TC-F14.5.1-08a | AC-F14.5.1-08 | US-F14.5.1 | UC-F14.5 | BR-F14-12, BR-F14-06, BR-F14-07, BR-F14-09, BR-F14-11 | `features/invoices/pages/InvoiceDetailPage.test.tsx › TC-F14.5.1-08a: gỡ mã gặp 409 thì tải lại hóa đơn và VietQR ` |
 | TC-F15.1.1-01a | AC-F15.1.1-01 | US-F15.1.1 | UC-F15.1 | BR-F15-02, BR-F15-01, BR-F15-03, BR-F15-05, BR-F15-12 | `MembershipFreezeCreateIntegrationTest#createValidFreezeRequest` |
 | TC-F15.1.1-01b | AC-F15.1.1-01 | US-F15.1.1 | UC-F15.1 | BR-F15-02, BR-F15-01, BR-F15-03, BR-F15-05, BR-F15-12 | `features/membership-changes/__tests__/MembershipChangesPage.test.tsx › TC-F15.1.1-01b: lễ tân tìm bằng số điện thoại rồi chọn gói đ` |
 | TC-F15.1.1-01c | AC-F15.1.1-01 | US-F15.1.1 | UC-F15.1 | BR-F15-02, BR-F15-01, BR-F15-03, BR-F15-05, BR-F15-12 | `IntegerRequestTest#rejectsFractionsWithFieldName` |

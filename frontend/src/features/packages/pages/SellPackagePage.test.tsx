@@ -54,7 +54,7 @@ function createSalesStub(
 }
 
 describe('màn hình bán và gia hạn gói tại quầy F3', () => {
-  it('TC-F14.4.1-15d: tải lại hóa đơn vừa tạo khi áp mã gặp 409 và cho thử lại nếu lần tải lỗi', async () => {
+  it('TC-F14.4.1-21a: tải lại hóa đơn vừa tạo khi áp mã gặp 409 và cho thử lại nếu lần tải lỗi', async () => {
     const detail = 'Dữ liệu hóa đơn vừa được cập nhật bởi thao tác khác. Vui lòng tải lại hóa đơn.'
     const post = vi.spyOn(http, 'post').mockRejectedValueOnce(axiosProblem(409, { detail }))
     const get = vi

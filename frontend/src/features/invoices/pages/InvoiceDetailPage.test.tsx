@@ -340,11 +340,11 @@ describe('chi tiết hóa đơn và thanh toán F5', () => {
     expect(request).toHaveBeenCalledOnce()
   }
 
-  it('TC-F14.4.1-19d: áp mã gặp 409 thì tải lại hóa đơn, hiện mã đã áp và cập nhật VietQR', async () => {
+  it('TC-F14.4.1-21b: áp mã gặp 409 thì tải lại hóa đơn, hiện mã đã áp và cập nhật VietQR', async () => {
     await expectInvoiceRefreshOnConflict('áp')
   })
 
-  it('TC-F14.5.1-01d: gỡ mã gặp 409 thì tải lại hóa đơn và VietQR theo tổng mới', async () => {
+  it('TC-F14.5.1-08a: gỡ mã gặp 409 thì tải lại hóa đơn và VietQR theo tổng mới', async () => {
     await expectInvoiceRefreshOnConflict('gỡ')
   })
 
