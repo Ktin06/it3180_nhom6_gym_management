@@ -5,7 +5,7 @@
 //
 // Chạy ở gốc repo:
 //   node scripts/export-truy-vet.cjs           # sinh lại file ma trận
-//   node scripts/export-truy-vet.cjs --check   # chỉ kiểm tra; lỗi (TC trỏ AC không tồn tại) thì thoát mã 1
+//   node scripts/export-truy-vet.cjs --check   # chỉ kiểm tra; lỗi (TC trỏ AC không tồn tại) thì thoát mã 1, mã TC trùng chỉ cảnh báo
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -20,6 +20,9 @@ const TEST_DIRS = [
 const checkOnly = process.argv.includes('--check');
 
 const TC_RE = /TC-F(\d+)\.(\d+)\.(\d+)-(\d\d)([a-z])/g;
+// Ba kiểu mã BR của ADR 0012, mục 5: BR-F3-06, BR-F4.7, BR-F8.6-03.
+const BR_RE = /BR-F\d+(?:[-.]\d+)+/g;
+const brCodes = (text) => [...text.matchAll(BR_RE)].map((m) => m[0]);
 const rel = (p) => path.relative(root, p).split(path.sep).join('/');
 const fNum = (code) => Number(/F(\d+)/.exec(code)[1]);
 const byCode = (a, b) => a.localeCompare(b, 'en', { numeric: true });
@@ -79,7 +82,7 @@ function readSrs() {
       }
       if (us) {
         m = /^- \*\*BR liên quan:\*\*\s*(.*)$/.exec(line);
-        if (m) us.br = [...m[1].matchAll(/BR-F\d+[-.][\d.-]+\d/g)].map((x) => x[0]);
+        if (m) us.br = brCodes(m[1]);
         m = /^- \*\*Issue:\*\*\s*(.*)$/.exec(line);
         if (m) us.issue = m[1].trim();
       }
@@ -90,7 +93,7 @@ function readSrs() {
           code: m[1],
           name: m[2].trim(),
           us: owner,
-          br: [...m[3].matchAll(/BR-F\d+[-.][\d.-]+\d/g)].map((x) => x[0]),
+          br: brCodes(m[3]),
           dropped: /\(bỏ ngày/.test(m[2] + m[3]),
         };
         if (acs.has(ac.code)) ac.duplicate = true;
@@ -103,17 +106,179 @@ function readSrs() {
 }
 
 // ---------------------------------------------------------------- Kiểm thử
+const QUOTE = /["'`]/;
+
+// Vị trí ngay sau khoảng trắng và chú thích, tính từ i.
+function skipBlank(text, i) {
+  if (i >= text.length) return text.length; // lastIndex vượt cuối chuỗi thì regex sticky trả về 0, gây quét lại từ đầu
+  const re = /(?:\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/)*/y;
+  re.lastIndex = i;
+  re.exec(text);
+  return re.lastIndex;
+}
+
+// text[i] mở một chuỗi ('…', "…", `…`, hoặc khối """…""" của Java): trả vị trí ngay sau dấu đóng.
+function skipString(text, i) {
+  const quote = text.startsWith('"""', i) ? '"""' : text[i];
+  let j = i + quote.length;
+  while (j < text.length && !text.startsWith(quote, j)) j += text[j] === '\\' ? 2 : 1;
+  return Math.min(j + quote.length, text.length);
+}
+
+// text[i] là '/': có phải mở một regex literal của JS/TS không (như /^[A-Z']+$/i)? Đúng khi ký tự có nghĩa đứng
+// trước là toán tử, dấu mở ngoặc, dấu phẩy… hoặc từ khóa như return; sau tên biến, số, ) hay ] thì là phép chia.
+// Không tính dấu < vì </p> là thẻ đóng JSX, không phải regex.
+// prev là vị trí ngay trước khi bỏ qua khoảng trắng và chú thích bằng skipBlank().
+function isRegexStart(text, i, prev) {
+  if (text[i] !== '/' || text[i + 1] === '/' || text[i + 1] === '*') return false;
+  if (prev < 0) return true;
+  if (/[(,=:[!&|?{};+\-*%>~^]/.test(text[prev])) return true;
+  const word = /[\w$]+$/.exec(text.slice(Math.max(0, prev - 10), prev + 1));
+  return Boolean(word && /^(return|typeof|case|in|of|void|delete|throw|new|await|yield)$/.test(word[0]));
+}
+
+// text[i] mở một regex literal: trả vị trí ngay sau cờ (g, i, …). Dấu / trong [...] không kết thúc regex.
+// Tới cuối dòng mà chưa gặp / đóng thì dừng ở đó, không đọc cờ: có thể đó là phép chia bị đoán nhầm.
+function skipRegex(text, i) {
+  let j = i + 1;
+  let inClass = false;
+  while (j < text.length && text[j] !== '\n') {
+    if (text[j] === '\\') j += 2;
+    else {
+      if (text[j] === '[') inClass = true;
+      else if (text[j] === ']') inClass = false;
+      else if (text[j] === '/' && !inClass) break;
+      j++;
+    }
+  }
+  if (text[j] !== '/') return j;
+  j++;
+  while (j < text.length && /[a-z]/i.test(text[j])) j++;
+  return j;
+}
+
+// text[i] là dấu mở: trả vị trí ngay sau dấu đóng tương ứng. Dấu ngoặc nằm trong chuỗi và chú thích không tính,
+// nên tên kiểm thử có dấu ) lẻ như "1) Không có token" vẫn đọc đúng.
+function skipBalanced(text, i, open, close) {
+  let depth = 0;
+  while (i < text.length) {
+    const prev = i - 1;
+    i = skipBlank(text, i);
+    if (i >= text.length) break;
+    if (QUOTE.test(text[i])) i = skipString(text, i);
+    else if (isRegexStart(text, i, prev)) i = skipRegex(text, i);
+    else {
+      if (text[i] === open) depth++;
+      else if (text[i] === close && text[i - 1] !== '=' && --depth === 0) return i + 1;
+      i++;
+    }
+  }
+  return i;
+}
+
+// Nội dung các chuỗi "…" (kể cả khối """…""") nằm giữa from và to, bỏ qua chú thích: dùng cho @DisplayName("a" + "b").
+function stringsBetween(text, from, to) {
+  const out = [];
+  let i = from;
+  while (i < to) {
+    const next = skipBlank(text, i);
+    if (next > i) { i = next; continue; }
+    if (text[i] === '"') {
+      const q = text.startsWith('"""', i) ? 3 : 1;
+      const end = skipString(text, i);
+      out.push(text.slice(i + q, end - q));
+      i = end;
+    } else i++;
+  }
+  return out;
+}
+
+// Các phương thức kiểm thử JUnit trong một file: [{name, label}], label là nội dung @DisplayName (rỗng nếu không có).
+function javaTests(text) {
+  const out = [];
+  let names = new Set(); // chú thích Java (annotation) đang đứng ngay trước khai báo
+  let label = '';
+  const reset = () => { names = new Set(); label = ''; };
+  const annotation = /@([A-Za-z_][\w.]*)/y;
+  const method = /(?:(?:public|protected|private|static|final)\s+)*void\s+(\w+)\s*\(/y;
+  const word = /\w+/y;
+  let i = 0;
+  while ((i = skipBlank(text, i)) < text.length) {
+    annotation.lastIndex = method.lastIndex = word.lastIndex = i;
+    let m = annotation.exec(text);
+    if (m) {
+      const name = m[1].split('.').pop();
+      names.add(name);
+      i = annotation.lastIndex;
+      const open = skipBlank(text, i);
+      if (text[open] === '(') {
+        i = skipBalanced(text, open, '(', ')');
+        if (name === 'DisplayName') {
+          label = stringsBetween(text, open + 1, i - 1).join('');
+        }
+      }
+      continue;
+    }
+    if (names.size > 0 && (m = method.exec(text))) {
+      if (['Test', 'ParameterizedTest', 'RepeatedTest'].some((n) => names.has(n))) out.push({ name: m[1], label });
+      i = method.lastIndex;
+    } else if (QUOTE.test(text[i])) i = skipString(text, i);
+    else i = word.exec(text) ? word.lastIndex : i + 1;
+    reset();
+  }
+  return out;
+}
+
+// Các lời gọi it, test, describe trong một file Vitest, gồm cả dạng .each(bảng dữ liệu)('tên', …): [{fn, label}].
+// Quét lần lượt như javaTests: bỏ qua chú thích (// …, /* … */) và nội dung chuỗi, nên lời gọi nằm trong chú thích
+// hay trong chuỗi không bị tính là kiểm thử.
+function vitestTests(text) {
+  const out = [];
+  const call = /(it|test|describe)(\.each\b)?\s*(?=[(<])/y;
+  const word = /[\w$.]+/y;
+  let i = 0;
+  while (i < text.length) {
+    const prev = i - 1;
+    i = skipBlank(text, i);
+    if (i >= text.length) break;
+    call.lastIndex = i;
+    const m = call.exec(text);
+    if (m) {
+      i = call.lastIndex; // không nhảy qua đối số: it, test lồng trong describe vẫn được quét
+      let j = i;
+      if (m[2]) {
+        if (text[j] === '<') j = skipBlank(text, skipBalanced(text, j, '<', '>')); // kiểu: it.each<Role>(…)
+        if (text[j] !== '(') continue;
+        j = skipBlank(text, skipBalanced(text, j, '(', ')')); // bảng dữ liệu
+      }
+      if (text[j] !== '(') continue;
+      j = skipBlank(text, j + 1);
+      if (j < text.length && QUOTE.test(text[j])) out.push({ fn: m[1], label: text.slice(j + 1, skipString(text, j) - 1) });
+      continue;
+    }
+    if (QUOTE.test(text[i])) i = skipString(text, i);
+    else if (isRegexStart(text, i, prev)) i = skipRegex(text, i);
+    else {
+      word.lastIndex = i;
+      i = word.exec(text) ? word.lastIndex : i + 1;
+    }
+  }
+  return out;
+}
+
 function readTests() {
-  const tcs = []; // {code, ac, label, where}
+  const tcs = []; // {code, ac, label, where, test} – test: số thứ tự kiểm thử, để biết một mã dùng cho mấy kiểm thử
+  let testId = 0;
   const untagged = new Map(); // file -> số kiểm thử không mang mã TC
   const tag = (file, label, where) => {
+    testId++;
     const codes = [...label.matchAll(TC_RE)].map((m) => m[0]);
     if (codes.length === 0) {
       untagged.set(file, (untagged.get(file) || 0) + 1);
       return;
     }
     for (const code of codes) {
-      tcs.push({ code, ac: code.replace(/^TC-/, 'AC-').replace(/[a-z]$/, ''), label, where });
+      tcs.push({ code, ac: code.replace(/^TC-/, 'AC-').replace(/[a-z]$/, ''), label, where, test: testId });
     }
   };
   for (const { dir, kind } of TEST_DIRS) {
@@ -123,22 +288,11 @@ function readTests() {
       const r = rel(file);
       if (kind === 'java') {
         const cls = path.basename(file, '.java');
-        // Mỗi phương thức @Test/@ParameterizedTest/@RepeatedTest; lấy @DisplayName ngay trên nó nếu có.
-        const re = /((?:\s*@[A-Za-z]+(?:\((?:[^()]|\([^()]*\))*\))?)+)\s*(?:public\s+|protected\s+|private\s+)?void\s+(\w+)\s*\(/g;
-        let m;
-        while ((m = re.exec(text))) {
-          const annotations = m[1];
-          if (!/@(Test|ParameterizedTest|RepeatedTest)\b/.test(annotations)) continue;
-          const dn = /@DisplayName\(\s*"((?:[^"\\]|\\.)*)"\s*\)/.exec(annotations);
-          tag(r, dn ? dn[1] : '', `${cls}#${m[2]}`);
-        }
+        for (const t of javaTests(text)) tag(r, t.label, `${cls}#${t.name}`);
       } else {
-        const re = /\b(it|test|describe)\(\s*(['"`])((?:\\.|(?!\2).)*)\2/g;
-        let m;
-        while ((m = re.exec(text))) {
-          if (m[1] === 'describe' && !TC_RE.test(m[3])) { TC_RE.lastIndex = 0; continue; }
-          TC_RE.lastIndex = 0;
-          tag(r, m[3], `${r.replace(/^frontend\/src\//, '')} › ${m[3].slice(0, 60)}`);
+        for (const t of vitestTests(text)) {
+          if (t.fn === 'describe' && t.label.search(TC_RE) < 0) continue; // describe không mang mã chỉ để gom nhóm
+          tag(r, t.label, `${r.replace(/^frontend\/src\//, '')} › ${t.label.slice(0, 60)}`);
         }
       }
     }
@@ -159,6 +313,9 @@ function build() {
   const missing = live.filter((a) => !tcByAc.has(a.code)).sort((a, b) => byCode(a.code, b.code));
   const orphans = tcs.filter((t) => !acs.has(t.ac) || acs.get(t.ac).dropped).sort((a, b) => byCode(a.code, b.code));
   const duplicates = [...acs.values()].filter((a) => a.duplicate).map((a) => a.code);
+  const shared = [...Map.groupBy(tcs, (t) => t.code).entries()]
+    .filter(([, list]) => new Set(list.map((t) => t.test)).size > 1)
+    .sort((a, b) => byCode(a[0], b[0]));
   const usWithoutUc = [...uss.values()].filter((u) => !u.uc || !ucs.has(u.uc)).map((u) => u.code);
 
   const L = [];
@@ -210,6 +367,18 @@ function build() {
   p('### 2.3. US không nằm dưới UC nào');
   p();
   p(usWithoutUc.length ? usWithoutUc.map((c) => `- ${c}`).join('\n') : 'Không có.');
+  p();
+
+  p('### 2.4. Mã TC dùng cho nhiều kiểm thử (cảnh báo)');
+  p();
+  if (shared.length === 0) p('Không có.');
+  else {
+    p('Mỗi kiểm thử cần một mã riêng ([README, mục 2](README.md#2-đặt-mã-tc)). Đây là cảnh báo, không làm `--check` báo lỗi.');
+    p();
+    p('| TC | Các kiểm thử đang dùng |');
+    p('| --- | --- |');
+    for (const [code, list] of shared) p(`| ${code} | ${list.map((t) => `\`${t.where}\``).join('<br>')} |`);
+  }
   p();
 
   // 3. AC chưa có TC
@@ -280,12 +449,17 @@ function build() {
 
   return {
     text: L.join('\n'),
+    warnings: shared.map(([code, list]) => `Cảnh báo: ${code} dùng cho ${list.length} kiểm thử: ${list.map((t) => t.where).join('; ')}`),
     errors: orphans.length + duplicates.length + usWithoutUc.length,
-    summary: `${tot.uc} UC, ${tot.us} US, ${tot.ac} AC (${tot.ok} có TC, ${tot.ac - tot.ok} chưa có), ${tot.tc} TC, ${untaggedTotal} kiểm thử chưa gắn mã; lỗi: ${orphans.length} TC trỏ sai, ${duplicates.length} AC trùng, ${usWithoutUc.length} US lạc`,
+    summary: `${tot.uc} UC, ${tot.us} US, ${tot.ac} AC (${tot.ok} có TC, ${tot.ac - tot.ok} chưa có), ${tot.tc} TC, ${untaggedTotal} kiểm thử chưa gắn mã; lỗi: ${orphans.length} TC trỏ sai, ${duplicates.length} AC trùng, ${usWithoutUc.length} US lạc; cảnh báo: ${shared.length} mã TC trùng`,
   };
 }
 
+module.exports = { javaTests, vitestTests };
+if (require.main !== module) return;
+
 const result = build();
+for (const w of result.warnings) console.warn(w);
 console.log(result.summary);
 if (!checkOnly) {
   fs.writeFileSync(OUT, result.text, 'utf8');
