@@ -19,7 +19,8 @@
 //     ở staff.branch_id, số điện thoại ở members.phone hoặc staff.phone (chốt 31/10).
 //     Cột chép lại có chủ đích (ảnh chụp lúc bán hoặc lúc sinh buổi, không đổi về sau) ghi rõ 'chép từ'.
 //   - Hội viên được giữ đồng thời gói TIME và gói PT (chốt 31/10). Lớp nhóm đã gồm trong gói TIME;
-//     gói PT chỉ dùng cho buổi tập 1-1 với huấn luyện viên, không dùng để check-in vào phòng tập (chốt 01/11).
+//     gói PT chỉ dùng cho buổi tập 1-1 với huấn luyện viên, không dùng để tập tự do (chốt 01/11);
+//     hội viên chỉ có gói PT được check-in vào ngày có buổi PT đã đặt, không trừ buổi (chốt 19/11).
 
 Enum user_role {
   SUPER_ADMIN

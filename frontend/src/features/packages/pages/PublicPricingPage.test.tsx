@@ -35,7 +35,7 @@ describe('bảng giá công khai', () => {
     expect(screen.getByText('12 buổi, dùng trong 60 ngày')).toBeInTheDocument()
     expect(screen.getByText('Được đặt lớp nhóm')).toBeInTheDocument()
     expect(screen.getByText('Không đặt được lớp nhóm')).toBeInTheDocument()
-    expect(screen.getByText('Không dùng để vào phòng tập hay đặt lớp nhóm')).toBeInTheDocument()
+    expect(screen.getByText('Chỉ vào phòng tập vào ngày có buổi PT đã đặt; không đặt được lớp nhóm')).toBeInTheDocument()
     expect(screen.getByText('Thanh toán tại quầy')).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: /thanh toán|mua ngay|giỏ hàng/i }),
