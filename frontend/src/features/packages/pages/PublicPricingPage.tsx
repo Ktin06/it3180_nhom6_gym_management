@@ -16,7 +16,7 @@ const typeInfo: Record<PackageType, { color: string; benefits: string[] }> = {
   },
   PT: {
     color: 'purple',
-    benefits: ['Tập 1–1 cùng huấn luyện viên', 'Không dùng để vào phòng tập hay đặt lớp nhóm'],
+    benefits: ['Tập 1–1 cùng huấn luyện viên', 'Chỉ vào phòng tập vào ngày có buổi PT đã đặt; không đặt được lớp nhóm'],
   },
 }
 

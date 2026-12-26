@@ -4,7 +4,7 @@
 - **Cập nhật:** 12/11/2026.
 - **Nguồn chuẩn:** [erd-v2.dbml](erd-v2.dbml); mục đích bảng theo [thiết kế dữ liệu](thiet-ke-du-lieu.md).
 - **Phạm vi:** 40 bảng, 428 cột, 92 quan hệ, 46 khai báo chỉ mục và 25 tập giá trị Enum.
-- **SHA-256 DBML (chuẩn hóa xuống dòng LF):** `576193e13f06a36f6518f9d8cd5c0cffb8913013e1f83d8bbb76d6958db2bf6a`.
+- **SHA-256 DBML (chuẩn hóa xuống dòng LF):** `b0c03a434c11268daa833034c80ab74bb8f4e1ffc5543e499bd202348c3bce3a`.
 
 ## 1. Cách đọc và cập nhật
 
@@ -69,7 +69,7 @@
 
 #### `users`
 
-Tài khoản đăng nhập của mọi vai trò trừ khách. [Khai báo nguồn](erd-v2.dbml#L160).
+Tài khoản đăng nhập của mọi vai trò trừ khách. [Khai báo nguồn](erd-v2.dbml#L161).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ Tài khoản đăng nhập của mọi vai trò trừ khách. [Khai báo nguồn
 
 #### `refresh_tokens`
 
-Phiên đăng nhập dài hạn, để làm mới token và đăng xuất. [Khai báo nguồn](erd-v2.dbml#L173).
+Phiên đăng nhập dài hạn, để làm mới token và đăng xuất. [Khai báo nguồn](erd-v2.dbml#L174).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -110,7 +110,7 @@ Phiên đăng nhập dài hạn, để làm mới token và đăng xuất. [Khai
 
 #### `password_resets`
 
-Mã đặt lại mật khẩu, dùng một lần. [Khai báo nguồn](erd-v2.dbml#L186).
+Mã đặt lại mật khẩu, dùng một lần. [Khai báo nguồn](erd-v2.dbml#L187).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -126,7 +126,7 @@ Mã đặt lại mật khẩu, dùng một lần. [Khai báo nguồn](erd-v2.dbm
 
 #### `audit_logs`
 
-Ai làm gì, trên bảng nào, giá trị cũ và mới. [Khai báo nguồn](erd-v2.dbml#L196).
+Ai làm gì, trên bảng nào, giá trị cũ và mới. [Khai báo nguồn](erd-v2.dbml#L197).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -154,7 +154,7 @@ Ai làm gì, trên bảng nào, giá trị cũ và mới. [Khai báo nguồn](er
 
 #### `notifications`
 
-Thông báo trong web và email. [Khai báo nguồn](erd-v2.dbml#L215).
+Thông báo trong web và email. [Khai báo nguồn](erd-v2.dbml#L216).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -184,7 +184,7 @@ Thông báo trong web và email. [Khai báo nguồn](erd-v2.dbml#L215).
 
 #### `system_configs`
 
-Tham số cấu hình (các giá trị có dấu \* trong bản chốt phạm vi). [Khai báo nguồn](erd-v2.dbml#L236).
+Tham số cấu hình (các giá trị có dấu \* trong bản chốt phạm vi). [Khai báo nguồn](erd-v2.dbml#L237).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -209,7 +209,7 @@ Tham số cấu hình (các giá trị có dấu \* trong bản chốt phạm vi
 
 #### `branches`
 
-Chi nhánh; từ v1 đến v3 chỉ có một dòng (chi nhánh mặc định). [Khai báo nguồn](erd-v2.dbml#L253).
+Chi nhánh; từ v1 đến v3 chỉ có một dòng (chi nhánh mặc định). [Khai báo nguồn](erd-v2.dbml#L254).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -229,7 +229,7 @@ Chi nhánh; từ v1 đến v3 chỉ có một dòng (chi nhánh mặc định). 
 
 #### `rooms`
 
-Phòng trong chi nhánh. [Khai báo nguồn](erd-v2.dbml#L267).
+Phòng trong chi nhánh. [Khai báo nguồn](erd-v2.dbml#L268).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -252,7 +252,7 @@ Phòng trong chi nhánh. [Khai báo nguồn](erd-v2.dbml#L267).
 
 #### `equipment`
 
-Thiết bị, máy tập. [Khai báo nguồn](erd-v2.dbml#L281).
+Thiết bị, máy tập. [Khai báo nguồn](erd-v2.dbml#L282).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -271,7 +271,7 @@ Thiết bị, máy tập. [Khai báo nguồn](erd-v2.dbml#L281).
 
 #### `maintenance_logs`
 
-Báo hỏng và bảo trì. [Khai báo nguồn](erd-v2.dbml#L294).
+Báo hỏng và bảo trì. [Khai báo nguồn](erd-v2.dbml#L295).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -298,7 +298,7 @@ Báo hỏng và bảo trì. [Khai báo nguồn](erd-v2.dbml#L294).
 
 #### `members`
 
-Hồ sơ hội viên. [Khai báo nguồn](erd-v2.dbml#L313).
+Hồ sơ hội viên. [Khai báo nguồn](erd-v2.dbml#L314).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -328,7 +328,7 @@ Hồ sơ hội viên. [Khai báo nguồn](erd-v2.dbml#L313).
 
 #### `member_avatars`
 
-Ảnh đại diện hội viên, đã thu nhỏ và nén ([ADR 0011](../../decisions/0011-anh-dai-dien-luu-trong-postgresql.md)). [Khai báo nguồn](erd-v2.dbml#L334).
+Ảnh đại diện hội viên, đã thu nhỏ và nén ([ADR 0011](../../decisions/0011-anh-dai-dien-luu-trong-postgresql.md)). [Khai báo nguồn](erd-v2.dbml#L335).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -347,7 +347,7 @@ Hồ sơ hội viên. [Khai báo nguồn](erd-v2.dbml#L313).
 
 #### `face_embeddings`
 
-Vector khuôn mặt 128 chiều, không lưu ảnh. [Khai báo nguồn](erd-v2.dbml#L346).
+Vector khuôn mặt 128 chiều, không lưu ảnh. [Khai báo nguồn](erd-v2.dbml#L347).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -371,7 +371,7 @@ Vector khuôn mặt 128 chiều, không lưu ảnh. [Khai báo nguồn](erd-v2.d
 
 #### `body_metrics`
 
-Chỉ số cơ thể theo từng lần đo. [Khai báo nguồn](erd-v2.dbml#L360).
+Chỉ số cơ thể theo từng lần đo. [Khai báo nguồn](erd-v2.dbml#L361).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -397,7 +397,7 @@ Chỉ số cơ thể theo từng lần đo. [Khai báo nguồn](erd-v2.dbml#L360
 
 #### `packages`
 
-Danh mục gói đang bán (bảng giá). [Khai báo nguồn](erd-v2.dbml#L377).
+Danh mục gói đang bán (bảng giá). [Khai báo nguồn](erd-v2.dbml#L378).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -418,7 +418,7 @@ Danh mục gói đang bán (bảng giá). [Khai báo nguồn](erd-v2.dbml#L377).
 
 #### `memberships`
 
-Gói một hội viên đã mua; bảng trung tâm. [Khai báo nguồn](erd-v2.dbml#L392).
+Gói một hội viên đã mua; bảng trung tâm. [Khai báo nguồn](erd-v2.dbml#L393).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -454,7 +454,7 @@ Gói một hội viên đã mua; bảng trung tâm. [Khai báo nguồn](erd-v2.d
 
 #### `membership_freezes`
 
-Yêu cầu bảo lưu và kết quả duyệt. [Khai báo nguồn](erd-v2.dbml#L421).
+Yêu cầu bảo lưu và kết quả duyệt. [Khai báo nguồn](erd-v2.dbml#L422).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -480,7 +480,7 @@ Yêu cầu bảo lưu và kết quả duyệt. [Khai báo nguồn](erd-v2.dbml#L
 
 #### `membership_transfers`
 
-Lần chuyển nhượng gói. [Khai báo nguồn](erd-v2.dbml#L438).
+Lần chuyển nhượng gói. [Khai báo nguồn](erd-v2.dbml#L439).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -502,7 +502,7 @@ Lần chuyển nhượng gói. [Khai báo nguồn](erd-v2.dbml#L438).
 
 #### `checkins`
 
-Mỗi lượt vào phòng tập. [Khai báo nguồn](erd-v2.dbml#L455).
+Mỗi lượt vào phòng tập. [Khai báo nguồn](erd-v2.dbml#L456).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -532,7 +532,7 @@ Mỗi lượt vào phòng tập. [Khai báo nguồn](erd-v2.dbml#L455).
 
 #### `class_types`
 
-Loại lớp: Yoga, Zumba, Boxing…. [Khai báo nguồn](erd-v2.dbml#L476).
+Loại lớp: Yoga, Zumba, Boxing…. [Khai báo nguồn](erd-v2.dbml#L477).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -547,7 +547,7 @@ Loại lớp: Yoga, Zumba, Boxing…. [Khai báo nguồn](erd-v2.dbml#L476).
 
 #### `class_schedules`
 
-Lịch lặp hằng tuần. [Khai báo nguồn](erd-v2.dbml#L485).
+Lịch lặp hằng tuần. [Khai báo nguồn](erd-v2.dbml#L486).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -576,7 +576,7 @@ Lịch lặp hằng tuần. [Khai báo nguồn](erd-v2.dbml#L485).
 
 #### `class_sessions`
 
-Từng buổi cụ thể sinh ra từ lịch lặp; hội viên đặt chỗ vào buổi. [Khai báo nguồn](erd-v2.dbml#L505).
+Từng buổi cụ thể sinh ra từ lịch lặp; hội viên đặt chỗ vào buổi. [Khai báo nguồn](erd-v2.dbml#L506).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -607,7 +607,7 @@ Từng buổi cụ thể sinh ra từ lịch lặp; hội viên đặt chỗ và
 
 #### `class_bookings`
 
-Đặt chỗ lớp nhóm (không có danh sách chờ, ADR 0014). [Khai báo nguồn](erd-v2.dbml#L527).
+Đặt chỗ lớp nhóm (không có danh sách chờ, ADR 0014). [Khai báo nguồn](erd-v2.dbml#L528).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -640,7 +640,7 @@ Từng buổi cụ thể sinh ra từ lịch lặp; hội viên đặt chỗ và
 
 #### `trainer_availabilities`
 
-Khung giờ rảnh theo thứ trong tuần. [Khai báo nguồn](erd-v2.dbml#L551).
+Khung giờ rảnh theo thứ trong tuần. [Khai báo nguồn](erd-v2.dbml#L552).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -663,7 +663,7 @@ Khung giờ rảnh theo thứ trong tuần. [Khai báo nguồn](erd-v2.dbml#L551
 
 #### `pt_sessions`
 
-Buổi tập 1-1 đã đặt. [Khai báo nguồn](erd-v2.dbml#L565).
+Buổi tập 1-1 đã đặt. [Khai báo nguồn](erd-v2.dbml#L566).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -697,7 +697,7 @@ Buổi tập 1-1 đã đặt. [Khai báo nguồn](erd-v2.dbml#L565).
 
 #### `workout_plans`
 
-Giáo án huấn luyện viên soạn cho hội viên. [Khai báo nguồn](erd-v2.dbml#L589).
+Giáo án huấn luyện viên soạn cho hội viên. [Khai báo nguồn](erd-v2.dbml#L590).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -715,7 +715,7 @@ Giáo án huấn luyện viên soạn cho hội viên. [Khai báo nguồn](erd-v
 
 #### `workout_logs`
 
-Nhật ký tập. [Khai báo nguồn](erd-v2.dbml#L601).
+Nhật ký tập. [Khai báo nguồn](erd-v2.dbml#L602).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -742,7 +742,7 @@ Nhật ký tập. [Khai báo nguồn](erd-v2.dbml#L601).
 
 #### `products`
 
-Hàng bán tại quầy (danh mục chung toàn chuỗi). [Khai báo nguồn](erd-v2.dbml#L620).
+Hàng bán tại quầy (danh mục chung toàn chuỗi). [Khai báo nguồn](erd-v2.dbml#L621).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -759,7 +759,7 @@ Hàng bán tại quầy (danh mục chung toàn chuỗi). [Khai báo nguồn](er
 
 #### `inventories`
 
-Tồn kho theo chi nhánh. [Khai báo nguồn](erd-v2.dbml#L631).
+Tồn kho theo chi nhánh. [Khai báo nguồn](erd-v2.dbml#L632).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -782,7 +782,7 @@ Tồn kho theo chi nhánh. [Khai báo nguồn](erd-v2.dbml#L631).
 
 #### `stock_movements`
 
-Nhập, xuất, điều chỉnh kho. [Khai báo nguồn](erd-v2.dbml#L645).
+Nhập, xuất, điều chỉnh kho. [Khai báo nguồn](erd-v2.dbml#L646).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -809,7 +809,7 @@ Nhập, xuất, điều chỉnh kho. [Khai báo nguồn](erd-v2.dbml#L645).
 
 #### `promotions`
 
-Mã giảm giá. [Khai báo nguồn](erd-v2.dbml#L663).
+Mã giảm giá. [Khai báo nguồn](erd-v2.dbml#L664).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -833,7 +833,7 @@ Mã giảm giá. [Khai báo nguồn](erd-v2.dbml#L663).
 
 #### `invoices`
 
-Hóa đơn. [Khai báo nguồn](erd-v2.dbml#L681).
+Hóa đơn. [Khai báo nguồn](erd-v2.dbml#L682).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -868,7 +868,7 @@ Hóa đơn. [Khai báo nguồn](erd-v2.dbml#L681).
 
 #### `invoice_items`
 
-Dòng hóa đơn. [Khai báo nguồn](erd-v2.dbml#L707).
+Dòng hóa đơn. [Khai báo nguồn](erd-v2.dbml#L708).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -895,7 +895,7 @@ Dòng hóa đơn. [Khai báo nguồn](erd-v2.dbml#L707).
 
 #### `payments`
 
-Mỗi lần thu tiền. [Khai báo nguồn](erd-v2.dbml#L725).
+Mỗi lần thu tiền. [Khai báo nguồn](erd-v2.dbml#L726).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -922,7 +922,7 @@ Mỗi lần thu tiền. [Khai báo nguồn](erd-v2.dbml#L725).
 
 #### `staff`
 
-Hồ sơ nhân viên; chức vụ lấy từ `users.role`; chủ chuỗi không có dòng ở bảng này. [Khai báo nguồn](erd-v2.dbml#L744).
+Hồ sơ nhân viên; chức vụ lấy từ `users.role`; chủ chuỗi không có dòng ở bảng này. [Khai báo nguồn](erd-v2.dbml#L745).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -945,7 +945,7 @@ Hồ sơ nhân viên; chức vụ lấy từ `users.role`; chủ chuỗi không 
 
 #### `shifts`
 
-Ca làm đã xếp. [Khai báo nguồn](erd-v2.dbml#L761).
+Ca làm đã xếp. [Khai báo nguồn](erd-v2.dbml#L762).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -969,7 +969,7 @@ Ca làm đã xếp. [Khai báo nguồn](erd-v2.dbml#L761).
 
 #### `attendances`
 
-Chấm công thực tế theo ca. [Khai báo nguồn](erd-v2.dbml#L776).
+Chấm công thực tế theo ca. [Khai báo nguồn](erd-v2.dbml#L777).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -992,7 +992,7 @@ Chấm công thực tế theo ca. [Khai báo nguồn](erd-v2.dbml#L776).
 
 #### `payrolls`
 
-Bảng lương tháng. [Khai báo nguồn](erd-v2.dbml#L790).
+Bảng lương tháng. [Khai báo nguồn](erd-v2.dbml#L791).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -1020,7 +1020,7 @@ Bảng lương tháng. [Khai báo nguồn](erd-v2.dbml#L790).
 
 #### `badges`
 
-Danh mục huy hiệu và điều kiện đạt. [Khai báo nguồn](erd-v2.dbml#L810).
+Danh mục huy hiệu và điều kiện đạt. [Khai báo nguồn](erd-v2.dbml#L811).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -1044,7 +1044,7 @@ Danh mục huy hiệu và điều kiện đạt. [Khai báo nguồn](erd-v2.dbml
 
 #### `member_badges`
 
-Huy hiệu hội viên đã đạt. [Khai báo nguồn](erd-v2.dbml#L825).
+Huy hiệu hội viên đã đạt. [Khai báo nguồn](erd-v2.dbml#L826).
 
 | Cột | Kiểu DBML | Rỗng | Ràng buộc khai báo | Ý nghĩa / ghi chú |
 | --- | --- | --- | --- | --- |

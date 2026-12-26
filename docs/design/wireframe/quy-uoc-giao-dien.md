@@ -58,11 +58,23 @@ Các trạng thái bắt buộc để kiểm tra khi triển khai: form ban đ�
 
 Wireframe chỉnh sửa được: [bảng giá công khai](bang-gia-cong-khai.drawio.svg) và [lịch lớp công khai](lich-lop-cong-khai.drawio.svg), thuộc WBS 1.4.2. Chức năng công khai tương ứng được thiết kế ở Sprint 1 và triển khai theo phân công Sprint 2; không thêm màn hình chạy thật vào nhiệm vụ tài liệu #17.
 
-**Bảng giá:** hiển thị danh mục đang bán, loại `TIME`/`SESSION`/`PT`, thời hạn hoặc số buổi và giá từ server. TIME có quyền lợi lớp nhóm; SESSION/PT không được đặt lớp; PT chỉ tập 1–1, không dùng để vào phòng tập. CTA đăng ký chỉ tạo tài khoản; thanh toán tại quầy. Không có giỏ hàng, cổng thanh toán online hoặc khuyến mãi tự phát ngoài phạm vi. Endpoint public phải được owner F3 xác nhận; không giả định API quản trị #29 được công khai.
+**Bảng giá:** hiển thị danh mục đang bán, loại `TIME`/`SESSION`/`PT`, thời hạn hoặc số buổi và giá từ server. TIME có quyền lợi lớp nhóm; SESSION/PT không được đặt lớp; PT chỉ tập 1–1, chỉ vào phòng tập vào ngày có buổi PT đã đặt (BR-F4.8). CTA đăng ký chỉ tạo tài khoản; thanh toán tại quầy. Không có giỏ hàng, cổng thanh toán online hoặc khuyến mãi tự phát ngoài phạm vi. Endpoint public phải được owner F3 xác nhận; không giả định API quản trị #29 được công khai.
 
 **Lịch lớp:** lịch đọc công khai, chọn tuần/loại lớp là cách trình bày đề xuất, ngày giờ theo Việt Nam; hiển thị loại lớp, thời gian, phòng, PT, trạng thái buổi. Mobile dùng danh sách theo ngày. Không công khai tên/SĐT/email hay danh sách hội viên đặt chỗ. Khách cần đăng nhập/đăng ký và có TIME ACTIVE hợp lệ mới đặt/vào chờ. Chỉ chi nhánh mặc định ở v1–v3; không bật chọn chuỗi F18. Không áp cửa sổ đặt 7 ngày làm giới hạn xem lịch, vì nguồn chuẩn không quy định như vậy. Bộ lọc public/API/trường có thể hiển thị cần owner F8 xác nhận trước triển khai.
 
 Các chỗ `[Giá từ server]`, `[Số buổi...]`, `[Phòng]`, `[PT phụ trách]`, ngày/giờ và tên lớp trong wireframe là ký hiệu minh họa cấu trúc, không phải giá, lịch hay nhân sự vận hành thật.
+
+## Check-in và hóa đơn: điểm khác giữa wireframe và bản chạy
+
+Wireframe [check-in](f4-check-in-tai-quay.drawio.svg) và [hóa đơn](f5-hoa-don.drawio.svg) là bản phác thảo của Sprint 1. Khi wireframe khác SRS thì SRS là bản chuẩn. SRS F4, F5 không có tiêu chí chấp nhận nào cho các thành phần dưới đây.
+
+| Thành phần trên wireframe | Bản chạy |
+| --- | --- |
+| Check-in: phím tắt F2 (tra cứu), Space (check-in), F4 (check-out) | Chưa làm. Dùng nút bấm; ô tra cứu nhận phím Enter |
+| Hóa đơn: thẻ doanh thu hôm nay, tiền mặt, chuyển khoản | Nằm ở Dashboard (F6), thẻ "Doanh thu hôm nay" |
+| Hóa đơn: thẻ chờ thanh toán | Chưa có thẻ tổng. Lọc theo trạng thái ở trang Hóa đơn |
+| Hóa đơn: nút Xuất Excel | Nằm ở trang Báo cáo (F16) |
+| Hóa đơn: phím tắt F2 | Chưa làm |
 
 ## Định dạng và kiểm tra bàn giao
 

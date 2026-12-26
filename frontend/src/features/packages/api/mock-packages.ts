@@ -53,7 +53,7 @@ function initialPackages(): GymPackageDetail[] {
       durationDays: 90,
       sessionCount: 10,
       price: 3000000,
-      description: 'Tập 1–1 với huấn luyện viên; không dùng để check-in phòng tập.',
+      description: 'Tập 1–1 với huấn luyện viên; chỉ check-in vào ngày có buổi PT đã đặt.',
       status: 'ACTIVE',
       branchId: 1,
       createdAt: timestamp,

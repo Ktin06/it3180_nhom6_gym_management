@@ -55,7 +55,7 @@
   <rect width="1150" height="980" fill="#FFFFFF"/>
 
     <text x="40" y="45" class="title">Sơ đồ Hoạt động (Activity Diagram): Check-in tại quầy (F4)</text>
-    <text x="40" y="70" class="subtitle">Quy trình tra cứu, đối chiếu ảnh, xác thực gói TIME / SESSION, trừ buổi theo ngày và đánh dấu lớp</text>
+    <text x="40" y="70" class="subtitle">Quy trình tra cứu, đối chiếu ảnh, xác thực gói TIME / SESSION / PT (có buổi hôm nay), trừ buổi theo ngày và đánh dấu lớp</text>
 
     <!-- Swimlanes -->
     <rect x="40" y="100" width="340" height="840" class="swimlane"/>
@@ -131,14 +131,30 @@
     <polygon points="580,530 640,560 580,590 520,560" class="diamond"/>
     <text x="580" y="565" font-size="10" font-weight="700" fill="#CA8A04" text-anchor="middle">Loại gói?</text>
 
-    <!-- Subcase: Chỉ gói PT hoặc Không có gói -->
-    <line x1="640" y1="560" x2="720" y2="560" class="line"/>
-    <text x="655" y="550" class="guard">[Chỉ có PT / Hết hạn]</text>
-    <rect x="720" y="540" width="60" height="40" class="act-node" fill="#FEF2F2" stroke="#EF4444"/>
-    <text x="750" y="565" font-size="11" font-weight="600" fill="#991B1B" text-anchor="middle">Lỗi 422</text>
-    <line x1="750" y1="580" x2="750" y2="605" class="line"/>
-    <circle cx="750" cy="615" r="10" fill="none" stroke="#EF4444" stroke-width="2"/>
-    <circle cx="750" cy="615" r="6" fill="#EF4444"/>
+    <!-- Subcase: không có TIME/SESSION dùng được, xét gói PT (BR-F4.8) -->
+    <line x1="640" y1="560" x2="687" y2="560" class="line" marker-end="url(#arr)"/>
+    <text x="638" y="545" class="guard">[Còn lại]</text>
+    <polygon points="735,525 783,560 735,595 687,560" class="diamond"/>
+    <text x="735" y="557" font-size="9" font-weight="700" fill="#CA8A04" text-anchor="middle">Gói PT, có</text>
+    <text x="735" y="569" font-size="9" font-weight="700" fill="#CA8A04" text-anchor="middle">buổi hôm nay?</text>
+
+    <!-- Không có buổi PT BOOKED hôm nay, hoặc không có gói -->
+    <line x1="735" y1="525" x2="735" y2="500" class="line" marker-end="url(#arr)"/>
+    <text x="741" y="517" class="guard">[Không]</text>
+    <rect x="705" y="460" width="60" height="40" class="act-node" fill="#FEF2F2" stroke="#EF4444"/>
+    <text x="735" y="485" font-size="11" font-weight="600" fill="#991B1B" text-anchor="middle">Lỗi 422</text>
+    <line x1="735" y1="460" x2="735" y2="440" class="line"/>
+    <circle cx="735" cy="430" r="10" fill="none" stroke="#EF4444" stroke-width="2"/>
+    <circle cx="735" cy="430" r="6" fill="#EF4444"/>
+
+    <!-- Có buổi PT BOOKED hôm nay tại chi nhánh này -->
+    <line x1="742" y1="590" x2="742" y2="625" class="line" marker-end="url(#arr-act)"/>
+    <text x="749" y="612" class="guard">[Có]</text>
+    <rect x="700" y="625" width="85" height="50" class="act-node"/>
+    <text x="742" y="647" class="act-text">Dùng gói PT</text>
+    <text x="742" y="663" font-size="10" fill="#15803D" text-anchor="middle">không trừ buổi</text>
+    <line x1="742" y1="675" x2="742" y2="780" class="line"/>
+    <line x1="742" y1="780" x2="605" y2="780" class="line"/>
 
     <!-- Subcase: Có gói TIME (hoặc cả TIME + SESSION) -->
     <line x1="520" y1="560" x2="430" y2="560" class="line"/>
